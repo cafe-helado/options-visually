@@ -318,8 +318,8 @@
     <p class="lead">Carry has exactly two components and one date convention, and nearly every pricing error is a mistake in one of the three.</p>
     <p><b>Interest.</b> A conversion is long stock, which costs money to hold, so the converter is effectively lending. A <span class="term" data-t="Reversal" data-def="The opposite of a conversion: short stock, short a put, long a call at the same strike. What a desk puts on when the financing implied by the options is cheap rather than rich.">reversal</span> is short stock, which raises cash, so the reverser is borrowing. The interest component is that financing over the life of the trade, computed on the <em>strike</em> rather than the spot — because K is what the forward settles at.</p>
     <p><b>Dividends.</b> Whoever is long the stock collects them, and the synthetic does not. Dividends therefore <em>subtract</em> from the package: a higher dividend means a lower or more negative revcon price at the same implied rate. Only dividends with an ex-date falling between trade settlement and expiry settlement count. One that goes ex before you settle is already in the stock price; one after expiry is somebody else's problem.</p>
-    <div class="mline">r/c = Interest − Dividends &nbsp;&nbsp;⟹&nbsp;&nbsp; C − P = Interest − Div + Comm</div>
-    <p class="mread">Reads as: <b>the package price is financing minus dividends, plus what the broker takes.</b> S and K have canceled because you trade the synthetic against the stock at the same strike.</p>
+    <div class="mline">r/c = Interest − Div ± Comm</div>
+    <p class="mread">Reads as: <b>the package price is financing minus dividends, with the broker's cut charged against whoever is trading it</b> (+ for the converter, who pays it on top; − for the reverser). S and K have canceled because you trade the synthetic against the stock at the same strike, so the package quoted is r/c, not the bare combo C − P.</p>
     <p><b>The dates.</b> This is where the errors live. The clock runs from <em>trade settlement</em> to <em>expiry settlement</em>, not from today to expiry Friday. Options settle T+1, so a Thursday trade settles Friday, but a Friday trade settles Monday — three calendar days. Expiry Friday settles the following Monday. A holiday anywhere in either window pushes the date out and adds a day of interest, and on a large strike a single day is real money.</p>
     <p>The convention is <b>ACT/360</b>: actual calendar days, divided by 360. That 360 is not an approximation of the year, it is the money-market convention that SOFR and EFFR use, and it is what makes the resulting rate directly comparable to your funding.</p>
   </div>
@@ -365,11 +365,11 @@
   <div class="prose">
     <p class="lead">A <b>conversion</b> is long stock against a short combo: you buy shares, sell the call, buy the put. You end up flat the market and long a financing position — you have effectively lent money to expiry. A <b>reversal</b> is the mirror: short stock, long combo, and you have borrowed.</p>
     <p>Both price off the same equation, and there are no special cases:</p>
-    <div class="mline">Interest = (C − P) + Div − Comm</div>
-    <p class="mread">Reads as: <b>back the financing out of the quoted package by adding back the dividend and removing the broker's cut.</b></p>
+    <div class="mline">Interest = r/c + Div ∓ Comm</div>
+    <p class="mread">Reads as: <b>back the financing out of the quoted package (the r/c) by adding back the dividend and charging the broker's cut against yourself</b>: minus when converting, plus when reversing.</p>
     <p>The sign convention is where people go wrong, and the rule that actually works is not the one usually taught. <b>The sign reflects your cash flow, not the word on the ticket.</b> Money leaving your pocket enters negative; money arriving enters positive.</p>
-    <p>Most of the time that reduces to "bid is negative, offer is positive," which is why the shortcut survives. But it is a shortcut, and it breaks on a case you will meet: <b>a listed reverser on a hard-to-borrow name</b>. Somebody shows you a reverser, so you would be converting — you are on the bid. On an HTB name the stock loan is valuable, so the converter gets <em>paid</em>. That 0.65 is a credit coming to you, and it enters <b>positive</b> despite being a bid. Enter it negative because the ticket says bid and your implied rate comes out with the wrong sign entirely.</p>
-    <p>Commission is simpler and has no such subtlety: <b>it always subtracts</b>, with no bid/offer distinction, because it is a cost in either direction. It sits in parity as <code>+ Comm</code> on the right-hand side, so solving for interest turns it into <code>− Comm</code>. At the standard $0.25 per option that is <code>0.25 ÷ 100 × 2 = $0.005</code> per share across the two legs.</p>
+    <p>Most of the time that reduces to "bid is negative, offer is positive," which is why the shortcut survives. Where it matters most is <b>a listed reverser on a hard-to-borrow name</b>. Somebody shows you a reverser at 0.65, so you would be converting — you are on the bid. On an HTB name the put is rich and the call cheap, so the converter <em>pays</em> for the options: 0.65 leaves your pocket and enters <b>negative</b>. The implied rate comes out at <b>−42.1%</b>, and that is not a broken trade. The converter is paid by lending the shares it holds, a cash flow no option price shows, so the right comparison is the borrow rate (chapter 09), not EFFR. It is tempting to reason "the stock loan is valuable, so the converter is paid, so it is a credit" and enter it positive. That gives +41.5%, which has the right size and the wrong sign, and an earlier version of this page made exactly that mistake.</p>
+    <p>Commission has no bid/offer subtlety: <b>it is always a cost to you</b>, whichever side you are on. That means its sign follows the <em>side</em>, not the ticket. A converter is lending, and commission lowers the rate it earns, so it enters <code>− Comm</code>. A reverser is borrowing, and commission raises the rate it pays, so it enters <code>+ Comm</code>. On case ④ below, a reverse at 0.015 on the 10 strike for 39 days, that is the difference between −0.92% (commission counted against you) and −1.85% (commission counted in your favor, which no broker does). At the standard $0.25 per option the commission is <code>0.25 ÷ 100 × 2 = $0.005</code> per share across the two legs.</p>
     <p>What the direction <em>does</em> change is the benchmark. A converter is lending, so the comparison is the short funding rate, conventionally EFFR minus 25 basis points, and the converter wants the implied rate <b>above</b> it. A reverser is borrowing, so the comparison is EFFR plus 25, and the reverser wants the implied rate <b>below</b> it. Same number, opposite verdict — which is why a screen that flags "cheap" without knowing your direction is useless.</p>
   </div>
 
@@ -409,11 +409,11 @@
       <button class="act ghost" data-rc="a">① 0.3475 · K25 · 18d · div 0.40 → 3.80%</button>
       <button class="act ghost" data-rc="b">② 0.36 · K25 · 17d · div 0.40 → 2.96%</button>
       <button class="act ghost" data-rc="c">③ 0.347 · K25 · 17d · div 0.40 → 4.07%</button>
-      <button class="act ghost" data-rc="d">④ reverse 0.015 · K10 · 39d → −1.85%</button>
+      <button class="act ghost" data-rc="d">④ reverse 0.015 · K10 · 39d → −0.92%</button>
       <button class="act ghost" data-rc="e">⑤ offer 0.3171 · K300 · 38d · div 0.95 · no comm → 4.00%</button>
-      <button class="act ghost" data-rc="f">⑥ HTB credit 0.65 · K20 · 28d → 41.5%</button>
+      <button class="act ghost" data-rc="f">⑥ HTB bid 0.65 · K20 · 28d → −42.1%</button>
     </div>
-    <p style="margin-top:14px">The last one is the case that breaks the shortcut. It is a <b>bid to convert</b> — and it enters <b>positive</b>, because on a hard-to-borrow name the converter is being paid for the stock loan. Notice the first three: nearly the same strike, dividend and tenor, and rates spanning 110 basis points. On a dividend-dominant name the implied rate is enormously sensitive to the package price, which is why a penny of mis-marked market is a real number.</p>
+    <p style="margin-top:14px">The last one is the case to get the sign right on. It is a <b>bid to convert</b> on a hard-to-borrow name, and it enters <b>negative</b>: the converter pays for the options and is paid back by lending the stock. The −42.1% is the options' half of that trade; compare it with the borrow rate, not EFFR. Notice the first three: nearly the same strike, dividend and tenor, and rates spanning 110 basis points. On a dividend-dominant name the implied rate is enormously sensitive to the package price, which is why a penny of mis-marked market is a real number.</p>
   </div>
 
   <details class="derive">
@@ -422,11 +422,11 @@
       <p>This equation was arrived at by discarding several plausible-looking alternatives, each of which worked on the examples it was built from and failed elsewhere. The failures are more instructive than the answer.</p>
       <p><b>Attempt 1 — Interest = Div − M.</b> Define M as the quoted price and solve. It works, but only if you already know whether the dividend or the interest dominates, because that determines M's sign. The trader reads a positive number off a screen; the sign is not in the quote. Fails outright on no-dividend names where the converter receives.</p>
       <p><b>Attempt 2 — Interest = M + Div ± Comm, with M = C − P − S + K.</b> Takes the sign from parity directly, which is theoretically clean and practically unusable: it requires entering negative numbers for dividend-dominant names and positive for interest-dominant ones, so you must know the answer to enter the question. It also leaves the commission sign genuinely ambiguous.</p>
-      <p><b>Attempt 3 — commission flips with bid/offer.</b> Tempting, since the price does. But commission is a cost in both directions, and making it conditional produces errors on one side or the other depending on which examples you calibrated against.</p>
+      <p><b>Attempt 3 — commission flips with bid/offer.</b> Tempting, since the price does. But the ticket side says nothing about who bears the cost. Commission is a cost to you in both directions, so what decides its sign is whether you are lending (converting, where it lowers your rate) or borrowing (reversing, where it raises it). Keying it to bid/offer gets one side or the other wrong depending on which examples you calibrated against. Keying it to nothing, always subtracting, was this page's own error for a while: it handed the reverser a commission rebate.</p>
       <p><b>Attempt 4 — adjust the quote for commission first, then add the dividend.</b> An externally suggested simplification. On a dividend-dominant convert bid it returns <b>64.8%</b> where the answer is <b>2.96%</b> — because it assumes the quote and the dividend are always additive, and on those names the price subtracts from the dividend instead.</p>
       <p>What survives is the version with no cleverness in it at all:</p>
-      <div class="mline">Interest = (C − P) + Div − Comm</div>
-      <p class="mread">Reads as: <b>signed price, plus dividend, minus commission.</b> The direction is carried entirely by the sign of the input; the formula itself has no conditionals.</p>
+      <div class="mline">Interest = r/c + Div ∓ Comm</div>
+      <p class="mread">Reads as: <b>signed price, plus dividend, then commission charged as a cost to whichever side you are on.</b> The cash-flow direction is carried entirely by the sign of the input; the only other switch is the side, which you know before you start.</p>
       <p><b>The lesson generalizes.</b> Every attempted simplification moved a piece of the sign logic <em>into</em> the formula, where it then had to be right for all cases at once. Leaving all of it in a single signed input — where a human decides once, from cash-flow direction — is what makes it work for high dividend and none, HTB and ETB, convert and reverse, without a single special case.</p>
     </div>
   </details>
@@ -491,12 +491,12 @@
     <span class="lab">Check yourself</span>
     <p class="q">A listed reverser on a hard-to-borrow name is shown at 0.65. You would be converting, so you are on the bid. What sign does 0.65 take?</p>
     <div class="opts">
-      <button>Negative — a bid always enters negative</button>
-      <button data-ok="1">Positive. On an HTB name the converter is paid for the stock loan, so this is a credit to you</button>
-      <button>Negative, unless the dividend exceeds the interest</button>
+      <button data-ok="1">Negative. On an HTB name the put is rich and the call cheap, so the converter pays for the options; the stock loan pays it back outside the package</button>
+      <button>Positive. On an HTB name the converter is paid for the stock loan, so this is a credit to you</button>
+      <button>Positive, unless the dividend exceeds the interest</button>
       <button>Either — the formula takes the absolute value</button>
     </div>
-    <div class="ans"><b>Positive.</b> This is the case that kills the "bid is negative" shortcut. The sign encodes cash-flow direction and nothing else: the stock loan is valuable, the converter receives 0.65, so it enters as a credit. Interest becomes 0.65 − 0.005 = 0.645, and the implied rate is 41.5% — you are being paid 41.5% annualized to lend the stock. Enter it negative because the ticket says "bid" and you get a large negative rate that looks like a screaming trade in the opposite direction.</div>
+    <div class="ans"><b>Negative.</b> The sign encodes cash-flow direction and nothing else, and here the money leaves you: borrow cost pushes the put up and the call down, so the converter pays for the package. Interest is −0.65 − 0.005 = −0.655, and the implied rate is −42.1%. That is the options' half of the trade; the converter's other half is lending the shares at the borrow fee, which is why chapter 09 says negative implied rates are ordinary on HTB names. The tempting answer, "the stock loan is valuable, so it is a credit", enters +0.65 and reports +41.5%: the right size with the wrong sign, read against the wrong benchmark.</div>
   </div>
 </section>
 
@@ -512,6 +512,7 @@
     <p class="lead">Having backed out the interest in dollars, you annualize it. There are two conventions and both are in daily use.</p>
     <div class="mline">Simple = (Interest / K) × (360 / Days) × 100</div>
     <p class="mread">Reads as: <b>what fraction of the strike did you earn, scaled up to a year.</b> No reinvestment.</p>
+    <p>Strictly, dividing by K makes this a <b>discount-basis</b> rate: interest over the amount repaid. EFFR and SOFR are quoted on a money-market basis, interest over the amount lent, K − Interest, which reads slightly higher: about 1.7 basis points at 30 days and 4.5%. On the short-dated packages here that is inside the spread, but it is a basis difference, not an edge, and on longer dates it grows with the tenor.</p>
     <div class="mline">Compound = 360 × ( (K / (K − Interest))<sup>1/Days</sup> − 1 ) × 100</div>
     <p class="mread">Reads as: <b>what daily rate, compounded every day, produces that same dollar interest.</b></p>
     <p>Under thirty days the two agree to well under a basis point — on the 17-day example they are 2.9647% and 2.9669%, a difference of about a fifth of a basis point. Past a few months the gap widens, and on a jelly roll spanning several months it is worth several basis points, which is more than the spread being competed over.</p>
@@ -744,7 +745,7 @@
         <tr><td>Solve C</td><td>C = (Straddle + Combo) / 2</td><td></td></tr>
         <tr><td>Solve P</td><td>P = (Straddle − Combo) / 2</td><td></td></tr>
         <tr><td>Buy/write</td><td>C − intrinsic = P + r/c</td><td>Signed S − K, not max(S−K,0)</td></tr>
-        <tr><td>Revcon</td><td>Interest = (C − P) + Div − Comm</td><td>Bid negative, offer positive</td></tr>
+        <tr><td>Revcon</td><td>Interest = r/c + Div ∓ Comm</td><td>Sign is your cash flow; Comm − converting, + reversing</td></tr>
         <tr><td>Simple rate</td><td>(Interest / K) × (360 / Days) × 100</td><td>ACT/360</td></tr>
         <tr><td>Jelly roll</td><td>JR = Far leg − Near leg</td><td>Price legs independently</td></tr>
       </table>
@@ -871,6 +872,8 @@ const fmtD=d=>DOW[d.getUTCDay()]+" "+iso(d);
 const settle=d=>nextBiz(addBiz(nextBiz(d),0)===nextBiz(d)?addBiz(d,1):addBiz(d,1));
 
 /* ═══════════ rate math ═══════════ */
+/* commission is a cost to whichever side you are on: it lowers a converter's rate, raises a reverser's */
+const rcInterest=(signed,div,comm,conv)=> signed+div+(conv?-comm:comm);
 const simpleRate=(I,K,d)=> d>0 ? (I/K)*(360/d)*100 : 0;
 const compRate=(I,K,d)=> (d>0 && K>I) ? 360*(-1+Math.pow(K/(K-I),1/d))*100 : NaN;
 const intFromSimple=(r,K,d)=> r/100*K*d/360;
@@ -1048,7 +1051,7 @@ const s4={off:0,K:100,rate:4.0,div:0.40,comm:.005,exp:30};
         v>=0?`left:50%;width:${p}%`:`right:50%;width:${p}%`}"></i></div>`;};
     document.getElementById("carryBars").innerHTML=
       rows.map(([n,v,c])=>`<div class="brow"><span class="l"><i class="sw" style="background:${C(c)}"></i>${n}</span>${bar(v,c)}<span class="a ${v>=0?"pos":"neg"}">${v>=0?"+":""}${v.toFixed(4)}</span></div>`).join("")+
-      `<div class="brow tot"><span class="l">Package (C − P)</span>${bar(pkg,"--ink")}<span class="a ${pkg>=0?"pos":"neg"}">${pkg>=0?"+":""}${pkg.toFixed(4)}</span></div>`;
+      `<div class="brow tot"><span class="l">Package r/c (converter)</span>${bar(pkg,"--ink")}<span class="a ${pkg>=0?"pos":"neg"}">${pkg>=0?"+":""}${pkg.toFixed(4)}</span></div>`;
     document.getElementById("kv4").innerHTML=kvHTML([
       ["Days",days],["Interest","$"+interest.toFixed(4)],
       ["One extra day","$"+intFromSimple(s4.rate,s4.K,1).toFixed(4)],
@@ -1065,7 +1068,7 @@ const s4={off:0,K:100,rate:4.0,div:0.40,comm:.005,exp:30};
 const s5={px:0.36,K:25,days:17,div:0.40,comm:.005,effr:3.64,conv:true,bid:true};
 (function(){
   sliders(document.getElementById("ctl5"),[
-    {id:"p5",k:"px",lbl:"C−P",name:"Package price",min:0,max:5,step:.0001,fmt:v=>"$"+v.toFixed(4)},
+    {id:"p5",k:"px",lbl:"r/c",name:"Package price (r/c)",min:0,max:5,step:.0001,fmt:v=>"$"+v.toFixed(4)},
     {id:"K5",k:"K",lbl:"K",name:"Strike",min:5,max:500,step:1,fmt:v=>"$"+v.toFixed(0)},
     {id:"d5",k:"days",lbl:"D",name:"Days (settle to settle)",min:1,max:400,step:1,fmt:v=>v.toFixed(0)},
     {id:"v5",k:"div",lbl:"Div",name:"Dividend",min:0,max:5,step:.01,fmt:v=>"$"+v.toFixed(2)},
@@ -1085,7 +1088,7 @@ const s5={px:0.36,K:25,days:17,div:0.40,comm:.005,effr:3.64,conv:true,bid:true};
     SYNC["c5"].sync();draw();};
   function draw(){
     const signed=s5.bid?-s5.px:s5.px;
-    const I=signed+s5.div-s5.comm;
+    const I=rcInterest(signed,s5.div,s5.comm,s5.conv);
     const rs=simpleRate(I,s5.K,s5.days), rc=compRate(I,s5.K,s5.days);
     const fund=s5.conv?s5.effr-0.25:s5.effr+0.25;
     const spread=s5.conv?rs-fund:fund-rs;
@@ -1104,7 +1107,7 @@ const s5={px:0.36,K:25,days:17,div:0.40,comm:.005,effr:3.64,conv:true,bid:true};
        ${I<0?" The interest is negative, so the package pays away. On a reversal this is often quoted as its <b>absolute</b> value — \"paying "+Math.abs(rs).toFixed(2)+"% to borrow\" — which is a different reading from the signed rate shown above and gives a different spread. Confirm which convention your desk means before comparing to funding.":""}</p>`;
     const xs=[],ys=[],yc=[];
     for(let i=0;i<160;i++){const p=-1+3*i/159;xs.push(p);
-      const ii=p+s5.div-s5.comm;
+      const ii=rcInterest(p,s5.div,s5.comm,s5.conv);
       ys.push(simpleRate(ii,s5.K,s5.days));
       yc.push(compRate(ii,s5.K,s5.days));}
     const o=Fig(document.getElementById("cvRate"),{h:240,x0:-1,x1:2,
@@ -1123,7 +1126,7 @@ const s5={px:0.36,K:25,days:17,div:0.40,comm:.005,effr:3.64,conv:true,bid:true};
       ["Div dominant?",s5.div>Math.abs(signed)?"yes":"no"],
       ["Simple",rs.toFixed(4)+"%"],
       ["Compound",isFinite(rc)?rc.toFixed(4)+"%":"—"],
-      ["Break-even px",(intFromSimple(fund,s5.K,s5.days)-s5.div+s5.comm).toFixed(4)]
+      ["Break-even px",(intFromSimple(fund,s5.K,s5.days)-s5.div+(s5.conv?s5.comm:-s5.comm)).toFixed(4)]
     ]);
   }
   document.querySelectorAll("[data-rc]").forEach(b=>b.addEventListener("click",()=>{
@@ -1132,7 +1135,7 @@ const s5={px:0.36,K:25,days:17,div:0.40,comm:.005,effr:3.64,conv:true,bid:true};
              c:{px:0.347,K:25,days:17,div:0.40,comm:.005,conv:true,bid:true},
              d:{px:0.015,K:10,days:39,div:0,comm:.005,conv:false,bid:true},
              e:{px:0.3171,K:300,days:38,div:0.95,comm:0,conv:true,bid:false},
-             f:{px:0.65,K:20,days:28,div:0,comm:.005,conv:true,bid:false}}[b.dataset.rc];
+             f:{px:0.65,K:20,days:28,div:0,comm:.005,conv:true,bid:true}}[b.dataset.rc];
     window.setRC(P);
     document.getElementById("rcOut").scrollIntoView({behavior:RM?"auto":"smooth",block:"center"});
   }));

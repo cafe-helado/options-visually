@@ -174,6 +174,17 @@ PAGES["surface"] = () => {
 };
 
 PAGES["catalyst"] = () => {
+  /* handbook audit, Dec 2026: ch06 said the calendar is "roughly flat the diffusive level".
+     One for one it is long it; weighting about 2.8 : 1 is what cancels it. */
+  { const C6 = load("catalyst.html", ["totalVol", "bs"]), r = 0.045;
+    const fr = (sd, J) => C6.bs(100, 100, 14 / 365, C6.totalVol(sd, J, 14, true), r, 0, true).price;
+    const bk = (sd, J) => C6.bs(100, 100, 60 / 365, C6.totalVol(sd, J, 60, true), r, 0, true).price;
+    const cal = (sd, J, n) => bk(sd, J) - n * fr(sd, J);
+    eq("ch06 1x1 calendar: +0.089 per point of sigma_d", cal(0.26, 0.06, 1) - cal(0.25, 0.06, 1), 0.089, 0.0006);
+    eq("  +0.217 if J falls 6% -> 4%", cal(0.25, 0.04, 1) - cal(0.25, 0.06, 1), 0.217, 0.0006);
+    const h = 1e-5, n = ((bk(0.25 + h, 0.06) - bk(0.25 - h, 0.06)) / (fr(0.25 + h, 0.06) - fr(0.25 - h, 0.06)));
+    eq("  about 2.8 fronts per back cancel sigma_d", n, 2.8, 0.05);
+    eq("  then J 6% -> 4% makes +1.24 per back", cal(0.25, 0.04, n) - cal(0.25, 0.06, n), 1.24, 0.006); }
   /* The implied move is an expected absolute move, not a standard deviation.
      The prose claimed the stock exceeds it 58% of the time; 58% is the
      probability of staying INSIDE it, and the page's own panel says 42%. */
@@ -894,6 +905,20 @@ PAGES["atlas"] = () => {
   yes("  so a risk reversal is skew where a strangle is vol convexity",
     Math.abs(nz("Risk reversal").vanna) > Math.abs(nz("Risk reversal").volga));
 
+  /* handbook audit, Dec 2026: every atlas number is r = 0; the page now says what moves at 4.5% */
+  { const T1 = 30 / 365, b45 = (k, c) => M.bs(S, k, T1, V, 0.045, 0, c);
+    const be = b => Math.sqrt(Math.abs(2 * (b.theta / 365) / b.gamma));
+    const beH = b => Math.sqrt(Math.abs(2 * ((b.theta - 0.045 * (b.price - b.delta * S)) / 365) / b.gamma));
+    eq("r 4.5%: covered call collects $361", b45(100, true).price * 100, 361, 0.5);
+    eq("  with delta +0.4657", 1 - b45(100, true).delta, 0.4657, 0.00006);
+    eq("  ATM call breakeven 1.65% on its own greeks", be(b45(100, true)), 1.65, 0.006);
+    eq("  ATM put 1.48%", be(b45(100, false)), 1.48, 0.006);
+    eq("  deep ITM 80 call 4.22%", be(b45(80, true)), 4.22, 0.006);
+    eq("  counting hedge interest restores 1.5703%", beH(b45(80, true)), 1.5703, 0.00006);
+    const fl = byName("Butterfly").legs, fs = (x, key) => fl.reduce((a, l) => a + l[1] * M.bs(x, l[0], T1, V, 0.045, 0, l[2] === M.CALL)[key], 0);
+    const root = f => { let a = 85, c = 99.9; for (let i = 0; i < 200; i++) { const m = (a + c) / 2; if (f(a) * f(m) <= 0) c = m; else a = m; } return (a + c) / 2; };
+    eq("  butterfly gamma flips at 91.11", root(x => fs(x, "gamma")), 91.11, 0.006);
+    eq("  and its theta at 91.45", root(x => fs(x, "theta")), 91.45, 0.006); }
   console.log("    chapter 02 - a covered call IS a short put");
   const cc = gOf("Covered call"), sp = gOf("Short put");
   ["delta", "gamma", "vega", "theta", "vanna", "volga"].forEach(k => {
@@ -1118,6 +1143,28 @@ PAGES["structures"] = () => {
   eq("call spread skew −0.25", F("Call spread")[3], -0.25, 0.005);
   yes("collar is the exact mirror of the risk reversal",
     F("Collar (options)").every((x, i) => Math.abs(x + F("Risk reversal")[i]) < 1e-12));
+  /* handbook audit, Dec 2026: the page's market is 45 days and 4%; the 30-day counterparts are now quoted */
+  { const bq = (K, c, d) => M.bs(100, K, d / 365, 0.30, 0.04, 0, c), g = (K, c, d) => bq(K, c, d).gamma, px = (K, c, d) => bq(K, c, d).price;
+    yes("the page's market is 45 days, 30% vol, 4%", S.MKT.days === 45 && S.MKT.vol === 0.30 && S.MKT.r === 0.04);
+    const st = d => g(100, true, d) + g(100, false, d);
+    eq("30 days: 90/110 strangle is 0.51 of a straddle's gamma", (g(90, false, 30) + g(110, true, 30)) / st(30), 0.51, 0.005);
+    eq("iron fly 90/110 keeps 36% of straddle gamma at 45 days", (st(45) - g(90, false, 45) - g(110, true, 45)) / st(45), 0.36, 0.005);
+    eq("  49% at 30 days", (st(30) - g(90, false, 30) - g(110, true, 30)) / st(30), 0.49, 0.005);
+    eq("  all of it with a day left", (st(1) - g(90, false, 1) - g(110, true, 1)) / st(1), 1, 0.005);
+    const ts = d => px(105, true, d) + px(95, false, d) - px(92, false, d), big = d => px(100, true, d) + px(100, false, d) - px(105, true, d);
+    eq("30 days: twisted sister collects 2.32", ts(30), 2.32, 0.006);
+    eq("  fails its width of 3 by 68 cents", 3 - ts(30), 0.68, 0.006);
+    eq("30 days: big lizard holds by 19 cents", big(30) - 5, 0.19, 0.006);
+    const v = K => Math.max(0.05, 0.30 - 0.8 * Math.log(K / 100)), sk = (K, c) => M.bs(100, K, 45 / 365, v(K), 0.04, 0, c).price;
+    eq("skew hurts the twisted sister: 2.53, not 3.21", sk(105, true) + sk(95, false) - sk(92, false), 2.53, 0.006);
+    const P = S.MKT.days; S.MKT.days = 30;
+    eq("30 days: the page's fly gamma -0.0144", S.legGreeks(S.ALL["Butterfly"](S.MKT)).gamma, -0.0144, 5e-5);
+    eq("30 days: condor about four times the fly", F("Iron condor")[1] / F("Butterfly")[1], 4, 0.05);
+    S.MKT.days = P;
+    eq("45 days: about five times", F("Iron condor")[1] / F("Butterfly")[1], 4.94, 0.005);
+    const c1 = M.bs(100, 100, 30 / 365, 0.30, 0.045, 0, true).vega, c3 = M.bs(100, 100, 90 / 365, 0.30, 0.045, 0, true).vega;
+    yes("calendar: long vega under a parallel shift", c3 - c1 > 0);
+    eq("  root-time weighted it is about flat", (c3 * Math.sqrt(30 / 90) - c1) / 100, 0, 0.002); }
   /* chapter 07: the field guide */
   const FG = load("structures.html", ["FG", "fgGreeks", "MKT"]);
   yes("the field guide covers 23 structures, each with all four sections",
@@ -1233,6 +1280,16 @@ PAGES["spreading"] = () => {
     eq("  peak 8.904 at 115", P.structPayoff(rt, 115) - px(rt), 8.904, 0.0006);
     eq("  upper break-even 123.90", 115 + (10 - px(rt)), 123.90, 0.006);
     eq("  the payoff is zero there", P.structPayoff(rt, 115 + 10 - px(rt)) - px(rt), 0, 1e-9);
+    /* handbook audit, Dec 2026: the page's market is sigma 0.28 (0.30 gives 0.920),
+       the peak leaves out interest on the debit, and the 1x2 is not short vol everywhere */
+    eq("  page prices at sigma 28%", P.V0, 0.28, 0);
+    eq("  peak with the debit carried at 4.5%: 8.892", 10 - px(rt) * Math.exp(r * T), 8.892, 0.0006);
+    { const g30 = P.structGreeks(rt, S, 30 / 365, P.V0, r);
+      eq("  30 days, stock 100: gamma +0.018", g30.g, 0.018, 0.0006);
+      eq("  30 days, stock 100: vega +0.042", g30.ve, 0.042, 0.0006); }
+    { const B = load("spreading.html", ["bs"]).bs, bq = (K, c, q) => B(S, K, T, P.V0, r, q, c).price;
+      eq("10% borrow fee: debit + credit still 9.889654", (bq(100, true, 0.10) - bq(110, true, 0.10)) + (bq(110, false, 0.10) - bq(100, false, 0.10)), 9.889654, 1e-6); }
+    eq("the bull put spread (short 110, long 100) receives 6.2290", -px([{ t: "p", K: 110, n: -1 }, { t: "p", K: 100, n: 1 }]), 6.2290, 0.00006);
     eq("short straddle receives 11.06", px([{ t: "c", K: 100, n: 1 }, { t: "p", K: 100, n: 1 }]), 11.06, 0.006);
     eq("long 90/100/110 fly costs 2.72", px([{ t: "c", K: 90, n: 1 }, { t: "c", K: 100, n: -2 }, { t: "c", K: 110, n: 1 }]), 2.72, 0.006); }
   /* chapter 03b, live with your choice */
@@ -1714,16 +1771,30 @@ PAGES["converts"] = () => {
 PAGES["parity"] = () => {
   /* The page had no claims. These cover the revcon rate examples, the two
      conventions, the jelly-roll sheet values and the straddle/combo split. */
-  const M = load("parity.html", ["simpleRate", "compRate", "intFromComp", "legComp", "legSimple", "jrNewton", "s5", "s7", "convGap", "bwRow", "sBw", "sConv"]);
+  const M = load("parity.html", ["rcInterest", "simpleRate", "compRate", "intFromComp", "legComp", "legSimple", "jrNewton", "s5", "s7", "convGap", "bwRow", "sBw", "sConv"]);
   eq("commission: $0.25 an option is $0.005 a share over two legs", 0.25 / 100 * 2, 0.005, 1e-12);
   /* interest embedded in each quote, then the page's own rate function */
   eq("1: 0.3475, K25, 18d, div 0.40 -> 3.80%", M.simpleRate(0.40 - 0.3475 - 0.005, 25, 18), 3.80, 0.006);
   eq("2: 0.36, K25, 17d, div 0.40 -> 2.96%", M.simpleRate(0.40 - 0.36 - 0.005, 25, 17), 2.96, 0.006);
   eq("3: 0.347, K25, 17d -> 4.07%", M.simpleRate(0.40 - 0.347 - 0.005, 25, 17), 4.07, 0.006);
-  eq("4: reverse 0.015, K10, 39d -> -1.85%", M.simpleRate(-0.015 - 0.005, 10, 39), -1.85, 0.006);
+  /* handbook audit, Dec 2026: commission is a cost to the reverser too, so it adds
+     (it used to subtract on both sides and read -1.85%) */
+  eq("4: reverse 0.015, K10, 39d -> -0.92%", M.simpleRate(-0.015 + 0.005, 10, 39), -0.92, 0.006);
+  eq("  the page's own rcInterest agrees", M.simpleRate(M.rcInterest(-0.015, 0, 0.005, false), 10, 39), -0.92, 0.006);
+  eq("  subtracting it instead gives the old -1.85%", M.simpleRate(-0.015 - 0.005, 10, 39), -1.85, 0.006);
+  yes("  commission lowers a converter's rate and raises a reverser's",
+    M.rcInterest(0.1, 0, 0.005, true) < 0.1 && M.rcInterest(0.1, 0, 0.005, false) > 0.1);
   eq("5: offer 0.3171, K300, 38d, div 0.95, no comm -> 4.00%", M.simpleRate(0.3171 + 0.95, 300, 38), 4.00, 0.006);
-  eq("6: HTB credit 0.65, K20, 28d -> 41.5%", M.simpleRate(0.65 - 0.005, 20, 28), 41.5, 0.06);
-  eq("  interest is 0.645", 0.65 - 0.005, 0.645, 1e-12);
+  /* the converter pays for the options on an HTB name (rich put, cheap call); the
+     stock loan is the other half. It used to enter positive and read +41.5%. */
+  eq("6: HTB bid 0.65, K20, 28d -> -42.1%", M.simpleRate(M.rcInterest(-0.65, 0, 0.005, true), 20, 28), -42.1, 0.06);
+  eq("  interest is -0.655", M.rcInterest(-0.65, 0, 0.005, true), -0.655, 1e-12);
+  eq("  the wrong-sign reading is +41.5%", M.simpleRate(0.65 - 0.005, 20, 28), 41.5, 0.06);
+  { const B = load("parity.html", ["bs"]).bs, cp = q => B(20, 20, 28 / 365, 0.5, 0.0364, q, true).price - B(20, 20, 28 / 365, 0.5, 0.0364, q, false).price;
+    yes("  a borrow fee pushes C - P below zero at the strike: the converter pays", cp(0) > 0 && cp(0.45) < 0); }
+  /* the simple rate is on a discount basis; EFFR's money-market basis reads higher */
+  { const I = 100 * 0.045 * 30 / 360, mm = I / (100 - I) * 360 / 30 * 100;
+    eq("discount 4.5% at 30 days is 1.7bp below money-market basis", (mm - M.simpleRate(I, 100, 30)) * 100, 1.7, 0.05); }
   eq("the additive shortcut returns 64.8% on example 2", M.simpleRate(0.36 + 0.40 + 0.005, 25, 17), 64.8, 0.06);
   eq("lending at 2.96% against 3.39% funding loses 43bp", (3.39 - 2.96) * 100, 43, 1e-9);
   eq("17-day example, simple: 2.9647%", M.simpleRate(0.035, 25, 17), 2.9647, 0.00006);
