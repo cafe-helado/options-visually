@@ -1165,6 +1165,16 @@ PAGES["structures"] = () => {
     const c1 = M.bs(100, 100, 30 / 365, 0.30, 0.045, 0, true).vega, c3 = M.bs(100, 100, 90 / 365, 0.30, 0.045, 0, true).vega;
     yes("calendar: long vega under a parallel shift", c3 - c1 > 0);
     eq("  root-time weighted it is about flat", (c3 * Math.sqrt(30 / 90) - c1) / 100, 0, 0.002); }
+  /* the hub: 21 structure pages, numbered 09.01-09.21 in order, one file each */
+  { const html = fs.readFileSync(path.join(ROOT, "structures.html"), "utf8");
+    const hub = html.slice(html.indexOf('<section class="hub"'), html.indexOf("</section>", html.indexOf('<section class="hub"')));
+    const nums = [...hub.matchAll(/<span class="n">(09\.\d\d)<\/span>/g)].map(m => m[1]);
+    const files = [...hub.matchAll(/data-page="(st-[a-z-]+\.html)"/g)].map(m => m[1]);
+    yes("hub lists 21 structures, numbered 09.01 to 09.21 in order",
+      nums.length === 21 && nums.every((n, i) => n === "09." + String(i + 1).padStart(2, "0")));
+    yes("  each with its own st- file name", files.length === 21 && new Set(files).size === 21);
+    yes("  and every linked entry points at a page that exists",
+      [...hub.matchAll(/<a class="t" href="([^"]+)"/g)].every(m => fs.existsSync(path.join(ROOT, m[1])))); }
   /* chapter 07: the field guide */
   const FG = load("structures.html", ["FG", "fgGreeks", "MKT"]);
   yes("the field guide covers 23 structures, each with all four sections",

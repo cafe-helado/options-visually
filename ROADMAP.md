@@ -122,6 +122,39 @@ Chapters
 - One trade, two books — walk a single structure through both lenses end to end,
   including how each side hedges and what each considers a win
 
+### 09.01–09.21 · The structure pages (the handbook, December 2026)
+
+Page 09 is now also the hub for 21 structure pages, numbered under it so the
+existing 25 keep their numbers. Each is built from an audited dossier (sections
+0–10: who is on the other side, build and twins, bounds, value across spot and
+time, greeks, surface, hedged P&L, desk mechanics, scenarios, traps, questions).
+Market for all of them: S 100, ATM 30%, 30 days, r 4.5% continuous, q 0;
+greeks per option, per share.
+
+| No. | File | Structure | Status |
+|---|---|---|---|
+| 09.01 | st-long-options.html | Long call & long put | planned |
+| 09.02 | st-short-put.html | Short put | planned |
+| 09.03 | st-covered-call.html | Covered call | planned |
+| 09.04 | st-protective-put.html | Protective put | planned |
+| 09.05 | st-collar.html | Collar & risk reversal | planned |
+| 09.06 | st-verticals.html | Verticals | planned |
+| 09.07 | st-synthetic.html | Synthetic long / short | planned |
+| 09.08 | st-seagull.html | Seagull | planned |
+| 09.09 | st-straddle.html | Straddle (the pilot) | planned |
+| 09.10 | st-strangle.html | Strangle | planned |
+| 09.11 | st-butterfly.html | Butterfly | planned |
+| 09.12 | st-iron-butterfly.html | Iron butterfly | planned |
+| 09.13 | st-iron-condor.html | Iron condor & condor | planned |
+| 09.14 | st-calendar.html | Calendar | planned |
+| 09.15 | st-diagonal.html | Diagonal & PMCC | planned |
+| 09.16 | st-ratio.html | Ratio & backspread | planned |
+| 09.17 | st-ladder.html | Ladder / Christmas tree | planned |
+| 09.18 | st-lizards.html | Lizards | planned |
+| 09.19 | st-conversion.html | Conversion / reversal | planned |
+| 09.20 | st-box.html | Box | planned |
+| 09.21 | st-jelly-roll.html | Jelly roll | planned |
+
 ---
 
 ## 14 · The Market, Not the Model — options microstructure  ✅ live (microstructure.html)

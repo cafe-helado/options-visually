@@ -181,6 +181,15 @@ Pages are numbered by the reading route on `index.html` (seven ideas, then
 practice). The order was chosen so that a sentence like "page NN showed" points
 back, never forward; check that when adding a page or a cross-reference.
 
+**Sub-pages of page 09.** The 21 structure pages are numbered 09.01–09.21 and
+named `st-<structure>.html` (the full list is in `ROADMAP.md`). They sit under
+page 09 in the route, so they may point back to page 09 and anything before it;
+treat a reference from one to a page after 09 as a forward reference. Page 09's
+hub (`#hub` in `structures.html`) lists all 21. When one goes live, turn its
+`<span class="t">` into `<a class="t" href="st-….html">`, drop its "page to
+come" tag, and mark it live in `ROADMAP.md`; the usual PRECACHE, CACHE and
+tutor steps still apply.
+
 ## Offline, and installing to a phone
 
 The series is a PWA. `sw.js` precaches all twenty-five pages, the three companions and the engine on

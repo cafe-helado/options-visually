@@ -34,6 +34,20 @@
   .fgLegs,.fgNums{font-family:var(--mono);font-size:12px;color:var(--grey)}
   .fgSee a{color:var(--blue)}
   #fgChips{margin:18px 0 8px}
+  .hub{margin:48px 0 10px}
+  .hub h2{font-family:var(--disp);font-weight:700;font-size:30px;margin:0 0 8px;letter-spacing:-.015em}
+  .hub .lede{font-size:17px;font-weight:300;max-width:64ch;margin:0 0 6px}
+  .hubFam h3{font-family:var(--disp)}
+  .hubFam{margin:26px 0 0}
+  .hubFam h3{font-size:19px;margin:0}
+  .hubFam .hubDek{color:var(--grey);font-size:15px;margin:2px 0 10px}
+  .hubGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;list-style:none;margin:0;padding:0}
+  .hubE{border-top:1px solid var(--hair);padding:9px 0 4px}
+  .hubE .n{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--blue)}
+  .hubE .t{display:block;font-size:17px;line-height:1.3;margin:2px 0 3px}
+  .hubE a.t{color:var(--ink)}
+  .hubE p{margin:0;font-size:15px;line-height:1.45;color:var(--grey)}
+  .hubE .st{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);margin-left:6px}
 </style>
 <header class="serieshead">
   <div class="in">
@@ -71,6 +85,7 @@
   <ol>
     <li><b>Every structure appears twice.</b> Once as a shape you could draw for a client, once as a bar chart of what it is actually long and short.</li>
     <li><b>Chapter 03 is the argument.</b> Two trades with different names, different clients and opposite signs turn out to be one instrument.</li>
+    <li><b>Each structure has its own page.</b> The list below groups all twenty-one by family; this page is the overview they hang off.</li>
     <li><b>Chapter 07 is the field guide.</b> Every common structure with why it is traded, how it loses and what it needs to win — the chapter to come back to.</li>
     <li><b>Chapter 05 is the correction.</b> The lizards are defined by a condition on the premium, not by their legs — and the condition frequently fails.</li>
   </ol>
@@ -86,6 +101,62 @@
     </table>
   </details>
 </div>
+
+<section class="hub" id="hub" aria-labelledby="hubH">
+  <h2 id="hubH">The structures, one page each</h2>
+  <p class="lede">Twenty-one common structures, grouped by what they are a bet on. Each gets its own page, numbered under this one (09.01 to 09.21), built to the same plan: who is on the other side, build and twins, bounds, value across spot and time, greeks, the surface, hedged P&amp;L, desk mechanics, worked scenarios and traps. This page stays the overview: the two readings, the fingerprint and the field guide in chapter 07. Entries without a link are still to come.</p>
+  <div class="hubFam">
+    <h3>Directional and income</h3>
+    <p class="hubDek">A view on where the stock goes, or a premium for agreeing where it won't.</p>
+    <ul class="hubGrid">
+      <li class="hubE" data-page="st-long-options.html"><span class="n">09.01</span><span class="st">page to come</span><span class="t">Long call &amp; long put</span><p>Bets on a move bigger than the premium before theta takes it. Both are long vol too.</p></li>
+      <li class="hubE" data-page="st-short-put.html"><span class="n">09.02</span><span class="st">page to come</span><span class="t">Short put</span><p>Sells crash insurance: the stock stays above the strike less the premium, and implied was too high.</p></li>
+      <li class="hubE" data-page="st-covered-call.html"><span class="n">09.03</span><span class="st">page to come</span><span class="t">Covered call</span><p>A short put in disguise: the stock rises less than strike plus premium, and the call was rich.</p></li>
+      <li class="hubE" data-page="st-protective-put.html"><span class="n">09.04</span><span class="st">page to come</span><span class="t">Protective put</span><p>Long the stock with a floor bought under it, at a premium you pay again every month.</p></li>
+    </ul>
+  </div>
+  <div class="hubFam">
+    <h3>Hedges and synthetics</h3>
+    <p class="hubDek">Stock exposure reshaped, bought forward, or capped at both ends.</p>
+    <ul class="hubGrid">
+      <li class="hubE" data-page="st-collar.html"><span class="n">09.05</span><span class="st">page to come</span><span class="t">Collar &amp; risk reversal</span><p>One trade with the sign flipped, and a bet on skew either way. Collar = stock − risk reversal.</p></li>
+      <li class="hubE" data-page="st-verticals.html"><span class="n">09.06</span><span class="st">page to come</span><span class="t">Verticals</span><p>A bet the stock finishes past a strike range, priced as the market's odds of getting there.</p></li>
+      <li class="hubE" data-page="st-synthetic.html"><span class="n">09.07</span><span class="st">page to come</span><span class="t">Synthetic long / short</span><p>Stock bought or sold forward through options. Against real stock, a bet on financing, dividends and borrow.</p></li>
+      <li class="hubE" data-page="st-seagull.html"><span class="n">09.08</span><span class="st">page to come</span><span class="t">Seagull</span><p>A collar that sells back the crash: protected from 95 to 85, and a bet the stock won't fall through 85.</p></li>
+    </ul>
+  </div>
+  <div class="hubFam">
+    <h3>Vol shapes</h3>
+    <p class="hubDek">Direction stripped out. What is left is a view on how much the stock moves, and on what vol does.</p>
+    <ul class="hubGrid">
+      <li class="hubE" data-page="st-straddle.html"><span class="n">09.09</span><span class="st">page to come</span><span class="t">Straddle</span><p>A bet the stock moves more, either way, than implied vol charges for.</p></li>
+      <li class="hubE" data-page="st-strangle.html"><span class="n">09.10</span><span class="st">page to come</span><span class="t">Strangle</span><p>A move past one of the strikes by more than the premium, plus a view on vol-of-vol.</p></li>
+      <li class="hubE" data-page="st-butterfly.html"><span class="n">09.11</span><span class="st">page to come</span><span class="t">Butterfly</span><p>Pays for the probability of the stock finishing in the tent near the body strike.</p></li>
+      <li class="hubE" data-page="st-iron-butterfly.html"><span class="n">09.12</span><span class="st">page to come</span><span class="t">Iron butterfly</span><p>A short straddle with wings bought: the butterfly's greeks, entered for a credit.</p></li>
+      <li class="hubE" data-page="st-iron-condor.html"><span class="n">09.13</span><span class="st">page to come</span><span class="t">Iron condor &amp; condor</span><p>A range bet: the stock finishes between the inner strikes. Same greeks for a debit or a credit.</p></li>
+    </ul>
+  </div>
+  <div class="hubFam">
+    <h3>Time and ratio</h3>
+    <p class="hubDek">Two expiries, or more options sold than bought.</p>
+    <ul class="hubGrid">
+      <li class="hubE" data-page="st-calendar.html"><span class="n">09.14</span><span class="st">page to come</span><span class="t">Calendar</span><p>Short front-month gamma, long the forward vol between the two expiries.</p></li>
+      <li class="hubE" data-page="st-diagonal.html"><span class="n">09.15</span><span class="st">page to come</span><span class="t">Diagonal &amp; PMCC</span><p>A leveraged drift up toward the short strike, but not far past it, while the front call decays.</p></li>
+      <li class="hubE" data-page="st-ratio.html"><span class="n">09.16</span><span class="st">page to come</span><span class="t">Ratio &amp; backspread</span><p>The 1×2 wants a climb to the short strike that stops there; the backspread wants a big, fast move past it.</p></li>
+      <li class="hubE" data-page="st-ladder.html"><span class="n">09.17</span><span class="st">page to come</span><span class="t">Ladder / Christmas tree</span><p>The ladder wants a modest move to a plateau, with an unlimited tail beyond; the tree wants a pin, risk capped.</p></li>
+    </ul>
+  </div>
+  <div class="hubFam">
+    <h3>Credit and parity</h3>
+    <p class="hubDek">Premium collected against a condition, or a rate locked in with no view on the stock.</p>
+    <ul class="hubGrid">
+      <li class="hubE" data-page="st-lizards.html"><span class="n">09.18</span><span class="st">page to come</span><span class="t">Lizards</span><p>A short strangle with one wing bought back. The side is protected only if the credit beats the spread's width.</p></li>
+      <li class="hubE" data-page="st-conversion.html"><span class="n">09.19</span><span class="st">page to come</span><span class="t">Conversion / reversal</span><p>Lends or borrows cash at the rate the package implies: a bet only on that rate against your funding.</p></li>
+      <li class="hubE" data-page="st-box.html"><span class="n">09.20</span><span class="st">page to come</span><span class="t">Box</span><p>A zero-coupon bond made of four options: lending or borrowing at the rate its price implies.</p></li>
+      <li class="hubE" data-page="st-jelly-roll.html"><span class="n">09.21</span><span class="st">page to come</span><span class="t">Jelly roll</span><p>Locks the carry between two expiries: a bet on the dividend in that window and on easy borrow.</p></li>
+    </ul>
+  </div>
+</section>
 
 <!-- ══════════ 01 ══════════ -->
 <section class="chapter" id="c1">
