@@ -1790,6 +1790,7 @@ PAGES["parity"] = () => {
   eq("6: HTB bid 0.65, K20, 28d -> -42.1%", M.simpleRate(M.rcInterest(-0.65, 0, 0.005, true), 20, 28), -42.1, 0.06);
   eq("  interest is -0.655", M.rcInterest(-0.65, 0, 0.005, true), -0.655, 1e-12);
   eq("  the wrong-sign reading is +41.5%", M.simpleRate(0.65 - 0.005, 20, 28), 41.5, 0.06);
+  eq("  funding at 3.5%, the conversion needs a lending fee of about 45.6%", 3.5 - M.simpleRate(M.rcInterest(-0.65, 0, 0.005, true), 20, 28), 45.6, 0.06);
   { const B = load("parity.html", ["bs"]).bs, cp = q => B(20, 20, 28 / 365, 0.5, 0.0364, q, true).price - B(20, 20, 28 / 365, 0.5, 0.0364, q, false).price;
     yes("  a borrow fee pushes C - P below zero at the strike: the converter pays", cp(0) > 0 && cp(0.45) < 0); }
   /* the simple rate is on a discount basis; EFFR's money-market basis reads higher */
