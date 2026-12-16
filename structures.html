@@ -129,7 +129,7 @@
     <h3>Vol shapes</h3>
     <p class="hubDek">Direction stripped out. What is left is a view on how much the stock moves, and on what vol does.</p>
     <ul class="hubGrid">
-      <li class="hubE" data-page="st-straddle.html"><span class="n">09.09</span><span class="st">page to come</span><span class="t">Straddle</span><p>A bet the stock moves more, either way, than implied vol charges for.</p></li>
+      <li class="hubE" data-page="st-straddle.html"><span class="n">09.09</span><a class="t" href="st-straddle.html">Straddle</a><p>A bet the stock moves more, either way, than implied vol charges for.</p></li>
       <li class="hubE" data-page="st-strangle.html"><span class="n">09.10</span><span class="st">page to come</span><span class="t">Strangle</span><p>A move past one of the strikes by more than the premium, plus a view on vol-of-vol.</p></li>
       <li class="hubE" data-page="st-butterfly.html"><span class="n">09.11</span><span class="st">page to come</span><span class="t">Butterfly</span><p>Pays for the probability of the stock finishing in the tent near the body strike.</p></li>
       <li class="hubE" data-page="st-iron-butterfly.html"><span class="n">09.12</span><span class="st">page to come</span><span class="t">Iron butterfly</span><p>A short straddle with wings bought: the butterfly's greeks, entered for a credit.</p></li>
@@ -1242,7 +1242,7 @@ const FG=[
   why:"The purest long-volatility position. Vol funds buy it delta-hedged to own realized volatility; event traders buy it into catalysts.",
   win:"Delta-hedged, it earns the gap between realized and implied variance, weighted by when the movement happens (page 25, chapter 07). Into an event it wins if the move beats the straddle-implied move by more than the vol crush costs.",
   pit:"Theta every day. Losing two thirds of fairly priced event trades and abandoning the strategy (page 08). Buying after a spike when implied is already high.",
-  how:"Buy when implied sits low in its cone and you have a reason to expect realized to rise. Hedge on a rule (page 13). Judge the strategy over many trades, never by its hit rate.",pg:["catalyst.html","Page 08"]},
+  how:"Buy when implied sits low in its cone and you have a reason to expect realized to rise. Hedge on a rule (page 13). Judge the strategy over many trades, never by its hit rate.",pg:["st-straddle.html","Page 09.09, the straddle"]},
  {n:"Long strangle",c:"vol",l:[["c",1.10,1],["p",0.90,1]],v:"A big move, cheaper than a straddle.",
   why:"Cheaper long vol with long vol-of-vol: the wings gain vega as volatility explodes, which is why strangles outperform in genuine regime changes.",
   win:"Needs a move past either strike plus the premium, or a rise in implied — especially of the wings.",
@@ -1252,7 +1252,7 @@ const FG=[
   why:"The direct way to harvest the variance risk premium. Vol funds, market makers and systematic short-vol products run it, usually delta-hedged.",
   win:"Implied has historically exceeded subsequent realized vol on most indices most of the time; the seller collects that gap. The premium is largest just after a spike.",
   pit:"Unlimited loss on a gap; correlation spikes in crashes; margin forces you out at the bottom. Short-vol products have been wiped out in single sessions when volatility doubled overnight.",
-  how:"Sell only when implied exceeds your realized forecast by a margin. Delta-hedge or buy far wings to cap the tail. Size to the worst week, not the average month.",pg:["real-world.html","Page 20"]},
+  how:"Sell only when implied exceeds your realized forecast by a margin. Delta-hedge or buy far wings to cap the tail. Size to the worst week, not the average month.",pg:["st-straddle.html","Page 09.09, the straddle"]},
  {n:"Iron condor",c:"vol",l:[["p",0.85,1],["p",0.95,-1],["c",1.05,-1],["c",1.15,1]],v:"A range, with defined risk.",
   why:"The most popular income structure among retail traders because of its high win rate and capped loss.",
   win:"A short strangle with tail insurance bought back: it wins when the premium collected exceeds the expected loss, including the cost of the wings.",

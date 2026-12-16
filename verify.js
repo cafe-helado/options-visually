@@ -1363,14 +1363,123 @@ PAGES["merger"] = () => {
     eq("  500 deals: 85.6% make money", w / 5, 85.6, 1e-9); eq("  average $5,083", a / 500, 5083, 1); eq("  worst -$128,064", mn, -128064, 1); }
 };
 
+PAGES["st-straddle"] = () => {
+  /* 09.09, the straddle. Every number in the prose and tables, from the page's own
+     stx() and by a second route where one exists (the engine's legs, closed forms). */
+  const M = load("st-straddle.html", ["stx", "BASE", "MKT", "T30", "hedgeRun", "rulerSim", "eventCase",
+    "carried", "hedgedAt", "expectedMonth", "volAt", "mean", "bs", "ncdf"]);
+  const B = M.BASE, T = M.T30, r = 0.045, s = (K, d, v) => M.stx(100, K, d / 365, v === undefined ? 0.30 : v);
+  yes("market: S 100, K 100, 30% vol, 30 days, 4.5%", M.MKT.S === 100 && M.MKT.K === 100 && M.MKT.v === 0.30 && M.MKT.days === 30 && M.MKT.r === 0.045);
+  eq("call 3.61", B.c, 3.61, 0.005); eq("put 3.24", B.p, 3.24, 0.005); eq("straddle 6.85", B.px, 6.85, 0.005);
+  eq("  by the engine's legs", M.bs(100, 100, T, 0.3, r, 0, true).price + M.bs(100, 100, T, 0.3, r, 0, false).price, B.px, 1e-12);
+  eq("delta +0.069", B.delta, 0.069, 0.0005); eq("gamma 0.092", B.gamma, 0.092, 0.0005);
+  eq("vega 0.228 per point", B.vega, 0.228, 0.0005); eq("theta -0.114 a day", B.theta, -0.114, 0.0005);
+  eq("vanna exactly zero here (r = sigma^2/2)", B.vanna, 0, 1e-12); eq("volga zero", B.volga, 0, 1e-12);
+  eq("C - P = 0.37, the carry", B.c - B.p, 0.37, 0.005); eq("  = S - PV(K)", B.c - B.p, 100 - 100 * Math.exp(-r * T), 1e-9);
+  eq("ceiling S + PV(K) 199.63", 100 + 100 * Math.exp(-r * T), 199.63, 0.005);
+  eq("max gain down 93.15", 100 - B.px, 93.15, 0.005);
+  eq("breakeven 93.12", 100 - B.px * Math.exp(r * T), 93.12, 0.005); eq("breakeven 106.88", 100 + B.px * Math.exp(r * T), 106.88, 0.005);
+  eq("hedged breakeven 1.57%", 0.30 / Math.sqrt(365) * 100, 1.57, 0.005); eq("trading-day 1.89%", 0.30 / Math.sqrt(252) * 100, 1.89, 0.005);
+  /* chapter 01: iron fly 95/105 keeps 16% of the gamma */
+  const g = (K, c) => M.bs(100, K, T, 0.3, r, 0, c).gamma, fly = B.gamma - g(95, false) - g(105, true);
+  eq("iron fly gamma 0.014", fly, 0.014, 0.0005); eq("  16% of the straddle's", fly / B.gamma * 100, 16, 0.5);
+  /* chapters 03 and 04 */
+  eq("0.8 rule: 6.88", 0.8 * 0.3 * Math.sqrt(T) * 100, 6.88, 0.005); eq("one sigma 8.60", 0.3 * Math.sqrt(T) * 100, 8.60, 0.005);
+  eq("one day left: 1.25", s(100, 1).px, 1.25, 0.005); eq("  about 6.85 x sqrt(1/30)", B.px * Math.sqrt(1 / 30), 1.25, 0.005);
+  [[90, 11.84, 0.118, 0.053, 0.392, -0.065], [7, 3.31, 0.033, 0.192, 0.110, -0.237], [1, 1.25, 0.013, 0.508, 0.042, -0.626]].forEach(([d, p, de, ga, ve, th]) => {
+    const x = s(100, d);
+    eq("  " + d + " days: " + p, x.px, p, 0.005); eq("    delta " + de, x.delta, de, 0.0005); eq("    gamma " + ga, x.gamma, ga, 0.0005);
+    eq("    vega " + ve, x.vega, ve, 0.0005); eq("    theta " + th, x.theta, th, 0.0005); });
+  eq("delta = 2 call delta - 1", B.delta, 2 * B.cd - 1, 1e-12);
+  { let lo = 95, hi = 106; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (s(m, 30).delta > 0) lo = m; else hi = m; }
+    eq("zero-delta strike 100.74", lo, 100.74, 0.005); eq("  = F e^(sigma^2 T/2)", lo, 100 * Math.exp((r + 0.045) * T), 1e-6); }
+  eq("charm -0.0011 a day", B.charm, -0.0011, 0.00005);
+  eq("theta = -1/2 G S^2 sigma^2 / 365", -0.5 * B.gamma * 1e4 * 0.09 / 365, B.theta, 1e-9);
+  eq("90-day vega 1.7x", s(100, 90).vega / B.vega, 1.7, 0.05); eq("  gamma 0.57x", s(100, 90).gamma / B.gamma, 0.57, 0.005);
+  eq("110 straddle delta -0.69", s(110, 30).delta, -0.693, 0.0005);
+  eq("  put -0.85", s(110, 30).pd, -0.85, 0.005); eq("  call +0.15", s(110, 30).cd, 0.15, 0.005);
+  eq("90 straddle delta +0.81", s(90, 30).delta, 0.81, 0.005);
+  eq("90: vanna -0.014", s(90, 30).vanna, -0.014, 0.0005); eq("  volga +0.005", s(90, 30).volga, 0.005, 0.0005);
+  eq("110: vanna +0.017", s(110, 30).vanna, 0.017, 0.0006); eq("  volga +0.005", s(110, 30).volga, 0.005, 0.0005);
+  /* chapter 05 */
+  eq("five vol points up: +1.14", 5 * B.vega, 1.14, 0.005);
+  eq("hidden delta -0.068 (regular skew, local vol)", M.carried(100, 0.3, 1).skew, -0.068, 0.0005);
+  eq("  = vega x (-0.003)", B.vega * 100 * -0.003, -0.068, 0.0005);
+  eq("  carried delta about flat", M.carried(100, 0.3, 1).total, 0, 0.0005);
+  eq("BS hedge about 7 shares", B.delta * 100, 7, 0.2); eq("inverse skew, local vol: 14 shares", M.carried(100, -0.3, 1).total * 100, 14, 0.4);
+  yes("sticky strike: no hidden delta", M.carried(100, 0.3, 0).skew === 0);
+  yes("local vol on regular skew: the hedged straddle loses on rallies relative to sticky strike", M.hedgedAt(104, 0.3, 1) < M.hedgedAt(104, 0, 0) && M.hedgedAt(96, 0.3, 1) > M.hedgedAt(96, 0, 0));
+  [[0, 90, 30.0, 11.13, 0.810, 0.039, 0.097, -0.057, 0, 0.810], [0, 110, 30.0, 10.92, -0.693, 0.055, 0.136, -0.058, 0, -0.693],
+   [0.3, 90, 33.2, 11.46, 0.768, 0.041, 0.112, -0.070, -0.034, 0.734], [0.3, 110, 27.1, 10.55, -0.745, 0.054, 0.120, -0.044, -0.036, -0.781],
+   [-0.3, 90, 26.8, 10.85, 0.855, 0.036, 0.079, -0.045, 0.024, 0.878], [-0.3, 110, 32.9, 11.32, -0.645, 0.055, 0.149, -0.072, 0.045, -0.601]]
+   .forEach(([sk, K, iv, p, d, ga, ve, th, sd, lv]) => {
+    const v = 0.30 - sk * Math.log(K / 100), x = s(K, 30, v), c = x.vega * 100 * (-sk / 100), L = "skew " + sk + ", K " + K + ": ";
+    eq(L + "vol " + iv, v * 100, iv, 0.05); eq(L + "price " + p, x.px, p, 0.005); eq(L + "delta " + d, x.delta, d, 0.0005);
+    eq(L + "gamma " + ga, x.gamma, ga, 0.0005); eq(L + "vega " + ve, x.vega, ve, 0.0005); eq(L + "theta " + th, x.theta, th, 0.0005);
+    eq(L + "skew delta " + sd, c, sd, 0.0005); eq(L + "LV delta " + lv, x.delta + c, lv, 0.0006); });
+  eq("regular 90 straddle costs 0.33 more than flat", s(90, 30, 0.30 - 0.3 * Math.log(0.9)).px - s(90, 30).px, 0.33, 0.005);
+  eq("regular 110 straddle costs 0.37 less", s(110, 30).px - s(110, 30, 0.30 - 0.3 * Math.log(1.1)).px, 0.37, 0.005);
+  /* chapter 06 */
+  { const day = m => 0.5 * B.gamma * 1e4 * m * m;
+    eq("3% day: +0.42 gamma", day(0.03), 0.42, 0.005); eq("  +0.30 net", day(0.03) + B.theta, 0.30, 0.005);
+    eq("1.2% day: gamma 0.067", day(0.012), 0.067, 0.0005); eq("  nets about -0.05", day(0.012) + B.theta, -0.05, 0.005); }
+  eq("realized 40 on 30: +2.66 expected", M.expectedMonth(0.40), 2.66, 0.005);
+  eq("  the page's formula and vega x (sr^2 - si^2)/(2 si) agree", M.expectedMonth(0.40), B.vega * 100 * (0.16 - 0.09) / 0.6, 1e-12);
+  eq("  = 1/2 G S^2 (sr^2 - si^2) T", M.expectedMonth(0.40), 0.5 * B.gamma * 1e4 * (0.16 - 0.09) * T, 1e-9);
+  { const run = M.hedgeRun(1, 0.40), last = run[29];
+    eq("opening run (seed 1, 40 realized) ends the month +1.63", last.cum, 1.63, 0.005);
+    eq("  gamma and theta explain the month to within higher-order terms", last.cg + last.ct - last.cum, 0, 0.5);
+    yes("  the stepper's day P&L is a full reprice", Math.abs(run[0].pnl - (M.stx(run[0].S1, 100, 29 / 365, 0.3).px - B.px - B.delta * (run[0].S1 - 100) - 0.045 * (B.px - B.delta * 100) / 365)) < 1e-12);
+    /* the vega estimate holds gamma at the money; a full daily reprice averages less at 40 realized */
+    let a = 0, z = 0; for (let k = 1; k <= 1500; k++) { a += M.hedgeRun(100 + k, 0.40)[29].cum; z += M.hedgeRun(100 + k, 0.30)[29].cum; }
+    eq("  1,500 full-reprice paths at 40 realized average about +2.25", a / 1500, 2.25, 0.1);
+    eq("  and at 30 realized about zero", z / 1500, 0, 0.08); }
+  /* two rulers: closed forms, then the page's seeded sample */
+  { const F4 = t => 0.5 + t * (t * t + 6) / (2 * Math.pow(t * t + 4, 1.5)), sig = 0.3 * Math.sqrt(T) * 100, P = B.px;
+    eq("6.85 is 0.797 of 8.60", P / sig, 0.797, 0.0005); eq("  the normal ratio 0.798", Math.sqrt(2 / Math.PI), 0.798, 0.0005);
+    eq("one-sigma reading: breach 31.7%", 2 * (1 - M.ncdf(1)) * 100, 31.7, 0.05);
+    eq("normal: MAD 6.86%", sig * Math.sqrt(2 / Math.PI), 6.86, 0.005); eq("  breach 42.6%", 2 * (1 - M.ncdf(P / sig)) * 100, 42.6, 0.05);
+    eq("t(4) same sigma: MAD 6.08%", sig / Math.SQRT2, 6.08, 0.005); eq("  breach 32.3%", 2 * (1 - F4(P / (sig / Math.SQRT2))) * 100, 32.3, 0.05);
+    eq("  held -0.77", sig / Math.SQRT2 - P, -0.77, 0.005);
+    eq("t(4) same MAD: sigma 9.69%", P * Math.SQRT2, 9.69, 0.005); eq("  33.8 vol", P * Math.SQRT2 / Math.sqrt(T), 33.8, 0.05);
+    eq("  breach 37.4%: P(|T4| > P*sqrt2/sigma) with sigma = P*sqrt2", 2 * (1 - F4(P * Math.SQRT2 / (P * Math.SQRT2))) * 100, 37.4, 0.05);
+    eq("  hedged +0.92", M.expectedMonth(P * Math.SQRT2 / 100 / Math.sqrt(T)), 0.92, 0.005);
+    let lo = 0, hi = 5; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (2 * F4(m) - 1 < 0.5) lo = m; else hi = m; }
+    eq("median move, t(4) same sigma: 4.5%", lo * sig / Math.SQRT2, 4.5, 0.05); eq("  normal: 5.8%", 0.6744898 * sig, 5.8, 0.05);
+    const a = M.rulerSim("sig", 7), b = M.rulerSim("mad", 7), br = x => x.filter(y => y > 0).length / x.length * 100;
+    eq("sample, same sigma: held t(4) near -0.77", M.mean(a.held.t), -0.77, 0.25); eq("  hedged t(4) near 0", M.mean(a.hedged.t), 0, 0.15);
+    eq("  breach normal near 42.6%", br(a.held.n), 42.6, 2); eq("  breach t(4) near 32.3%", br(a.held.t), 32.3, 2);
+    eq("sample, same MAD: held t(4) near 0", M.mean(b.held.t), 0, 0.25); eq("  hedged t(4) near +0.92", M.mean(b.hedged.t), 0.92, 0.2);
+    eq("  breach t(4) near 37.4%", br(b.held.t), 37.4, 2); }
+  /* chapter 07 */
+  eq("implied move 6.85%", B.px, 6.85, 0.005);
+  eq("strategy margin $2,685", (B.c + 20 + B.p) * 100, 2685, 0.5);
+  /* chapter 08 */
+  [[85, 8.15], [93, 0.15], [100, -6.85], [105, -1.85], [110, 3.15]].forEach(([x, p]) => eq("held to " + x + ": " + p, Math.abs(x - 100) - B.px, p, 0.005));
+  eq("3% move worth +$30 a contract", 0.5 * B.gamma * 1e4 * 0.0009 * 100 + B.theta * 100, 30, 0.5);
+  eq("flat day -$11.40", B.theta * 100, -11.40, 0.005);
+  { const e = M.eventCase(0.40, 0.25);
+    eq("earnings straddle 9.13", e.p0, 9.13, 0.005); eq("event sd 9.0%", e.J * 100, 9.0, 0.05); eq("  expected abs move 7.2%", e.mad * 100, 7.2, 0.05);
+    eq("breakeven +7.8%", e.up * 100, 7.8, 0.05); eq("breakeven -8.8%", e.dn * 100, -8.8, 0.05);
+    eq("no move -3.51", e.flat, -3.51, 0.005); eq("+5% still -1.86", e.pnl(0.05), -1.86, 0.005);
+    eq("clears 36% under a normal", e.pClear * 100, 36, 0.5);
+    yes("  loses about two times in three", e.pClear > 0.3 && e.pClear < 0.4);
+    yes("no crush brings both breakevens in", M.eventCase(0.40, 0.40).up < e.up && M.eventCase(0.40, 0.40).dn > e.dn); }
+};
+
 PAGES["workbook"] = () => {
   /* every numeric answer is a function; evaluate them all, and pin a sample
      to values that are independently checked elsewhere in this file */
   const M = load("workbook.html", ["__wb"]);
   const W = M.__wb, all = [];
   W.forEach(e => e.p.forEach((p, i) => all.push([e.n + "." + (i + 1), p])));
-  yes("twenty-five sections, one per page, every one with a reading list and at least three problems",
-    W.length === 25 && W.every(e => e.r.length >= 1 && e.p.length >= 3));
+  const TOP = W.filter(e => !e.n.includes("."));   /* 09.09 and the like are page 09's sub-pages */
+  yes("twenty-five main sections, one per page, every section with a reading list and at least three problems",
+    TOP.length === 25 && W.every(e => e.r.length >= 1 && e.p.length >= 3));
+  yes("every sub-page section sits right after its parent or a sibling",
+    W.every((e, i) => !e.n.includes(".") || W[i - 1].n.split(".")[0] === e.n.split(".")[0]));
+  eq("09.09.1 straddle 6.85", W.find(e => e.n === "09.09").p[0].f(), 6.854, 0.001);
+  eq("09.09.3 event sd 9.0%", W.find(e => e.n === "09.09").p[2].f(), 0.0905, 0.0005);
   yes("every page link points at a file that exists",
     W.every(e => fs.existsSync(path.join(ROOT, e.href))));
   yes("every numeric answer is finite", all.every(([, p]) => !p.f || isFinite(p.f())));
@@ -1400,7 +1509,7 @@ PAGES["workbook"] = () => {
     eq("16.3 two-day vol by summing two correlated returns", e.p[2].f(), 0.20 * Math.sqrt((1 + 1 + 2 * 0.2) / 2), 1e-12);
     eq("16.4 break-even vol move is 0.60 points", e.p[3].f(), 0.60, 1e-12); }
   { const P = n => W.find(x => x.n === n).p;
-    yes("sections run 01 to 25 in order", W.map(x => +x.n).every((n, i) => n === i + 1));
+    yes("main sections run 01 to 25 in order", TOP.map(x => +x.n).every((n, i) => n === i + 1));
     eq("25.1 put-writing year is +4.5%", P("16")[0].f(), 0.045, 1e-12);
     eq("25.3 tail hedge nets -11% over eight years", P("16")[2].f(), -0.11, 1e-12);
     eq("13.1 carry 3.38%", P("06")[0].f() * 100, 3.38, 0.006);

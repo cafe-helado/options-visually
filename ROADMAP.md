@@ -141,7 +141,7 @@ greeks per option, per share.
 | 09.06 | st-verticals.html | Verticals | planned |
 | 09.07 | st-synthetic.html | Synthetic long / short | planned |
 | 09.08 | st-seagull.html | Seagull | planned |
-| 09.09 | st-straddle.html | Straddle (the pilot) | planned |
+| 09.09 | st-straddle.html | Straddle (the pilot) | ✅ live |
 | 09.10 | st-strangle.html | Strangle | planned |
 | 09.11 | st-butterfly.html | Butterfly | planned |
 | 09.12 | st-iron-butterfly.html | Iron butterfly | planned |
