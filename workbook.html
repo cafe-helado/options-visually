@@ -521,7 +521,13 @@ const WB=[
   r:[["Crack, Heard on the Street","the options and probability sections"],[NAT,"the whole book, as a source of questions to drill"]],
   p:[{q:"A 10-wide call spread, one year, r = 5%, stock at 1,000. Value?",f:()=>10*Math.exp(-0.05),u:"$",how:"Both legs are certain: a zero-coupon bond on the width."},
      {q:"Rolling weekly options for a year costs how many times the one-year option?",f:()=>Math.sqrt(52),u:"x",how:"n × price(T/n) = √n × price(T)."},
-     {q:"Two 30-strike puts against three 20-strike puts at $6 and $4: what does the package cost, and can it lose?",ans:"It costs 2×6 − 3×4 = 0 and its payoff is never negative — positive anywhere below 30. That is the convexity arbitrage."}]}
+     {q:"Two 30-strike puts against three 20-strike puts at $6 and $4: what does the package cost, and can it lose?",ans:"It costs 2×6 − 3×4 = 0 and its payoff is never negative — positive anywhere below 30. That is the convexity arbitrage."}]},
+ {n:"SM",href:"simulators.html",t:"The Simulators",
+  r:[[SIN,"hedging with transaction costs, and evaluating trading results"],["Harris, Trading and Exchanges","the chapters on informed traders and dealers"]],
+  p:[{q:"Your delta is 2,000 shares at $100 and the stock is at 25 vol. What is one standard deviation of the night, in dollars, on 252 days?",f:()=>2000*100*0.25/Math.sqrt(252),u:"$",d:0,how:"Shares × price × vol ÷ √252."},
+     {q:"Four customers in ten know the value. The others buy or sell at any price. You quote 8 cents each side, and the value is on average 10 cents outside your quote when a customer who knows comes. What do you expect per customer, in cents?",f:()=>0.6*8-0.4*10,u:"",d:1,how:"What the uninformed pay you, less what the informed take."},
+     {q:"Line A costs $3,000 to close and removes $60,000 of stress. Line B costs $900 and removes $30,000. You must remove $45,000. What is the least you can pay?",f:()=>900+3000*15/60,u:"$",d:0,how:"B costs $30 per $1,000 and A costs $50. Close all of B, then a quarter of A."}],
+  b:"Write the hedging run in Python: a stock path, the straddle’s delta, a band, the cost of trades and the charge for nights. Find the best band on each of 1,000 paths, and plot it against the cost of a share. Then compare it with the band you use today."}
 ];
 
 /* ══════════════ render ══════════════ */

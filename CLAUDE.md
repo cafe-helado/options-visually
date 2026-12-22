@@ -503,6 +503,10 @@ working (`w`), where `E("expr", d, unit)` prints an expression with its value, a
 `node verify.js problems-set-N` sweeps many seeds: answers finite, choices distinct,
 no listed mistake inside the tolerance, working ending at the graded answer.
 
+**The simulators** (`simulators.html`) are four pure functions, `run1` to `run4`, that replay a
+list of actions on a seeded path. The buttons only push to that list. The score compares the
+bill for the decisions with a simple rule’s bill, never the profit. State key `ov-sims-v1`.
+
 **Sets 13 to 24** are the cases: set 12 + k is the harder sheet of block k. They have
 no review problems, and `nameOf()` in `problems.html` calls them “Cases k”.
 

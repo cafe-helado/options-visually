@@ -192,7 +192,7 @@ const PAGE = {
   "st-ratio": [3, "09.16", "Ratios and backspreads"],
   "st-conversion": [3, "09.19", "Conversion and reversal"],
   "st-box": [3, "09.20", "The box"],
-  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"], "notes": [6, "21.04", "Notes the public buys"], "last-day": [6, "21.05", "The last day"], "hedging": [7, "24.01", "Hedging a portfolio"], "case-vol": [7, "24.02", "Everyone had to buy"], "case-franc": [7, "24.03", "The floor that broke"], "case-oil": [7, "24.04", "Below zero"], "case-squeeze": [7, "24.05", "The squeeze"]
+  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"], "notes": [6, "21.04", "Notes the public buys"], "last-day": [6, "21.05", "The last day"], "hedging": [7, "24.01", "Hedging a portfolio"], "case-vol": [7, "24.02", "Everyone had to buy"], "case-franc": [7, "24.03", "The floor that broke"], "case-oil": [7, "24.04", "Below zero"], "case-squeeze": [7, "24.05", "The squeeze"], "simulators": [7, "SM", "The simulators"]
 };
 /* chapter titles, for the "where this is taught" link under each answer */
 const CH = {
@@ -205,6 +205,7 @@ const CH = {
   "st-conversion": { c4: "No option greeks, three other ones" },
   "st-box": { c2: "The width is a cap only in Europe" },
   "notes": { c1: "The coupon is a premium", c4: "The bank is long your put" }, "last-day": { c3: "Collecting pennies by the hour", c5: "After the bell" }, "hedging": { c2: "The part an index cannot hedge", c3: "What a year of protection costs" },
+  "simulators": { c1: "How often should you hedge?", c2: "Quote to people who may know more", c3: "Cut a book while vol is rising", c4: "Roll a currency hedge for a year" },
   "case-vol": { c2: "Opposite bets, the same trade" }, "case-franc": { c2: "What is a put worth when a price is pinned?", c4: "A stop is an order, not a price" }, "case-oil": { c4: "The most you can lose was a guess" }, "case-squeeze": { c4: "Do option hedgers push the price up?", c5: "Right about the fall, and still no money" },
   "smile-vega": { c2: "The picture moves too", c3: "A hill that grows with time" }, "greeks-story": { c1: "What moved the price today" }, "fx": { c5: "A stock option book in another currency", c8: "Quantos: when the exchange rate is fixed", c9: "Hedging money you may not receive" }, "corners": { c2: "VIX: the option is not on the number you see", c3: "Touching is easier than finishing", c14: "Right about the odds, wrong about the price" }, "vol-desk": { c4: "Your hedge vol is a view on the path", c7: "Clocks: weekends and the last day", c8: "Events: the glide and the maybe" },
   "black-scholes": { c1: "What you actually own", c2: "One path, and the two numbers that shape it", c4: "The price is an average, taken carefully",
@@ -1207,6 +1208,22 @@ mc("hd-less", "hedging", "c3", 2,
   "An investor is nervous, has no loan and no rule about losses, and expects an ordinary year. Puts or fewer stocks?",
   ["Fewer stocks: it costs less in the ordinary cases, which are most of them", "Puts, since they cap the loss", "Puts, since they cost nothing if the market falls", "Neither can reduce a loss"],
   "<b>Fewer stocks.</b> Puts are worth their price to someone who needs the crash case covered. For a general unease, owning less is usually cheaper.");
+mc("sm-band", "simulators", "c1", 2,
+  "You hedge a long straddle with a band: leave the delta alone inside it, flatten it outside. The cost of trading the stock triples. What do you do?",
+  ["Make the band wider", "Make the band narrower, to waste no trades", "Keep it: the band depends only on gamma", "Stop hedging until the cost falls"],
+  "<b>Wider.</b> A band balances the cost of trading against the risk of waiting. When trading costs more, you wait for a larger delta. Not hedging at all leaves the risk growing with the square of the delta.");
+mc("sm-quote", "simulators", "c2", 2,
+  "You quote the same tight market to everybody and most days end with a small profit. Some customers know more than you. What does the record show?",
+  ["Little: the losses come rarely and are large", "That the spread is wide enough", "That the customers know nothing", "That you should quote tighter for more trades"],
+  "<b>Little.</b> Small frequent gains and rare large losses are the shape of this trade. Work out the average from who trades and when, not from the share of good days.");
+mc("sm-cut", "simulators", "c3", 2,
+  "You are over a stress limit. Which line do you cut first?",
+  ["The one that costs least per dollar of stress it removes", "The one with the most vega", "The one that lost most today", "The long wing, since selling it raises cash"],
+  "<b>Cost per dollar of stress removed.</b> Vega measures a small move and today's loss is past. Selling the wing you own makes the stress larger.");
+num("sm-cash", "simulators", "c4", 2, () => {
+  const n = pick([4, 6, 8, 10, 12, 15, 20]), s0 = pick([1.05, 1.08, 1.1, 1.15, 1.2, 1.25]), s1 = r2(s0 + pick([0.02, 0.03, 0.04, 0.05, 0.06]));
+  return { stem: `You own €${n} million of shares and have sold €${n} million forward for one month at ${s0.toFixed(2)}. At the end of the month a euro costs ${s1.toFixed(2)}. How much cash do you owe on the forward, in thousands of dollars?`, ans: n * 1000 * (s1 - s0), tol: Math.max(1, n * 1000 * (s1 - s0) * 0.01), unit: "$k", q: { n, s0, s1 }, why: `${n},000 × (${s1.toFixed(2)} − ${s0.toFixed(2)}). The shares gained as many dollars, but they did not pay you any.` };
+});
 mc("cs-funds", "case-vol", "c2", 2,
   "One fund promises −1 times the daily move of a future, another +2 times. Both start the day with $1 billion. The future rises 20%. What must they trade at the close?",
   ["Both buy, about $0.4 billion each", "The first buys and the second sells", "Both sell, about $0.4 billion each", "Only the first has to trade"],

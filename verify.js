@@ -2315,13 +2315,14 @@ PAGES["workbook"] = () => {
   const M = load("workbook.html", ["__wb"]);
   const W = M.__wb, all = [];
   W.forEach(e => e.p.forEach((p, i) => all.push([e.n + "." + (i + 1), p])));
-  const TOP = W.filter(e => !e.n.includes("."));   /* 09.09 and the like are page 09's sub-pages */
+  const TOP = W.filter(e => !e.n.includes(".") && e.n !== "SM");   /* 09.09 and the like are page 09's sub-pages */
   yes("twenty-five main sections, one per page, every section with a reading list and at least three problems",
     TOP.length === 25 && W.every(e => e.r.length >= 1 && e.p.length >= 3));
   yes("every sub-page section sits right after its parent or a sibling",
     W.every((e, i) => !e.n.includes(".") || W[i - 1].n.split(".")[0] === e.n.split(".")[0]));
   /* answers to the numeric problems of page 09's sub-pages, by section */
   const SUB = {
+    "SM": [[3149.704, 0.001], [0.8, 1e-9], [1650, 1e-9]],
     "24.02": [[400, 1e-9], [33.33333, 1e-4], [0.2, 1e-9]],
     "24.03": [[0.03, 1e-9], [1.8, 1e-9], [0.333333, 1e-5]],
     "24.04": [[-8, 1e-9], [25.6, 1e-9], [4.010605, 1e-5]],
@@ -3496,6 +3497,7 @@ PAGES["exam"] = () => {
   /* 8 · the questions page */
   chk("weighted vega: dollars made when each vol moves by the root-time rule", "n-hbcal", (x, q, p) => { const move = d => Math.sqrt(30 / d); return within(100 * q.n * (q.vb * move(q.d2) - q.vf * move(30)), p[0], 0.01) && q.d2 > 30; });
   chk("a day's explain: the delta path averaged over the move, plus vega and rent", "n-hbday", (x, q, p) => { let s = 0; for (let i = 0; i < 1000; i++) s += (q.dl + q.g * q.m * (i + 0.5) / 1000) * q.m / 1000; return Math.abs(s + q.v * q.dv + q.th - p[0].ans) < 1e-6; });
+  chk("cash owed on a forward: the loss on each euro, added a cent at a time", "sm-cash", (x, q, p) => { let t = 0; for (let c = Math.round(q.s0 * 100); c < Math.round(q.s1 * 100); c++) t += q.n * 10; return Math.abs(t - p[0].ans) < 1e-6; });
   chk("condor buying power is the worst point of the expiry payoff", "n-hbcondor", (x, q, p) => { let w = 0; for (let s = 60; s <= 140; s += 0.5) w = Math.min(w, q.cr - Math.min(q.wp, Math.max(95 - s, 0)) - Math.min(q.wc, Math.max(s - 105, 0))); return Math.abs(-100 * w - p[0].ans) < 1e-6; });
   chk("call spread cap: deep in the money at no vol it is worth the discounted width", "n-csmax", (x, q, p) =>
     Math.abs(px(1e4, 100, q.T, 1e-4, q.r, 0, true) - px(1e4, 100 + q.w, q.T, 1e-4, q.r, 0, true) - p[0].ans) < 1e-6);
@@ -3660,6 +3662,69 @@ PAGES["last-day"] = () => {
     const q = a => { const s = [...a].sort((x, y) => x - y); return [s.reduce((x, y) => x + y, 0) / 1000, s.filter(x => x > 0).length / 10, s[0]]; }; grid("a thousand days", t, (r, i) => q(run(i ? .8 : 9, 0)));
     const paid = q(run(.8, .05))[0]; yes("with a cost of 0.05 the average is negative", paid < -.03); eq("the page's own average", M.sumUp(M.DAYS.map(p => M.dayPL(p, .8, .05))).avg, paid, 1e-4); yes("both averages are within two standard errors of zero", Math.abs(q(run(9, 0))[0]) < 2 * .603 / Math.sqrt(1000) && Math.abs(q(run(.8, 0))[0]) < .04); }
   for (const [m, x, n, t] of [[.3, 5, 300, 120], [-.5, 10, 200, 30], [.3, 100, 300, 120]]) eq(`hedge flow ${m}% ${x}%`, M.flow6(m, { x, n, t }), (WK.dw(100 + m, 100, Math.sqrt(t / 390) / (100 + m)) - .5) * n * 1000 * x / 100 * 5e5 / 1e9, .01);
+};
+
+/* ═══ simulators.html ═══
+   Only the random paths are taken from the page. The four ledgers are kept again here: the straddle
+   with the integrated-normal pricer below, the quote with a joint table of customers and values,
+   the spike book by repricing whole books, and the currency hedge by tracking the bank account. */
+PAGES["simulators"] = () => {
+  const M = load("simulators.html", ["path1", "run1", "band1", "best1", "BANDS", "strad1", "scoreOf", "flow2", "run2", "best2", "edge2", "prior2", "mean2", "learn2", "VALS", "path3", "look3", "run3", "cut3", "best3", "total3", "OWN", "B3", "path4", "run4", "rule4", "best4", "CASH4", "DRIFT4"]);
+  const P = proseOf("simulators.html"), T = tablesOf("simulators.html").filter(t => t.length), N = 200, range = n => Array.from({ length: n }, (_, i) => i), avg = a => a.reduce((x, y) => x + y, 0) / a.length, H = x => 100 * Math.round(x / 100), sc = (b, y, p = 0) => Math.min(100, 100 * (b + p) / Math.max(y + p, 1e-9)), html = fs.readFileSync(path.join(ROOT, "simulators.html"), "utf8");
+  const span = (id, v) => { const m = html.match(new RegExp('id="' + id + '">([^<]*)<')); if (!m) return yes("missing " + id, false); shown("printed " + id, m[1], v); };
+  /* call by its own integral over the finishing price; no interest, 252 sessions */
+  const memo = new Map(), call = (S, K, v, d) => { if (d <= 0) return Math.max(0, S - K); const key = [S, K, v, d].join(), hit = memo.get(key); if (hit !== undefined) return hit; const w = v / 100 * Math.sqrt(d / 252), a = Math.log(K / S) / w + w / 2, r = S * PN(w - a) - K * PN(-a); memo.set(key, r); return r; };
+  eq("the closed form against the integral", call(100, 93, 24, 30), PLN(100, .24 * Math.sqrt(30 / 252), s => Math.max(0, s - 93), 20000), 2e-3);
+  /* 1: a cash ledger. Buy the straddles, trade stock, sell what is left. */
+  const st = (S, d) => 2 * call(S, 100, 30, d) - S + 100, dl = (S, d) => (st(S + .005, d) - st(S - .005, d)) / .01;
+  const led = (p, cost, rule) => { let cash = -1e4 * st(100, 20), sh = 0, fee = 0, night = 0, kept = 0; for (let i = 0; i < 20; i++) { const own = 1e4 * dl(p[i], 20 - i), w = rule(sh, own); fee += Math.abs(w - sh) * cost; cash -= (w - sh) * p[i]; sh = w; night += 12.5 * (Math.abs(own + sh) * p[i] * .3 / Math.sqrt(252) / 1000) ** 2; kept += (own + sh) * (p[i + 1] - p[i]); } return { pnl: cash + sh * p[20] + 1e4 * Math.abs(p[20] - 100) - fee, fee, night, kept, bill: fee + night }; };
+  const band = b => (sh, own) => Math.abs(own + sh) > b ? -Math.round(own) : sh, p0 = M.path1(0), never = s => s;
+  { const a = led(p0, .05, band(0)), n = led(p0, .05, never), best = Math.min(...range(33).map(i => led(p0, .05, band(250 * i)).bill));
+    says(P, "at five cents a share, hedging to flat every night makes about ${} and scores {}.", [H(a.pnl), sc(best, a.bill)]); says(P, "Never hedging makes about ${}, more than three times as much, and scores {}.", [H(n.pnl), sc(best, n.bill)]); yes("more than three times", n.pnl > 3 * a.pnl);
+    says(P, "would have made about ${} before costs", H(a.pnl + a.fee - a.kept)); says(P, "the middle part was about ${}", H(n.kept)); yes("the first path moved more than 30 vol", Math.sqrt(avg(range(20).map(i => Math.log(p0[i + 1] / p0[i]) ** 2)) * 252) > .3); yes("it fell and stayed down", p0[20] < 90 && p0.slice(6).every(x => x < 95));
+    for (const b of [0, 1000, 1e9]) { const g = M.run1(p0, .05, M.band1(b)), w = led(p0, .05, band(b)); eq("ledger, band " + b + ", result", g.pnl, w.pnl, 1.5); eq("ledger, band " + b + ", bill", g.bill, w.bill, .5); eq("the split adds up", g.flat + g.carried - g.cost, g.pnl, 1e-6); } }
+  { const paths = range(N).map(M.path1), cell = {}; let up = 0; const t = tableAt(T, ["Half-spread"]), rules = [["f", band(0)], ["1", band(1000)], ["2", band(2000)], ["n", never]];
+    paths.forEach(p => { if (led(p, .05, never).pnl > led(p, .05, band(0)).pnl) up++; }); says(P, "beats hedging every night on {} of them", up);
+    /* a bill is (shares traded × cost) + nights, so one replay gives every cost */
+    const parts = paths.map(p => ({ g: range(33).map(i => led(p, 1, band(250 * i))), r: rules.map(([, f]) => led(p, 1, f)) }));
+    grid("average scores by band", t, r => { const c = parseFloat(r[0]) / 100, bill = x => x.fee * c + x.night; return range(4).map(k => avg(parts.map(q => sc(Math.min(...q.g.map(bill)), bill(q.r[k]))))); }); }
+  /* 2: every pair of customer type and value, weighed one at a time */
+  const V = range(41).map(i => 1 + i / 20), w0 = V.map(v => Math.exp(-((v - 2) ** 2) / .245)), W = w0.reduce((a, b) => a + b), pri = w0.map(x => x / W);
+  const cell = (v, b, a, p, side) => { const wide = Math.max(0, 1 - (a - b) / .8); return [[p, v > a + 1e-9 ? 1 : v < b - 1e-9 ? -1 : 0]].concat([[(1 - p) * wide / 2, 1], [(1 - p) * wide / 2, -1], [(1 - p) * (1 - wide), 0]]).filter(x => side === undefined || x[1] === side); };
+  const edge = (q, b, a, p) => q.reduce((t, x, i) => t + x * cell(V[i], b, a, p).reduce((u, [pr, d]) => u + pr * (d > 0 ? a - V[i] : d < 0 ? V[i] - b : 0), 0), 0), learn = (q, b, a, p, d) => { const y = q.map((x, i) => x * cell(V[i], b, a, p, d).reduce((u, z) => u + z[0], 0)), t = y.reduce((m, n) => m + n, 0); return y.map(x => x / t); };
+  const top = (q, p) => { let z = [0, null, .4]; /* over[k]: the average amount the value lies above V[k]; under[k]: below it */
+    const over = new Array(43).fill(0), under = new Array(43).fill(0); { let c = 0; for (let k = 39; k >= 0; k--) { c += q[k + 1]; over[k] = over[k + 1] + c / 20; } c = 0; for (let k = 1; k <= 40; k++) { c += q[k - 1]; under[k] = under[k - 1] + c / 20; } }
+    const mean = q.reduce((t, x, i) => t + x * V[i], 0), O = k => k < 0 ? mean - (1 + k / 20) : k > 40 ? 0 : over[k], U = k => k > 40 ? (1 + k / 20) - mean : k < 0 ? 0 : under[k];
+    for (let h = 1; h <= 8; h++) for (let m = 20; m <= 60; m++) { const e = (1 - p) * (1 - h / 8) * h / 20 - p * (O(m + h - 20) + U(m - h - 20)); if (e > z[0] + 1e-12) z = [e, m / 20, h / 20]; } return z; };
+  { let q = pri, g = M.prior2(); for (const [b, a, d] of [[1.8, 2.2, 1], [1.95, 2.35, 0], [2, 2.3, -1], [1.9, 2.3, 1]]) { eq(`edge of ${b}/${a}`, M.edge2(g, b, a, .3), edge(q, b, a, .3), 1e-9); q = learn(q, b, a, .3, d); g = M.learn2(g, b, a, .3, d); eq(`belief after ${b}/${a} ${d}`, M.mean2(g), q.reduce((t, x, i) => t + x * V[i], 0), 1e-9); const u = top(q, .3), z = M.best2(g, .3); eq("best edge then", z.e, u[0], 1e-9); } }
+  { const out = h => pri.reduce((t, x, i) => t + x * Math.max(0, Math.abs(V[i] - 2) - h), 0), one = learn(pri, 1.8, 2.2, .3, 1), wide = top(pri, .5), first = top(pri, .3); span("ho1", out(.1)); span("ho2", .3 * out(.1)); span("ho3", -edge(pri, 1.9, 2.1, .3)); span("ho4", .3 * out(.25)); span("ho5", edge(pri, 1.75, 2.25, .3)); eq("best first quote is 25 cents wide", first[2], .25, 1e-9); eq("in the middle", first[1], 2, 1e-9); span("wide50", 100 * wide[2]); span("post1", one.reduce((t, x, i) => t + x * V[i], 0)); }
+  { const play = (f, p, pick) => { let q = pri, cash = 0, pos = 0, e = 0, z = 0; for (const c of f.cust) { const best = top(q, p), [b, a] = pick(best), v = f.V, d = c.inf ? (v > a + 1e-9) - (v < b - 1e-9) : c.u < 1 - (a - b) / .8 ? c.side : 0; e += edge(q, b, a, p); z += best[0]; cash += d > 0 ? a : d < 0 ? -b : 0; pos -= d; q = learn(q, b, a, p, d); } return { pnl: 1000 * (cash + pos * f.V), s: Math.max(0, 100 * e / z) }; };
+    const F = range(N).map(s => M.flow2(s, .3)), ten = F.map(f => play(f, .3, () => [1.9, 2.1])), twenty = F.map(f => play(f, .3, () => [1.8, 2.2])), best = F.map(f => play(f, .3, z => [z[1] - z[2], z[1] + z[2]]));
+    says(P, "ends with a profit {} times", ten.filter(x => x.pnl > 0).length); says(P, "Its average is a loss of ${}, and its score is {}.", [-avg(ten.map(x => x.pnl)), avg(ten.map(x => x.s))]); says(P, "Twenty cents each side, never moved, averages ${} and scores {}.", [avg(twenty.map(x => x.pnl)), avg(twenty.map(x => x.s))]); says(P, "chosen again after every customer averages ${}.", avg(best.map(x => x.pnl)));
+    const g = M.run2(F[3], .3, () => [1.8, 2.2]); eq("the page's own ledger", g.pnl, twenty[3].pnl, 1e-6); eq("and score", Math.max(0, 100 * g.got / g.could), twenty[3].s, 1e-6); }
+  /* 3: reprice whole books */
+  const LN = [[88, 14, "p", 10], [93, 30, "p", 4], [85, 60, "p", 7], [100, 63, "s", 0], [110, 126, "c", -2]], L0 = [-1500, -700, 600, -350, -500];
+  const val = (k, S, v, d) => { const [K, , c, sk] = LN[k], x = call(S, K, Math.max(6, 18 + sk + (v - 18) * Math.sqrt(30 / Math.max(d, 5))), d); return c === "c" ? x : c === "p" ? x - S + K : 2 * x - S + K; }, del = (k, S, v, d) => (val(k, S + .005, v, d) - val(k, S - .005, v, d)) / .01;
+  const hit = (k, S, v, d) => { const f = .0045 * v; return 100 * (val(k, S * (1 - f), 1.6 * v, d) - val(k, S, v, d) + del(k, S, v, d) * S * f); }, fee = (k, S, v, d) => 100 * (.02 + .015 * val(k, S, v, d)) * (v / 18) ** 2.5, stress = (l, S, v, i) => l.reduce((t, n, k) => t - n * hit(k, S, v, LN[k][1] - i), 0);
+  const cutTo = x => (l, S, v, i) => { const m = l.slice(), order = range(5).filter(k => m[k] < 0).sort((a, b) => fee(a, S, v, LN[a][1] - i) / hit(a, S, v, LN[a][1] - i) - fee(b, S, v, LN[b][1] - i) / hit(b, S, v, LN[b][1] - i)); for (const k of order) { const over = stress(m, S, v, i) - 7e5 * x; if (over <= 0) break; m[k] = Math.min(0, m[k] + Math.ceil(over / hit(k, S, v, LN[k][1] - i))); } return m; };
+  const book = (p, rule) => { let l = L0, cost = 0, fine = 0, pnl = 0; for (let i = 0; i < 8; i++) { const { S, v } = p[i], q = p[i + 1], m = rule(l, S, v, i); m.forEach((n, k) => { const d = LN[k][1] - i; cost += Math.abs(n - l[k]) * fee(k, S, v, d); pnl += 100 * n * (val(k, q.S, q.v, d - 1) - val(k, S, v, d) - del(k, S, v, d) * (q.S - S)); }); fine += .1 * Math.max(0, stress(m, S, v, i) - 7e5); l = m; } return { cost, fine, pnl: pnl - cost, bill: cost + fine }; };
+  { const p = M.path3(0), hold = book(p, l => l), must = book(p, cutTo(1)), early = book(p, cutTo(.4)), a = p[0], b = p[3];
+    says(P, "and you start at about ${}.", H(stress(L0, 100, 18, 0))); says(P, "vol goes from 18 to {} in four sessions", p[4].v); says(P, "the stress loss goes from $602,400 to about ${}, and the charges come to about ${}.", [H(Math.max(...range(8).map(i => stress(L0, p[i].S, p[i].v, i)))), H(hold.fine)]);
+    says(P, "at 40% of the desk’s has the lowest bill, about ${}, against ${} for cutting only when you must", [H(early.bill), H(must.bill)]); yes("40% is the best of the family", [.5, .6, .7, .8, .9, 1].every(x => book(p, cutTo(x)).bill > early.bill));
+    const per = (k, q, i) => 1000 * fee(k, q.S, q.v, LN[k][1] - i) / hit(k, q.S, q.v, LN[k][1] - i); says(P, "it is ${} and ${} for the two short puts, and ${} for the long-dated call", [per(0, a, 0), per(1, a, 0), per(4, a, 0)]);
+    span("hs1", fee(0, a.S, a.v, 14)); span("hs2", hit(0, a.S, a.v, 14)); eq("hs3", 11.5, per(0, a, 0), .06); span("hs4", fee(3, a.S, a.v, 63)); span("hs5", hit(3, a.S, a.v, 63)); eq("hs6", 26, per(3, a, 0), .06); says(P, "fourth evening of the first path, with vol at {}.", b.v); span("hs7", fee(0, b.S, b.v, 11)); span("hs8", hit(0, b.S, b.v, 11)); eq("hs9", 40.7, per(0, b, 3), .06);
+    eq("the 14-session put is worth six cents", val(0, 100, 18, 14), .06, .005); const vg = range(5).map(k => Math.abs(L0[k] * (val(k, 100, 19, LN[k][1]) - val(k, 100, 18, LN[k][1])))); eq("smallest vega but one", vg.filter(x => x < vg[0]).length, 1, 0); yes("it is the largest part of the stress", range(5).every(k => k === 0 || -L0[k] * hit(k, 100, 18, LN[k][1]) < -L0[0] * hit(0, 100, 18, 14)));
+    eq("page ledger, hold", M.run3(p, r => r.map(x => x.lots)).pnl, hold.pnl, 30); eq("page ledger, rule", M.run3(p, M.cut3(7e5)).bill, must.bill, 25); }
+  { let more = 0; const paths = range(N).map(M.path3), xs = [.4, .5, .6, .7, .8, .9, 1], all = paths.map(p => { const g = xs.map(x => book(p, cutTo(x))), h = book(p, l => l), lo = Math.min(...g.map(x => x.bill)); if (h.pnl > g[6].pnl) more++; return [sc(lo, g[6].bill, 500), sc(lo, g[0].bill, 500), g[6].bill, g[0].bill]; });
+    says(P, "cutting only when you must scores {} and the tight limit scores {}.", [avg(all.map(x => x[0])), avg(all.map(x => x[1]))]); yes("the tight limit costs more on average", avg(all.map(x => x[3])) > avg(all.map(x => x[2]))); says(P, "makes more money than the rule on {} paths of 200", more); }
+  /* 4: follow the bank account and the share count in euros */
+  const F = S => S * Math.exp(.02 / 12), yr = (p, rule) => { let E = 10000, N = 0, bank = 0; const o = { trade: 0, moved: 0, drag: 0, forced: 0, risk: 0, fx: 0, fwd: 0 }; p.forEach(({ S0, S1, r }, i) => { const [n, c] = rule(E, N, bank, S0, i); o.trade += S0 * (n + 3 * Math.abs(n - N)) / 1e4; if (i) o.moved += Math.abs(c - bank) / 400; E += (bank - c) / S0; N = n; o.risk += .5 * (Math.abs(E - N) * S0 * .08 / Math.sqrt(12) / 50) ** 2; o.drag += c * .03 / 12; const got = N * (F(S0) - S1); o.fwd += got; o.fx += E * S1 - E * S0; E *= 1 + r; bank = c + got; if (bank < 0) { E += 1.03 * bank / S1; o.forced -= .03 * bank; bank = 0; } }); o.bill = o.trade + o.moved + o.drag + o.forced + o.risk; return o; };
+  const pol = (b, c) => (E, N, bank, S, i) => { const k = !i || bank < c / 2 || bank > 1.5 * c ? c : bank, e = E + (bank - k) / S; return [!i || Math.abs(N - e) > b * e ? 100 * Math.round(e / 100) : N, k]; }, none = () => [0, 0], halfway = (E, N, b, S, i) => [100 * Math.round(E / 200), i ? b : 300], low = p => { let z = [1e9]; for (const b of [0, .05, .1, .2]) for (const c of [0, 100, 200, 300, 400, 500, 600, 800, 1000]) { const x = yr(p, pol(b, c)).bill; if (x < z[0] - 1e-9) z = [x, b, c]; } return z; };
+  { const p = M.path4(0), z = low(p), dry = yr(p, pol(.1, 0)), fat = yr(p, pol(.1, 1000)); eq("best drift on the first year", z[1], .1, 1e-9); eq("best cash", z[2], 300, 1e-9); says(P, "Its bill is about ${}.", H(1000 * z[0])); says(P, "with no cash at all costs about ${}, and ${} of that is forced selling", [H(1000 * dry.bill), H(1000 * dry.forced)]); says(P, "with $1 million of cash is safe and costs about ${},", H(1000 * fat.bill)); eq("it never sells in a hurry", fat.forced, 0, 1e-9); says(P, "is charged about ${} for the risk", H(1000 * yr(p, none).risk));
+    says(P, "the euro goes from 1.10 to {}.", p[0].S1); says(P, "loses about ${} that month", H(1e7 * (p[0].S1 - F(1.1)))); says(P, "The euros in the shares gained ${},", 1e7 * (p[0].S1 - 1.1)); for (const [b, c] of [[.1, 300], [0, 0], [.2, 600]]) { const g = M.run4(p, M.rule4(b, c)), w = yr(p, pol(b, c)); eq(`year ${b}/${c}, bill`, g.bill, w.bill, 1e-6); eq(`year ${b}/${c}, currency`, g.fx + g.fwd, w.fx + w.fwd, 1e-6); } }
+  { const paths = range(N).map(M.path4), lo = paths.map(p => low(p)[0]), rows = [none, halfway, pol(.1, 300)].map(f => { const o = paths.map(p => yr(p, f)), c = o.map(x => x.fx + x.fwd), m = avg(c); return [avg(o.map((x, i) => sc(lo[i], x.bill))), 1000 * Math.round(m), 1000 * Math.round(Math.sqrt(avg(c.map(x => (x - m) ** 2))))]; });
+    grid("two hundred years", tableAt(T, ["Over 200 years"]), (r, i) => rows[i]); says(P, "the swing went from ${} to ${}.", [rows[0][2], rows[2][2]]); eq("one month in six", 1 - PN(1), 1 / 6, .01); }
+  eq("line A per thousand", 4000 / 100, 40, 1e-9); eq("line B per thousand", 1500 / 25, 60, 1e-9); eq("a fifth of A", 4000 / 5, 800, 1e-9); eq("10% of the lines", M.B3.fine, .1, 1e-9);
 };
 
 /* ═══ study.html ═══

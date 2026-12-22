@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>The Simulators — four seats, scored</title>
+<meta name="description" content="Hedge a straddle, quote to informed customers, cut a book in a vol spike and roll a currency hedge. Each run scores the decision apart from the luck.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Simulators — four seats, scored">
+<meta property="og:description" content="Hedge a straddle, quote to informed customers, cut a book in a vol spike and roll a currency hedge. Each run scores the decision apart from the luck.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">SM &middot; The Simulators</span>
+  </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>Hedge</span><i></i></a>
+  <a href="#c2"><span>Quote</span><i></i></a>
+  <a href="#c3"><span>Spike</span><i></i></a>
+  <a href="#c4"><span>Roll</span><i></i></a>
+  <a href="#c5"><span>Scores</span><i></i></a>
+</nav>
+
+<div class="hero">
+  <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="heroInner">
+    <div class="eyebrow">Practice &middot; four seats, scored</div>
+    <h1>The <em>simulators</em></h1>
+    <p class="sub">Four jobs, one decision at a time. You are marked on the decision. The money is shown next to it, and the two often disagree.</p>
+  </div>
+  <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient">
+<h2>Start here</h2>
+<p class="lede">A trader who wins on a bad decision learns the wrong lesson. These four runs keep the two apart.</p>
+<p>Each run gives you a <b>result</b>, in dollars, and a <b>score</b> from 0 to 100. The result includes luck. The score compares the bill for your decisions with the bill of a good simple rule on the same path. Play first and read the rule after.</p>
+<p>It helps to have read <a href="black-scholes.html#c6">why the hedge makes it true</a>, <a href="microstructure.html#c2">what is inside a spread</a>, <a href="capital.html#c2">how a requirement moves</a> and <a href="fx.html">currency in the book</a>. Every model here is ours, and its costs and charges are assumptions. The first path of each run is always the same, so the text can talk about it.</p>
+</div>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>How often should you hedge?</h2>
+<p class="dek">You own 100 straddles for twenty sessions. Trading costs money, and so does waiting.</p>
+</div>
+<div class="prose">
+<p class="lead">You paid 30 vol for 100 at-the-money straddles, which is options on 10,000 calls and 10,000 puts. The stock moves once a session. Before each night you choose: sell or buy enough stock to be flat, do half, or leave the delta alone. You do not know how much the stock will move this month.</p>
+<p>Each share you trade costs you the half-spread. Each night you carry a delta, the desk charges you for the risk, and the charge grows with the square of the delta. Run it once by feel.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Hedge the straddles</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--ink)"></i>Stock</span><span><i class="swl" style="background:var(--blue)"></i>Delta kept overnight</span></span></div>
+<p class="simmsg" id="msg1" aria-live="polite"></p>
+<canvas id="cv1a" height="170"></canvas>
+<canvas id="cv1b" height="190"></canvas>
+<div id="deb1" hidden><h4>The bill for every fixed band on this path</h4><canvas id="cv1c" height="210"></canvas></div>
+</div>
+<div class="rail panel">
+<h4>Your desk</h4>
+<div id="ctl1"></div>
+<div class="btnrow simbtns">
+<button class="act" data-sim="1" data-do="flat">Hedge to flat</button>
+<button class="act ghost" data-sim="1" data-do="half">Hedge half</button>
+<button class="act ghost" data-sim="1" data-do="wait">Leave it</button>
+<button class="act ghost" data-sim="1" data-do="auto">Finish with the band</button>
+<button class="act ghost" data-sim="1" data-do="new">New path</button>
+<button class="act ghost" data-sim="1" data-do="reset">Start over</button>
+</div>
+<div class="kv" style="margin-top:16px" id="kv1"></div>
+</div>
+</div>
+<figcaption>On the first path, at five cents a share, hedging to flat every night makes about $28,300 and scores 88. Never hedging makes about $96,800, more than three times as much, and scores 2. The stock happened to fall and stay down.</figcaption>
+</figure>
+<div class="prose">
+<p>The result splits into three parts, and the split is exact. A flat hedge every night would have made about $29,400 before costs, because the stock moved more than 30 vol. That part you earned by buying the straddles. The delta you kept added or lost some more. The trading cost took a little back. For the reader who never hedged, the middle part was about $67,400. It is a bet on direction that nobody decided to make.</p>
+<p>Over the first 200 paths, never hedging beats hedging every night on 96 of them. That is a coin toss, with a great deal of money on it.</p>
+</div>
+<div class="mline">bill = cost of the shares traded + charge for the delta kept</div>
+<p class="mread">Reads as: <b>you pay to trade and you pay to wait, so the best rule trades when waiting starts to cost more.</b></p>
+<div class="prose">
+<p>The rule with the lowest bill is a band. Leave the delta alone while it is small, and flatten it when it is outside the band. A wider spread calls for a wider band. These are average scores over 200 paths:</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Half-spread</th><th>Flat every night</th><th>Band of 1,000</th><th>Band of 2,000</th><th>Never</th></tr>
+<tr><td>2 cents</td><td>98</td><td>86</td><td>51</td><td>3</td></tr>
+<tr><td>5 cents</td><td>92</td><td>94</td><td>75</td><td>6</td></tr>
+<tr><td>15 cents</td><td>78</td><td>86</td><td>88</td><td>16</td></tr>
+</table></div>
+<details class="drop how">
+<summary>Trade or wait? One night, by hand</summary>
+<ol>
+<li>The stock is at $100 and your delta is 1,800 shares. To trade it at five cents costs 1,800 × $0.05 = <b data-e="1800*0.05">$90</b>.</li>
+<li>One day at 30 vol is 30% ÷ √252 = <b data-e="30/sqrt(252)">1.89%</b>. On 1,800 shares at $100, that is <b data-e="1800*100*0.30/sqrt(252)">$3,402</b> up or down.</li>
+<li>The desk charges $12.50 for a night of $1,000, and the charge grows with the square: 12.50 × 3.402² = <b data-e="12.5*(1800*100*0.30/sqrt(252)/1000)^2">$145</b>. Waiting costs more than trading, so trade.</li>
+<li>At a delta of 900 the trade costs <b data-e="900*0.05">$45</b> and the night only <b data-e="12.5*(900*100*0.30/sqrt(252)/1000)^2">$36</b>. Half the delta costs half as much to trade and a quarter as much to keep. So wait.</li>
+<li>The two are equal at <b data-e="0.05/(12.5*(100*0.30/sqrt(252)/1000)^2)">1,120</b> shares. That is a rough guide only. A hedge also saves you the nights after this one, which argues for less, and tomorrow’s move may undo it, which argues for more.</li>
+</ol>
+</details>
+<aside class="lens">
+<span class="lab">Trader&rsquo;s lens</span>
+<p>Desks look at the delta they carry as a position they have chosen. If you would not open it as a new trade, you should not keep it because the hedge is a nuisance.</p>
+<ul>
+<li>Write the split of the day down: the vol part, the delta part, the cost.</li>
+<li>A good month from the delta part says nothing about your vol view.</li>
+<li>Hedge more tightly near the strike and near expiry, where the delta moves fastest.</li>
+</ul>
+<p class="rule"><b>Rule of thumb:</b> the band depends on what it costs to trade and what it costs to be wrong. It does not depend on where you think the stock is going.</p>
+</aside>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You left a large delta alone for three days, the stock went your way and you made $20,000. What did you learn about hedging?</p>
+<div class="opts">
+<button>That it pays to give a winning delta room</button>
+<button data-ok="1">Nothing: the same choice loses as often as it wins</button>
+<button>That your vol estimate was right</button>
+</div>
+<div class="ans"><b>Nothing.</b> The delta part of the result has no edge in it here. The straddles pay you for movement in either direction, and the delta you keep is a separate bet on one of them.</div>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>Quote to people who may know more</h2>
+<p class="dek">Twelve customers. Some of them know the answer. Every trade tells you something.</p>
+</div>
+<div class="prose">
+<p class="lead">An option will turn out to be worth something between $1.00 and $3.00. The best guess is $2.00, and a typical error is 35 cents. You must quote to twelve customers, one after another, ten contracts each time. You choose the middle of your quote and how far each side stands from it.</p>
+<p>Three customers in ten know the true value. They buy if you are too low, sell if you are too high, and walk away if you are right. The others buy or sell by the toss of a coin, and fewer of them trade when you are wide. At 40 cents from the middle none of them do.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Make the market</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Your bid and offer</span><span><i class="swl" style="background:var(--moss)"></i>Customer buys</span><span><i class="swl" style="background:var(--verm)"></i>Customer sells</span></span></div>
+<p class="simmsg" id="msg2" aria-live="polite"></p>
+<canvas id="cv2a" height="260"></canvas>
+<div id="deb2" hidden><h4 id="deb2h">What the trades say about the value</h4><canvas id="cv2b" height="170"></canvas><div class="tblwrap"><table class="wtab num" id="tab2"></table></div></div>
+</div>
+<div class="rail panel">
+<h4>Your quote</h4>
+<div id="ctl2"></div>
+<div class="btnrow simbtns">
+<button class="act" data-sim="2" data-do="next">Next customer</button>
+<button class="act ghost" data-sim="2" data-do="auto">Keep this quote to the end</button>
+<button class="act ghost" data-sim="2" data-do="peek">Show the evidence</button>
+<button class="act ghost" data-sim="2" data-do="new">New option</button>
+<button class="act ghost" data-sim="2" data-do="reset">Start over</button>
+</div>
+<div class="kv" style="margin-top:16px" id="kv2"></div>
+</div>
+</div>
+<figcaption>The score is the profit your quotes could expect, as a share of the most any quote could expect with the same evidence. A quote that expects to lose counts against you, whatever happens next. “Show the evidence” draws the odds you should have in your head. A run where you look is not saved.</figcaption>
+</figure>
+<div class="prose">
+<p>Now try the obvious thing. Quote $1.90 to $2.10 to everybody. Over the first 200 options that quote ends with a profit 118 times, so it feels like a business. Its average is a loss of $32, and its score is 12. The wins are small and common. The losses come when the value is far from $2.00, and then several customers in a row take the same side.</p>
+<p>Twenty cents each side, never moved, averages $423 and scores 68. A quote that is chosen again after every customer averages $577. What it does is simple: it moves toward the side that trades. If somebody buys, the value is probably higher than you thought.</p>
+</div>
+<div class="mline">expected profit = uninformed fills × half-spread − informed share × how wrong you are</div>
+<p class="mread">Reads as: <b>the people who know nothing pay you, and the people who know pay themselves from it.</b></p>
+<details class="drop how">
+<summary>The first quote, by hand</summary>
+<ol>
+<li>Quote ten cents each side. Of the uninformed customers, 1 − 0.10 ÷ 0.40 = <b data-e="(1-0.1/0.4)*100">75%</b> trade. They are 70% of everybody, and each one pays you ten cents: 0.70 × 0.75 × 0.10 = <b data-e="0.7*(1-0.1/0.4)*0.1">0.0525</b> per customer.</li>
+<li>The informed trade only when the value is outside $1.90 to $2.10. The average amount outside, counting zero when it is inside, is <span id="ho1">0.187</span>. They are 30% of everybody, so they take <span id="ho2">0.0562</span>.</li>
+<li>You expect to lose <span id="ho3">0.0037</span> per customer. The quote is too tight.</li>
+<li>At 25 cents each side the first number is 0.70 × <b data-e="1-0.25/0.4">0.375</b> × 0.25 = <b data-e="0.7*(1-0.25/0.4)*0.25">0.0656</b>, the second is <span id="ho4">0.0284</span>, and you keep <span id="ho5">0.0372</span>. That is the best first quote.</li>
+</ol>
+</details>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Set the share of customers who know to 50% and think about your first quote before you send it. With half the market informed, the best first quote is <span id="wide50">30 cents</span> each side, and most customers walk away. That is the right answer, and it does not feel like one.</p>
+<div class="btnrow"><button class="act" data-preset="c2" data-patch='{"p":50,"h":30}' data-focus="cv2a">Half of them know</button></div>
+</div>
+<aside class="lens">
+<span class="lab">Trader&rsquo;s lens</span>
+<p>A market maker reads each trade as a message. The size of the message depends on who might be on the other side, which is why the same trade moves some quotes a lot and others hardly at all.</p>
+<ul>
+<li>When a customer walks away, that is news too: your middle is probably close.</li>
+<li>After two buyers in a row, a quote that has not moved is an offer to the third.</li>
+<li>Once you have learned a lot, you can afford to be tighter. Start wide.</li>
+</ul>
+<p class="rule"><b>Rule of thumb:</b> if you would be unhappy to trade your quote again at the same price, move it before the next customer arrives.</p>
+</aside>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You quote $1.80 to $2.20 and a customer buys at $2.20. What is your best guess of the value now?</p>
+<div class="opts">
+<button>Still $2.00: one trade is noise</button>
+<button data-ok="1">Above $2.00, but below $2.20</button>
+<button>Above $2.20, since they bought there</button>
+</div>
+<div class="ans"><b>Above $2.00, but below $2.20.</b> The customer may know the value is above $2.20, or may know nothing. Your guess is the average over both. With three in ten informed it moves to <span id="post1">$2.13</span>.</div>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>Cut a book while vol is rising</h2>
+<p class="dek">The limit does not move. Your risk does, and so does the price of getting rid of it.</p>
+</div>
+<div class="prose">
+<p class="lead">You run a short-vol book of five lines. The stock hedge is done for you every night, so what is left is gamma and vega. Every evening the risk desk measures one number: what the book would lose in a bad day. The size of that bad day grows with the vol level, as most desk limits do.</p>
+<p>The limit is $700,000, and you start at about $602,400. Each session you may close part of any line, at a cost that rises with vol. Then the night passes. If you are over the limit, you are charged 10% of the excess. There are eight sessions, and a spike may or may not come.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Run the book</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--ink)"></i>Index</span><span><i class="swl" style="background:var(--ochre)"></i>30-session vol</span><span><i class="swl" style="background:var(--blue)"></i>Stress loss</span></span></div>
+<p class="simmsg" id="msg3" aria-live="polite"></p>
+<canvas id="cv3a" height="150"></canvas>
+<canvas id="cv3b" height="190"></canvas>
+<div class="tblwrap"><table class="wtab num" id="tab3"></table></div>
+</div>
+<div class="rail panel">
+<h4>Tonight</h4>
+<div class="btnrow simbtns">
+<button class="act" data-sim="3" data-do="next">Next session</button>
+<button class="act ghost" data-sim="3" data-do="undo">Undo today’s trades</button>
+<button class="act ghost" data-sim="3" data-do="auto">Finish with the rule</button>
+<button class="act ghost" data-sim="3" data-do="new">New path</button>
+<button class="act ghost" data-sim="3" data-do="reset">Start over</button>
+</div>
+<div class="kv" style="margin-top:16px" id="kv3"></div>
+</div>
+</div>
+<figcaption>The buttons in the table close a tenth or a half of the line you started with. On the first path vol goes from 18 to 33.5 in four sessions. If you do nothing, the stress loss goes from $602,400 to about $1,101,100, and the charges come to about $198,400.</figcaption>
+</figure>
+<div class="prose">
+<p>The table tells you what each line adds to the stress and what one contract costs to close. It leaves out the number you need, which is the cost of removing $1,000 of stress. On the first evening it is $11.5 and $10.7 for the two short puts, and $31.0 for the long-dated call. So the lines are not equal, and the one with the most vega is not the one to cut.</p>
+<p>The 14-session put looks like nothing. It is worth six cents and its vega is the smallest in the table but one. It is also the largest part of the stress, because a crash would turn it from six cents into dollars.</p>
+</div>
+<details class="drop how">
+<summary>Which line first?</summary>
+<ol>
+<li>Work out the cost of $1,000 of stress for a line: the cost of one contract ÷ the stress of one contract × 1,000.</li>
+<li>First evening, 14-session put: it costs <span id="hs1">$2.09</span> a contract and carries <span id="hs2">$182</span> of stress. That is <b data-e="1000*2.09/182">$11.5</b> per thousand. The straddle: <span id="hs4">$12.77</span> ÷ <span id="hs5">$491</span>, or <b data-e="1000*12.77/491">$26.0</b>.</li>
+<li>Now the fourth evening of the first path, with vol at 31.9. The same put costs <span id="hs7">$21.04</span> and carries <span id="hs8">$517</span>, so <b data-e="1000*21.04/517">$40.7</b> per thousand. The line you own, the 60-session put, <em>takes away</em> stress. Selling it raises cash and raises the problem.</li>
+<li>Start with the cheapest line and go on until you are under the limit. Then stop.</li>
+</ol>
+</details>
+<div class="prose">
+<p>That rule needs no forecast. A variation does: keep to a tighter limit of your own, and cut early while it is cheap. On the first path a limit of your own at 40% of the desk’s has the lowest bill, about $5,200, against $5,900 for cutting only when you must. But the spike does not always come. Over 200 paths, cutting only when you must scores 98 and the tight limit scores 62. Early cutting is insurance: it costs a little more on average and pays in the bad case.</p>
+<p>Look at the result too. In this model, a trader who breaks the limit and holds makes more money than the rule on 137 paths of 200, since most spikes fade. The limit is there for the path that is not in the sample.</p>
+</div>
+<div class="mline">what to cut first = the lowest cost ÷ stress removed</div>
+<p class="mread">Reads as: <b>buy the most safety for each dollar, and do not cut a line because it is large, or because it is losing.</b></p>
+<aside class="lens">
+<span class="lab">Trader&rsquo;s lens</span>
+<p>In a spike the screen shows you which line hurts most today. That is the wrong list. The list you want says what the next bad day would do, and what it costs to change it now.</p>
+<ul>
+<li>Know the order of your cuts before you need it. In a spike you will not have time to work it out.</li>
+<li>Do not sell the wings you own to raise money. They are the hedge.</li>
+<li>Far puts you are short are cheap to close in calm markets, and it always feels like a waste.</li>
+</ul>
+<p class="rule"><b>Rule of thumb:</b> buy back an option you are short when it costs a few cents. What is left to earn is small, and the stress it carries is not.</p>
+</aside>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Line A costs $4,000 to close and removes $100,000 of stress. Line B costs $1,500 and removes $25,000. You need to remove $20,000. Which do you cut?</p>
+<div class="opts">
+<button>B, since it is cheaper and it is enough</button>
+<button data-ok="1">A fifth of A</button>
+<button>Half of each, to spread the risk</button>
+</div>
+<div class="ans"><b>A fifth of A.</b> A costs $40 per $1,000 of stress and B costs $60. A fifth of A removes $20,000 for $800. You do not have to close a whole line.</div>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>Roll a currency hedge for a year</h2>
+<p class="dek">A hedge that works can still run you out of cash.</p>
+</div>
+<div class="prose">
+<p class="lead">You look after €10 million of European shares for a fund that counts in dollars. A euro costs $1.10. To take the currency out, you sell euros forward for one month and do it again every month for a year. When a forward ends you settle it in cash.</p>
+<p>Two things are yours to choose each month: how many euros to sell forward, and how much cash to keep. The shares go up and down, so the right number of euros changes. If the euro rises, you owe cash on the forward. Your shares are worth more dollars, but you cannot pay with that. If the cash runs out you must sell shares in a hurry, at a cost of 3%.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Twelve rolls</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Shares, € millions</span><span><i class="swl" style="background:var(--verm)"></i>Sold forward</span><span><i class="swl" style="background:var(--moss)"></i>Cash after settling</span></span></div>
+<p class="simmsg" id="msg4" aria-live="polite"></p>
+<canvas id="cv4a" height="190"></canvas>
+<canvas id="cv4b" height="160"></canvas>
+<div id="deb4" hidden><h4>Where the bill came from</h4><div class="tblwrap"><table class="wtab num" id="tab4"></table></div></div>
+</div>
+<div class="rail panel">
+<h4>This month</h4>
+<div id="ctl4"></div>
+<div class="btnrow simbtns">
+<button class="act" data-sim="4" data-do="next">Roll and set the cash</button>
+<button class="act ghost" data-sim="4" data-do="keep">Roll and leave the cash</button>
+<button class="act ghost" data-sim="4" data-do="auto">Finish with a rule</button>
+<button class="act ghost" data-sim="4" data-do="new">New year</button>
+<button class="act ghost" data-sim="4" data-do="reset">Start over</button>
+</div>
+<div class="kv" style="margin-top:16px" id="kv4"></div>
+</div>
+</div>
+<figcaption>In the first month of the first year the euro goes from 1.10 to 1.1279. A hedge of €10 million loses about $260,700 that month. The euros in the shares gained $279,000, and none of it is in the bank.</figcaption>
+</figure>
+<div class="prose">
+<p>The bill has five parts: the cost of dealing the forwards, the cost of moving money between shares and cash, the return you give up on idle cash, the cost of forced sales, and a charge for currency risk you did not hedge. The best simple rule on the first year keeps $300,000 of cash, and changes the hedge when it is more than 10% away from the shares. Its bill is about $30,400.</p>
+<p>The same hedge with no cash at all costs about $47,100, and $29,000 of that is forced selling. The same hedge with $1 million of cash is safe and costs about $46,000, because the money sits there. No hedge at all costs nothing to run and is charged about $132,500 for the risk.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Over 200 years</th><th>Average score</th><th>Currency result, average</th><th>Currency result, typical swing</th></tr>
+<tr><td>No hedge</td><td>20</td><td>$48,000</td><td>$909,000</td></tr>
+<tr><td>Half, $300,000 cash</td><td>54</td><td>$134,000</td><td>$441,000</td></tr>
+<tr><td>Full, $300,000 cash</td><td>93</td><td>$220,000</td><td>$44,000</td></tr>
+</table></div>
+<div class="prose">
+<p>The hedged fund has a positive average because euro interest rates are assumed to be 2% below dollar rates. That is the forward price at work, and <a href="forwards.html">the forwards page</a> explains it. With the rates the other way round, the same hedge would cost 2% a year. It is not skill in either case.</p>
+</div>
+<div class="mline">cash you owe = euros sold × (new price − forward price)</div>
+<p class="mread">Reads as: <b>the hedge pays or charges you now. The thing you hedged pays you when you sell it.</b></p>
+<details class="drop how">
+<summary>How much cash is enough?</summary>
+<ol>
+<li>The first forward: 1.10 × e<sup>0.02 ÷ 12</sup> = <b data-e="1.10*exp(0.02/12)">1.1018</b>.</li>
+<li>A month at 8 vol is 8% ÷ √12 = <b data-e="8/sqrt(12)">2.31%</b>. On €10 million at 1.10 that is <b data-e="1e7*1.1*0.08/sqrt(12)">$254,034</b>.</li>
+<li>The first month was 1.1279. You owe 10,000,000 × (1.1279 − 1.1018) = about <b data-e="1e4*(1.1279-1.10*exp(0.02/12))">$261</b> thousand, close to one standard deviation.</li>
+<li>About one month in six is worse than one standard deviation against you. $300,000 covers <b data-e="300/254.034">1.18</b> of them. Since you fill the cash up again after a bad month, you do not need much more. Without that step you would need enough for a year: √12 = <b data-e="sqrt(12)">3.5</b> times as much.</li>
+</ol>
+</details>
+<aside class="lens">
+<span class="lab">Trader&rsquo;s lens</span>
+<p>Funds rarely give up a currency hedge because it failed. They give it up after a year in which it worked, the forwards lost money every month, and someone read only that line of the report.</p>
+<ul>
+<li>Show the forward and the thing it hedges on the same line.</li>
+<li>Agree the cash rule before the first roll. In a bad month everyone else is selling too.</li>
+<li>Small changes in the hedge are not worth the dealing cost. Let it drift a little.</li>
+</ul>
+<p class="rule"><b>Rule of thumb:</b> keep a bit more than one bad month of cash, and fill it up again at once.</p>
+</aside>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The euro rises 6% in a year. Your fully hedged fund lost $600,000 on forwards. Did the hedge fail?</p>
+<div class="opts">
+<button>Yes, it lost money</button>
+<button data-ok="1">No: the shares gained about as much in dollars</button>
+<button>Only if the shares also fell</button>
+</div>
+<div class="ans"><b>No.</b> The hedge gave up a gain you did not want to depend on. Judge it by how little the sum of the two lines moved. In the table above the swing went from $909,000 to $44,000.</div>
+</div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>Your scores, and what they mean</h2>
+<p class="dek">One number per seat, kept in this browser only.</p>
+</div>
+<div class="prose">
+<p class="lead">Aim for 80 or more on five runs in a row before you move on. One good score proves little, even here.</p>
+</div>
+<div class="tblwrap"><table class="wtab num" id="tab5"></table></div>
+<div class="btnrow"><button class="act ghost" data-sim="5" data-do="clear">Clear my scores</button></div>
+<div class="mline">score = 100 × the rule’s bill ÷ your bill</div>
+<p class="mread">Reads as: <b>50 means you paid twice what a simple rule would have paid for the same job.</b></p>
+<div class="prose">
+<p>For the hedge, the spike and the roll, the rule is the best one of a small family, picked after the path is known. So 100 is not a fair target, and 85 is a very good run. If you beat the rule, you still get 100. In the spike, $500 is added to both bills, so that a quiet path with no bill at all does not turn a small cost into a zero. The quote works the other way round: it is your expected profit as a share of the best one, with no hindsight in it.</p>
+<p>All four have the same shape. There is a cost of acting and a cost of waiting. One of them is on your screen today, and the other is a risk that may never show. People count the first and forget the second, or fear the second and trade all day. The bill puts both on one line.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Your last five spike runs made money and scored below 40. What should you change?</p>
+<div class="opts">
+<button>Nothing, the results speak for themselves</button>
+<button data-ok="1">The way you cut: you are being paid for risk the desk did not agree to</button>
+<button>The limit, since it is clearly too low</button>
+</div>
+<div class="ans"><b>The way you cut.</b> Five paths cannot show you the one that ends the book. If you think the limit is wrong, argue that on a calm day, before the run.</div>
+</div>
+<div class="prose">
+<p>Next: the <a href="problems.html">problem sheets</a> ask for the same calculations with new numbers, and <a href="case-vol.html">February 2018</a> shows what happened to a real book that could not cut.</p>
+</div>
+</section>
+
+</main>
+
+<footer>
+  <p class="n">All four models are illustrations. Sessions run on a 252-day clock with no interest, and the currency hedge runs in calendar months. Spreads, charges, limits, the share of informed customers and the size and chance of a spike are assumptions, chosen so that the decision is not obvious. Nothing here is a forecast or advice.</p>
+</footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+const nf = (x, d) => (x < 0 && Math.abs(x) >= 0.5 * 10 ** -d ? "−" : "") + Math.abs(x).toFixed(d), com = x => (x <= -0.5 ? "−" : "") + Math.abs(Math.round(x)).toLocaleString("en-US"), usd = x => (x <= -0.5 ? "−$" : "$") + Math.abs(Math.round(x)).toLocaleString("en-US"), $ = id => document.getElementById(id);
+/* ═══ the four models. No drawing in here: verify.js replays them with its own arithmetic. ═══ */
+const nd = z => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
+const seedRun = (seed, fn) => withSeed(7001 + 97 * seed, fn);
+const half = x => Math.round(x * 100) / 100;
+
+/* 1. long 100 straddles, 20 sessions, 252-day clock, no interest */
+const H = { n: 20, lots: 100, iv: 0.30, K: 100 };
+const strad1 = (S, left) => {
+  if (left <= 0) return { px: Math.abs(S - H.K), delta: S > H.K ? 1 : S < H.K ? -1 : 0 };
+  const w = H.iv * Math.sqrt(left / 252), d1 = Math.log(S / H.K) / w + w / 2, d = 2 * ncdf(d1) - 1;
+  return { px: S * d - H.K * (2 * ncdf(d1 - w) - 1), delta: d };
+};
+const path1 = seed => seedRun(seed, () => {
+  const rv = 0.20 + 0.25 * Math.random(), s = rv / Math.sqrt(252), p = [H.K];
+  for (let i = 0; i < H.n; i++) p.push(half(p[i] * Math.exp(s * gauss() - s * s / 2)));
+  return p;
+});
+/* the desk's charge for a night: 12.50 dollars for a one-sigma night of 1,000 dollars, growing with the square */
+const night1 = (sh, S) => { const x = Math.abs(sh) * S * H.iv / Math.sqrt(252) / 1000; return 12.5 * x * x; };
+/* act(position, optionShares, day) returns the shares to hold after today's trade */
+function run1(path, cost, act) {
+  const Q = H.lots * 100, out = { rows: [], opt: 0, flat: 0, carried: 0, cost: 0, charge: 0, trades: 0 };
+  let sh = 0;
+  for (let i = 0; i < path.length - 1; i++) {
+    const S = path[i], a = strad1(S, H.n - i), b = strad1(path[i + 1], H.n - i - 1), own = Q * a.delta, want = act(sh, own, i, S);
+    if (want === null) break;
+    const c = Math.abs(want - sh) * cost, net = own + want, dS = path[i + 1] - S, dO = Q * (b.px - a.px);
+    out.cost += c; if (want !== sh) out.trades++;
+    out.charge += night1(net, S); out.opt += dO; out.flat += dO - own * dS; out.carried += net * dS;
+    out.rows.push({ i, S, own, sh: want, net, c, night: night1(net, S) });
+    sh = want;
+  }
+  out.pnl = out.flat + out.carried - out.cost; out.bill = out.cost + out.charge; out.sh = sh;
+  return out;
+}
+const band1 = b => (sh, own) => Math.abs(own + sh) > b ? -Math.round(own) : sh;
+const BANDS = Array.from({ length: 33 }, (_, i) => i * 250);
+const best1 = (path, cost) => BANDS.map(b => ({ b, bill: run1(path, cost, band1(b)).bill })).reduce((x, y) => y.bill < x.bill - 1e-9 ? y : x);
+const scoreOf = (best, yours, pad = 0) => Math.max(0, Math.min(100, 100 * (best + pad) / Math.max(yours + pad, 1e-9)));
+
+/* 2. quoting an option whose value somebody knows. Values run from 1.00 to 3.00 in steps of 0.05 */
+const Q2 = { n: 12, size: 10, lim: 0.40 }, VALS = Array.from({ length: 41 }, (_, i) => (20 + i) / 20);
+const prior2 = () => { const p = VALS.map(v => Math.exp(-(((v - 2) / 0.35) ** 2) / 2)), t = p.reduce((a, b) => a + b, 0); return p.map(x => x / t); };
+const EPS = 1e-9;
+/* what a customer does: +1 buys at your offer, −1 sells at your bid, 0 walks away */
+const take2 = (V, bid, ask, informed, side, u) => informed ? (V > ask + EPS ? 1 : V < bid - EPS ? -1 : 0) : (u < 1 - (ask - bid) / 2 / Q2.lim ? side : 0);
+const like2 = (V, bid, ask, p, got) => { const f = Math.max(0, 1 - (ask - bid) / 2 / Q2.lim), k = V > ask + EPS ? 1 : V < bid - EPS ? -1 : 0; return p * (k === got ? 1 : 0) + (1 - p) * (got ? f / 2 : 1 - f); };
+const learn2 = (post, bid, ask, p, got) => { const w = post.map((x, i) => x * like2(VALS[i], bid, ask, p, got)), t = w.reduce((a, b) => a + b, 0); return w.map(x => x / t); };
+/* expected profit of one quote, per unit, given what the tape has shown */
+const edge2 = (post, bid, ask, p) => { const h = (ask - bid) / 2, f = Math.max(0, 1 - h / Q2.lim); let m = 0, bad = 0; post.forEach((x, i) => { m += x * VALS[i]; bad += x * (Math.max(0, VALS[i] - ask) + Math.max(0, bid - VALS[i])); }); return (1 - p) * f * h - p * bad; };
+const mean2 = post => post.reduce((a, x, i) => a + x * VALS[i], 0);
+const best2 = (post, p) => { let b = { e: 0, mid: null, h: Q2.lim }; for (let m = 100; m <= 300; m += 5) for (let h = 5; h <= 40; h += 5) { const e = edge2(post, (m - h) / 100, (m + h) / 100, p); if (e > b.e + 1e-12) b = { e, mid: m / 100, h: h / 100 }; } return b; };
+const flow2 = (seed, p) => seedRun(1000 + seed, () => { const pr = prior2(); let u = Math.random(), k = 0; while (k < 40 && u > pr[k]) u -= pr[k++]; return { V: VALS[k], cust: Array.from({ length: Q2.n }, () => ({ inf: Math.random() < p, side: Math.random() < 0.5 ? 1 : -1, u: Math.random() })) }; });
+function run2(flow, p, act) {
+  let post = prior2(), pos = 0, cash = 0; const out = { rows: [], got: 0, could: 0 };
+  for (let i = 0; i < flow.cust.length; i++) {
+    const q = act(post, i, out.rows, pos); if (!q) break;
+    const c = flow.cust[i], [bid, ask] = q, d = take2(flow.V, bid, ask, c.inf, c.side, c.u), b = best2(post, p), e = edge2(post, bid, ask, p);
+    out.got += e; out.could += b.e; pos -= d; cash += d > 0 ? ask : d < 0 ? -bid : 0;
+    post = learn2(post, bid, ask, p, d);
+    out.rows.push({ i, bid, ask, d, inf: c.inf && d !== 0, e, best: b, pos, mean: mean2(post) });
+  }
+  const M = Q2.size * 100; out.pnl = (cash + pos * flow.V) * M; out.pos = pos; out.post = post; out.got *= M; out.could *= M;
+  return out;
+}
+
+/* 3. five lines in a spike. Sessions on a 252-day clock, no interest, delta flattened with futures every night */
+const B3 = { n: 8, limit: 700000, fine: 0.10, lines: [
+  { t: "14-session 88 put", K: 88, d: 14, cp: -1, lots: -1500, sk: 10 },
+  { t: "30-session 93 put", K: 93, d: 30, cp: -1, lots: -700, sk: 4 },
+  { t: "60-session 85 put", K: 85, d: 60, cp: -1, lots: 600, sk: 7 },
+  { t: "63-session 100 straddle", K: 100, d: 63, cp: 0, lots: -350, sk: 0 },
+  { t: "126-session 110 call", K: 110, d: 126, cp: 1, lots: -500, sk: -2 }] };
+/* vol of a line when the 30-session level is v: shorter lines move more, longer ones less */
+const vol3 = (L, v, left) => Math.max(6, 18 + L.sk + (v - 18) * Math.sqrt(30 / Math.max(left, 5)));
+const px3 = (L, S, v, left) => {
+  if (left <= 0) return { px: L.cp === 0 ? Math.abs(S - L.K) : Math.max(0, L.cp * (S - L.K)), delta: 0 };
+  const w = vol3(L, v, left) / 100 * Math.sqrt(left / 252), d1 = Math.log(S / L.K) / w + w / 2, c = S * ncdf(d1) - L.K * ncdf(d1 - w), p = c - S + L.K, N = ncdf(d1);
+  return L.cp === 1 ? { px: c, delta: N } : L.cp === -1 ? { px: p, delta: N - 1 } : { px: c + p, delta: 2 * N - 1 };
+};
+const spread3 = (px, v) => (0.02 + 0.015 * px) * Math.pow(v / 18, 2.5);
+const path3 = seed => seedRun(2000 + seed, () => {
+  let S = 100, v = 18, x = 0; const p = [{ S, v }], spike = Math.random() < 0.6, start = 1 + Math.floor(3 * Math.random()), len = spike ? 2 + Math.floor(3 * Math.random()) : 0;
+  for (let i = 1; i <= B3.n; i++) { const hot = i >= start && i < start + len, r = hot ? -(1 + 2.6 * Math.random()) : v / 16 * gauss() * 0.7; S = half(S * (1 + r / 100)); v = Math.max(13, v - 1.7 * r + (hot ? 0 : -0.18 * (v - 18)) + 0.6 * gauss()); v = Math.round(v * 10) / 10; p.push({ S, v }); }
+  return p;
+});
+/* the stress grows with vol, as a value-at-risk limit does: a fall of 0.45 times the vol level in percent, and vol up by 0.6 of itself */
+const shock3 = v => ({ fall: 0.0045 * v, up: 0.6 * v });
+/* one contract of a line: loss under the stress, with the delta hedge on */
+const stress3 = (L, S, v, left) => { const a = px3(L, S, v, left), q = shock3(v), b = px3(L, S * (1 - q.fall), v + q.up, left); return 100 * (b.px - a.px + a.delta * S * q.fall); };
+const look3 = (lots, pt, day) => B3.lines.map((L, i) => { const left = L.d - day, a = px3(L, pt.S, pt.v, left), one = stress3(L, pt.S, pt.v, left), cost = 100 * spread3(a.px, pt.v), up = px3(L, pt.S, pt.v + 1, left).px; return { t: L.t, lots: lots[i], px: a.px, one, stress: -lots[i] * one, cost, vega: 100 * lots[i] * (up - a.px), per: cost / one }; });
+const total3 = rows => rows.reduce((a, r) => a + r.stress, 0);
+/* act(rows, day) returns new lots */
+function run3(path, act) {
+  let lots = B3.lines.map(L => L.lots); const out = { rows: [], cost: 0, fine: 0, pnl: 0, nights: 0 };
+  for (let i = 0; i < path.length - 1; i++) {
+    const seen = look3(lots, path[i], i), want = act(seen, i); if (!want) break;
+    const c = seen.reduce((a, r, k) => a + Math.abs(want[k] - lots[k]) * r.cost, 0), now = look3(want, path[i], i), st = total3(now), over = Math.max(0, st - B3.limit), f = B3.fine * over;
+    let g = 0; B3.lines.forEach((L, k) => { const a = px3(L, path[i].S, path[i].v, L.d - i), b = px3(L, path[i + 1].S, path[i + 1].v, L.d - i - 1); g += 100 * want[k] * (b.px - a.px - a.delta * (path[i + 1].S - path[i].S)); });
+    out.cost += c; out.fine += f; out.pnl += g - c; if (over > 0) out.nights++;
+    out.rows.push({ i, S: path[i].S, v: path[i].v, before: total3(seen), st, c, f, g, lots: want }); lots = want;
+  }
+  out.lots = lots; out.bill = out.cost + out.fine; return out;
+}
+/* close the short lines that free the most stress per dollar first, until the total is under the target */
+const cut3 = target => rows => { const lots = rows.map(r => r.lots); let need = total3(rows) - target; rows.map((r, k) => ({ k, r })).filter(o => o.r.lots < 0 && o.r.one > 0).sort((a, b) => a.r.per - b.r.per).forEach(({ k, r }) => { if (need <= 0) return; const n = Math.min(-r.lots, Math.ceil(need / r.one)); lots[k] += n; need -= n * r.one; }); return lots; };
+const OWN = [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
+const best3 = path => OWN.map(x => ({ x, bill: run3(path, cut3(x * B3.limit)).bill })).reduce((a, b) => b.bill < a.bill - 1e-9 ? b : a);
+
+/* 4. twelve months of a rolled currency hedge. Amounts in thousands */
+const F4 = { n: 12, E: 10000, S: 1.10, carry: 0.02, vol: 0.08, eq: 0.045, roll: 0.0001, size: 0.0003, move: 0.0025, force: 0.03, drag: 0.03 };
+const path4 = seed => seedRun(3000 + seed, () => { let S = F4.S; const p = []; for (let i = 0; i < F4.n; i++) { const S1 = Math.round(1e4 * S * Math.exp(F4.vol / Math.sqrt(12) * gauss())) / 1e4, r = Math.round(1000 * (0.004 + F4.eq * gauss())) / 1000; p.push({ S0: S, S1, r }); S = S1; } return p; });
+const fwd4 = S => S * Math.exp(F4.carry / 12);
+/* the charge for a month of currency risk: 500 dollars for a one-sigma month of 50,000 dollars, growing with the square */
+const month4 = (open, S) => { const x = Math.abs(open) * S * F4.vol / Math.sqrt(12) / 50; return 0.5 * x * x; };
+/* act(state) returns { N, cash }: euros sold forward and dollars of cash to hold, both in thousands */
+function run4(path, act) {
+  let E = F4.E, N = 0, cash = 0; const out = { rows: [], fx: 0, fwd: 0, trade: 0, drag: 0, forced: 0, moved: 0, risk: 0 };
+  for (let i = 0; i < path.length; i++) {
+    const { S0, S1, r } = path[i], a = act({ i, E, N, cash, S: S0 }); if (!a) break; if (a.cash === null) a.cash = cash;
+    const first = i === 0, trade = a.N * F4.roll + Math.abs(a.N - N) * F4.size, mv = Math.abs(a.cash - cash), moved = first ? 0 : mv * F4.move;
+    E -= (a.cash - cash) / S0; N = a.N; cash = a.cash;
+    const risk = month4(E - N, S0), drag = cash * F4.drag / 12, settle = N * (fwd4(S0) - S1), fx = E * (S1 - S0);
+    E *= 1 + r; cash += settle; let sold = 0; if (cash < 0) { sold = -cash; E -= sold * (1 + F4.force) / S1; cash = 0; }
+    out.trade += trade * S0; out.moved += moved; out.risk += risk; out.drag += drag; out.forced += sold * F4.force; out.fx += fx; out.fwd += settle;
+    out.rows.push({ i, S0, S1, N, held: a.cash, settle, fx, cash, sold, E, bill: trade * S0 + moved + risk + drag + sold * F4.force });
+  }
+  out.bill = out.trade + out.moved + out.risk + out.drag + out.forced; out.E = E; out.N = N; out.cash = cash; return out;
+}
+const rule4 = (b, c) => s => { const cash = s.i === 0 || s.cash < 0.5 * c || s.cash > 1.5 * c ? c : s.cash, E = s.E - (cash - s.cash) / s.S; return { cash, N: s.i === 0 || Math.abs(s.N - E) > b * E ? Math.round(E / 100) * 100 : s.N }; };
+const CASH4 = [0, 100, 200, 300, 400, 500, 600, 800, 1000], DRIFT4 = [0, 0.05, 0.1, 0.2];
+const best4 = path => { let z = null; for (const b of DRIFT4) for (const c of CASH4) { const bill = run4(path, rule4(b, c)).bill; if (!z || bill < z.bill - 1e-9) z = { b, c, bill }; } return z; };
+/* ═══ scores: this browser only ═══ */
+const KEY = "ov-sims-v1", NAMES = { 1: "Hedge the straddles", 2: "Make the market", 3: "Run the book", 4: "Roll the hedge" };
+let BOOK = {}; try { BOOK = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { BOOK = {}; }
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(BOOK)); } catch (e) {} };
+const scoresOf = k => Array.isArray(BOOK[k]) ? BOOK[k].filter(x => typeof x === "number" && x >= 0 && x <= 100) : [];
+function record(k, st, score) { if (st.saved) return; st.saved = true; if (st.auto) return; BOOK[k] = scoresOf(k).concat(Math.round(score)).slice(-50); keep(); board(); }
+const mine = k => { const a = scoresOf(k); return a.length ? ["Your runs", a.length + ", best " + Math.max(...a) + ", last " + a[a.length - 1]] : ["Your runs", "none finished yet"]; };
+const note = st => st.auto ? " This run was finished for you or with help, so it is not saved." : "";
+function board() { $("tab5").innerHTML = "<tr><th>Seat</th><th>Runs</th><th>Last</th><th>Best</th><th>Average of the last five</th></tr>" + [1, 2, 3, 4].map(k => { const a = scoresOf(k), l = a.slice(-5); return "<tr><td>" + NAMES[k] + "</td><td>" + a.length + "</td><td>" + (a.length ? a[a.length - 1] : "–") + "</td><td>" + (a.length ? Math.max(...a) : "–") + "</td><td>" + (l.length ? Math.round(l.reduce((x, y) => x + y, 0) / l.length) : "–") + "</td></tr>"; }).join(""); }
+const fresh = (st, seed) => { st.seed = seed; st.acts = []; st.auto = false; st.saved = false; };
+const mark = (o, x, y, col) => { const g = o.g; g.fillStyle = C(col); g.beginPath(); g.arc(o.X(x), o.Y(y), 4, 0, 7); g.fill(); };
+
+/* ═══ 1 ═══ */
+const s1 = { c: 5, b: 1000, seed: 0, acts: [], auto: false, saved: false };
+const do1 = (a, sh, own) => a === "flat" ? -Math.round(own) : a === "half" ? sh - Math.round((own + sh) / 2) : a === "wait" ? sh : band1(a)(sh, own);
+const now1 = () => { const p = path1(s1.seed), r = run1(p, s1.c / 100, (sh, own, i) => i < s1.acts.length ? do1(s1.acts[i], sh, own) : null); return { p, r, day: r.rows.length, end: r.rows.length >= H.n }; };
+function draw1() {
+  const { p, r, day, end } = now1(), S = p[day], own = H.lots * 100 * strad1(S, H.n - day).delta, net = own + r.sh, xs = p.slice(0, day + 1).map((_, i) => i);
+  const a = Fig($("cv1a"), { h: 170, x0: 0, x1: H.n, y0: Math.min(92, ...p.slice(0, day + 1)) - 2, y1: Math.max(108, ...p.slice(0, day + 1)) + 2, pad: { l: 58, r: 14 } });
+  axes(a, v => "day " + v.toFixed(0), v => "$" + v.toFixed(0), 10, 3); line(a, [0, H.n], [100, 100], C("--grey"), 1, [4, 4], 0.3); line(a, xs, p.slice(0, day + 1), C("--ink"), 2.2); mark(a, day, S, "--ink");
+  const ns = r.rows.map(x => x.net), top = Math.max(2000, ...ns.map(Math.abs), Math.abs(net)) * 1.15, b = Fig($("cv1b"), { h: 190, x0: 0, x1: H.n, y0: -top, y1: top, pad: { l: 58, r: 14 } });
+  axes(b, v => "day " + v.toFixed(0), v => com(v), 10, 4);
+  const bar = (i, v, col, al) => { const g = b.g, x = b.X(i + 0.15), y0 = b.Y(0), y1 = b.Y(v); g.globalAlpha = al; g.fillStyle = C(col); g.fillRect(x, Math.min(y0, y1), b.X(i + 0.85) - x, Math.max(1.5, Math.abs(y1 - y0))); g.globalAlpha = 1; };
+  r.rows.forEach(x => bar(x.i, x.net, "--blue", 0.85)); if (!end) bar(day, net, "--ochre", 0.6);
+  const rows = end ? [] : [["Your options act like", com(own) + " shares"], ["Stock you hold", com(r.sh)], ["Delta if you leave it", com(net) + " shares"], ["To hedge to flat costs", "$" + nf(Math.abs(Math.round(-own) - r.sh) * s1.c / 100, 0)]];
+  rows.push(["Trading cost so far", usd(r.cost)], ["Charge for nights so far", usd(r.charge)]);
+  $("deb1").hidden = !end;
+  if (end) {
+    const best = best1(p, s1.c / 100), sc = scoreOf(best.bill, r.bill), bills = BANDS.map(b => run1(p, s1.c / 100, band1(b)).bill), y = Math.max(best.bill * 4, Math.min(r.bill * 1.2, best.bill * 8)), o = Fig($("cv1c"), { h: 210, x0: 0, x1: 8000, y0: 0, y1: y, pad: { l: 64, r: 14 } });
+    axes(o, v => com(v), v => usd(v), 5, 4); clip(o, () => { line(o, BANDS, bills, C("--blue"), 2.2); line(o, [0, 8000], [r.bill, r.bill], C("--verm"), 1.6, [6, 4]); }); vline(o, best.b, C("--moss"), "best band");
+    rows.push(["Your bill", usd(r.bill)], ["Best band: " + com(best.b), usd(best.bill)], ["Result", usd(r.pnl)], ["Score", Math.round(sc)]); record(1, s1, sc);
+    $("msg1").textContent = "Result " + usd(r.pnl) + ". A flat hedge every night would have made " + usd(r.flat) + " before costs. The delta you kept " + (r.carried < 0 ? "lost " : "added ") + usd(Math.abs(r.carried)) + ", and trading cost " + usd(r.cost) + ". Score " + Math.round(sc) + "." + note(s1);
+  } else $("msg1").textContent = day === 0 ? "Day 0. The stock is at the strike and your delta is " + com(own) + " shares. What do you do tonight?" : "Day " + day + ". The stock went from $" + p[day - 1].toFixed(2) + " to $" + S.toFixed(2) + ". Your options act like " + com(own) + " shares and you hold " + com(r.sh) + ", so " + com(net) + " is left.";
+  rows.push(mine(1)); $("kv1").innerHTML = kvHTML(rows);
+}
+
+/* ═══ 2 ═══ */
+const s2 = { p: 30, m: 200, h: 20, seed: 0, acts: [], auto: false, saved: false, peek: false };
+const now2 = () => { const fl = flow2(s2.seed, s2.p / 100), r = run2(fl, s2.p / 100, (post, i) => i < s2.acts.length ? s2.acts[i] : null); return { fl, r, day: r.rows.length, end: r.rows.length >= Q2.n }; };
+const cent = v => "$" + v.toFixed(2);
+function draw2() {
+  const { fl, r, day, end } = now2(), o = Fig($("cv2a"), { h: 260, x0: 0, x1: Q2.n, y0: 0.9, y1: 3.1, pad: { l: 52, r: 14 } });
+  axes(o, v => v.toFixed(0), v => cent(v), 12, 5);
+  const seg = (i, y, col, al) => { const g = o.g; g.globalAlpha = al; g.strokeStyle = C(col); g.lineWidth = 2.4; g.beginPath(); g.moveTo(o.X(i + 0.1), o.Y(y)); g.lineTo(o.X(i + 0.9), o.Y(y)); g.stroke(); g.globalAlpha = 1; };
+  if (end) line(o, [0, Q2.n], [fl.V, fl.V], C("--ochre"), 2, [6, 4]);
+  if (end || s2.peek) line(o, [0].concat(r.rows.map(x => x.i + 1)), [2].concat(r.rows.map(x => x.mean)), C("--grey"), 1.8);
+  r.rows.forEach(x => { seg(x.i, x.bid, "--blue", 1); seg(x.i, x.ask, "--blue", 1); if (x.d) mark(o, x.i + 0.5, x.d > 0 ? x.ask : x.bid, x.d > 0 ? "--moss" : "--verm"); });
+  if (!end) { seg(day, (s2.m - s2.h) / 100, "--blue", 0.4); seg(day, (s2.m + s2.h) / 100, "--blue", 0.4); }
+  const last = r.rows[day - 1], said = x => x.d > 0 ? "bought at " + cent(x.ask) : x.d < 0 ? "sold at " + cent(x.bid) : "walked away", rows = [["Customers seen", day + " of " + Q2.n], ["Your position", com(r.pos * Q2.size) + " contracts"]];
+  $("deb2").hidden = !(end || s2.peek);
+  if (end || s2.peek) {
+    const top = Math.max(...r.post) * 1.15, q = Fig($("cv2b"), { h: 170, x0: 1, x1: 3, y0: 0, y1: top, pad: { l: 52, r: 14 } }); axes(q, v => cent(v), v => (100 * v).toFixed(0) + "%", 5, 3); line(q, VALS, r.post, C("--grey"), 2.2); if (end) vline(q, fl.V, C("--ochre"), "true value");
+    rows.push(["Best guess of the value", cent(mean2(r.post))]);
+  }
+  if (end) {
+    const sc = scoreOf(r.got, r.could); record(2, s2, sc);
+    rows.push(["True value", cent(fl.V)], ["Result", usd(r.pnl)], ["Your quotes expected", usd(r.got)], ["Best quotes expected", usd(r.could)], ["Score", Math.round(sc)]);
+    $("tab2").innerHTML = "<tr><th>Customer</th><th>Your quote</th><th>They</th><th>Expected, yours</th><th>Best quote then</th><th>Expected, best</th></tr>" + r.rows.map(x => "<tr><td>" + (x.i + 1) + "</td><td>" + x.bid.toFixed(2) + " / " + x.ask.toFixed(2) + "</td><td>" + (x.d > 0 ? "bought" : x.d < 0 ? "sold" : "left") + (x.inf ? ", knew" : "") + "</td><td>" + usd(x.e * Q2.size * 100) + "</td><td>" + (x.best.mid === null ? "no quote" : (x.best.mid - x.best.h).toFixed(2) + " / " + (x.best.mid + x.best.h).toFixed(2)) + "</td><td>" + usd(x.best.e * Q2.size * 100) + "</td></tr>").join("");
+    $("msg2").textContent = "The option is worth " + cent(fl.V) + ". You made " + usd(r.pnl) + ". From the evidence you had, your quotes could expect " + usd(r.got) + " and the best ones " + usd(r.could) + ". Score " + Math.round(sc) + "." + note(s2);
+  } else { $("tab2").innerHTML = ""; $("msg2").textContent = day === 0 ? "Nobody has traded yet. Your first quote is " + cent((s2.m - s2.h) / 100) + " bid, " + cent((s2.m + s2.h) / 100) + " offered. Set it, then let the first customer in." : "Customer " + day + " saw " + last.bid.toFixed(2) + " / " + last.ask.toFixed(2) + " and " + said(last) + ". Where do you quote the next one?"; }
+  rows.push(mine(2)); $("kv2").innerHTML = kvHTML(rows);
+}
+
+/* ═══ 3 ═══ */
+const s3 = { seed: 0, acts: [], today: null, auto: false, saved: false };
+const now3 = () => { const p = path3(s3.seed), r = run3(p, (rows, i) => i < s3.acts.length ? (s3.acts[i] === "rule" ? cut3(B3.limit)(rows) : s3.acts[i]) : null); return { p, r, day: r.rows.length, end: r.rows.length >= B3.n }; };
+function draw3() {
+  const { p, r, day, end } = now3(), pt = p[day], lots = s3.today || r.lots || B3.lines.map(L => L.lots), seen = look3(lots, pt, day), before = look3(r.lots || B3.lines.map(L => L.lots), pt, day), st = total3(seen), cost = seen.reduce((a, x, k) => a + Math.abs(x.lots - before[k].lots) * x.cost, 0);
+  const xs = p.slice(0, day + 1).map((_, i) => i), a = Fig($("cv3a"), { h: 150, x0: 0, x1: B3.n, y0: 10, y1: Math.max(45, ...p.slice(0, day + 1).map(q => q.v + 4)), pad: { l: 64, r: 40 } });
+  axes(a, v => v.toFixed(0), v => v.toFixed(0) + " vol", 8, 3); line(a, xs, p.slice(0, day + 1).map(q => q.v), C("--ochre"), 2.2); mark(a, day, pt.v, "--ochre");
+  { const g = a.g, y = S => a.P.t + a.ph * (104 - S) / 24; g.strokeStyle = C("--ink"); g.lineWidth = 2; g.beginPath(); xs.forEach((x, i) => i ? g.lineTo(a.X(x), y(p[i].S)) : g.moveTo(a.X(x), y(p[i].S))); g.stroke(); g.fillStyle = C("--ink"); g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(pt.S.toFixed(1), Math.min(a.X(day) + 6, a.w - 32), y(pt.S)); }
+  const o = Fig($("cv3b"), { h: 190, x0: 0, x1: B3.n, y0: 0, y1: Math.max(1000, 1.12 * st / 1000, ...r.rows.map(x => 1.12 * Math.max(x.st, x.before) / 1000)), pad: { l: 64, r: 40 } }); axes(o, v => v.toFixed(0), v => "$" + com(v) + "k", 8, 4);
+  const bar = (i, v, col, al) => { const g = o.g, x = o.X(i + 0.15); g.globalAlpha = al; g.fillStyle = C(col); g.fillRect(x, o.Y(v / 1000), o.X(i + 0.85) - x, o.Y(0) - o.Y(v / 1000)); g.globalAlpha = 1; };
+  r.rows.forEach(x => { bar(x.i, x.before, "--grey", 0.3); bar(x.i, x.st, "--blue", 0.85); }); if (!end) { bar(day, total3(before), "--grey", 0.3); bar(day, st, "--blue", 0.5); } line(o, [0, B3.n], [B3.limit / 1000, B3.limit / 1000], C("--verm"), 1.6, [6, 4]);
+  $("tab3").innerHTML = end ? "" : "<tr><th>Line</th><th>Contracts</th><th>Price</th><th>Vega, $ a point</th><th>Stress loss</th><th>To close one</th><th>Close</th></tr>" + seen.map((x, k) => "<tr><td>" + x.t + "</td><td>" + com(x.lots) + "</td><td>" + x.px.toFixed(2) + "</td><td>" + com(x.vega) + "</td><td>" + usd(x.stress) + "</td><td>$" + x.cost.toFixed(2) + "</td><td>" + (x.lots ? '<button class="act ghost" style="padding:6px 9px" data-sim="3" data-do="cut" data-line="' + k + '" data-part="0.1">a tenth</button> <button class="act ghost" style="padding:6px 9px" data-sim="3" data-do="cut" data-line="' + k + '" data-part="0.5">half</button>' : "closed") + "</td></tr>").join("");
+  const rows = end ? [] : [["Stress loss tonight", usd(st)], ["Limit", usd(B3.limit)], ["Cost of today’s trades", usd(cost)], ["Charge if you stop here", usd(B3.fine * Math.max(0, st - B3.limit))]];
+  rows.push(["Paid to close so far", usd(r.cost)], ["Charged for breaches", usd(r.fine)], ["Result so far", usd(r.pnl)]);
+  if (end) {
+    const best = best3(p), rule = run3(p, cut3(B3.limit)), sc = scoreOf(best.bill, r.bill, 500), hold = run3(p, x => x.map(y => y.lots)); record(3, s3, sc);
+    rows.push(["Your bill", usd(r.bill)], ["Rule at the limit", usd(rule.bill)], ["Rule at " + Math.round(100 * best.x) + "% of the limit", usd(best.bill)], ["Result if you had held all", usd(hold.pnl)], ["Score", Math.round(sc)]);
+    $("msg3").textContent = "Eight sessions done. You paid " + usd(r.cost) + " to close and " + usd(r.fine) + " in charges on " + r.nights + (r.nights === 1 ? " night" : " nights") + " over the limit. The book made " + usd(r.pnl) + ". The lowest bill on this path was " + usd(best.bill) + ". Score " + Math.round(sc) + "." + note(s3);
+  } else $("msg3").textContent = (day ? "Session " + (day + 1) + ". The index went from " + p[day - 1].S.toFixed(2) + " to " + pt.S.toFixed(2) + " and vol from " + p[day - 1].v.toFixed(1) + " to " + pt.v.toFixed(1) + ". " : "Session 1. All is calm at 18 vol. ") + (st > B3.limit ? "You are " + usd(st - B3.limit) + " over the limit." : "You are " + usd(B3.limit - st) + " under the limit.");
+  rows.push(mine(3)); $("kv3").innerHTML = kvHTML(rows);
+}
+
+/* ═══ 4 ═══ */
+const s4 = { N: 10, c: 300, seed: 0, acts: [], auto: false, saved: false };
+const now4 = () => { const p = path4(s4.seed), r = run4(p, s => s.i < s4.acts.length ? (s4.acts[s.i].rule ? rule4(0.1, s4.acts[s.i].c)(s) : Object.assign({}, s4.acts[s.i])) : null); return { p, r, day: r.rows.length, end: r.rows.length >= F4.n }; };
+function draw4() {
+  const { p, r, day, end } = now4(), xs = r.rows.map(x => x.i + 1), E = [F4.E].concat(r.rows.map(x => x.E)).map(x => x / 1000), a = Fig($("cv4a"), { h: 190, x0: 0, x1: F4.n, y0: Math.min(6, ...E, ...r.rows.map(x => x.N / 1000)) - 0.5, y1: Math.max(13, ...E, ...r.rows.map(x => x.N / 1000)) + 0.5, pad: { l: 58, r: 14 } });
+  axes(a, v => v.toFixed(0), v => "€" + v.toFixed(0) + "m", 12, 4); line(a, [0].concat(xs), E, C("--blue"), 2.2);
+  const step = [], sy = []; r.rows.forEach(x => { step.push(x.i, x.i + 1); sy.push(x.N / 1000, x.N / 1000); }); line(a, step, sy, C("--verm"), 2);
+  const cs = r.rows.map(x => x.cash), b = Fig($("cv4b"), { h: 160, x0: 0, x1: F4.n, y0: 0, y1: Math.max(800, ...cs) * 1.1, pad: { l: 58, r: 14 } }); axes(b, v => v.toFixed(0), v => "$" + com(v) + "k", 12, 3);
+  r.rows.forEach(x => { const g = b.g, u = b.X(x.i + 0.6), w = b.X(x.i + 1.3) - u; g.fillStyle = C(x.sold > 0 ? "--verm" : "--moss"); g.fillRect(u, b.Y(Math.max(x.cash, 0)), Math.min(w, b.X(F4.n) - u), Math.max(x.sold > 0 ? 6 : 1, b.Y(0) - b.Y(x.cash))); });
+  const S = day ? r.rows[day - 1].S1 : F4.S, k = x => usd(1000 * x), last = r.rows[day - 1], rows = end ? [] : [["Euro", S.toFixed(4)], ["Shares now", "€" + (r.E / 1000 || 10).toFixed(2) + "m"], ["Cash now", k(day ? r.cash : 0)], ["A forward is", fwd4(S).toFixed(4)], ["A 1-sigma month, unhedged", k(Math.abs((day ? r.E : F4.E) - 1000 * s4.N) * S * F4.vol / Math.sqrt(12))]];
+  rows.push(["Euro gain in the shares", k(r.fx)], ["Forwards", k(r.fwd)], ["Bill so far", k(r.bill)]); $("deb4").hidden = !end;
+  if (end) {
+    const best = best4(p), z = run4(p, rule4(best.b, best.c)), sc = scoreOf(best.bill, r.bill); record(4, s4, sc);
+    $("tab4").innerHTML = "<tr><th>Part</th><th>You</th><th>Best rule</th></tr>" + [["Dealing the forwards", "trade"], ["Moving money", "moved"], ["Idle cash", "drag"], ["Forced sales", "forced"], ["Currency risk kept", "risk"], ["Total", "bill"]].map(([n, q]) => "<tr><td>" + n + "</td><td>" + k(r[q]) + "</td><td>" + k(z[q]) + "</td></tr>").join("");
+    rows.push(["Best rule", k(best.c) + " cash, " + Math.round(100 * best.b) + "% drift"], ["Its bill", k(best.bill)], ["Score", Math.round(sc)]);
+    $("msg4").textContent = "The year is over. The shares gained " + k(r.fx) + " from the euro and the forwards made " + k(r.fwd) + ", so the currency line is " + k(r.fx + r.fwd) + ". Your bill was " + k(r.bill) + " and the best rule’s " + k(best.bill) + ". Score " + Math.round(sc) + "." + note(s4);
+  } else $("msg4").textContent = day === 0 ? "Month 1. You own €10 million of shares and have no cash. Choose how much cash to raise and how many euros to sell forward." : "The euro went from " + last.S0.toFixed(4) + " to " + last.S1.toFixed(4) + ". The forward " + (last.settle < 0 ? "cost you " : "paid you ") + k(Math.abs(last.settle)) + (last.sold > 0 ? ", and you had to sell " + k(last.sold) + " of shares in a hurry." : ".") + " Shares €" + (r.E / 1000).toFixed(2) + "m, cash " + k(r.cash) + ". What next?";
+  rows.push(mine(4)); $("kv4").innerHTML = kvHTML(rows);
+}
+
+/* ═══ wiring ═══ */
+sliders($("ctl1"), [{ id: "c1c", k: "c", lbl: "c", name: "Half-spread, cents a share", min: 1, max: 20, step: 1, fmt: v => v.toFixed(0) }, { id: "c1b", k: "b", lbl: "b", name: "Band, for the automatic finish", min: 0, max: 5000, step: 250, fmt: v => com(v) }], s1, k => { if (k !== "b") fresh(s1, s1.seed); draw1(); },"c1");
+let was2 = s2.p;
+const sync2 = sliders($("ctl2"), [{ id: "c2m", k: "m", lbl: "m", name: "Middle of your quote", min: 100, max: 300, step: 5, fmt: v => cent(v / 100) }, { id: "c2h", k: "h", lbl: "h", name: "Each side of it, cents", min: 5, max: 40, step: 5, fmt: v => v.toFixed(0) }, { id: "c2p", k: "p", lbl: "p", name: "Customers who know (starts again)", min: 10, max: 60, step: 10, fmt: v => v.toFixed(0) + "%" }], s2, () => { if (s2.p !== was2) { was2 = s2.p; fresh(s2, s2.seed); s2.peek = false; } draw2(); },"c2");
+const sync4 = sliders($("ctl4"), [{ id: "c4n", k: "N", lbl: "N", name: "Euros sold forward", min: 0, max: 16, step: 0.1, fmt: v => "€" + v.toFixed(1) + "m" }, { id: "c4c", k: "c", lbl: "c", name: "Cash to hold", min: 0, max: 1500, step: 50, fmt: v => "$" + com(v) + "k" }], s4, () => draw4(),"c4");
+const ACT = {
+  1: d => { const end = now1().end; if (d === "new") fresh(s1, s1.seed + 1); else if (d === "reset") fresh(s1, s1.seed); else if (end) return; else if (d === "auto") { if (s1.acts.length < H.n) s1.auto = true; while (s1.acts.length < H.n) s1.acts.push(s1.b); } else s1.acts.push(d); draw1(); },
+  2: d => { const end = now2().end, q = [(s2.m - s2.h) / 100, (s2.m + s2.h) / 100]; if (d === "new" || d === "reset") { fresh(s2, s2.seed + (d === "new" ? 1 : 0)); s2.peek = false; s2.m = 200; s2.h = 20; sync2(); } else if (end) return; else if (d === "peek") { s2.peek = !s2.peek; s2.auto = true; } else if (d === "auto") { while (s2.acts.length < Q2.n) s2.acts.push(q); } else s2.acts.push(q); draw2(); },
+  3: (d, el) => {
+    const n = now3(); if (d === "new" || d === "reset") { fresh(s3, s3.seed + (d === "new" ? 1 : 0)); s3.today = null; }
+    else if (n.end) return; else if (d === "undo") s3.today = null;
+    else if (d === "auto") { s3.auto = true; s3.today = null; while (s3.acts.length < B3.n) s3.acts.push("rule"); }
+    else { const lots = (s3.today || n.r.lots).slice(); if (d === "cut") { const k = +el.dataset.line, full = B3.lines[k].lots, cut = Math.min(Math.abs(lots[k]), Math.round(Math.abs(full) * +el.dataset.part)); lots[k] -= Math.sign(lots[k]) * cut; s3.today = lots; } else { s3.acts.push(lots); s3.today = null; } }
+    draw3(); },
+  4: d => { const end = now4().end; if (d === "new" || d === "reset") { fresh(s4, s4.seed + (d === "new" ? 1 : 0)); s4.N = 10; s4.c = 300; sync4(); } else if (end) return; else if (d === "auto") { s4.auto = true; while (s4.acts.length < F4.n) s4.acts.push({ rule: true, c: s4.c }); } else s4.acts.push({ N: Math.round(s4.N * 10) * 100, cash: d === "keep" ? null : s4.c }); draw4(); },
+  5: () => { BOOK = {}; keep(); board(); drawAll(); }
+};
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-sim]"); if (b) ACT[b.dataset.sim](b.dataset.do, b); });
+
+/* the hero: twenty straddle paths, drawn once */
+function drawHero() {
+  const cv = $("heroCv"), w = cv.clientWidth || 1200, h = cv.clientHeight || 600, dpr = window.devicePixelRatio || 1; cv.width = w * dpr; cv.height = h * dpr; const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  for (let s = 0; s < 24; s++) { const p = path1(s); g.strokeStyle = C(s === 0 ? "--verm" : "--blue"); g.globalAlpha = s === 0 ? 0.7 : 0.16; g.lineWidth = s === 0 ? 2 : 1.3; g.beginPath(); p.forEach((S, i) => { const x = i / H.n * w, y = h * (0.55 - (S - 100) / 70); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
+  g.globalAlpha = 1;
+}
+function drawAll() { drawHero(); draw1(); draw2(); draw3(); draw4(); board(); }
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

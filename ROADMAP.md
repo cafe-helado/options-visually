@@ -19,7 +19,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 6. Finish: index start-here order, `CLAUDE.md`, `README.md`, this file: **done**.
 7. A harder second sheet per block: **done**. Sets 13 to 24, three cases each, shown as “Cases 1” to “Cases 12”; they never appear as review.
 8. Case studies on documented market events: **done** (24.02 to 24.05). Facts sit in chapter 01 with links; everything after is our own model.
-9. Practice simulators: hedging a straddle, quoting against informed flow, a vol spike, a currency roll.
+9. Practice simulators: **done** (`simulators.html`): hedging a straddle, quoting against informed flow, a vol spike, a currency roll. Scored on the bill for the decisions, not on the result.
 10. Specialist gaps: autocallables and 0DTE **done** (21.04, 21.05); check variance and vol swaps, hard-to-borrow American options, index against ETF options, dividend risk, wing model error.
 11. Audit of the older numbered pages.
 
@@ -858,6 +858,15 @@ the out-loud part of eight tests. State key `ov-study-v1`: `at` (next new day), 
 Schedule 1, 3, 7, 21, 60 days; C or F resets; two A grades in a row clear.
 verify.js recomputes every printed answer without the engine (`PAGES["study"]`), runs a
 made-up student through the schedule, and fails if a numeric answer has no claim.
+
+## SM · The simulators  ✅ live (simulators.html)
+Four seats in five chapters. Each run is a list of actions replayed through a pure function
+(`run1` to `run4`) on a seeded path, so verify.js keeps the same ledger by another route.
+- **Hedge** 100 straddles, 20 sessions, 5c a share: never hedging makes $96,800 on path 0 and scores 2; over 200 paths it beats a flat hedge 96 times. Best band about 1,000 shares at 5c, 2,000 at 15c.
+- **Quote** 12 customers, 30% informed: 10c each side wins 118 of 200 and averages −$32; best first quote 25c.
+- **Spike** limit $700,000 on a stress that grows with vol: cut the lowest cost per dollar of stress; rule at the limit scores 98, a 40% limit 62, yet 40% is best on path 0. Holding beats the rule on result in 137 of 200.
+- **Roll** €10m for 12 months: 10% drift and $300,000 cash costs $30,400; no cash $47,100. Swing $909,000 unhedged, $44,000 hedged.
+Scores in `ov-sims-v1`; a run finished by a rule or with the evidence shown is not saved.
 
 ## PS · Problem sheets  ✅ live (problems.html)
 
