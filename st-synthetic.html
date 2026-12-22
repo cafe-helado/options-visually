@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Synthetic stock — a bet on financing, dividends and borrow</title>
+<meta name="description" content="Long a call and short a put at one strike is stock bought forward. Why its price is only interest, how American puts eat that interest, what a borrow fee does to put and call vols, how one combo implies four rates, and what costs a reversal money.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Synthetic stock — a bet on financing, dividends and borrow">
+<meta property="og:description" content="Long a call and short a put at one strike is stock bought forward. Why its price is only interest, how American puts eat that interest, what a borrow fee does to put and call vols, how one combo implies four rates, and what costs a reversal money.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+ <div class="in">
+ <a class="home" href="index.html">&larr; Options, visually</a>
+ <span class="num">No. 09.07 &middot; Synthetic long and short</span>
+ </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+ <a href="#c0"><span>The other side</span><i></i></a>
+ <a href="#c1"><span>Build</span><i></i></a>
+ <a href="#c2"><span>Bounds</span><i></i></a>
+ <a href="#c3"><span>Spot and time</span><i></i></a>
+ <a href="#c4"><span>Greeks</span><i></i></a>
+ <a href="#c5"><span>Surface</span><i></i></a>
+ <a href="#c6"><span>Hedged</span><i></i></a>
+ <a href="#c7"><span>Desk</span><i></i></a>
+ <a href="#c8"><span>Scenarios</span><i></i></a>
+ <a href="#c9"><span>Traps</span><i></i></a>
+</nav>
+
+<div class="hero">
+ <canvas id="heroCv" aria-hidden="true"></canvas>
+ <div class="heroInner">
+ <div class="eyebrow">A structure page &middot; No. 09.07</div>
+ <h1>Stock, bought <em>forward</em></h1>
+ <p class="sub">Buy the call, sell the put at the same strike, and you own the stock at expiry whatever happens. The vol cancels. What is left is the price of waiting: interest, less dividends, less the borrow fee. Against real stock, that is the entire bet.</p>
+ </div>
+ <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient glance">
+<h2>At a glance</h2>
+<p><b>Base market for every number:</b> S = 100, σ = 30%, T = 30 calendar days, r = 4.5% continuous, no dividends, no borrow fee unless named, European Black–Scholes unless marked American. Strike 100 unless stated. Theta per calendar day. Prices per share; × 100 per contract. The desk quotes carry as simple ACT/360 from settlement dates (<a href="parity.html">page 03</a> ch. 05); this page uses continuous ACT/365 and converts where it matters.</p>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Quantity</th><th>Synthetic long (+C −P)</th><th>Synthetic short (−C +P)</th></tr>
+<tr><td>100 call / 100 put</td><td>3.612 / 3.242</td><td></td></tr>
+<tr><td>Combo, C − P</td><td>+0.369</td><td>−0.369</td></tr>
+<tr><td>= S − PV(K)</td><td>100 − 99.631</td><td></td></tr>
+<tr><td>Delta</td><td>+1.000</td><td>−1.000</td></tr>
+<tr><td>Gamma, vega, vanna, volga</td><td>0</td><td>0</td></tr>
+<tr><td>Theta per day</td><td>−0.0123</td><td>+0.0123</td></tr>
+<tr><td>Rate sensitivity (per +1%)</td><td>+0.082</td><td>−0.082</td></tr>
+<tr><td>Borrow-fee sensitivity (per +1%)</td><td>−0.082</td><td>+0.082</td></tr>
+<tr><td>Dividend sensitivity</td><td>−PV(D), one for one</td><td>+PV(D)</td></tr>
+<tr><td>American combo (CRR)</td><td>+0.345</td><td>−0.345</td></tr></table></div>
+<p>Read the last row. With American puts the combo is 0.024 below European parity even with no dividend: the short put's early-exercise value is a real cost to the synthetic long.</p>
+<p>Stock bought (or sold) forward at the strike through options: a bet on direction like stock, but against real stock a bet only on financing, dividends and borrow.</p>
+<div class="tblwrap"><table class="wtab txt">
+<tr><td>Build</td><td>Synthetic long: long 1 × 100 call, short 1 × 100 put (30 days). Synthetic short: the reverse</td></tr>
+<tr><td>Cost / credit</td><td>Long pays 0.369 (= 100 − PV(100)); short receives 0.369. American puts: 0.345</td></tr>
+<tr><td>Max gain / max loss</td><td>Long: unlimited / −100.37 (stock to 0). Short: +100.37 / unlimited</td></tr>
+<tr><td>Breakevens at expiry</td><td>100.37 (the forward), both</td></tr>
+<tr><td>Hedged breakeven</td><td>No move breakeven: net gamma is 0. P&amp;L comes from carry: rates, borrow, dividends</td></tr>
+<tr><td>Twin</td><td>C − P = S − PV(K): synthetic long = stock financed to expiry; plus short stock it is a reversal</td></tr></table></div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Structure</th><th>Delta</th><th>Gamma</th><th>Vega (per vol pt)</th><th>Theta (per day)</th><th>Vanna (Δ per vol pt)</th></tr>
+<tr><td>Synthetic long (+100C −100P)</td><td>+1.000</td><td>0</td><td>0</td><td>−0.0123</td><td>0</td></tr>
+<tr><td>Synthetic short (−100C +100P)</td><td>−1.000</td><td>0</td><td>0</td><td>+0.0123</td><td>0</td></tr></table></div>
+<p>Flat gamma, flat vega; the long pays theta and the short collects it, and that theta is interest on K, not decay. Delta exactly ±1 (European).</p>
+<ul><li><b>Wins when (long; short is the mirror):</b> the stock rises; rates rise (+0.082 per 1%); borrow eases; a dividend is cut.</li><li><b>Loses when (long):</b> the stock falls; borrow tightens (−0.082 per 1%); a dividend or special is declared (−PV(D), one for one); the short American put is assigned early.</li><li><b>Who's usually on the other side:</b> revcon desks pricing to EFFR ± a spread, and in hard-to-borrow names, synthetic shorts who know the borrow to the basis point.</li><li><b>The trap:</b> "A synthetic is the same as stock." Same delta; different financing, no dividends, no borrow, and early-exercise risk.</li></ul>
+<p>This page assumes <a href="parity.html">page 03</a>, where the identity and the desk&rsquo;s version of it are derived, and <a href="early-exercise.html">page 04</a> for American puts. Each "check yourself" asks for a prediction before the figure or text that answers it.</p>
+</div>
+
+<section class="chapter" id="c0">
+<div class="chead">
+<div class="cnum">00</div>
+<h2>The other side knows the carry to the basis point</h2>
+<p class="dek">Conversion desks, box lenders and people who cannot borrow the stock. None of them has a view on direction.</p>
+</div>
+<div class="prose">
+<p class="lead">A synthetic held alone is just stock. The flow that makes it worth a page is financing, borrow and dividends, and the counterparty usually knows its carry to the basis point.</p>
+</div>
+
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Who</th><th>Side</th><th>Why they do it</th><th>What it means if you take the other side</th></tr>
+<tr><td>Revcon desks</td><td>Conversions (short combo vs long stock) and reversals (long combo vs short stock)</td><td>Lend or borrow cash through the options; the package is quoted as interest minus dividends (<a href="parity.html">parity.html ch. 06</a>).</td><td>They price to EFFR ± a spread and know the settlement calendar. Edge is in dates, dividends and borrow, not in the options.</td></tr>
+<tr><td>Synthetic shorts in hard-to-borrow names</td><td>Synthetic short (long put, short call)</td><td>Short exposure without locating stock. <a href="https://www.nber.org/papers/w9423" target="_blank" rel="noopener">Ofek, Richardson and Whitelaw (NBER w9423)</a> found parity violations skewed in the direction of short-sale constraints, sized with the rebate-rate spread, and predictive of future returns.</td><td>The combo prices the borrow. Taking the other side (synthetic long) means you're paid the borrow fee implied in the options, and you're long a name the shorts think is overvalued.</td></tr>
+<tr><td>Box borrowers and lenders</td><td>Synthetic long at one strike + synthetic short at another</td><td>A box is two synthetics; SPX boxes act as a zero-coupon loan, European and cash-settled, with no early exercise (<a href="https://www.cboe.com/insights/posts/spx-box-spreads-what-every-advisor-should-know" target="_blank" rel="noopener">Cboe, Mar 2026</a>).</td><td>Pure rate trade. The risk Cboe names is an asset-liability mismatch: fixed-term obligation, collateral marked daily.</td></tr>
+<tr><td>Dividend spread traders</td><td>Exercise deep calls before ex-date</td><td>Buy and sell deep in-the-money calls, exercise the longs, hope to be under-assigned on the shorts and keep the dividend. When AAPL and about 80 other names went ex together in late 2019, their average volume jumped 236%; OCC proposed restricting it after SIFMA's 2012 request (<a href="https://nyse.com/data-insights/market-share-distortion-the-dividend-spread-trade" target="_blank" rel="noopener">NYSE</a>).</td><td>If you're short calls into an ex-date (conversion, or the call side of a synthetic short), you are the pool they're fishing in. Assignment lottery odds depend on how many holders fail to exercise.</td></tr></table></div>
+<aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+</section>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>One identity, four instruments</h2>
+<p class="dek">Any three of stock, call, put and bond make the fourth.</p>
+</div>
+<div class="prose">
+<p class="lead">One identity, four instruments; any three make the fourth (<a href="parity.html">parity.html ch. 02</a>).</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Stock at 100, strike 100, 30 days, 4.5%, no dividend. What is the call minus the put?</p>
+<div class="opts">
+<button>0: both are at the money</button>
+<button data-ok="1">About 0.37</button>
+<button>About 4.50</button>
+<button>It depends on the vol</button>
+</div>
+<div class="ans"><b>0.369.</b> It is S &minus; PV(K). The rule of thumb, 100 &times; 0.045 &times; 30/360, gives 0.375.</div>
+</div>
+<div class="mline">C(K) &minus; P(K) = Se<sup>&minus;(q+b)T</sup> &minus; PV(div) &minus; Ke<sup>&minus;rT</sup></div>
+<p class="mread">Reads as: the combo is the discounted forward minus the discounted strike. q is a continuous yield, b the borrow fee, div any discrete dividends. With none of them it is S − PV(K) = 0.369.</p>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Package</th><th>Legs</th><th>What it is</th></tr>
+<tr><td>Synthetic long</td><td>+C(K) −P(K)</td><td>Forward purchase at K</td></tr>
+<tr><td>Synthetic short</td><td>−C(K) +P(K)</td><td>Forward sale at K</td></tr>
+<tr><td>Conversion</td><td>+S −C(K) +P(K)</td><td>Lend PV(K) to expiry, get K back: worth PV(K)</td></tr>
+<tr><td>Reversal</td><td>−S +C(K) −P(K)</td><td>Borrow PV(K), owe K</td></tr>
+<tr><td>Box</td><td>+C(K1) −P(K1) −C(K2) +P(K2)</td><td>Synthetic long at K1 vs short at K2: worth PV(K2 − K1)</td></tr>
+<tr><td>Jelly roll</td><td>synthetic long, far expiry, vs synthetic short, near expiry, same K</td><td>Carry between two dates (<a href="parity.html">page 03</a> ch. 08)</td></tr></table></div>
+<div class="prose">
+<ul><li><b>Off-strike synthetics</b> are the same stock exposure with cash attached. The 90 combo is 10.33 = 100 − PV(90); the 110 is −9.59. Same delta of 1. Choosing the strike chooses how much of the purchase you prepay. A deep-ITM-call synthetic is a stock purchase mostly paid upfront.</li><li><b>Combo = risk reversal at one strike.</b> Pull a risk reversal's strikes together and you get this (<a href="st-collar.html">collar page</a>). The collar collapses to a <span class="term" data-t="Conversion" data-def="Long stock, long put, short call at one strike: a loan in disguise.">conversion</span>.</li><li><b>Long stock + long put = long call + bond.</b> The married put and the protective put are the call, financed. Short stock + long call = long put minus a bond.</li><li><b>Straddle twin.</b> C + P = 2C − combo: a straddle is two calls with one synthetic sold, which is why the <a href="st-straddle.html">straddle page</a> calls it two calls, short 100 shares.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>European: a price. American: a band</h2>
+<p class="dek">With European options there is nothing to argue about. American puts open a gap below.</p>
+</div>
+<div class="prose">
+<p class="lead">For European options there is no band: the combo equals S − PV(K), 0.369 here, or someone has an arbitrage. American puts turn the equality into a band, and the synthetic long sits below the top of it.</p>
+</div>
+
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Bound</th><th>European</th><th>American, no dividend</th><th>American, dividend D</th><th>Base market (K = 100 / 110 / 90)</th></tr>
+<tr><td>Combo C − P</td><td>= S − PV(K)</td><td>S − K ≤ C − P ≤ S − PV(K)</td><td>S − D − K ≤ C − P ≤ S − PV(K)</td><td>European 0.369 / −9.594 / 10.332; American 0.345 / −9.725 / 10.330</td></tr>
+<tr><td>Synthetic long max loss (stock to 0)</td><td>K + combo (future value)</td><td>same</td><td>same</td><td>100.37</td></tr>
+<tr><td>Synthetic long max gain</td><td>unlimited</td><td>unlimited</td><td>unlimited</td><td>—</td></tr>
+<tr><td>Breakeven</td><td>K + combo (future value) = forward</td><td>same</td><td>same</td><td>100.37</td></tr>
+<tr><td>Synthetic short max loss</td><td>unlimited</td><td>unlimited</td><td>unlimited</td><td>—</td></tr></table></div>
+<details class="derive"><summary>Derivation &mdash; the equality and the American band</summary><div class="body">
+<p><b>Equality proof.</b> Long call, short put, short stock, lend PV(K): at expiry you hold max(S<sub>T</sub> − K, 0) − max(K − S<sub>T</sub>, 0) − S<sub>T</sub> + K = 0 in every state. A zero payoff is worth zero, so C − P − S + PV(K) = 0. No model.</p>
+<p><b>American upper bound.</b> The call is never exercised early with no dividend, and the American put is worth at least the European one. So C − P<sub>A</sub> ≤ C − P<sub>E</sub> = S − PV(K).</p>
+<p><b>American lower bound.</b> If C − P<sub>A</sub> &lt; S − K: buy the call, sell the put, short the stock, lend K. If the put is exercised against you at any time, you pay K from the loan (which has grown) and receive the stock to close your short; you still own the call. At expiry the same holds. You never lose and took cash in.</p>
+<p><b>Where it breaks.</b> A dividend or a borrow fee that you did not put in the formula. Both lower the forward, and the combo with it, so an unknown one looks exactly like an arbitrage.</p>
+</div></details>
+<div class="prose">
+<p>The band at 100 is 0 to 0.369, the full interest. Where the American combo sits inside it is the early-exercise value of the put: 0.024 at the money, 0.131 at the 110 strike, 0.002 at the 90. Deep-ITM puts eat the carry. Chapter 03 draws it.</p>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>The put holder can end your financing</h2>
+<p class="dek">Across the stock price the combo is a straight line. The interest inside it is not.</p>
+</div>
+<div class="prose">
+<p class="lead">A synthetic's value across spot is a straight line of slope 1 at every tenor, offset by the interest, so that picture says nothing. The picture that does is the carry left in the combo after intrinsic: C − P − (S − K).</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Same stock, American options. Is the 100 combo above or below 0.369?</p>
+<div class="opts">
+<button>Above</button>
+<button data-ok="1">Below</button>
+<button>The same; there is no dividend</button>
+</div>
+<div class="ans"><b>Below, 0.345.</b> You are short the put, and its right to be exercised early costs you 0.024.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The interest left inside the 100 combo</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>American put</span><span><i class="swl" style="background:var(--grey)"></i>European</span></span></div>
+<canvas id="cv_c3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The combo</h4>
+<div id="ctl_c3"></div>
+<div class="kv" style="margin-top:20px" id="kv_c3"></div>
+</div>
+</div>
+<figcaption>On the right the put is far from exercise and the full interest is there. On the left the put holder is about to take the strike early, and the interest goes with it.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Push the stock down to 85. <b>Predict</b> how much of the interest is left.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"S":100}' data-focus="cv_c3">Stock at 100</button><button class="act ghost" data-preset="c3" data-patch='{"S":85}' data-focus="cv_c3">Stock at 85</button><button class="act ghost" data-preset="c3" data-patch='{"S":85,"days":90}' data-focus="cv_c3">Stock at 85, 90 days</button></div>
+</div>
+<div class="prose">
+<p>European, the carry is 0.369 at every spot: S − PV(K) − (S − K) = K − PV(K). American, it starts there for high spot and drains toward zero as the put goes deep in the money, because the put holder will exercise and collect K early, ending your financing. At 90 the 30-day American carry is 0.234; at 80, 0.013. A synthetic long struck above spot, or one that's moved against you, has already given away most of its interest to the put holder.</p>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>No gamma, no vega, and carry everywhere</h2>
+<p class="dek">Every vol greek is zero. Rates, borrow, dividends and days are what move it.</p>
+</div>
+<div class="prose">
+<p class="lead">Delta is exactly 1 and every vol Greek is exactly 0, at every spot and tenor, for European options. The only live Greeks are carry Greeks: rate, borrow, dividends and time.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">What is the vega of a European synthetic long?</p>
+<div class="opts">
+<button>+0.228: two options&rsquo; worth</button>
+<button>+0.114</button>
+<button data-ok="1">Zero</button>
+<button>It depends on the skew</button>
+</div>
+<div class="ans"><b>Zero.</b> One vol prices both legs at a strike, and you own one and are short the other.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The combo as the days run off</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>No fee, no dividend</span><span><i class="swl" style="background:var(--blue)"></i>With this fee and dividend</span></span></div>
+<canvas id="cv_c4" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The name</h4>
+<div id="ctl_c4"></div>
+<div class="kv" style="margin-top:20px" id="kv_c4"></div>
+</div>
+</div>
+<figcaption>The stock is held at 100. Interest runs off in a straight line. A borrow fee pulls the line down and a dividend puts a step in it on the ex-date, day 15.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Set the fee to 4.5%, equal to the interest rate. <b>Predict</b> the combo.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c4" data-patch='{"fee":0.045,"D":0}' data-focus="cv_c4">Fee 4.5%</button><button class="act ghost" data-preset="c4" data-patch='{"fee":0.2,"D":0}' data-focus="cv_c4">Fee 20%</button><button class="act ghost" data-preset="c4" data-patch='{"fee":0,"D":1}' data-focus="cv_c4">$1 dividend</button></div>
+</div>
+<div class="mline">&Delta; = N(d<sub>1</sub>) + N(&minus;d<sub>1</sub>) = 1, &nbsp; &Gamma; = vega = 0, &nbsp; &theta; = &minus;rKe<sup>&minus;rT</sup>, &nbsp; per unit of rate: TKe<sup>&minus;rT</sup>, &nbsp; per unit of borrow: &minus;TSe<sup>&minus;bT</sup></div>
+<p class="mread">Reads as: the two deltas add to one, the two gammas and vegas cancel, and what is left is interest on the strike and borrow on the stock.</p>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Strike</th><th>Combo</th><th>Delta</th><th>Gamma / vega</th><th>Theta / day</th><th>Rate, per +1%</th><th>Borrow, per +1%</th></tr>
+<tr><td>90</td><td>10.332</td><td>1</td><td>0</td><td>−0.0111</td><td>+0.074</td><td>−0.082</td></tr>
+<tr><td>100</td><td>0.369</td><td>1</td><td>0</td><td>−0.0123</td><td>+0.082</td><td>−0.082</td></tr>
+<tr><td>110</td><td>−9.594</td><td>1</td><td>0</td><td>−0.0135</td><td>+0.090</td><td>−0.082</td></tr></table></div>
+<div class="prose">
+<ul><li><b>Theta is interest, not decay.</b> −0.0123 a day is r × PV(100) / 365: the cost of carrying a forward purchase. The call's theta (gamma rent) and the put's theta cancel except for that. Scale it by strike, not spot.</li><li><b>Rate risk scales with strike and tenor.</b> Rate sensitivity is T × PV(K): +0.082 per 1% at 30 days, about +0.24 at 90 days. A conversion book's real Greek is this one, summed across strikes and expiries.</li><li><b>Borrow risk scales with spot and tenor,</b> not strike: −0.082 per 1% of fee at 30 days. A borrow move is a forward move, so a synthetic long gains if borrow eases and loses if it tightens.</li><li><b>Dividends:</b> −PV(D), one for one. A $1 dividend going ex in 15 days moves the combo by −0.998.</li><li><b>American:</b> delta is no longer exactly 1. Once the put is near its exercise boundary, the American combo carries a sliver of gamma and vega through the put's early-exercise premium. Small, but it is why an American conversion book is not perfectly flat in a crash.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>Get the forward wrong and the surface lies</h2>
+<p class="dek">The vol drops out of a synthetic. The synthetic does not drop out of the vol.</p>
+</div>
+<div class="prose">
+<p class="lead">The surface drops out of a European synthetic completely: the same vol prices both legs at one strike, and <span class="term" data-t="Parity" data-def="Call minus put equals stock minus the present value of the strike. It ties any option to its twin.">parity</span> holds for any vol, <span class="term" data-t="Skew" data-def="The way implied vol differs by strike. On most stocks low strikes carry more vol than high ones.">skew</span> or smile. The surface matters in the other direction: the synthetic sets the forward that the surface is built on.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Put and call vols at one strike, read with the wrong borrow</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Put vol</span><span><i class="swl" style="background:var(--verm)"></i>Call vol</span><span><i class="swl" style="background:var(--grey)"></i>True vol, 30</span></span></div>
+<canvas id="cv_c5" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The chain</h4>
+<div id="ctl_c5"></div>
+<div class="kv" style="margin-top:20px" id="kv_c5"></div>
+</div>
+</div>
+<figcaption>Both options are priced at 30 vol with the true fee. Read them back assuming a different fee and the put looks rich and the call looks cheap. Where the two curves meet is the real borrow.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Assume no borrow in a 20% name. <b>Predict</b> the size of the gap.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c5" data-patch='{"fee":0.2,"read":0}' data-focus="cv_c5">Assume 0%</button><button class="act ghost" data-preset="c5" data-patch='{"fee":0.2,"read":0.1}' data-focus="cv_c5">Assume 10%</button><button class="act ghost" data-preset="c5" data-patch='{"fee":0.2,"read":0.2}' data-focus="cv_c5">Assume 20%</button></div>
+</div>
+<div class="prose">
+<ul><li><b>Level, term, skew, vol-of-vol, crush:</b> all zero exposure, European. An earnings crush doesn't touch a combo. If your combo P&amp;L moved overnight on an event, the forward moved: a dividend, a borrow change, or a rate.</li><li><b>The forward fixes the skew, not the other way round.</b> Get the borrow wrong and the surface lies. True borrow 20%, true vol 30% at the 100 strike; read the chain assuming no borrow and the 100 call implies 22.9 vol and the 100 put 37.2. A 14-point put–call gap at one strike is not skew, it's a wrong forward. Back the forward out of the combo first (<a href="carry.html">page 06</a>).</li><li><b>Hidden delta:</b> none. Delta is 1 under every sticky rule because vega is 0.</li><li><b>Where vol sneaks back in: American puts.</b> The 30-day 100 put's early-exercise premium is 0.026 at 20 vol, 0.024 at 30, 0.023 at 40. Small and slightly <em>falling</em> with vol at the money, because higher vol makes waiting worth more. Deep in the money it is mostly a rate effect.</li><li><b>Where vol sneaks back in: dividends.</b> A short call is exercised early before an ex-date when the dividend exceeds the put at that strike plus the interest on the strike to expiry (<a href="early-exercise.html">page 04</a>). The put's value is a vol number, so higher vol means fewer early exercises.</li></ul>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Hedged with the screen delta, then the stock moves</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>Sticky strike</span><span><i class="swl" style="background:var(--blue)"></i>Your spot&ndash;vol rule</span></span></div>
+<canvas id="cv_k5" height="280"></canvas>
+</div>
+<div class="rail panel">
+<h4>Skew and stickiness</h4>
+<div class="seg" id="seg_k5" role="group" aria-label="Strike" style="margin-bottom:16px"></div>
+<div id="ctl_k5"></div>
+<div class="kv" style="margin-top:20px" id="kv_k5"></div>
+</div>
+</div>
+<figcaption>Nothing moves. Both legs sit on the same strike and use the same vol, so every European number is the same in all three regimes.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Switch regimes at any strike. <b>Predict</b> what changes.</p>
+<div class="btnrow"><button class="act ghost" data-preset="k5" data-patch='{"skew":0.3,"rule":1}' data-focus="cv_k5">Regular skew</button><button class="act ghost" data-preset="k5" data-patch='{"skew":-0.3,"rule":1}' data-focus="cv_k5">Inverse skew</button><button class="act ghost" data-preset="k5" data-patch='{"skew":0.3,"rule":0}' data-focus="cv_k5">Sticky strike</button></div>
+</div>
+<div class="prose">
+<h3>Skew regimes and moneyness</h3>
+<p>Synthetic long (long call, short put, one strike), spot 100, 30 days, standard skew σ(K) = 0.30 − s × ln(K/100) (flat s = 0, regular 0.30, inverse −0.30). Placement is the strike against spot: 90 (call in the money), 100, 110 (put in the money). Both legs at a strike share that strike's vol. American column: 1,500-step CRR put, European call (no dividend). Hidden delta is zero in every row: net vega is zero.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Skew</th><th>Strike</th><th>Leg vol</th><th>Combo (European)</th><th>Delta</th><th>Gamma</th><th>Vega /pt</th><th>Theta /day</th><th>American combo</th><th>Put early-exercise value</th></tr>
+<tr><td>Flat</td><td>Strike 90 (call ITM, put OTM)</td><td>30.0</td><td>+10.332</td><td>+1.000</td><td>0.0000</td><td>0.000</td><td>−0.0111</td><td>+10.330</td><td>0.002</td></tr>
+<tr><td>Flat</td><td>Strike 100 (ATM)</td><td>30.0</td><td>+0.369</td><td>+1.000</td><td>0.0000</td><td>0.000</td><td>−0.0123</td><td>+0.345</td><td>0.024</td></tr>
+<tr><td>Flat</td><td>Strike 110 (call OTM, put ITM)</td><td>30.0</td><td>−9.594</td><td>+1.000</td><td>0.0000</td><td>0.000</td><td>−0.0135</td><td>−9.725</td><td>0.131</td></tr>
+<tr><td>Regular</td><td>Strike 90 (call ITM, put OTM)</td><td>33.2</td><td>+10.332</td><td>+1.000</td><td>0.0000</td><td>0.000</td><td>−0.0111</td><td>+10.330</td><td>0.003</td></tr>
+<tr><td>Regular</td><td>Strike 100 (ATM)</td><td>30.0</td><td>+0.369</td><td>+1.000</td><td>0.0000</td><td>0.000</td><td>−0.0123</td><td>+0.345</td><td>0.024</td></tr>
+<tr><td>Regular</td><td>Strike 110 (call OTM, put ITM)</td><td>27.1</td><td>−9.594</td><td>+1.000</td><td>0.0000</td><td>0.000</td><td>−0.0135</td><td>−9.747</td><td>0.153</td></tr>
+<tr><td>Inverse</td><td>Strike 90 (call ITM, put OTM)</td><td>26.8</td><td>+10.332</td><td>+1.000</td><td>0.0000</td><td>0.000</td><td>−0.0111</td><td>+10.331</td><td>0.001</td></tr>
+<tr><td>Inverse</td><td>Strike 100 (ATM)</td><td>30.0</td><td>+0.369</td><td>+1.000</td><td>0.0000</td><td>0.000</td><td>−0.0123</td><td>+0.345</td><td>0.024</td></tr>
+<tr><td>Inverse</td><td>Strike 110 (call OTM, put ITM)</td><td>32.9</td><td>−9.594</td><td>+1.000</td><td>0.0000</td><td>0.000</td><td>−0.0135</td><td>−9.708</td><td>0.114</td></tr></table></div>
+<div class="prose">
+<ul><li><b>European, skew does nothing.</b> Every European number is identical across the three regimes: both legs at one strike carry the same vol, and parity pins the combo to S − PV(K). A put–call vol gap at one strike is a forward, dividend or borrow error (chapter 05), never skew.</li><li><b>Placement sets how much you prepay, not what you own.</b> The 90 synthetic prepays 10.33 of the purchase, the 110 receives 9.59. Delta is 1 in every case; theta is interest on K, so it scales with the strike (−0.0111 to −0.0135 a day).</li><li><b>American, skew reaches the trade through the in-the-money put.</b> At 110 the regular skew puts the strike at 27.1 vol; the lower vol brings the deep put closer to exercise, its early-exercise value rises from 0.131 to 0.153 and the combo drops to −9.747. Inverse skew (32.9 vol) cuts it to 0.114. At 90 the put is out of the money and skew is worth a tenth of a cent.</li><li><b>Hidden delta and <span class="term" data-t="Vanna" data-def="How delta changes when implied vol moves.">vanna</span> are zero</b> in every regime and placement for European options. The American 110 synthetic picks up a sliver of both through the put's early-exercise premium.</li><li><b>Desk takeaway.</b> For an American revcon struck above spot, haircut the carry with the vol at that strike, not ATM vol: on the 110 strike that is about 2 cents a share, $2 a contract, which is the size of a revcon edge.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c6">
+<div class="chead">
+<div class="cnum">06</div>
+<h2>Hedged, it is a loan</h2>
+<p class="dek">The combo implies a rate. You lend above it or borrow below it, and the day count is part of the price.</p>
+</div>
+<div class="prose">
+<p class="lead">A <span class="term" data-t="Delta-hedge" data-def="Trade stock against the option so a small move in the stock no longer matters.">delta-hedged</span> synthetic is a conversion or a reversal. It earns the gap between the rate implied in the combo and your own funding, on every path, with no rebalancing. That is the whole trade.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The rate inside one combo price</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Implied rate, simple ACT/360</span><span><i class="swl" style="background:var(--grey)"></i>Your two benchmarks</span></span></div>
+<canvas id="cv_c6" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The quote</h4>
+<div id="ctl_c6"></div>
+<div class="kv" style="margin-top:20px" id="kv_c6"></div>
+</div>
+</div>
+<figcaption>Convert when the blue point is above the upper line&rsquo;s reach of your lending rate, reverse when it is below your borrowing rate. Slide the days by two and see how far the rate moves on an unchanged price.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Keep the price and go from 30 days to 32. <b>Predict</b> the change in the rate.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c6" data-patch='{"px":0.37,"days":30}' data-focus="cv_c6">30 days</button><button class="act ghost" data-preset="c6" data-patch='{"px":0.37,"days":32}' data-focus="cv_c6">32 days</button><button class="act ghost" data-preset="c6" data-patch='{"px":0.45,"days":30}' data-focus="cv_c6">0.45, 30 days</button></div>
+</div>
+<div class="mline">r<sub>implied</sub> = &minus;(1/T) ln[ (S &minus; (C &minus; P) &minus; PV(div)) / K ], &nbsp; desk form: Interest = (C &minus; P) + Div &minus; Comm</div>
+<p class="mread">Reads as: back the financing out of the combo. The second form is <a href="parity.html">page 03</a>'s, in dollars, which you then annualize on the strike with ACT/360 from settlement dates.</p>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Combo trades at</th><th>Implied rate (continuous, 30/365)</th><th>Simple ACT/360, 30 days</th><th>Converter (lending) vs 4.25%</th><th>Reverser (borrowing) vs 4.75%</th></tr>
+<tr><td>0.30</td><td>3.66%</td><td>3.60%</td><td>below: don't convert</td><td>below: reverse</td></tr>
+<tr><td>0.369</td><td>4.50%</td><td>4.43%</td><td>above: convert</td><td>below: reverse</td></tr>
+<tr><td>0.45</td><td>5.49%</td><td>5.40%</td><td>above: convert</td><td>above: don't reverse</td></tr></table></div>
+<div class="prose">
+<p>The 4.25% / 4.75% benchmarks are this page's EFFR ± 25 bp stand-in, with EFFR assumed at 4.50%; the ± 25 bp convention is <a href="parity.html">page 03</a>'s.</p>
+<ul><li><b>No path dependence</b> for European options held to expiry: the payoff is K in every state (<a href="parity.html">parity.html ch. 03</a>: "a vertical line").</li><li><b>The day count is P&amp;L.</b> The same 0.369 is 4.43% over 30 days and 4.15% over 32. A trade settling Friday versus Monday, or a holiday in the window, moves the implied rate by more than most edges.</li><li><b>Where the hedged synthetic loses:</b> early <span class="term" data-t="Assignment" data-def="The short option holder being made to deliver on the contract.">assignment</span> (the put on a conversion's other side, the call before an ex-date), a dividend that changes after you trade, and on the reversal side a borrow that tightens or a recall. None are in the formula (<a href="parity.html">parity.html ch. 09</a>).</li><li><b>Borrow is one-sided.</b> If borrow jumps from 0.5% to 18%, the reverser (short stock) pays it and the converter can lend its shares at the new fee.</li></ul>
+<p>The straddle page's two rulers have nothing to measure here. The hedged synthetic has no distribution to measure; MAD and σ are both zero.</p>
+</div>
+</section>
+
+<section class="chapter" id="c7">
+<div class="chead">
+<div class="cnum">07</div>
+<h2>Dates, exercise, dividends, borrow</h2>
+<p class="dek">The option risk is gone, so the operational risk is all of it.</p>
+</div>
+<div class="prose">
+<p class="lead">The synthetic trades as a combo price or as a revcon (combo plus stock) quoted in dollars of carry. The risks that matter are operational: dates, exercise, dividends, borrow.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">A $1 dividend goes ex with 15 days left to expiry after it. Which short calls will be exercised against you the night before?</p>
+<div class="opts">
+<button data-ok="1">The 90 call, not the 100</button>
+<button>The 100 call, not the 90</button>
+<button>Both</button>
+<button>Neither</button>
+</div>
+<div class="ans"><b>The 90 call.</b> What the holder gives up is the 90 put at the ex-dividend price, 0.13, plus 0.17 of interest, less than the $1. For the 100 call it is 2.84 + 0.18.</div>
+</div>
+<div class="prose">
+<ul><li><b>Price in your head.</b> Combo at K ≈ S − K + K × r × days/360 − dividends. 0 + 100 × 0.045 × 30/360 = 0.375 against 0.369 continuous ACT/365. Off-strike, the S − K term dominates and the carry is on K, not S.</li><li><b>Quoting.</b> Combos and revcons trade as packages. The sign follows your cash, not the word bid: on a <span class="term" data-t="Hard to borrow" data-def="A stock with few shares to lend, so shorting it costs a fee.">hard-to-borrow</span> name a listed reverser can pay the converter, and that credit enters positive (<a href="parity.html">parity.html ch. 06</a>). Commission is about $0.005 a share at $0.25 per option, always a cost.</li><li><b>Legging.</b> Leg the options separately and you're naked one option until the second fill: full gamma and vega for a minute. Leg the stock separately from the combo and you're running delta 1.</li><li><b>Early exercise, synthetic long.</b> You're short an American put. At 20 days the 110 put is exercised below 95.73 (<a href="st-verticals.html">verticals page</a>). Assignment turns your synthetic into real stock bought at K: same delta, but now you finance it at your own rate, not the rate the combo implied.</li><li><b>Early exercise, synthetic short.</b> You're short the call. Before an ex-date the holder exercises when D &gt; put (valued at the ex-dividend price, S − D) + interest on K to expiry. $1 dividend, 15 days left after ex: the 90 call clears it (0.13 + 0.17 = 0.30 &lt; 1), the 100 call doesn't (2.84 + 0.18 = 3.02 &gt; 1). Assigned, you're short stock on the ex-date and owe the dividend you thought the synthetic avoided.</li><li><b>Pin.</b> At expiry with S = K, you don't know whether your short leg will be assigned. Long combo pinned at 100: if the put isn't assigned and you don't exercise the call, you wake up flat when you meant to be long 100 shares. Decide by the OCC cutoff; don't let the assignment file decide for you.</li><li><b>Dividends.</b> −PV(D) on the synthetic long. A special dividend after you trade changes parity retroactively; the long-stock side collects it, the synthetic side doesn't.</li><li><b>Hard to borrow.</b> The combo prices the borrow: at a 20% fee the 30-day 100 combo is −1.26, not +0.37. That's the stock loan, not a cheap synthetic. A synthetic long there is paid the borrow; a synthetic short pays it, with no recall risk because no shares are borrowed.</li><li><b>Margin.</b> Under the standard strategy-based rule (<a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf" target="_blank" rel="noopener">Cboe Margin Manual</a>) the manual has no standalone synthetic rule, so the legs are margined separately: long call paid in full (3.61) plus the naked short put, 3.24 + max(20% × 100 − 0, 10% × 100) = 23.24. Total $2,685 a contract, against $5,000 for 100 shares at 50%. With stock attached: a conversion's maintenance is 10% of the strike on the stock ($1,000); a reversal's short stock is 10% of the strike plus any put in-the-money amount (American options; $1,000 here).</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c8">
+<div class="chead">
+<div class="cnum">08</div>
+<h2>Fair carry, a surprise dividend, a borrow spike</h2>
+<p class="dek">The size of the edge, and the two events that are many times larger.</p>
+</div>
+<div class="prose">
+<p class="lead"><b>A. A conversion at fair carry.</b> Buy stock at 100, sell the 100 combo at 0.369 (European, 30 days, no dividend). You've paid 99.631 net and get 100 at expiry, in every state.</p>
+</div>
+
+<div class="prose">
+<ul><li>Interest earned: 0.369 a share. Your funding at 4.25% on 99.631 for 30 days: 0.349.</li><li>Edge: 0.021 a share, $2.05 a contract, $2,055 on 1,000 lots. That is the whole trade, and a one-day day-count error (chapter 06) is worth about 0.012 a share, more than half of it.</li></ul>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You are running a reversal: short stock, long the combo. A $1 special dividend is declared, ex before expiry. What happens?</p>
+<div class="opts">
+<button>Nothing; you are hedged</button>
+<button>You make about $1</button>
+<button data-ok="1">You lose about $1</button>
+<button>You lose about $0.56</button>
+</div>
+<div class="ans"><b>You lose 0.998 a share.</b> The combo falls by the present value of the dividend. The short stock is flat to it.</div>
+</div>
+<div class="prose">
+<p><b>B. A special dividend on a reversal.</b> You're short stock and long the 100 combo, bought at 0.369. The company declares a $1.00 special, ex in 15 days.</p>
+<ul><li>The combo reprices to −0.629: −0.998 a share.</li><li>Your short stock owes the $1 on the ex-date and gains it back when the stock drops $1 at the open. Flat to the news.</li><li>Net −0.998 a share, $99.82 a contract. The reverser is short dividends; the converter on the other side made it.</li></ul>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Borrow goes from 0.5% to 18% with 30 days left. Who is hurt, and by about how much a share?</p>
+<div class="opts">
+<button>The converter, 1.43</button>
+<button data-ok="1">The reverser, 1.43</button>
+<button>Both, equally</button>
+<button>Neither until a recall</button>
+</div>
+<div class="ans"><b>The reverser, 1.43 when marked.</b> The converter owns the shares and can lend them at the new fee.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>A reversal through a borrow spike</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--verm)"></i>Marked loss at the new fee</span><span><i class="swl" style="background:var(--ochre)"></i>The bill, paid daily</span></span></div>
+<canvas id="cv_v8" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The spike</h4>
+<div id="ctl_v8"></div>
+<div class="kv" style="margin-top:20px" id="kv_v8"></div>
+</div>
+</div>
+<figcaption>Mark the combo to the new forward and the loss is there at once. Hold it to expiry and the same loss arrives as a bill each day.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Let it happen with 90 days left. <b>Predict</b> the marked loss.</p>
+<div class="btnrow"><button class="act ghost" data-preset="v8" data-patch='{"fee":0.18,"days":30}' data-focus="cv_v8">18%, 30 days</button><button class="act ghost" data-preset="v8" data-patch='{"fee":0.18,"days":90}' data-focus="cv_v8">18%, 90 days</button><button class="act ghost" data-preset="v8" data-patch='{"fee":0.6,"days":30}' data-focus="cv_v8">60%, 30 days</button></div>
+</div>
+<div class="prose">
+<p><b>C. Borrow spike on a reversal.</b> Same reversal, put on with borrow at 0.5%. The stock goes special and borrow jumps to 18% with 30 days left.</p>
+<ul><li>Marked to the new forward, the combo falls from 0.328 to −1.099: −1.43 a share.</li><li>Held instead, your 30-day borrow bill goes from 0.04 to 1.50 a share (ACT/360). Same loss, paid daily.</li><li>A recall forces you to buy the stock back, leaving a naked long combo: delta 1 at the worst moment. The converter, long the shares, can lend them at 18% (<a href="parity.html">parity.html ch. 09</a>).</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c9">
+<div class="chead">
+<div class="cnum">09</div>
+<h2>What people say, and what is true</h2>
+<p class="dek">Eight sentences about synthetics, each with the correction.</p>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>What people say</th><th>What's true</th></tr>
+<tr><td>"A synthetic is the same as stock."</td><td>Same delta. Different financing, no dividends, no borrow, no vote, and American exercise risk on both legs.</td></tr>
+<tr><td>"The ATM combo should be zero."</td><td>It's S − PV(K) = +0.369: 30 days of interest on 100. Zero means the market is pricing a dividend or borrow.</td></tr>
+<tr><td>"Theta is time decay."</td><td>It's interest: −r × PV(K) / 365 = −0.0123. The options' decay cancels.</td></tr>
+<tr><td>"A negative implied rate is an error."</td><td>On hard-to-borrow names it's ordinary: the borrow fee exceeds the interest. Compare to the borrow, not to zero.</td></tr>
+<tr><td>"Put and call IVs differ at this strike, so there's skew."</td><td>Get the forward right first. A 20% borrow read as zero shows 22.9 vs 37.2 vol at one strike.</td></tr>
+<tr><td>"A delta-hedged reversal is riskless."</td><td>It's short dividends and short borrow, and exposed to recall and early assignment. Most revcon losses come from those, not from the formula.</td></tr>
+<tr><td>"Parity is exact."</td><td>For European options. American puts put the 100 combo at 0.345, inside a band from 0 to 0.369.</td></tr>
+<tr><td>"Interest is on the stock price."</td><td>On the strike. The forward settles at K, so K is what's financed.</td></tr></table></div>
+</section>
+
+</main>
+
+<footer>
+ <p class="n">Every number is European Black&ndash;Scholes at stock 100, 30% vol, 30 calendar days, a 4.5% continuous rate and no dividend unless the text says otherwise, with theta per calendar day. The skew tables use &sigma;(K) = 0.30 &minus; s&middot;ln(K/100) with s = 0, 0.30 or &minus;0.30, and the hidden delta assumes a fixed strike&rsquo;s vol moves by the skew slope when the stock moves. The hedged month assumes daily hedging at the close with no costs. Margin is the generic strategy-based rule, not any firm&rsquo;s. The model uses continuous ACT/365 rates; desk quotes use simple ACT/360. Borrow is a continuous yield on the stock, and dividends come off the stock at present value. American puts come from a 1,500-step binomial tree. The 4.25% and 4.75% benchmarks assume an effective fed funds rate of 4.50%, 25 basis points either side.</p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+
+const combo = (K, d) => [ST.legC(K, 1, d), ST.legP(K, -1, d)], SYN = combo(100);
+const EP = (S, K, d, o) => ST.px(combo(K, d), S, 0, o);                       // European combo
+const AP = (S, K, d, v, n) => ST.leg({ k: "C", K, d }, S, 0, { v: v || 0.3 }).price - ST.crr(S, K, d / 365, v || 0.3, 0.045, false, n || 100);
+window.drawHero = ST.hero(SYN, { lo: 80, hi: 120, offset: 1 });
+
+/* ══ 03 — the interest left in the combo ══ */
+ST.fig("c3", {
+  state: { S: 90, days: 30, v: 0.3 },
+  sliders: [
+    { k: "S", name: "Stock price", min: 80, max: 120, step: 1, fmt: ST.F.usd },
+    { k: "days", name: "Days left", min: 5, max: 180, step: 1, fmt: ST.F.days },
+    { k: "v", name: "Implied vol", min: 0.15, max: 0.6, step: 0.01, fmt: ST.F.pct }
+  ],
+  draw(s) {
+    const eu = 100 - 100 * Math.exp(-0.045 * s.days / 365), am = S => AP(S, 100, s.days, s.v) - (S - 100), xs = [], ys = [];
+    for (let x = 80; x <= 120; x += 1) { xs.push(x); ys.push(am(x)); }
+    const o = Fig(ST.el("cv_c3"), { h: 280, x0: 80, x1: 120, y0: Math.min(0, ...ys), y1: eu * 1.15, pad: { l: 54 } });
+    axes(o, ST.F.usd, v => v.toFixed(2), 5, 5);
+    clip(o, () => { line(o, [80, 120], [eu, eu], C("--grey"), 2, [6, 4]); line(o, xs, ys, C("--blue"), 3); });
+    vline(o, s.S, C("--ochre"), "stock " + s.S);
+    const a = AP(s.S, 100, s.days, s.v, 400) - (s.S - 100); return [["Interest, European", eu.toFixed(3)], ["Interest left, American", a.toFixed(3)], ["Given to the put holder", (eu - a).toFixed(3)], ["American combo", ST.sg(a + s.S - 100, 3)]];
+  }
+},"c3");
+
+/* ══ 04 — the carry greeks, as a path ══ */
+const run = (left, fee, D) => 100 * Math.exp(-fee * left / 365) - (left > 15 ? D * Math.exp(-0.045 * (left - 15) / 365) : 0) - 100 * Math.exp(-0.045 * left / 365);
+ST.fig("c4", {
+  state: { fee: 0.02, D: 0.5, day: 0 },
+  sliders: [
+    { k: "fee", name: "Borrow fee, a year", min: 0, max: 0.3, step: 0.005, fmt: v => (v * 100).toFixed(1) + "%" },
+    { k: "D", name: "Dividend, ex on day 15", min: 0, max: 1.5, step: 0.05, fmt: ST.F.usd2 },
+    { k: "day", name: "Day", min: 0, max: 30, step: 1, fmt: v => v.toFixed(0) }
+  ],
+  draw(s) {
+    const xs = [], a = [], b = []; for (let t = 0; t <= 30; t += 0.25) { xs.push(t); a.push(run(30 - t, 0, 0)); b.push(run(30 - t, s.fee, s.D)); }
+    const lo = Math.min(...b, 0), hi = Math.max(...b, 0.4), o = Fig(ST.el("cv_c4"), { h: 280, x0: 0, x1: 30, y0: lo - 0.05, y1: hi + 0.05, pad: { l: 54 } });
+    axes(o, v => "day " + v.toFixed(0), v => ST.num(v, 2), 6, 5);
+    clip(o, () => { line(o, xs, a, C("--grey"), 2, [6, 4]); line(o, xs, b, C("--blue"), 3); });
+    vline(o, s.day, C("--ochre"), "day " + s.day);
+    const n = 30 - s.day; return [["Combo now", ST.sg(run(n, s.fee, s.D), 3)], ["  interest", ST.sg(run(n, 0, 0), 3)], ["  borrow", ST.sg(100 * Math.exp(-s.fee * n / 365) - 100, 3)], ["  dividend still to come", ST.sg(run(n, 0, s.D) - run(n, 0, 0), 3)], ["Per +1% of rate", ST.sg(n / 365 * Math.exp(-0.045 * n / 365), 3)], ["Per +1% of fee", ST.sg(-n / 365 * Math.exp(-s.fee * n / 365), 3)]];
+  }
+},"c4");
+
+/* ══ 05 — vols read with the wrong fee ══ */
+const implied = (k, price, read) => ST.root(v => ST.leg({ k, K: 100 }, 100, 0, { v, q: read }).price - price, 0.005, 1.5);
+const readVol = (k, fee, read) => implied(k, ST.leg({ k, K: 100 }, 100, 0, { v: 0.3, q: fee }).price, read) * 100;
+ST.fig("c5", {
+  state: { fee: 0.2, read: 0 },
+  sliders: [
+    { k: "fee", name: "The true borrow fee", min: 0, max: 0.25, step: 0.01, fmt: ST.F.pct },
+    { k: "read", name: "The fee you assume", min: 0, max: 0.25, step: 0.01, fmt: ST.F.pct }
+  ],
+  draw(s) {
+    const o = Fig(ST.el("cv_c5"), { h: 280, x0: 0, x1: 25, y0: 18, y1: 42, pad: { l: 50 } });
+    axes(o, v => v.toFixed(0) + "%", v => v.toFixed(0) + "%", 5, 4);
+    const xs = [], p = [], c = []; for (let x = 0; x <= 25; x += 1) { xs.push(x); p.push(readVol("P", s.fee, x / 100)); c.push(readVol("C", s.fee, x / 100)); }
+    clip(o, () => { line(o, [0, 25], [30, 30], C("--grey"), 1.5, [5, 4]); line(o, xs, p, C("--blue"), 3); line(o, xs, c, C("--verm"), 2.4); });
+    vline(o, s.read * 100, C("--ochre"), "assumed");
+    const a = readVol("P", s.fee, s.read), b = readVol("C", s.fee, s.read); return [["Put vol", a.toFixed(1) + "%"], ["Call vol", b.toFixed(1) + "%"], ["Gap", ST.sg(a - b, 1) + " pts"], ["The combo", ST.sg(EP(100, 100, 30, { q: s.fee }), 3)], ["Fair at the assumed fee", ST.sg(EP(100, 100, 30, { q: s.read }), 3)]];
+  }
+},"c5");
+ST.skew("k5", { sets: [{ n: "90", legs: combo(90) }, { n: "100", legs: SYN }, { n: "110", legs: combo(110) }] },"k5");
+
+/* ══ 06 — one price, a rate for every calendar ══ */
+const simple = (px, days) => px / 100 * 360 / days * 100, cont = (px, T) => -Math.log((100 - px) / 100) / T * 100;
+ST.fig("c6", {
+  state: { px: 0.37, days: 30 },
+  sliders: [
+    { k: "px", name: "The combo", min: 0.1, max: 0.6, step: 0.01, fmt: ST.F.usd2 },
+    { k: "days", name: "Days, settlement to settlement", min: 24, max: 38, step: 1, fmt: ST.F.days }
+  ],
+  draw(s) {
+    const o = Fig(ST.el("cv_c6"), { h: 270, x0: 24, x1: 38, y0: Math.min(3, simple(s.px, 38) - 0.3), y1: Math.max(6, simple(s.px, 24) + 0.3), pad: { l: 54 } });
+    axes(o, v => v.toFixed(0) + "d", v => v.toFixed(1) + "%", 7, 5);
+    clip(o, () => { [4.25, 4.75].forEach(y => line(o, [24, 38], [y, y], C("--grey"), 1.5, [5, 4])); ST.curve(o, d => simple(s.px, d), C("--blue"), 3); });
+    vline(o, s.days, C("--ochre"), s.days + " days");
+    const r = simple(s.px, s.days), one = 100 * 0.0425 / 360;
+    return [["Implied rate, ACT/360", r.toFixed(2) + "%"], ["Same price, a day longer", simple(s.px, s.days + 1).toFixed(2) + "%"], ["Lend at it (convert)?", r > 4.25 ? "yes, over 4.25%" : "no"], ["Borrow at it (reverse)?", r < 4.75 ? "yes, under 4.75%" : "no"], ["One day of interest", one.toFixed(3) + " a share"]];
+  }
+},"c6");
+
+/* ══ 08C — borrow spike ══ */
+const mark = (fee, d) => EP(100, 100, d, { q: fee }) - EP(100, 100, d, { q: 0.005 });
+ST.fig("v8", {
+  state: { fee: 0.18, days: 30 },
+  sliders: [
+    { k: "fee", name: "The new borrow fee", min: 0, max: 1, step: 0.01, fmt: ST.F.pct },
+    { k: "days", name: "Days left when it hits", min: 5, max: 120, step: 1, fmt: ST.F.days }
+  ],
+  draw(s) {
+    const m = mark(s.fee, s.days), bill = d => -100 * (s.fee - 0.005) * d / 360, y0 = Math.min(m, bill(s.days)) * 1.15 - 0.05;
+    const o = Fig(ST.el("cv_v8"), { h: 270, x0: 0, x1: s.days, y0, y1: 0.1, pad: { l: 54 } });
+    axes(o, v => "day " + v.toFixed(0), v => ST.num(v, 1), 5, 5);
+    clip(o, () => { line(o, [0, s.days], [m, m], C("--verm"), 2.4, [6, 4]); line(o, [0, s.days], [0, bill(s.days)], C("--ochre"), 3); });
+    return [["Combo before", ST.sg(EP(100, 100, s.days, { q: 0.005 }), 3)], ["Combo after", ST.sg(EP(100, 100, s.days, { q: s.fee }), 3)], ["Marked loss", ST.sg(m, 2)], ["Extra borrow bill to expiry", ST.sg(bill(s.days), 2)], ["On 100 contracts", ST.sg(m * 1e4, 0) + " $"]];
+  }
+},"v8");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

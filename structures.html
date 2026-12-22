@@ -120,9 +120,9 @@
     <p class="hubDek">Stock exposure reshaped, bought forward, or capped at both ends.</p>
     <ul class="hubGrid">
       <li class="hubE" data-page="st-collar.html"><span class="n">09.05</span><a class="t" href="st-collar.html">Collar &amp; risk reversal</a><p>One trade with the sign flipped, and a bet on skew either way. Collar = stock − risk reversal.</p></li>
-      <li class="hubE" data-page="st-verticals.html"><span class="n">09.06</span><span class="st">page to come</span><span class="t">Verticals</span><p>A bet the stock finishes past a strike range, priced as the market's odds of getting there.</p></li>
-      <li class="hubE" data-page="st-synthetic.html"><span class="n">09.07</span><span class="st">page to come</span><span class="t">Synthetic long / short</span><p>Stock bought or sold forward through options. Against real stock, a bet on financing, dividends and borrow.</p></li>
-      <li class="hubE" data-page="st-seagull.html"><span class="n">09.08</span><span class="st">page to come</span><span class="t">Seagull</span><p>A collar that sells back the crash: protected from 95 to 85, and a bet the stock won't fall through 85.</p></li>
+      <li class="hubE" data-page="st-verticals.html"><span class="n">09.06</span><a class="t" href="st-verticals.html">Verticals</a><p>A bet the stock finishes past a strike range, priced as the market's odds of getting there.</p></li>
+      <li class="hubE" data-page="st-synthetic.html"><span class="n">09.07</span><a class="t" href="st-synthetic.html">Synthetic long / short</a><p>Stock bought or sold forward through options. Against real stock, a bet on financing, dividends and borrow.</p></li>
+      <li class="hubE" data-page="st-seagull.html"><span class="n">09.08</span><a class="t" href="st-seagull.html">Seagull</a><p>A collar that sells back the crash: protected from 95 to 85, and a bet the stock won't fall through 85.</p></li>
     </ul>
   </div>
   <div class="hubFam">
@@ -1218,21 +1218,26 @@ const FG=[
   win:"The collar holder is buying skew: on a steep surface the zero-cost call strike comes in closer to the money (chapter 03). It wins as insurance; economically the holder pays the skew premium to the dealer.",
   pit:"Zero premium is not zero cost. A steep skew means giving up more upside for the same floor. Tax and accounting treatment can dominate the economics.",
   how:"Compare zero-cost strikes across expiries and on a put-spread collar before choosing. Collar when skew is flat, not after a sell-off.",pg:["st-collar.html","Page 09.05"]},
+ {n:"Seagull (put-spread collar)",c:"hedge",l:[["s",1,1],["p",0.95,1],["p",0.85,-1],["c",1.05,-1]],v:"Protection over a band, not below it.",
+  why:"Hedged-equity funds, producers and buffer ETFs reset it by formula. Selling the lower put raises the cap a plain collar would give them.",
+  win:"It wins against a collar unless the stock falls through the lower put. A steep skew helps, because the put it sells is the richest on the surface.",
+  pit:"Below the lower strike the losses come back one for one. It is short gamma and short vega where a sell-off takes it, which a collar is not.",
+  how:"Price the lower put at its own vol and compare that with the extra cap. If the cap gained is small, keep the collar.",pg:["st-seagull.html","Page 09.08"]},
  {n:"Bull call spread",c:"dir",l:[["c",1.00,1],["c",1.10,-1]],v:"Up, to a target.",
   why:"A directional bet with much less vega and theta than an outright call. The workhorse of directional option trading at funds and desks.",
   win:"Needs the stock to reach the short strike by expiry. Its edge comes from strike selection: the short leg should sit where you think the move stops, so you sell the upside you did not expect to keep.",
   pit:"Capping the upside on a big move. Two bid–offers to cross. Early assignment on the short leg in American options.",
-  how:"Put the short strike at your target or the expected move. Prefer it to an outright when implied is high.",pg:["spreading.html","Page 10"]},
+  how:"Put the short strike at your target or the expected move. Prefer it to an outright when implied is high.",pg:["st-verticals.html","Page 09.06"]},
  {n:"Bear put spread",c:"dir",l:[["p",1.00,1],["p",0.90,-1]],v:"Down, to a target.",
   why:"The bearish mirror, and on equities a structurally attractive one: the lower put you sell sits higher on the skew, so it recovers more of the cost than the symmetric call spread would.",
   win:"Needs the decline to reach the lower strike. Skew helps — you are selling the richer leg.",
   pit:"A crash through the lower strike pays only the width. Pin risk near either strike at expiry.",
-  how:"Use when you are bearish but do not need crash protection. Check how much the short leg's skew is paying you.",pg:["spreading.html","Page 10"]},
+  how:"Use when you are bearish but do not need crash protection. Check how much the short leg's skew is paying you.",pg:["st-verticals.html","Page 09.06"]},
  {n:"Credit spread (bull put)",c:"income",l:[["p",0.95,-1],["p",0.90,1]],v:"Flat to up, collected up front.",
   why:"Sold heavily by retail and systematic income products because the cash arrives first and the win rate is high.",
   win:"It is the same trade as the bull call spread on the same strikes, differing only by interest on the width (page 10). It wins exactly when that debit spread would.",
   pit:"The credit illusion — a large maximum loss against a small maximum gain feels like income until it is not. Early assignment on the short put after a drop. Ignoring that the identical debit spread exists.",
-  how:"Choose between credit and debit versions on margin and assignment, never on 'collecting premium'. Sell where skew makes the short leg rich.",pg:["spreading.html","Page 10"]},
+  how:"Choose between credit and debit versions on margin and assignment, never on 'collecting premium'. Sell where skew makes the short leg rich.",pg:["st-verticals.html","Page 09.06"]},
  {n:"Risk reversal",c:"dir",l:[["c",1.10,1],["p",0.90,-1]],v:"Direction plus a view that skew is too steep.",
   why:"How FX desks quote skew and how equity funds get bullish exposure cheaply: sell the expensive downside put to buy the cheap upside call.",
   win:"Wins on a rally, and wins on the skew if downside vol falls relative to upside. It is the fund's side of the corporate's collar.",
