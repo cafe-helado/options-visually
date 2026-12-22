@@ -2319,6 +2319,7 @@ PAGES["workbook"] = () => {
     W.every((e, i) => !e.n.includes(".") || W[i - 1].n.split(".")[0] === e.n.split(".")[0]));
   /* answers to the numeric problems of page 09's sub-pages, by section */
   const SUB = {
+    "21.01": [[0.15, 1e-9], [-2000, 1e-9], [50.80600, 0.0001], [-90, 1e-9]],
     "19.S": [[-1.27, 0.0055], [0.29, 0.0055], [-0.27, 0.0055], [0.04, 0.0055], [3.18, 0.0055], [-4.38, 0.0055], [-0.23, 0.0055], [-0.1, 0.0055], [1.21, 0.0055], [1.78, 0.0055], [0.129, 0.0006], [-3.02, 0.0055], [2.94, 0.0055], [3.66, 0.0055], [-75, 0.6]],
     "19.01": [[145, 1e-9], [3.09839, 0.00001], [-20, 1e-9], [-71.2329, 0.0001]],
     "18.01": [[0.950744, 0.00001], [0.3, 1e-9], [2.4, 1e-9]],
@@ -3069,6 +3070,28 @@ PAGES["greeks-story"] = () => {
   const T = tableAt(tablesOf("greeks-story.html").filter(t => t.length), ["Story", "Delta", "Gamma"]); T.slice(1).forEach((r, i) => { const R = RUN[i], a = M.toHere(R, R.length - 1), num = c => parseFloat(c.replace(/[$,+]/g, "").replace("−", "-")); PARTS.forEach((k, c) => { if (r[c + 1] === "—") eq(r[0] + ": no " + k, a[k], 0, 0.005); else eq(r[0] + " / " + k + ": " + r[c + 1], a[k], num(r[c + 1]), 0.5); }); eq(r[0] + " / total: " + r[11], R[R.length - 1].cum, num(r[11]), 0.5); });
   { const a = M.splitAt(2, 0), b = M.splitAt(10, 0); says(P, "A $2 move with vol unchanged makes {}, and the greeks say {}. A $10 move makes {} and the greeks say {}: they overshoot by {}", [a.pnl, a.sum, b.pnl, b.sum, b.sum - b.pnl]); }
   { const p = M.toHere(RUN[1], RUN[1].length - 1); eq("gamma and vanna took back two and a half times the theta", -(p.gamma + p.vanna) / p.theta, 2.5, 0.1); eq("vanna on the first bad day $272", -RUN[1][4].a.vanna, 272, 0.5); eq("gamma less theta, $10 to spare", M.toHere(RUN[2], RUN[2].length - 1).gamma + M.toHere(RUN[2], RUN[2].length - 1).theta, 10, 1); eq("the calendar's vega into day 6 +$96, and it lost $157", RUN[3][5].net.v, 96, 0.5); eq("  the loss", RUN[3][6].a.vega, -157, 0.5); }
+};
+PAGES["vol-desk"] = () => {
+  const M = load("vol-desk.html", ["bs", "ST", "STR", "A30", "A90", "H", "WV", "WT", "vp", "slope", "spreadOf", "rv", "edge", "CALG", "monV", "glide", "maybe", "pair", "p10", "reb", "SPD", "ODDS", "grow", "kelly"]), { ST, bs } = M;
+  const P = proseOf("vol-desk.html"), T = tablesOf("vol-desk.html").filter(t => t.length), X = ST.legC, U = ST.legP, two = (S, d, v) => bs(S, 100, d / 365, v, .045, 0, true).price + bs(S, 100, d / 365, v, .045, 0, false).price;
+  says(P, "the 30-day straddle has made {} and the 90-day {}, for the same vega", [(two(100, 25, .33) - two(100, 30, .3)) / M.A30.vega, (two(100, 85, .33) - two(100, 90, .3)) / M.A90.vega]);
+  { const K = solve(k => { const v = .3 - .3 * Math.log(k / 100); return bs(100, k, 30 / 365, v, .045, 0, false).delta + .25; }, 85, 99.9), v = 30 - 30 * Math.log(K / 100); says(P, "the 25-delta put sits at {} against 30.0, which is {}%", [v, 100 * (v / 30 - 1)]); }
+  grid("vol beta", tableAt(T, ["Vol beta"]), r => { const b = parseFloat(r[0].replace("−", "-")); return [.3 * b, M.A30.vega * .3 * b, M.A30.delta + M.A30.vega * .3 * b]; }); eq("the page's slope of the moving-vol curve is the same delta", M.slope(-3), M.A30.delta - .9 * M.A30.vega, 1e-4);
+  yes("fourteen shares short at -3", Math.round(100 * M.slope(-3)) === -14);
+  { const A = load("st-straddle.html", ["__hedgeAvg"]).__hedgeAvg; grid("hedge vol", tableAt(T, ["Stock ends at", "Hedge at 20 vol"]), r => [.2, .3, .45].map(h => A(parseFloat(r[0]), h))); }
+  [[1, 5.1, .15], [4, 2.8, .1], [30, 1.1, .05], [120, .55, .03]].forEach(([n, v, tol]) => eq("spread of the result, " + n + " hedges", M.spreadOf(n, 5000), v, tol));
+  says(P, "a spread of about {} a share. Four leave {}, daily hedging {} and four a day {}", [5.1, 2.8, 1.1, .55]);
+  { const x = [Array(20).fill(1), Array.from({ length: 20 }, (_, i) => i % 2 ? -3 : 3)], r = (a, n) => Math.sqrt(a.reduce((p, q) => p + q * q, 0) / a.length * n); grid("sampling", tableAt(T, ["20 trading days"]), (row, i) => [r(x[i], 252), r([0, 5, 10, 15].map(k => x[i].slice(k, k + 5).reduce((a, b) => a + b, 0)), 50.4)]);
+    eq("the page's own path agrees", M.rv(0, 3)[1], 21.3, .05); }
+  grid("premium", tableAt(T, ["Implied 30, realized 25"]), (r, i) => { const g = i ? M.A90.gamma - M.A30.gamma : -M.A30.gamma; return [.5 * g * 1e4 * (.0625 - .09) / 365, i ? M.A90.vega - M.A30.vega : -M.A30.vega]; });
+  { const w = x => .3 * Math.sqrt(10 / 7 * (6 + x) / (6 + 2 * x)); says(P, "the 100 straddle is {}. The model says Monday should open at {}", [two(100, 10, .3), two(100, 7, .3)]); grid("weekend", tableAt(T, ["What a weekend is worth"]), (r, i) => [two(100, 7, w(i / 2)), 100 * w(i / 2)]); eq("page's clock", M.monV(.5), 100 * w(.5), 1e-9); }
+  { const g = d => Math.sqrt((.0625 * (d - 1) / 365 + .0036) / (d / 365)); grid("glide", tableAt(T, ["Days left", "Fair implied"]), r => [100 * g(+r[0]), two(100, +r[0], g(+r[0]))]); const J = p => 100 * Math.sqrt((.2025 - .09) * 30 / 365 / p); says(P, "is worth a {}% one-day move. If it has only a 60% chance, the move is {}%, and at 30% it is {}%", [J(1), J(.6), J(.3)]); eq("page's maybe", M.maybe(.6, 45, 30), J(.6), 1e-9); eq("page's glide", M.glide(10, 25, 6), 100 * g(10), 1e-9); }
+  { const v = k => bs(100, 100, 30 / 365, k, .045, 0, true), p = k => bs(100, 100, 30 / 365, k, .045, 0, false), t = k => v(k).theta + p(k).theta, w = [v(.6).vega / v(.3).vega, t(.6) / t(.3)]; grid("pair", tableAt(T, ["Weighting", "A for each B"]), (r, i) => [w[i], ...[.63, .66].map(b => w[i] * (two(100, 30, .33) - two(100, 30, .3)) - (two(100, 30, b) - two(100, 30, .6)))]); eq("page's pair", M.pair(M.WT, 1)(3), .68, .006); }
+  { const p = (S, v) => bs(S, 10, 60 / 365, v, .045, 0, false).price; says(P, "The put is worth {} with the stock at 20 and 120 vol. The stock jumps to 30. At the same vol the put is {}. If that strike’s vol goes to 220, it is {}".replace("’", "&rsquo;"), [p(20, 1.2), p(30, 1.2), p(30, 2.2)]); }
+  grid("levered funds", tableAt(T, ["Fund, $1bn"]), r => { const L = parseFloat(r[0].replace("−", "-")); return [L * (L - 1) * 50, 100 * ((1 + .1 * L) * (1 - .1 * L) - 1)]; }); eq("page's rebalance", M.reb(3, 5), 300, 1e-9); eq("$2bn at -1x, down 4%: sells", 2 * M.reb(-1, -4), -160, 1e-9);
+  says(P, "marking the halted stock down {}%", 1.2 / .08); says(P, "= {}. Send correlation to 0.60 with stock vols unchanged and the index goes to {}.", [(20 / 35) ** 2, 35 * Math.sqrt(.6)]);
+  { const c = bs(100, 100, 30 / 365, .3, .045, 0, true).price - bs(100, 110, 30 / 365, .3, .045, 0, true).price, o = (10 - c) / c, k = .35 - .65 / o, g = f => 100 * (.35 * Math.log(1 + f * o) + .65 * Math.log(1 - f)); says(P, "costs {} to make {}, which is odds of {} to 1. Treat it as all or nothing, and it needs to win {}% of the time", [c, 10 - c, o, 10 * c]);
+    grid("growth", tableAt(T, ["Share of bankroll"]), (r, i) => [g(k * [.5, 1, 2][i])]); T.find(t => t[0][0] === "Share of bankroll").slice(1).forEach((r, i) => shown("share", r[0], 100 * k * [.5, 1, 2][i])); eq("page's Kelly", M.kelly(.35), 100 * k, 1e-9); yes("half Kelly keeps about three quarters", Math.abs(g(k / 2) / g(k) - .75) < .02); yes("at 29% every size loses", [1, 3, 8].every(f => M.grow(f, .29) < 0)); }
 };
 PAGES["capital"] = () => {
   /* Page 25. Two simplified margin rules, return on capital, and the stress. */

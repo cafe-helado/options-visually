@@ -192,7 +192,7 @@ const PAGE = {
   "st-ratio": [3, "09.16", "Ratios and backspreads"],
   "st-conversion": [3, "09.19", "Conversion and reversal"],
   "st-box": [3, "09.20", "The box"],
-  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"]
+  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"]
 };
 /* chapter titles, for the "where this is taught" link under each answer */
 const CH = {
@@ -204,7 +204,7 @@ const CH = {
   "st-ratio": { c2: "A turning point, not a cap" },
   "st-conversion": { c4: "No option greeks, three other ones" },
   "st-box": { c2: "The width is a cap only in Europe" },
-  "smile-vega": { c2: "The picture moves too", c3: "A hill that grows with time" }, "greeks-story": { c1: "What moved the price today" },
+  "smile-vega": { c2: "The picture moves too", c3: "A hill that grows with time" }, "greeks-story": { c1: "What moved the price today" }, "vol-desk": { c4: "Your hedge vol is a view on the path", c7: "Clocks: weekends and the last day", c8: "Events: the glide and the maybe" },
   "black-scholes": { c1: "What you actually own", c2: "One path, and the two numbers that shape it", c4: "The price is an average, taken carefully",
     c5: "Now the formula", c6: "Six views of one density", c7: "The part that makes it true", c8: "What the gamma costs", c9: "On the desk" },
   "binomial": { c1: "One step, two outcomes, one price", c2: "The probability that is not a probability", c4: "Convergence is a sawtooth",
@@ -1145,6 +1145,18 @@ mc("hb-local", "smile-vega", "c2", 3,
   "Skew slopes down in strike. The stock falls 5%. Under the local-vol rule, compared with sticky strike, the new at-the-money vol is",
   ["Higher than sticky strike says, by about as much again", "The same as before the move", "Lower than sticky strike says", "Equal to the old vol of the 100 strike"],
   "<b>Higher.</b> Sticky strike slides you up the skew: on the page's example 30.0 becomes 31.5. Local vol also lifts every strike by the slope, which gives 33.1.");
+mc("hb-hvol", "vol-desk", "c4", 3,
+  "You are long a straddle bought at 30, and the stock realizes 30. You compute your delta with 45 vol. What does that choice do?",
+  ["It loses more when the stock pins the strike and gains more when it trends, with the same average", "It raises the average result", "It lowers the average result", "Nothing on any path"],
+  "<b>It moves money between paths.</b> A high hedge vol gives a sluggish delta. You trade less stock, so a trend runs and a chop is not harvested. Over all paths the differences wash out.");
+mc("hb-clock", "vol-desk", "c7", 2,
+  "On Friday an option with ten days left shows 30 vol. The market gives weekends no variance, and your screen decays in calendar days. Nothing changes over the weekend. What does the screen show on Monday?",
+  ["About 36 vol", "30 vol", "About 25 vol", "It depends on the strike"],
+  "<b>About 36.</b> The option kept its price while the screen's clock ran three days. The same premium over fewer calendar days reads as a higher vol.");
+mc("hb-glide", "vol-desk", "c8", 2,
+  "Implied vol in a name climbs every day into earnings. What does that alone tell you?",
+  ["Nothing about edge. A fixed event spread over fewer days gives a rising vol", "The market expects a bigger move each day", "Buying the straddle makes money", "Vol sellers are leaving"],
+  "<b>Nothing about edge.</b> Averaging one event over fewer ordinary days raises implied by arithmetic. The buyer profits only if implied climbs faster than that, or the stock moves more than its ordinary vol.");
 mc("hb-miss", "greeks-story", "c1", 2,
   "The stock gaps 10% overnight. Yesterday evening's greeks explain a gain of $5,193 on a long straddle and the full repricing says $4,560. Why the difference?",
   ["Gamma shrinks as the stock leaves the strike, and the estimate kept paying yesterday's gamma", "The repricing is wrong", "Theta was left out", "Delta was hedged"],

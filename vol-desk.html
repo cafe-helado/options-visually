@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>The Vol Desk — finding, weighting, hedging and sizing a vol trade</title>
+<meta name="description" content="What happens around a vol trade: naming the driver, measuring skew, choosing a hedge vol, clocks, events, pairs, forced flows and size.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Vol Desk — finding, weighting, hedging and sizing a vol trade">
+<meta property="og:description" content="What happens around a vol trade: naming the driver, measuring skew, choosing a hedge vol, clocks, events, pairs, forced flows and size.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">No. 21.01 &middot; The Vol Desk</span>
+  </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>Driver</span><i></i></a>
+  <a href="#c2"><span>Skew</span><i></i></a>
+  <a href="#c3"><span>Delta</span><i></i></a>
+  <a href="#c4"><span>Hedge vol</span><i></i></a>
+  <a href="#c5"><span>Sampling</span><i></i></a>
+  <a href="#c6"><span>Premium</span><i></i></a>
+  <a href="#c7"><span>Clocks</span><i></i></a>
+  <a href="#c8"><span>Events</span><i></i></a>
+  <a href="#c9"><span>Pairs</span><i></i></a>
+  <a href="#c10"><span>Upside vol</span><i></i></a>
+  <a href="#c11"><span>Flows</span><i></i></a>
+  <a href="#c12"><span>Size</span><i></i></a>
+</nav>
+
+<div class="hero">
+  <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="heroInner">
+    <div class="eyebrow">An interactive companion &middot; No. 21.01</div>
+    <h1>Around the <em>trade</em></h1>
+    <p class="sub">The other pages say what each structure is. This one covers the work around it: finding the trade, weighting it, hedging it, sizing it, and working out afterwards why it made or lost money.</p>
+  </div>
+  <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient">
+<h2>Start here</h2>
+<p class="lede">The twelve chapters stand alone, so read the one you need today. Each ends with a question to take to someone more senior.</p>
+<p>Unless the text says otherwise the stock is 100, vol is 30, there are 30 calendar days left, the rate is 4.5% and there is no dividend. Greeks are per share.</p>
+</div>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>Name the driver before you pick the structure</h2>
+<p class="dek">The channel that pays you picks the trade, the hedge and the exit.</p>
+</div>
+<div class="prose">
+<p class="lead">A trade makes money through one main channel. Name it first. Then the structure, the hedge and the exit follow from it.</p>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Your view</th><th>What pays you</th><th>Natural expression</th><th>What gets in the way</th></tr>
+<tr><td>The stock finishes in a zone</td><td>Where it ends</td><td>A vertical or butterfly, unhedged</td><td>Selling early, when the mark is still mostly vol</td></tr>
+<tr><td>It moves more or less than implied</td><td>Realized against implied</td><td>A short-dated at-the-money straddle, hedged</td><td>The stock leaving the strike and taking your gamma away</td></tr>
+<tr><td>Implied is mispriced</td><td>Implied changing</td><td>A longer-dated at-the-money option, hedged</td><td>The gamma and theta you collect or pay while waiting</td></tr>
+<tr><td>Skew is mispriced</td><td>Vol moving with the stock, against what skew charged</td><td>A hedged risk reversal</td><td>The delta you chose, and the stock walking to one strike</td></tr>
+<tr><td>The curve is mispriced</td><td>Forward vol</td><td>A calendar with no gamma</td><td>The front month&rsquo;s gamma</td></tr>
+</table></div>
+<div class="prose">
+<p>Take the third row. You think implied vol is too low, you buy a straddle, and you are right: vol rises 3 points over five days. Which straddle did you want?</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>You bought vol, and vol rose. P&amp;L for the same opening vega</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--verm)"></i>30-day straddle</span><span><i class="swl" style="background:var(--blue)"></i>90-day straddle</span></span></div>
+<canvas id="cv_k1" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Five days in</h4>
+<div id="ctl_k1"></div>
+<div class="kv" style="margin-top:20px" id="kv_k1"></div>
+</div>
+</div>
+<figcaption>Both are sized to one dollar of vega a point and hedged once, at the start. The short one is mostly a bet on movement.</figcaption>
+</figure>
+<div class="prose">
+<p>With the stock unchanged, the 30-day straddle has made 0.13 and the 90-day 2.07, for the same vega. The short one spent the gain on theta.</p>
+<b>The test.</b> Suppose you are exactly right and nothing else happens. Does this position make money? Now suppose you are right and the stock also moves 8%. If the answer flips, you own a second trade.
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;On your last winner, which channel paid, and was it the one you put the trade on for?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://moontower.substack.com/p/primer-10-trade-expressions-and-structures" rel="noopener">Primer 10, trade expressions</a></p>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>Skew in proportion</h2>
+<p class="dek">Four points of skew is steep in one stock and nothing in another.</p>
+</div>
+<div class="prose">
+<p class="lead">You cannot compare raw skew across names. Four points between the 25-delta put and at-the-money is steep at 16 vol and mild at 60. Divide by the at-the-money vol.</p>
+</div>
+<div class="mline">normalized skew = (&sigma;<sub>25&Delta; put</sub> &minus; &sigma;<sub>ATM</sub>) &divide; &sigma;<sub>ATM</sub></div>
+<p class="mread">Reads as: <b>how much more the downside put costs, as a share of the stock&rsquo;s own vol.</b></p>
+<div class="prose">
+<p>On this site&rsquo;s standard skew the 25-delta put sits at 31.6 against 30.0, which is +5.3%.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The same skew in points, as a share of vol</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Normalized skew</span></span></div>
+<canvas id="cv_k2" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The name</h4>
+<div id="ctl_k2"></div>
+<div class="kv" style="margin-top:20px" id="kv_k2"></div>
+</div>
+</div>
+<figcaption>Hold the points fixed and move the at-the-money vol. A quiet index and a wild small-cap are not on the same scale.</figcaption>
+</figure>
+<div class="prose">
+<b>You cannot hold a skew reading.</b> The measure floats, because it always refers to today&rsquo;s 25-delta put. Your position is a fixed strike. Sell the 95 put because skew is steep, let the stock fall to 95, and you own a short at-the-money option. Skew may have normalized perfectly, and your P&amp;L will not care.
+<p>So a skew trade has three sources of P&amp;L: the strike&rsquo;s own vol changing, realized vol near that strike, and the hedge.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Stock A is at 20 vol with 3 points of skew. Stock B is at 50 with 5 points. Whose skew is steeper?</p>
+<div class="opts">
+<button>B, by 2 points</button>
+<button data-ok="1">A, at 15% of its vol against 10%</button>
+<button>They are about equal</button>
+</div>
+<div class="ans"><b>A.</b> In proportion, A&rsquo;s puts carry half as much again.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;When you say skew is rich here, rich against what: its history, how its vol moves with the stock, or the names around it?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://moontowermeta.com/my-aversion-to-trading-implied-skew/" rel="noopener">My aversion to trading implied skew</a> &middot; <a href="https://moontowermeta.com/a-sense-of-proportion-around-skew/" rel="noopener">A sense of proportion around skew</a></p>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>The delta you actually have</h2>
+<p class="dek">If vol moves when the stock moves, vega carries delta.</p>
+</div>
+<div class="prose">
+<p class="lead">Desks often quote the link as a vol beta: the relative change in vol for a 1% move in the stock. At a beta of &minus;1, a 1% rally takes vol from 30 to 29.7.</p>
+</div>
+<div class="mline">&Delta;<sub>true</sub> = &Delta; + &nu; &times; d&sigma;/dS</div>
+<p class="mread">Reads as: <b>your real delta is the sheet&rsquo;s delta plus your vega times how much vol moves per dollar.</b></p>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Vol beta</th><th>Vol move on a 1% rally</th><th>Change to the long straddle&rsquo;s delta</th><th>Delta you have</th></tr>
+<tr><td>−1</td><td>−0.3</td><td>−0.068</td><td>0.000</td></tr>
+<tr><td>−3</td><td>−0.9</td><td>−0.205</td><td>−0.137</td></tr>
+</table></div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>A long 30-day straddle as the stock drifts</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>With vol moving</span><span><i class="swl" style="background:var(--grey)"></i>Vol fixed at 30</span></span></div>
+<canvas id="cv_k3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The link</h4>
+<div id="ctl_k3"></div>
+<div class="kv" style="margin-top:20px" id="kv_k3"></div>
+</div>
+</div>
+<figcaption>At a beta of &minus;1 the price is flat around 100: the fall in vol pays for the rise in the stock. Push the beta and the bottom of the curve moves.</figcaption>
+</figure>
+<div class="prose">
+<p>At &minus;1 the +0.069 of sheet delta is cancelled, and the straddle needs no hedge. At &minus;3 the &ldquo;neutral&rdquo; straddle is really short 14 shares a contract. <a href="dynamics.html">Page 21</a> builds this from the surface up.</p>
+<b>In practice,</b> estimate the beta over the horizon you hedge at. Check it separately for up days and down days, because an average of the two may describe neither.
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;What vol beta is in the delta on my screen, and who set it?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://moontower.ai/blog/embedding-spot-vol-correlation-in-option-deltas" rel="noopener">Embedding spot&ndash;vol correlation in option deltas</a> &middot; <a href="https://moontower.ai/blog/sticky-vs-floating-strike" rel="noopener">Sticky and floating strike</a> &middot; <a href="https://moontowermeta.com/when-we-realized-our-deltas-were-wrong/" rel="noopener">When we realized our deltas were wrong</a></p>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>Your hedge vol is a view on the path</h2>
+<p class="dek">It moves money between paths. How often you hedge moves only the noise.</p>
+</div>
+<div class="prose">
+<p class="lead">Hedge a long 100 straddle once a day with realized equal to implied at 30. On average you break even, whatever vol you use for the delta. Look at where the stock ends, and the choice matters.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Stock ends at</th><th>Hedge at 20 vol</th><th>Hedge at 30 vol</th><th>Hedge at 45 vol</th></tr>
+<tr><td>100 (pinned)</td><td>−0.07</td><td>−1.30</td><td>−2.63</td></tr>
+<tr><td>112 (trended)</td><td>−0.57</td><td>+0.19</td><td>+1.04</td></tr>
+</table></div>
+<div class="prose">
+<p>A low hedge vol gives a delta that reacts sharply near the strike, so you trade more stock and harvest a chop. A high one gives a sluggish delta, so you hedge less and let a trend run. Neither is free edge. Choosing a hedge vol is choosing which path you would like. <a href="st-straddle.html#c10">The straddle page</a> lets you set the vol and see every finish.</p>
+<p>How often you hedge is a different decision. It leaves the average alone and changes the spread.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Spread of the final P&amp;L, by how often you hedge</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Standard deviation, a share</span></span></div>
+<canvas id="cv_k4" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The schedule</h4>
+<div id="ctl_k4"></div>
+<div class="kv" style="margin-top:20px" id="kv_k4"></div>
+</div>
+</div>
+<figcaption>A fairly priced 30-day straddle on simulated paths, hedged at 30 vol. The premium is 6.85.</figcaption>
+</figure>
+<div class="prose">
+<p>One hedge at the start leaves a spread of about 5.1 a share. Four leave 2.8, daily hedging 1.1 and four a day 0.55. Quadrupling the hedges roughly halves the noise, and each one costs money.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You double how often you hedge a fairly priced straddle. What happens to your expected P&amp;L before costs?</p>
+<div class="opts">
+<button>It rises</button>
+<button>It falls</button>
+<button data-ok="1">Nothing. Only the spread changes</button>
+</div>
+<div class="ans"><b>Nothing.</b> Then costs come off, so more hedging buys a smoother ride and you pay for it.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Do you hedge on implied, on your forecast, or on a skew-adjusted delta? What would make you change it in the middle of a trade?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://moontower.ai/blog/the-bias-of-hedging-on-implied-delta" rel="noopener">The bias of hedging on implied delta</a></p>
+</div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>Realized vol depends on how you sample it</h2>
+<p class="dek">Two hedgers of one option can be trading two different vols.</p>
+</div>
+<div class="prose">
+<p class="lead">How volatile was the stock last month? It depends on whether you look every day or every week.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>20 trading days</th><th>Vol from daily returns</th><th>Vol from weekly returns</th></tr>
+<tr><td>+1% every day</td><td>15.9</td><td>35.5</td></tr>
+<tr><td>+3%, −3%, repeating</td><td>47.6</td><td>21.3</td></tr>
+</table></div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Realized vol of a stock that trends and chops</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>From daily returns</span><span><i class="swl" style="background:var(--ochre)"></i>From weekly returns</span></span></div>
+<canvas id="cv_k5" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The path</h4>
+<div id="ctl_k5"></div>
+<div class="kv" style="margin-top:20px" id="kv_k5"></div>
+</div>
+</div>
+<figcaption>Each day the stock moves by the trend plus or minus the chop, in turn. The weekly line sees mostly trend. The daily line sees everything.</figcaption>
+</figure>
+<div class="prose">
+<p>In the trending stock the weekly hedger who is long gamma does better. In the choppy one the daily hedger does. Someone long and someone short the same option can both make money in the same month.</p>
+<b>Use it.</b> Compute weekly against daily realized for a name before you quote a vol premium. A ratio well above 1 says trend, and well below 1 says chop. Your hedging schedule should be a decision, not a habit.
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Which sampling does our realized-vol number use, and does it match how we hedge?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://moontowermeta.com/volatility-depends-on-the-resolution/" rel="noopener">Volatility depends on the resolution</a> &middot; <a href="https://moontowermeta.com/how-a-high-implied-vol-can-be-cheap/" rel="noopener">How a high implied vol can be cheap</a></p>
+</div>
+</section>
+
+<section class="chapter" id="c6">
+<div class="chead">
+<div class="cnum">06</div>
+<h2>The premium for selling vol, and which part you collect</h2>
+<p class="dek">Two trades can both harvest it and hold opposite vega.</p>
+</div>
+<div class="prose">
+<p class="lead">On index options, implied vol has tended to sit above the vol that later shows up. That is an average payment for holding a bad tail. It is not an edge on today&rsquo;s trade.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>What short gamma expects to make each day</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Short 30-day straddle</span><span><i class="swl" style="background:var(--ochre)"></i>Long 30/90 straddle calendar</span></span></div>
+<canvas id="cv_k6" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The vols</h4>
+<div id="ctl_k6"></div>
+<div class="kv" style="margin-top:20px" id="kv_k6"></div>
+</div>
+</div>
+<figcaption>Per share a day at the strike, before interest. Both are short gamma, so both want a quiet stock.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Implied 30, realized 25</th><th>Expected a day</th><th>Vega</th></tr>
+<tr><td>Short 30-day straddle</td><td>+0.035</td><td>−0.228</td></tr>
+<tr><td>Long 30/90 straddle calendar</td><td>+0.015</td><td>+0.164</td></tr>
+</table></div>
+<div class="prose">
+<p>So &ldquo;harvest the premium&rdquo; can mean two trades. In a sell-off the short straddle loses on gamma and vega together. The calendar loses on gamma, and its vega helps only if back-month vol keeps up with the front, which it usually does not.</p>
+<b>Before you sell, answer three things.</b> Is this premium wide against its own history? What is it paying me for? What does the book look like on the day it is collected from me?
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;When does a wide premium mean sell, and when does it mean the market knows something?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://moontower.ai/blog/a-devilish-question-for-option-sellers-which-vrp-is-higher" rel="noopener">Which VRP is higher?</a> &middot; <a href="https://moontower.ai/blog/shadow-theta" rel="noopener">Shadow theta</a> &middot; <a href="https://moontower.substack.com/p/mission-plan-4-vega-and-theta-mission" rel="noopener">Mission Plan 4</a></p>
+</div>
+</section>
+
+<section class="chapter" id="c7">
+<div class="chead">
+<div class="cnum">07</div>
+<h2>Clocks: weekends and the last day</h2>
+<p class="dek">The screen says vol rose over the weekend. Nobody bid it up.</p>
+</div>
+<div class="prose">
+<p class="lead">A calendar-day model decays an option evenly through Saturday. The stock does not trade on Saturday. On Friday&rsquo;s close, with ten calendar days left at 30 vol, the 100 straddle is 3.96. The model says Monday should open at 3.31.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The vol your screen shows on Monday, if nothing changed</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Monday&rsquo;s reported vol</span><span><i class="swl" style="background:var(--grey)"></i>Friday&rsquo;s vol</span></span></div>
+<canvas id="cv_k7" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The weekend</h4>
+<div id="ctl_k7"></div>
+<div class="kv" style="margin-top:20px" id="kv_k7"></div>
+</div>
+</div>
+<figcaption>The market prices time in trading days. The screen counts calendar days. The gap is the clock.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>What a weekend is worth</th><th>Monday&rsquo;s straddle</th><th>Vol on the screen</th></tr>
+<tr><td>Nothing</td><td>3.96</td><td>35.9</td></tr>
+<tr><td>Half a trading day</td><td>3.82</td><td>34.6</td></tr>
+</table></div>
+<div class="prose">
+<p>Two things follow.</p>
+</div>
+<div class="prose"><ul><li>Selling on Friday to &ldquo;collect the weekend&rdquo; collects nothing if the market already prices trading time.</li><li>If the screen shows Monday&rsquo;s vol unchanged at 30, vol actually fell.</li></ul><p>On expiry day the same issue takes over. Vega is small, and the main input is how much variance is left in the session. Most of it tends to come around the open and the close.</p></div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">On Friday a ten-day option is 30 vol. On Monday it shows 34. Weekends are worth half a trading day. Did vol go up?</p>
+<div class="opts">
+<button>Yes, by 4 points</button>
+<button data-ok="1">No, it went down a little</button>
+<button>It is unchanged</button>
+</div>
+<div class="ans"><b>Down a little.</b> The clock alone takes it to 34.6.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Does our model count weekends, and what weight does it use?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://moontower.ai/blog/weekend-theta" rel="noopener">Weekend theta</a> &middot; <a href="https://moontower.ai/blog/pricing-0dtes" rel="noopener">Pricing 0DTEs</a></p>
+</div>
+</section>
+
+<section class="chapter" id="c8">
+<div class="chead">
+<div class="cnum">08</div>
+<h2>Events: the glide and the maybe</h2>
+<p class="dek">Implied can triple while nothing gets richer.</p>
+</div>
+<div class="prose">
+<p class="lead">Take a stock with 25 vol on ordinary days and an earnings move of 6% on expiry day. As ordinary days drop out, the event is spread over fewer of them, and implied climbs.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Fair implied vol on the way into the event</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Fair implied</span><span><i class="swl" style="background:var(--grey)"></i>Ordinary vol</span></span></div>
+<canvas id="cv_k8" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The event</h4>
+<div id="ctl_k8"></div>
+<div class="kv" style="margin-top:20px" id="kv_k8"></div>
+</div>
+</div>
+<figcaption>No one is bidding for options here. This is only arithmetic, with the event&rsquo;s size held fixed.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Days left</th><th>Fair implied</th><th>Straddle</th></tr>
+<tr><td>30</td><td>32.3</td><td>7.37</td></tr>
+<tr><td>10</td><td>43.3</td><td>5.72</td></tr>
+<tr><td>5</td><td>55.9</td><td>5.22</td></tr>
+<tr><td>1</td><td>114.6</td><td>4.79</td></tr>
+</table></div>
+<div class="prose">
+<p>&ldquo;Vol is rising into earnings, so buy it&rdquo; confuses arithmetic with edge. The trade is good only if implied climbs faster than this path, or if the stock moves more than 25 vol on the way.</p>
+<b>The maybe.</b> Some events may not happen. A 30-vol stock trades at 45 for the month. If the event is certain, the extra variance is worth a 9.6% one-day move. If it has only a 60% chance, the move is 12.4%, and at 30% it is 17.6%.
+</div>
+<div class="mline">J = &radic;( (&sigma;<sub>implied</sub>&sup2; &minus; &sigma;<sub>ordinary</sub>&sup2;) &times; T &divide; p )</div>
+<p class="mread">Reads as: <b>take the extra variance the options charge, divide by the chance it is needed, and the root is the move if the event happens.</b></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The move the options imply, by the chance the event happens</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>One standard deviation, if it happens</span></span></div>
+<canvas id="cv_k9" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The maybe</h4>
+<div id="ctl_k9"></div>
+<div class="kv" style="margin-top:20px" id="kv_k9"></div>
+</div>
+</div>
+<figcaption>A prediction market may quote the chance. Check first that its contract settles on the same event your options care about.</figcaption>
+</figure>
+<div class="prose">
+<p>A world with two outcomes is not lognormal. One vol number hides a lump.</p>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;What event is in this expiry, and what chance is the market putting on it?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://moontower.ai/blog/earnings-iv-glide-path" rel="noopener">Earnings IV glide path</a> &middot; <a href="https://moontower.ai/blog/links-between-options-and-event-prediction-markets" rel="noopener">Options and event prediction markets</a></p>
+</div>
+</section>
+
+<section class="chapter" id="c9">
+<div class="chead">
+<div class="cnum">09</div>
+<h2>Weighting a pair</h2>
+<p class="dek">The ratio is a claim about how two vols travel together.</p>
+</div>
+<div class="prose">
+<p class="lead">You want to buy 30-vol stock A and sell 60-vol stock B. Both are at 100 with 30 days left. How many A straddles do you buy for each B?</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Weighting</th><th>A for each B</th><th>Both vols +3 points</th><th>Both vols +10% (33 and 66)</th></tr>
+<tr><td>Equal vega</td><td>1.00</td><td>0.00</td><td>−0.68</td></tr>
+<tr><td>Equal theta</td><td>1.99</td><td>+0.68</td><td>0.00</td></tr>
+</table></div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>P&amp;L of the pair when the vols move</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Equal vega</span><span><i class="swl" style="background:var(--ochre)"></i>Equal theta</span></span></div>
+<canvas id="cv_k10" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>How they move</h4>
+<div id="ctl_k10"></div>
+<div class="kv" style="margin-top:20px" id="kv_k10"></div>
+</div>
+</div>
+<figcaption>Long A, short B, per share of B. Set how far A&rsquo;s vol moves for each point in B&rsquo;s: 1 is the same points, 0.5 is the same percentage.</figcaption>
+</figure>
+<div class="prose">
+<p>Equal vega is flat if the vols move by the same points. Equal theta is flat if they move by the same percentage. Look at the history before choosing. Both weightings go stale, because once one stock walks off its strike you own whatever gamma is left.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">In calm markets these two vols move by equal percentages. In a panic they move by equal points. You weighted by theta and are long A. What does a panic do to you?</p>
+<div class="opts">
+<button>Nothing, you are hedged</button>
+<button data-ok="1">You make money, because you own twice the vega in A</button>
+<button>You lose, because B is more volatile</button>
+</div>
+<div class="ans"><b>You gain.</b> It feels like skill, and it was a long-vol position you had not named.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Do these two vols move by points or by percent, and does that change in a panic?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://moontowermeta.com/weighting-an-options-pair-trade/" rel="noopener">Weighting an options pair trade</a> &middot; <a href="https://moontowermeta.com/what-the-vol-spread-chart-hides/" rel="noopener">What the vol spread chart hides</a></p>
+</div>
+</section>
+
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>When vol rises with price</h2>
+<p class="dek">In a squeeze, a put can gain on a rally.</p>
+</div>
+<div class="prose">
+<p class="lead">In squeezes, in some commodities and in the VIX itself, vol rises as the price rises. Ordinary instincts turn over.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>A 60-day put struck at 10, after the stock jumps from 20 to 30</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>After the jump</span><span><i class="swl" style="background:var(--grey)"></i>Before: stock 20, 120 vol</span></span></div>
+<canvas id="cv_k11" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>After the jump</h4>
+<div id="ctl_k11"></div>
+<div class="kv" style="margin-top:20px" id="kv_k11"></div>
+</div>
+</div>
+<figcaption>The put is now 20 dollars out of the money. Raise the strike&rsquo;s vol until it is worth more than before.</figcaption>
+</figure>
+<div class="prose">
+<b>A put can gain on a rally.</b> The put is worth 0.23 with the stock at 20 and 120 vol. The stock jumps to 30. At the same vol the put is 0.03. If that strike&rsquo;s vol goes to 220, it is 0.74. So the trader asks: did the odds of finishing under 10 really rise, or did someone shift the whole surface along with the at-the-money vol?
+<b>Cheap call spreads are not a gift.</b> Steep call skew makes the upside call you sell expensive, so the spread costs little. That is the market saying a finish up there is unlikely. The spread also disappoints on the way up. <a href="st-verticals.html#c10">The verticals page</a> shows how much.
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;In this name, does vol go up or down when the stock rallies?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://moontower.ai/blog/positive-delta-puts" rel="noopener">Positive delta puts</a> &middot; <a href="https://moontower.ai/blog/when-vertical-spreads-are-traps" rel="noopener">When vertical spreads are traps</a> &middot; <a href="https://moontower.ai/blog/what-equity-option-traders-can-learn-from-commodity-options" rel="noopener">What equity option traders can learn from commodity options</a></p>
+</div>
+</section>
+
+<section class="chapter" id="c11">
+<div class="chead">
+<div class="cnum">11</div>
+<h2>Flows you can calculate</h2>
+<p class="dek">Three cases where someone has to trade and you can work out how much.</p>
+</div>
+<div class="prose">
+<p class="lead">A levered fund promises a multiple of each day&rsquo;s return. To keep its leverage constant it must trade every day, in the direction of the move.</p>
+</div>
+<div class="mline">trade = L &times; (L &minus; 1) &times; assets &times; the day&rsquo;s return</div>
+<p class="mread">Reads as: <b>a fund that promises L times the return has to buy after rallies and sell after falls, whether L is 3 or &minus;3.</b></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>What the fund must trade before the close</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>This fund</span><span><i class="swl" style="background:var(--grey)"></i>Zero</span></span></div>
+<canvas id="cv_k12" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The fund</h4>
+<div id="ctl_k12"></div>
+<div class="kv" style="margin-top:20px" id="kv_k12"></div>
+</div>
+</div>
+<figcaption>In millions of dollars. Every one of these lines slopes up, inverse funds included.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Fund, $1bn</th><th>Must buy after a +5% day</th><th>Return after +10% then −10%</th></tr>
+<tr><td>2×</td><td>$100m</td><td>−4%</td></tr>
+<tr><td>3×</td><td>$300m</td><td>−9%</td></tr>
+<tr><td>−1×</td><td>$100m</td><td>−1%</td></tr>
+<tr><td>−2×</td><td>$300m</td><td>−4%</td></tr>
+</table></div>
+<div class="prose">
+<p>All of them behave like someone short gamma who must hedge at the close. Compare the dollar figure with closing volume before you call it a flow.</p>
+<b>Halted stocks.</b> A halted name is 8% of an ETF, and the ETF trades 1.2% under a value computed from the stale price. The market is marking the halted stock down 15%. That assumes the rest of the basket is priced live.
+<b>Dispersion.</b> With many equal-weight names averaging 35 vol and an index at 20, implied correlation is about (20 &divide; 35)&sup2; = 0.33. Send correlation to 0.60 with stock vols unchanged and the index goes to 27.1. <a href="dispersion.html">Page 12</a> has the full version.
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The market falls 4%. What does a $2bn fund that promises &minus;1&times; have to do?</p>
+<div class="opts">
+<button>Buy $160m</button>
+<button data-ok="1">Sell $160m</button>
+<button>Nothing, because it gained</button>
+</div>
+<div class="ans"><b>Sell.</b> &minus;1 &times; &minus;2 = 2, times $2bn, times &minus;4%. Its short grew too small for its assets, so it shorts more.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Which of these flows is big enough to matter in the names we trade?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://moontower.ai/blog/the-gamma-of-levered-etfs" rel="noopener">The gamma of levered ETFs</a> &middot; <a href="https://moontower.ai/blog/the-price-of-a-halted-stock" rel="noopener">The price of a halted stock</a> &middot; <a href="https://moontower.ai/blog/dispersion-trading-for-the-uninitiated" rel="noopener">Dispersion trading for the uninitiated</a></p>
+</div>
+</section>
+
+<section class="chapter" id="c12">
+<div class="chead">
+<div class="cnum">12</div>
+<h2>Edge, fills and size</h2>
+<p class="dek">Judge the trade against fair value, then bet less than you think.</p>
+</div>
+<div class="prose">
+<p class="lead">Edge is measured against fair value, not against the outcome. Mark each trade against your fair value at the time of the fill, then again an hour and a day later.</p>
+<p>If your fills are consistently followed by the market moving through you, better-informed people are choosing when to trade with you. That is true whatever the P&amp;L says.</p>
+<b>A package has a tighter market than its legs.</b> Leg widths added together overstate the real width, since most of the risk nets out. Find fair value from the liquid pieces, using parity to replace a wide in-the-money option with its out-of-the-money twin. Then work an order around it.
+<b>Size from the odds.</b> The 100/110 call spread costs 2.95 to make 7.05, which is odds of 2.39 to 1. Treat it as all or nothing, and it needs to win 29.5% of the time to break even. Suppose you think 35%.
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Long-run growth, by how much of the bankroll you bet</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>If your odds are right</span><span><i class="swl" style="background:var(--verm)"></i>If the true chance is 29%</span></span></div>
+<canvas id="cv_k13" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The bet</h4>
+<div id="ctl_k13"></div>
+<div class="kv" style="margin-top:20px" id="kv_k13"></div>
+</div>
+</div>
+<figcaption>Growth per bet, in percent. The peak is the Kelly bet. The red line is the same bet with a small error in your estimate.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Share of bankroll</th><th>Growth per bet</th></tr>
+<tr><td>3.9% (half Kelly)</td><td>0.53%</td></tr>
+<tr><td>7.8% (full Kelly)</td><td>0.70%</td></tr>
+<tr><td>15.6% (double)</td><td>0.07%</td></tr>
+</table></div>
+<div class="prose">
+<p>Half size keeps about three quarters of the growth. Double size gives nearly all of it back. If your 35% is really 29%, every size loses, which is why doubt about your own estimate argues for the small end.</p>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;How do you separate a bad fill from bad luck, and how long does it take before you know?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://moontower.ai/blog/understanding-edge" rel="noopener">Understanding edge</a> &middot; <a href="https://moontower.ai/blog/deducing-the-market-makers-fair-value" rel="noopener">Deducing the market maker&rsquo;s fair value</a> &middot; <a href="https://moontower.ai/blog/sizing-directional-option-trades" rel="noopener">Sizing directional option trades</a></p>
+</div>
+</section>
+
+</main>
+
+<footer>
+  <p class="n">Numbers are European Black&ndash;Scholes at stock 100, 30 vol, 30 calendar days and a 4.5% continuous rate unless stated. Explanations and examples are original. The links point to the posts that prompted each topic.</p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+const STR = d => [ST.legC(100, 1, d), ST.legP(100, 1, d)], A30 = ST.at(STR(30), 100), A90 = ST.at(STR(90), 100);
+window.drawHero = ST.hero(STR(30), { lo: 75, hi: 125 });
+const V = v => ({ v: v / 100 }), pt = d => v => v.toFixed(d);
+
+/* 01 — right on vol, one dollar of vega each, hedged once at entry */
+const vp = (d, dv, days) => S => { const g = d === 30 ? A30 : A90; return (ST.px(STR(d), S, days, V(30 + dv)) - g.price - g.delta * (S - 100)) / g.vega; };
+ST.plot("k1", { state: { S: 100, dv: 3, d: 5 }, x: [88, 112], yf: pt(0),
+  sliders: [{ k: "dv", name: "Vol rises", min: -5, max: 10, step: 1, fmt: v => ST.sg(v, 0) || "0" }, { k: "d", name: "Days gone", min: 0, max: 20, step: 1, fmt: ST.F.days }, { k: "S", name: "Stock", min: 88, max: 112, step: 1, fmt: ST.F.usd }],
+  curves: s => [[vp(30, s.dv, s.d), "--verm"], [vp(90, s.dv, s.d), "--blue"]], at: s => [s.S, "stock " + s.S],
+  read: s => [["30-day straddle", ST.sg(vp(30, s.dv, s.d)(s.S), 2)], ["90-day straddle", ST.sg(vp(90, s.dv, s.d)(s.S), 2)], ["Vega alone says", ST.sg(s.dv, 2) || "0"]] },"k1");
+
+/* 02 — points of skew over vol */
+ST.plot("k2", { state: { a: 30, p: 4 }, x: [10, 80], xf: pt(0), yf: v => v.toFixed(0) + "%",
+  sliders: [{ k: "p", name: "Skew, in points", min: 1, max: 10, step: 0.5, fmt: pt(1) }, { k: "a", name: "At-the-money vol", min: 10, max: 80, step: 1, fmt: pt(0) }],
+  curves: s => [[x => 100 * s.p / x, "--blue"]], at: s => [s.a, s.a + " vol"], read: s => [["Normalized skew", (100 * s.p / s.a).toFixed(1) + "%"], ["At 16 vol", (100 * s.p / 16).toFixed(0) + "%"], ["At 60 vol", (100 * s.p / 60).toFixed(0) + "%"]] },"k2");
+
+/* 03 — vol beta */
+const sv = b => S => ST.px(STR(30), S, 0, { v: Math.max(0.05, 0.3 * (1 + b * (S / 100 - 1))) }), slope = b => (sv(b)(100.01) - sv(b)(99.99)) / 0.02;
+ST.plot("k3", { state: { b: -1, S: 100 }, x: [94, 106], y: [6, 9], yf: pt(1),
+  sliders: [{ k: "b", name: "Vol beta", min: -4, max: 2, step: 0.5, fmt: v => ST.sg(v, 1) || "0" }, { k: "S", name: "Stock", min: 94, max: 106, step: 0.5, fmt: pt(1) }],
+  curves: s => [[sv(0), "--grey", 2, [5, 4]], [sv(s.b), "--blue"]], at: s => [s.S, "stock " + s.S],
+  read: s => [["Sheet delta at 100", ST.sg(A30.delta, 3)], ["Added by vol", ST.sg(slope(s.b) - A30.delta, 3) || "0"], ["Delta you have", ST.sg(slope(s.b), 3) || "0.000"], ["Vol at this price", (30 * (1 + s.b * (s.S / 100 - 1))).toFixed(1)], ["Straddle", sv(s.b)(s.S).toFixed(2)]] },"k3");
+
+/* 04 — spread of the result by number of hedges, on simulated paths */
+const FREQ = [1, 2, 4, 8, 15, 30, 60, 120], spreadOf = (n, N) => { const T = 30 / 365, h = T / n; let a = 0, b = 0;
+  for (let k = 0; k < N; k++) { let S = 100, p = -A30.price; for (let i = 0; i < n; i++) { const t = T - i * h, d = 2 * ncdf((Math.log(S / 100) + 0.09 * t) / (0.3 * Math.sqrt(t))) - 1, nx = S * Math.exp(0.3 * Math.sqrt(h) * gauss()); p -= d * (nx - S * Math.exp(0.045 * h)); S = nx; }
+    p += Math.abs(S - 100); a += p; b += p * p; } return Math.sqrt(b / N - a * a / N / N); };
+let SPR = null; const spr = () => SPR || (SPR = withSeed(11, () => FREQ.map(n => spreadOf(n, 1500))));
+const LG = x => Math.log2(x), sprAt = x => { const y = spr(), l = FREQ.map(LG); let i = 0; while (i < l.length - 2 && x > l[i + 1]) i++; const u = (x - l[i]) / (l[i + 1] - l[i]); return y[i] * (1 - u) + y[i + 1] * u; };
+ST.plot("k4", { state: { i: 5 }, x: [0, LG(120)], xf: v => Math.pow(2, v).toFixed(0) + "×", yf: pt(0), y: [0, 6],
+  sliders: [{ k: "i", name: "Hedges in 30 days", min: 0, max: 7, step: 1, fmt: v => FREQ[v] + "" }],
+  curves: () => [[sprAt, "--blue"]], at: s => [LG(FREQ[s.i]), FREQ[s.i] + (FREQ[s.i] === 1 ? " hedge" : " hedges")], read: s => [["Spread of the result", spr()[s.i].toFixed(2)], ["Against the premium", Math.round(100 * spr()[s.i] / A30.price) + "%"]] },"k4");
+
+/* 05 — trend t and chop c, in turn, for 20 days */
+const rv = (t, c) => { const x = Array.from({ length: 20 }, (_, i) => t + (i % 2 ? -c : c)), w = [0, 5, 10, 15].map(i => x.slice(i, i + 5).reduce((a, b) => a + b, 0)), r = (a, n) => Math.sqrt(a.reduce((p, q) => p + q * q, 0) / a.length * n); return [r(x, 252), r(w, 50.4)]; };
+ST.plot("k5", { state: { t: 0.5, c: 1.5 }, x: [0, 4], xf: v => v.toFixed(0) + "%", yf: pt(0),
+  sliders: [{ k: "t", name: "Trend a day", min: 0, max: 2, step: 0.1, fmt: v => v.toFixed(1) + "%" }, { k: "c", name: "Chop a day", min: 0, max: 4, step: 0.1, fmt: v => v.toFixed(1) + "%" }],
+  curves: s => [[x => rv(s.t, x)[0], "--blue"], [x => rv(s.t, x)[1], "--ochre"]], at: s => [s.c, "chop " + s.c.toFixed(1) + "%"],
+  read: s => { const [a, b] = rv(s.t, s.c); return [["Daily vol", a.toFixed(1)], ["Weekly vol", b.toFixed(1)], ["Weekly ÷ daily", (b / Math.max(a, 1e-9)).toFixed(2)], ["Reads as", b > 1.1 * a ? "trend" : b < 0.9 * a ? "chop" : "neither"]]; } },"k5");
+
+/* 06 — expected daily gamma P&L at the strike */
+const CALG = { gamma: A90.gamma - A30.gamma, vega: A90.vega - A30.vega }, edge = (g, r) => 0.5 * g * 1e4 * (r * r - 900) / 1e4 / 365;
+ST.plot("k6", { state: { r: 25 }, x: [10, 50], xf: pt(0), yf: v => ST.num(v, 2), l: 58,
+  sliders: [{ k: "r", name: "Realized vol", min: 10, max: 50, step: 1, fmt: pt(0) }],
+  curves: s => [[r => edge(CALG.gamma, r), "--ochre"], [r => edge(-A30.gamma, r), "--blue"]], at: s => [s.r, "realized " + s.r],
+  read: s => [["Short straddle, a day", ST.sg(edge(-A30.gamma, s.r), 3) || "0"], ["Long calendar, a day", ST.sg(edge(CALG.gamma, s.r), 3) || "0"], ["Straddle's vega", ST.sg(-A30.vega, 3)], ["Calendar's vega", ST.sg(CALG.vega, 3)]] },"k6");
+
+/* 07 — ten days left on Friday's close: six trading days and two weekends */
+const monV = w => 30 * Math.sqrt(10 / 7 * (6 + w) / (6 + 2 * w));
+ST.plot("k7", { state: { w: 0.5 }, x: [0, 3], xf: pt(1), y: [28, 37], yf: pt(0),
+  sliders: [{ k: "w", name: "A weekend is worth, in trading days", min: 0, max: 3, step: 0.1, fmt: pt(1) }],
+  curves: () => [[() => 30, "--grey", 2, [5, 4]], [monV, "--blue"]], at: s => [s.w, "worth " + s.w.toFixed(1)],
+  read: s => [["Friday's straddle", ST.px(STR(10), 100).toFixed(2)], ["Monday's straddle", ST.px(STR(7), 100, 0, V(monV(s.w))).toFixed(2)], ["Vol on the screen", monV(s.w).toFixed(1)], ["The model expected", ST.px(STR(7), 100).toFixed(2)]] },"k7");
+
+/* 08 — the glide */
+const glide = (d, b, j) => Math.sqrt((b * b * (d - 1) / 365 + j * j) / (d / 365));
+ST.plot("k8", { state: { d: 10, b: 25, j: 6 }, x: [-30, -1], xf: v => (-v).toFixed(0) + "d", yf: pt(0),
+  sliders: [{ k: "d", name: "Days left", min: 1, max: 30, step: 1, fmt: ST.F.days }, { k: "b", name: "Ordinary vol", min: 10, max: 60, step: 1, fmt: pt(0) }, { k: "j", name: "Event move", min: 1, max: 15, step: 0.5, fmt: v => v.toFixed(1) + "%" }],
+  curves: s => [[() => s.b, "--grey", 2, [5, 4]], [x => glide(-x, s.b, s.j), "--blue"]], at: s => [-s.d, s.d + " days left"],
+  read: s => [["Fair implied", glide(s.d, s.b, s.j).toFixed(1)], ["Straddle", ST.px(STR(s.d), 100, 0, V(glide(s.d, s.b, s.j))).toFixed(2)], ["Tomorrow's fair implied", s.d > 1 ? glide(s.d - 1, s.b, s.j).toFixed(1) : "—"]] },"k8");
+const maybe = (p, iv, b) => Math.sqrt((iv * iv - b * b) * 30 / 365 / p);
+ST.plot("k9", { state: { p: 0.6, iv: 45, b: 30 }, x: [0.1, 1], xf: ST.F.pct, yf: v => v.toFixed(0) + "%",
+  sliders: [{ k: "p", name: "Chance it happens", min: 0.1, max: 1, step: 0.05, fmt: ST.F.pct }, { k: "iv", name: "Month's implied", min: 31, max: 80, step: 1, fmt: pt(0) }, { k: "b", name: "Ordinary vol", min: 10, max: 30, step: 1, fmt: pt(0) }],
+  curves: s => [[p => maybe(p, s.iv, s.b), "--blue"]], at: s => [s.p, ST.F.pct(s.p)], read: s => [["Move if it happens", maybe(s.p, s.iv, s.b).toFixed(1) + "%"], ["If it were certain", maybe(1, s.iv, s.b).toFixed(1) + "%"], ["Average move, if it happens", (maybe(s.p, s.iv, s.b) * Math.sqrt(2 / Math.PI)).toFixed(1) + "%"]] },"k9");
+
+/* 09 — the pair */
+const H = ST.at(STR(30), 100, 0, V(60)), WV = H.vega / A30.vega, WT = H.theta / A30.theta, pair = (w, k) => dv => w * (ST.px(STR(30), 100, 0, V(30 + k * dv)) - A30.price) - (ST.px(STR(30), 100, 0, V(60 + dv)) - H.price);
+ST.plot("k10", { state: { k: 0.5, dv: 6 }, x: [-15, 15], xf: v => ST.sg(v, 0) || "0", yf: pt(0), y: [-4, 4],
+  sliders: [{ k: "k", name: "A's points for each of B's", min: 0, max: 1.5, step: 0.1, fmt: pt(1) }, { k: "dv", name: "B's vol moves", min: -15, max: 15, step: 1, fmt: v => ST.sg(v, 0) || "0" }],
+  curves: s => [[pair(WT, s.k), "--ochre"], [pair(WV, s.k), "--blue"]], at: s => [s.dv, "B " + (ST.sg(s.dv, 0) || "0")],
+  read: s => [["Equal vega", ST.sg(pair(WV, s.k)(s.dv), 2) || "0.00"], ["Equal theta", ST.sg(pair(WT, s.k)(s.dv), 2) || "0.00"], ["A for each B, vega", WV.toFixed(2)], ["A for each B, theta", WT.toFixed(2)]] },"k10");
+
+/* 10 — a put that gains on a rally */
+const p10 = (S, v) => bs(S, 10, 60 / 365, v / 100, 0.045, 0, false).price;
+ST.plot("k11", { state: { v: 220, S: 30 }, x: [100, 280], xf: pt(0), yf: pt(1),
+  sliders: [{ k: "v", name: "The strike's vol", min: 100, max: 280, step: 5, fmt: pt(0) }, { k: "S", name: "Stock after the jump", min: 20, max: 40, step: 1, fmt: pt(0) }],
+  curves: s => [[() => p10(20, 120), "--grey", 2, [5, 4]], [v => p10(s.S, v), "--blue"]], at: s => [s.v, s.v + " vol"],
+  read: s => [["Before", p10(20, 120).toFixed(2)], ["After", p10(s.S, s.v).toFixed(2)], ["Change", ST.sg(p10(s.S, s.v) - p10(20, 120), 2) || "0.00"], ["Vol that breaks even", ST.root(v => p10(s.S, v) - p10(20, 120), 50, 600).toFixed(0)]] },"k11");
+
+/* 11 — levered funds */
+const LV = [-3, -2, -1, 2, 3], reb = (L, r) => L * (L - 1) * 1000 * r / 100;
+ST.plot("k12", { state: { i: 4, r: 5 }, x: [-10, 10], xf: v => ST.sg(v, 0) + "%", y: [-1300, 1300], yf: v => ST.num(v, 0), l: 58,
+  sliders: [{ k: "i", name: "Fund promises", min: 0, max: 4, step: 1, fmt: v => LV[v].toString().replace("-", "−") + "×" }, { k: "r", name: "The day's return", min: -10, max: 10, step: 0.5, fmt: v => (ST.sg(v, 1) || "0") + "%" }],
+  curves: s => [[() => 0, "--grey", 1.2], [x => reb(LV[s.i], x), "--blue"]], at: s => [s.r, (ST.sg(s.r, 1) || "0") + "%"],
+  read: s => { const x = reb(LV[s.i], s.r), a = s.r / 100, L = LV[s.i]; return [[x < 0 ? "Must sell" : "Must buy", "$" + Math.abs(x).toFixed(0) + "m"], ["Fund, that day", (ST.sg(L * s.r, 1) || "0") + "%"], ["Then the reverse day", (ST.sg(100 * ((1 + L * a) * (1 - L * a) - 1), 1) || "0") + "%"]]; } },"k12");
+
+/* 12 — growth */
+const SPD = ST.px([ST.legC(100, 1), ST.legC(110, -1)], 100), ODDS = (10 - SPD) / SPD, grow = (f, p) => 100 * (p * Math.log(1 + f / 100 * ODDS) + (1 - p) * Math.log(1 - f / 100)), kelly = p => 100 * Math.max(0, p - (1 - p) / ODDS);
+ST.plot("k13", { state: { f: 8, p: 0.35 }, x: [0, 25], xf: v => v.toFixed(0) + "%", yf: v => ST.num(v, 1),
+  sliders: [{ k: "f", name: "Share of bankroll", min: 0, max: 25, step: 0.5, fmt: v => v.toFixed(1) + "%" }, { k: "p", name: "Your chance of winning", min: 0.25, max: 0.5, step: 0.01, fmt: ST.F.pct }],
+  curves: s => [[f => grow(f, 0.29), "--verm", 2.2], [f => grow(f, s.p), "--blue"]], at: s => [s.f, "bet " + s.f.toFixed(1) + "%"],
+  read: s => [["Kelly bet", kelly(s.p).toFixed(1) + "%"], ["Growth per bet", (ST.sg(grow(s.f, s.p), 2) || "0") + "%"], ["If the truth is 29%", (ST.sg(grow(s.f, 0.29), 2) || "0") + "%"], ["Needed to break even", (10 * SPD).toFixed(1) + "%"]] },"k13");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

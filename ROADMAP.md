@@ -727,6 +727,13 @@ Still open from the same deep-cut list: capital and margin as the sizing
 constraint, US listed market structure, dispersion weighting schemes,
 variance-swap mark-to-market.
 
+## 21.01 · The vol desk  ✅ live (vol-desk.html)
+
+The handbook's companion chapter, kept as one page rather than split across 13,
+19 and 21, because it reads as a single sitting and links back to them. Twelve
+chapters, thirteen live figures. Hedge-vol results are exact averages over
+Brownian bridges (shared with st-straddle.html), checked by simulation.
+
 ## 22 · Convertibles  ✅ live (converts.html)
 
 Convertible arbitrage as a volatility trade. $1,000 face, 5 years, 2% coupon,
