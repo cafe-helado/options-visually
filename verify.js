@@ -134,6 +134,16 @@ const grid = (label, t, rowFn, from) => t.slice(1).forEach((row, i) => {
     shown(L, c, v);
   });
 });
+/* the same, told by the header row: legsOf(row) returns {legs, S, gone, o, x}
+   and every column named here is recomputed; x adds or overrides columns
+   (null = text). Columns nobody names fail, as in grid. */
+const COLS = [[/^(Price|Premium|Value|Cost|Credit)/, g => Math.abs(g.price)], [/^Vol$/, null], [/^(Local-vol|LV) delta/, g => g.carried],
+  [/^(BS )?[Dd]elta|^Position delta/, g => g.delta], [/^Gamma/, g => g.gamma], [/^Vega/, g => g.vega], [/^Theta/, g => g.theta], [/^Vanna/, g => g.vanna], [/^Volga/, g => g.volga], [/^Charm/, g => g.charm]];
+const byHead = (ST, label, t, legsOf, from) => grid(label, t, row => {
+  const q = legsOf(row); if (!q) return null;
+  const g = ST.at(q.legs, q.S || 100, q.gone || 0, q.o), x = q.x || {};
+  return t[0].slice(from || 1).map(h => { if (h in x) return x[h]; const c = COLS.find(c => c[0].test(h)); return c && c[1] ? c[1](g) : undefined; });
+}, from);
 const REG = { flat: 0, regular: 0.3, inverse: -0.3 };
 /* zero of a monotone f on [a, b] */
 const solve = (f, a, b) => { const s0 = f(a) > 0; for (let i = 0; i < 90; i++) { const m = (a + b) / 2; if (f(m) > 0 === s0) a = m; else b = m; } return (a + b) / 2; };
@@ -1574,6 +1584,51 @@ PAGES["st-long-options"] = () => {
     says(P, "A no-move morning costs {}% of the premium", -e.flat / e.p0 * 100); }
 };
 
+PAGES["st-short-put"] = () => {
+  /* 09.02, seller's signs throughout */
+  const pg = "st-short-put.html", M = load(pg, ["ST", "stratMargin", "putAt", "account", "P95", "P90", "P100", "bs"]), { ST } = M;
+  const T = tablesOf(pg), P = proseOf(pg), FV = Math.exp(0.045 * 30 / 365), sp = (K, d) => [ST.legP(K, -1, d || 30)], at = (K, S, d, o) => ST.at(sp(K, d), S || 100, 0, o);
+  const a = at(95), b = at(100), pr = x => -x.price, mar = (K, p, S) => M.stratMargin(S || 100, K, p) * 100;
+  grid("base", tableAt(T, ["Quantity (seller's sign)"]), (r, i) => [[95, a], [100, b]].map(([K, x]) => [pr(x), x.delta, x.gamma, x.vega, x.theta, K - pr(x) * FV, K - pr(x), mar(K, pr(x)), K * 100][i]));
+  byHead(ST, "glance", tableAt(T, ["Structure", "Delta"]), () => ({ legs: M.P95 }));
+  says(P, "At K = 95: −{} + {} = {}, and 100 − {} = {}", [pr(a), 95 / FV, 95 / FV - pr(a), ST.px([ST.legC(95, 1)], 100, 0), 100 - ST.px([ST.legC(95, 1)], 100, 0)]);
+  { const w = pr(a) - pr(at(90)); says(P, "prices it: {} credit, {} max loss", [w * 100, (5 - w) * 100]); }
+  says(P, "pays 1.32 to risk 93.68: {} to 1 against", (95 - pr(a)) / pr(a));
+  { const t = tableAt(T, ["Bound (seller)"]); shown("bounds: T-bill interest", t[1][3].split("plus ")[1], 95 - 95 / FV); shown("bounds: max loss", t[2][3], 95 - pr(a)); shown("bounds: ceiling", t[3][3], 95 / FV);
+    shown("bounds: breakeven", t[5][3], 95 - pr(a) * FV); shown("bounds: on cash", t[6][3], pr(a) / 95 * 100); shown("bounds: on margin", t[6][3].split("/ ")[1], pr(a) * 1e4 / mar(95, pr(a))); }
+  { const e = M.putAt(80, 95, 0.3); says(P, "at S = 80 the 30-day 95 European put is {} against 15 intrinsic. The {} cushion is the strike's carry ({})", [e, 15 - e, 95 - 95 / FV]); }
+  eq("95-put exercise boundary near 80.7", ST.putBoundary(95, 30 / 365, 0.3, 0.045, 500), 80.7, 0.2);
+  says(P, "Max gain over max loss is {}% for the 95 put and {}% for the 100 put", [pr(a) / (95 - pr(a)) * 100, pr(b) / (100 - pr(b)) * 100]);
+  { const g = d => pr(a) - M.ST.leg({ k: "P", K: 95, d }, 95, 0).price; says(P, "goes from {} today to {} with a day left", [g(30), g(1)]); }
+  grid("tenor", tableAt(T, ["Days left", "Put, S = 100"]), r => { const d = +r[0], x = at(95, 100, d), y = at(95, 95, d); return [pr(x), x.delta, x.gamma, x.vega, x.theta, pr(y), y.delta, y.gamma, y.theta]; });
+  says(P, "the delta bleeds {} a day toward zero", a.charm);
+  { const rent = -0.5 * a.gamma * 1e4 * 0.09 / 365; says(P, "½ΓS²σ²/365 = {} a day, minus {} of interest", [rent, rent - a.theta]); }
+  { const y = at(95, 95, 7), g = m => -0.5 * y.gamma * 95 * 95 * m * m; says(P, "the seller collects {} a day against {} of gamma: a 1% move costs about {} in gamma, a 3% move {}", [y.theta, y.gamma, g(0.01), g(0.03)]); }
+  says(P, "Vega. {} per point at 30 days, {} at 90", [a.vega, at(95, 100, 90).vega]); says(P, "Vanna {} per vol point, volga {}", [a.vanna, a.volga]);
+  says(P, "Five points up is {} a share", 5 * a.vega);
+  { const k = at(95, 100, 30, { skew: 0.3, rule: 1 }); says(P, "marks at {} vol and sells for {} instead of {}: {}% more", [ST.vol(95, 100, { skew: 0.3 }) * 100, pr(k), pr(a), (pr(k) / pr(a) - 1) * 100]);
+    says(P, "the true delta is {} + ({} × −0.003) = {}", [k.delta, k.vega * 100, k.carried]); }
+  grid("spot and vol", tableAt(T, ["Stock", "Vol", "Seller P&L, vol fixed"]), r => { const S = +r[0], v = 0.3 + (100 - S) / 100, p = M.putAt(S, 95, v); return [v * 100, pr(a) - M.putAt(S, 95, 0.3), pr(a) - p, mar(95, p, S)]; });
+  { const ex = [97, 95, 92, 90].map(S => (M.putAt(S, 95, 0.3 + (100 - S) / 100) - pr(a)) / (M.putAt(S, 95, 0.3) - pr(a)) - 1); yes("the vol move adds 20–35% to the loss between 97 and 90", Math.min(...ex) > 0.19 && Math.max(...ex) < 0.355); }
+  eq("the requirement rises 39% at 95", mar(95, M.putAt(95, 95, 0.35), 95) / mar(95, pr(a)) - 1, 0.39, 0.005);
+  says(P, "a 30 → 45 vol spike costs {} and a 30 → 60 spike costs {}", [M.putAt(100, 95, 0.45) - pr(a), M.putAt(100, 95, 0.6) - pr(a)]);
+  byHead(ST, "regimes", tableAt(T, ["Strike", "Skew", "Vol", "Premium"]), r => { const K = parseFloat(r[0]), o = { skew: REG[r[1]], rule: 1 }, p = pr(at(K, 100, 30, o)); return { legs: sp(K), o, x: { Vol: ST.vol(K, 100, o) * 100, "Expiry breakeven": K - p * FV, "Strategy margin": mar(K, p) } }; }, 2);
+  says(P, "only about {} of the 10.26 is time value", pr(at(110)) - 10);
+  says(P, "30/√365 = {}% a day", 30 / Math.sqrt(365)); says(P, "sold at 31.5 vol breaks even at {}%", ST.vol(95, 100, { skew: 0.3 }) * 100 / Math.sqrt(365));
+  { const R = -0.5 * a.gamma * 1e4 * 0.09 / 365, g = -0.5 * a.gamma * 1e4 * 0.0009; says(P, "A flat day: {} a share, {} a contract. A 3% day: {} of gamma against {} of rent, {} net, {} a contract", [R, R * 100, -g, R, R - g, (R - g) * 100]); }
+  says(P, "= {} a share, {} a contract", [ST.vegaEst(M.P95, 0.2), ST.vegaEst(M.P95, 0.2) * 100]);
+  says(P, "N(−d₂) = {}%", (1 - M.bs(100, 95, 30 / 365, 0.3, 0.045, 0, false).N2) * 100);
+  says(P, "is {}% on cash, {}% on strategy margin and {}% on the risk-based scan", [pr(a) / 95 * 100, pr(a) * 1e4 / mar(95, pr(a)), pr(a) * 1e4 / 872]);
+  grid("held", tableAt(T, ["Stock at expiry", "P&L / share"]), r => [pr(a) - Math.max(0, 95 - r[0]), null]);
+  { const x = M.account(100, 30, 1); says(P, "using {} of strategy-based margin ({}%)", [x.req, x.req / 1000]); }
+  grid("account", tableAt(T, ["Stock", "Vol", "Loss"]), r => { const S = +r[0], x = M.account(S, 30, 1); return [30 + 100 - S, S === 100 ? 0 : -x.loss, x.req, x.eq, x.eq - x.req]; });
+  says(P, "sells 10 contracts and loses {} at 85", M.account(85, 10, 1).loss);
+  { const f = M.putAt(100, 95, 0.25), q = v => at(95, 100, 30, { v }); says(P, "Sold at 20 implied: {} premium, delta {}. Fair at 25 realized is {}, so the seller gives away about {}", [pr(q(0.2)), q(0.2).delta, f, f - pr(q(0.2))]);
+    says(P, "after a spike: {} premium, delta {}, breakeven {}. Against the same {}, the expected edge is about {}", [pr(q(0.45)), q(0.45).delta, 95 - pr(q(0.45)) * FV, f, pr(q(0.45)) - f]); }
+  eq("five vol points: delta to +0.275", at(95, 100, 30, { v: 0.35 }).delta, 0.275, 0.0005); eq("  linear vanna says 0.279", a.delta + 5 * a.vanna, 0.279, 0.0005);
+  eq("the option at 95 and 35 vol is 3.62", M.putAt(95, 95, 0.35), 3.62, 0.005);
+};
+
 PAGES["workbook"] = () => {
   /* every numeric answer is a function; evaluate them all, and pin a sample
      to values that are independently checked elsewhere in this file */
@@ -1587,6 +1642,7 @@ PAGES["workbook"] = () => {
     W.every((e, i) => !e.n.includes(".") || W[i - 1].n.split(".")[0] === e.n.split(".")[0]));
   /* answers to the numeric problems of page 09's sub-pages, by section */
   const SUB = {
+    "09.02": [[16.32, 0.005], [0.275, 0.0005], [2.30, 0.005]],
     "09.01": [[106.68, 0.005], [0.0061, 0.00005], [0.356, 0.001]],
   };
   Object.keys(SUB).forEach(n => { const p = W.find(e => e.n === n).p.filter(x => x.f); yes(n + ": every numeric problem has a claim", p.length === SUB[n].length);
