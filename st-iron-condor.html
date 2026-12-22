@@ -43,6 +43,7 @@
  <a href="#c7"><span>Desk</span><i></i></a>
  <a href="#c8"><span>Scenarios</span><i></i></a>
  <a href="#c9"><span>Traps</span><i></i></a>
+ <a href="#c10"><span>Deeper</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -539,6 +540,54 @@
 <tr><td>"Fat tails are the condor seller's enemy."</td><td>Held to expiry, at the same σ, they help (+0.65): the shorts are inside the 1.15σ crossover and the wings outside. The enemy is σ being higher than priced.</td></tr></table></div>
 </section>
 
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>Ten condors may be two</h2>
+<p class="dek">Count the bets, not the tickers.</p>
+</div>
+<div class="prose">
+<p class="lead">Suppose you sell the same condor in ten names, with equal risk in each, and their results have a correlation of 0.4. How many separate trades do you have?</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Independent bets in a book of similar trades</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Your book</span><span><i class="swl" style="background:var(--grey)"></i>If they were independent</span></span></div>
+<canvas id="cv_d10" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>The book</h4>
+<div id="ctl_d10"></div>
+<div class="kv" style="margin-top:20px" id="kv_d10"></div>
+</div>
+</div>
+<figcaption>The number of independent trades that would give the same risk. The curve falls fastest at low correlation.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Correlation between the ten</th><th>Independent trades</th><th>Swings, against independent ones</th></tr>
+<tr><td>0</td><td>10.0</td><td>1.0&times;</td></tr>
+<tr><td>0.2</td><td>3.6</td><td>1.7&times;</td></tr>
+<tr><td>0.4</td><td>2.2</td><td>2.1&times;</td></tr>
+<tr><td>0.7</td><td>1.4</td><td>2.7&times;</td></tr>
+</table></div>
+<div class="prose">
+<p>In a sell-off the correlation goes up, so the diversification shrinks just as the short strikes come into play. One condor shows the scale. It collected 2.69 and is down 1.57 if the stock falls 8% in ten days and vol rises to 36.</p><p><b>Sizing rule:</b> assume every name makes that move on the same day. If the total breaks your limit, the book is too big, however many tickers it holds.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You add ten more names, all correlated at 0.4 with the rest. How many more independent bets do you have?</p>
+<div class="opts">
+<button>Ten</button>
+<button>About two</button>
+<button data-ok="1">Almost none</button>
+</div>
+<div class="ans"><b>Almost none.</b> Going from ten names to twenty takes you from 2.2 to 2.3. At this correlation you can never have more than 2.5.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;How many separate bets does the risk system think we have?&rdquo;</i></p>
+</div>
+</section>
+
 </main>
 
 <footer>
@@ -603,6 +652,15 @@ ST.fig("t8", {
   }
 },"t8");
 ST.crush("e8", { legs: IC },"e8");
+
+/* ══ 10 ══ */
+{
+  const e = (n, r) => n / (1 + (n - 1) * r);
+  ST.plot("d10", { state: { n: 10, r: 0.4 }, x: [0, 1], xf: v => v.toFixed(1), yf: v => v.toFixed(0),
+    sliders: [{ k: "n", name: "Names", min: 2, max: 40, step: 1, fmt: ST.F.usd }, { k: "r", name: "Correlation", min: 0, max: 1, step: 0.05, fmt: ST.F.usd2 }],
+    curves: s => [[() => s.n, "--grey", 1.6, [5, 4]], [x => e(s.n, x), "--blue"]], at: s => [s.r, "correlation " + s.r.toFixed(2)],
+    read: s => [["Tickers", s.n.toFixed(0)], ["Independent trades", e(s.n, s.r).toFixed(1)], ["Swings, against independent", Math.sqrt(1 + (s.n - 1) * s.r).toFixed(1) + "×"], ["Most you could ever have", s.r ? (1 / s.r).toFixed(1) : "no limit"]] },"d10");
+}
 
 function drawAll() { drawHero(); ST.drawAll(); }
 LAB.boot(drawAll);

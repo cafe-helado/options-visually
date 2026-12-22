@@ -43,6 +43,7 @@
  <a href="#c7"><span>Desk</span><i></i></a>
  <a href="#c8"><span>Scenarios</span><i></i></a>
  <a href="#c9"><span>Traps</span><i></i></a>
+ <a href="#c10"><span>Deeper</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -487,6 +488,52 @@
 <tr><td>"Strike doesn't matter."</td><td>The interest part scales with strike (0.0075 per dollar of strike here); the dividend part doesn't.</td></tr></table></div>
 </section>
 
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>Trade the dividend as a probability</h2>
+<p class="dek">The fair dividend is an average, and nobody will ever be paid the average.</p>
+</div>
+<div class="prose">
+<p class="lead">A roll&rsquo;s price mixes how much with how likely. Suppose the expected dividend is 0.50 and you think there is a 10% chance it is cut to zero. The fair dividend in the roll is about 0.45, though 0.45 itself will never be paid.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The fair dividend, before and after one piece of evidence</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>Before</span><span><i class="swl" style="background:var(--blue)"></i>After</span></span></div>
+<canvas id="cv_d10" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>The evidence</h4>
+<div id="ctl_d10"></div>
+<div class="kv" style="margin-top:20px" id="kv_d10"></div>
+</div>
+</div>
+<figcaption>The evidence is a move you would see often before a cut and seldom otherwise. The gap between the lines is what it is worth.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th></th><th>Chance of a cut</th><th>Fair dividend in the roll</th></tr>
+<tr><td>Before</td><td>10%</td><td>0.45</td></tr>
+<tr><td>After the roll moves</td><td>31%</td><td>0.35</td></tr>
+</table></div>
+<div class="prose">
+<p>The move here is one you would see 60% of the time before a cut and 15% of the time otherwise. That triples your estimate. It is a large repricing from one piece of evidence, so first check that it is not a borrow move or a stale leg.</p><p><b>Outcomes are lumpy.</b> On the day the board meets you will make or lose far more than the fair value suggests. Size from the two outcomes, not from the average.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Your fair dividend is 0.45. The board meets and confirms 0.50. You were long the dividend. What did you make?</p>
+<div class="opts">
+<button>Nothing, since you were right</button>
+<button data-ok="1">0.05, and you were risking 0.45 to make it</button>
+<button>0.50</button>
+</div>
+<div class="ans"><b>0.05.</b> The cut would have cost 0.45. At a 10% chance those two balance, which is what fair means.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;What did the market know before the last cut we got wrong?&rdquo;</i></p>
+</div>
+</section>
+
 </main>
 
 <footer>
@@ -600,6 +647,15 @@ ST.fig("b8", {
     return [["Dividend implied", "$" + (0.75 - s.jr).toFixed(2)], ["Market&rsquo;s chance of a cut", ((s.jr - 0.25) / 0.5 * 100).toFixed(0) + "%"], ["If it is paid", ST.sg((0.25 - s.jr) * 100, 0) + "k"], ["If it is suspended", ST.sg((0.75 - s.jr) * 100, 0) + "k"], ["Expected, 1,000 rolls", ST.sg(betEV(s.jr, s.p) * 100, 1) + "k"]];
   }
 },"b8");
+
+/* ══ 10 ══ */
+{
+  const post = (p, s) => p * s.a / (p * s.a + (1 - p) * s.b);
+  ST.plot("d10", { state: { p: 0.1, a: 0.6, b: 0.15 }, x: [0, 1], xf: ST.F.pct, yf: v => v.toFixed(1),
+    sliders: [{ k: "p", name: "Chance of a cut, before", min: 0, max: 1, step: 0.01, fmt: ST.F.pct }, { k: "a", name: "Seen before a cut", min: 0.05, max: 1, step: 0.05, fmt: ST.F.pct }, { k: "b", name: "Seen otherwise", min: 0.05, max: 1, step: 0.05, fmt: ST.F.pct }],
+    curves: s => [[x => 0.5 * (1 - x), "--grey", 2, [5, 4]], [x => 0.5 * (1 - post(x, s)), "--blue"]], at: s => [s.p, "before"],
+    read: s => [["Chance of a cut, after", ST.F.pct(post(s.p, s))], ["Fair dividend, before", (0.5 * (1 - s.p)).toFixed(2)], ["Fair dividend, after", (0.5 * (1 - post(s.p, s))).toFixed(2)], ["If it is paid", "0.50"], ["If it is cut", "0.00"]] },"d10");
+}
 
 function drawAll() { drawHero(); ST.drawAll(); }
 LAB.boot(drawAll);

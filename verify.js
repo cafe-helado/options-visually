@@ -1554,6 +1554,15 @@ PAGES["st-straddle"] = () => {
     eq("clears 36% under a normal", e.pClear * 100, 36, 0.5);
     yes("  loses about two times in three", e.pClear > 0.3 && e.pClear < 0.4);
     yes("no crush brings both breakevens in", M.eventCase(0.40, 0.40).up < e.up && M.eventCase(0.40, 0.40).dn > e.dn); }
+  /* chapter 10 */
+  { const { ST } = load("st-straddle.html", ["ST"]), P = proseOf("st-straddle.html"), T = tablesOf("st-straddle.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    { const A = load("st-straddle.html", ["__hedgeAvg", "ST"]).__hedgeAvg; grid("deeper", tableAt(T, ["Stock finishes at", "Delta from 20 vol"]), r => [.2, .3, .45].map(h => A(+r[0], h)));
+    /* an independent check: simulate the bridge */
+    const { bs } = load("st-box.html", ["bs"]), N = 6000, sd = .3 / Math.sqrt(365), c = ST.px([X(100, 1), U(100, 1)], 100), gs = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+    [[100, .3], [112, .45]].forEach(([e, h]) => { let t = 0; for (let k = 0; k < N; k++) { const z = Array.from({ length: 30 }, gs), m = z.reduce((a, b) => a + b, 0) / 30; let S = 100, p = Math.abs(e - 100) - c * Math.exp(.045 * 30 / 365);
+      z.forEach((y, i) => { const T = (30 - i) / 365, d = 2 * bs(S, 100, T, h, .045, 0, true).N1 - 1, n = S * Math.exp(sd * (y - m) + Math.log(e / 100) / 30); p -= d * (n - S * Math.exp(.045 / 365)); S = n; }); t += p; } eq("simulated bridge to " + e + ", hedge vol " + 100 * h, t / N, A(e, h), 0.06); });
+    let a = 0, b = 0; for (let k = 0; k < 4000; k++) { let S = 100, one = 0, all = 0; for (let i = 0; i < 30; i++) { const T = (30 - i) / 365, d = 2 * bs(S, 100, T, .3, .045, 0, true).N1 - 1, n = S * Math.exp((.045 - .045) / 365 + sd * gs()); all -= d * (n - S * Math.exp(.045 / 365)); S = n; } one = -(2 * bs(100, 100, 30 / 365, .3, .045, 0, true).N1 - 1) * (S - 100); const v = Math.abs(S - 100) - c; a += (v + one) ** 2; b += (v + all) ** 2; }
+    says(P, "from about {} a share with one hedge", 5.1); eq("spread, one hedge", Math.sqrt(a / 4000), 5.1, 0.25); eq("spread, daily hedging", Math.sqrt(b / 4000), 1.1, 0.07); } }
 };
 
 /* a table of tree prices: each printed cell against a 1,500-step value, allowing
@@ -1622,6 +1631,9 @@ PAGES["st-long-options"] = () => {
     const z = (Math.log(1 + e.be[0]) + e.J * e.J / 2) / e.J; says(P, "the call wins about {}% of the time", (1 - M.ncdf(z)) * 100);
     let ev = 0; for (let i = -600; i < 600; i++) { const u = (i + 0.5) / 100; ev += Math.exp(-u * u / 2) / Math.sqrt(2 * Math.PI) / 100 * e.pnl(Math.exp(e.J * u - e.J * e.J / 2) - 1); } eq("  and its expected P&L is about zero", ev, 0, 0.05);
     says(P, "A no-move morning costs {}% of the premium", -e.flat / e.p0 * 100); }
+  /* chapter 10 */
+  { const { ST } = load("st-long-options.html", ["ST"]), P = proseOf("st-long-options.html"), T = tablesOf("st-long-options.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    { const g = ST.at([X(105, 1)], 100), up = v => ST.px([X(105, 1)], 105, 5, { v }) - g.price; grid("deeper", tableAt(T, ["What it is for"]), (r, i) => { const n = Math.round(i ? 1000 / (100 * g.price) : 1000 / (100 * g.delta)); return [n, Math.round(100 * n * g.price / (i ? 1 : 10)) * (i ? 1 : 10), 100 * n * g.delta]; }); says(P, "105 call gains {} at unchanged vol and {} if vol falls to 26", [up(.3), up(.26)]); yes("a quarter of the gain", Math.abs(1 - up(.26) / up(.3) - .25) < .01); } }
 };
 
 PAGES["st-short-put"] = () => {
@@ -1667,6 +1679,9 @@ PAGES["st-short-put"] = () => {
     says(P, "after a spike: {} premium, delta {}, breakeven {}. Against the same {}, the expected edge is about {}", [pr(q(0.45)), q(0.45).delta, 95 - pr(q(0.45)) * FV, f, pr(q(0.45)) - f]); }
   eq("five vol points: delta to +0.275", at(95, 100, 30, { v: 0.35 }).delta, 0.275, 0.0005); eq("  linear vanna says 0.279", a.delta + 5 * a.vanna, 0.279, 0.0005);
   eq("the option at 95 and 35 vol is 3.62", M.putAt(95, 95, 0.35), 3.62, 0.005);
+  /* chapter 10 */
+  { const { ST } = load("st-short-put.html", ["ST"]), P = proseOf("st-short-put.html"), T = tablesOf("st-short-put.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    { const c = ST.px([U(95, 1)], 100), put = S => c - Math.max(0, 95 - S); grid("deeper", tableAt(T, ["Path", "Resting bid at 95"]), (r, i) => [[0, 8, -10][i], put([100, 103, 85][i])]); says(P, "the put is marked at a {} loss, though", ST.px([U(95, 1)], 94, 15, { v: .34 }) - c); } }
 };
 
 PAGES["st-covered-call"] = () => {
@@ -1703,6 +1718,9 @@ PAGES["st-covered-call"] = () => {
   grid("ex-date", tableAt(T, ["Short call strike"]), r => { const h = M.hurdle(+r[0], 110, 1, 20); return [h.put, h.interest, h.total, null, h.total < 1 ? 1 - h.total : null]; });
   yes("  95 and 100 are exercised, 105 is held", M.hurdle(95, 110, 1, 20).total < 1 && M.hurdle(100, 110, 1, 20).total < 1 && M.hurdle(105, 110, 1, 20).total > 1);
   { const w = c(105, 110, 10), n = c(115, 110, 30); says(P, "The 105 call is {} ({} of time value). The overwrite is up {}", [w, w - 5, 10 + k - w]); says(P, "buy back {}, sell {}, net debit {}. New delta {}", [w, n, w - n, 1 - ST.leg({ k: "C", K: 115 }, 110, 0).delta]); }
+  /* chapter 10 */
+  { const { ST } = load("st-covered-call.html", ["ST"]), P = proseOf("st-covered-call.html"), T = tablesOf("st-covered-call.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    { const c = v => ST.px([X(105, 1)], 100, 0, { v: v / 100 }); grid("deeper", tableAt(T, ["Stock goes on to realize"]), r => [c(30) - c(parseFloat(r[0]))]); says(P, "The 105 call sells for {} at 30 vol. Take the stock away", c(30)); yes("worth more than 1.67 at 32", c(32) > 1.67); } }
 };
 
 PAGES["st-protective-put"] = () => {
@@ -1739,6 +1757,9 @@ PAGES["st-protective-put"] = () => {
   { const q = M.put(80, 95, 29, 0.6), f = M.put(80, 95, 29, 0.3); says(P, "The 95 put is worth {} ({} if vol had stayed at 30). Position P&L: {}", [q, f, 80 + q - 100 - k]); says(P, "still holds {} of time value", q - 15); says(P, "you've monetized {} of protection", q - k); }
   eq("95-put exercise boundary near 80.7", ST.putBoundary(95, 30 / 365, 0.3, 0.045, 500), 80.7, 0.2); yes("  and much lower at 60 vol", ST.putBoundary(95, 29 / 365, 0.6, 0.045, 300) < 75);
   { const y = M.yearOf(120, 85); yes("after a rally and a fall the monthly floor paid nothing or less than its cost: neither policy is free", y.cost > y.c1 && y.S[6] === 120 && y.S[12] === 85); }
+  /* chapter 10 */
+  { const { ST } = load("st-protective-put.html", ["ST"]), P = proseOf("st-protective-put.html"), T = tablesOf("st-protective-put.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    { const L = [U(95, 1, 90)], c = ST.px(L, 100); grid("deeper", tableAt(T, ["How the drop happens"]), (r, i) => [ST.px(L, 90, i ? 60 : 1, { v: [.45, .3, .26][i] }) - c]); says(P, "Take a 90-day 95 put bought for {}", c); } }
 };
 
 PAGES["st-collar"] = () => {
@@ -1786,6 +1807,9 @@ PAGES["st-collar"] = () => {
   says(P, "½ × 0.0072 × 15² = {}", M.sheet(85)); says(P, "Actual, sticky strike: {} a share. With vols up 10 points across the board: {}", [M.gap(85, 0), M.gap(85, 0.1)]);
   { const x = at(110, 10, { skew: 0.3 }).price; says(P, "a rally to 110 over ten days takes it to {}, {}", [x, x - g.price]); }
   says(P, "Charm alone takes it from {} to {} over the next 23 days", [a.delta, at(100, 23).delta]); says(P, "Gamma is {} at 100 and {} at 95", [a.gamma, at(95).gamma]);
+  /* chapter 10 */
+  { const { ST } = load("st-collar.html", ["ST"]), P = proseOf("st-collar.html"), T = tablesOf("st-collar.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    { const L = [X(105, 1), U(95, -1)], a = ST.at(L, 100), b = ST.at(L, 95, 10); grid("deeper", tableAt(T, ["Long 105 call, short 95 put", "Gamma"]), (r, i) => { const g = i ? b : a; return [g.gamma, g.vega]; }); } }
 };
 
 PAGES["st-verticals"] = () => {
@@ -1826,6 +1850,9 @@ PAGES["st-verticals"] = () => {
   { const am = (K, S, d) => ST.crr(S, K, d / 365, 0.3, 0.045, false, 1000), c = (am(110, 100, 30) - am(100, 100, 30)) * Math.exp(0.045 * 10 / 365), p = am(100, 94, 20); says(P, "Net: {} (credit plus 10 days' interest) − 16 + 6 = {}", [c, c - 10]); says(P, "(American value {}) and the stock: marked at {}", [p, c - 16 + p]); }
   { const t = tableAt(T, ["Overnight move"]); shown("paid for the call", t[0][1].split("paid")[1], ST.px(M.CALL, 100, 0, { v: 0.4 })); shown("paid for the spread", t[0][2].split("paid")[1], ST.px(M.VC, 100, 0, { v: 0.4 })); grid("earnings", t, r => { const m = parseFloat(r[0].replace("−", "-")); return [M.quake(M.CALL, m, 0.25), M.quake(M.VC, m, 0.25)]; });
     says(P, "carries {} of vega at 40 vol against the call's {}", [ST.at(M.VC, 100, 0, { v: 0.4 }).vega, ST.at(M.CALL, 100, 0, { v: 0.4 }).vega]); eq("the curves cross near a 6% move", ST.root(m => M.quake(M.CALL, m, 0.25) - M.quake(M.VC, m, 0.25), 0, 14), 6, 0.5); }
+  /* chapter 10 */
+  { const { ST } = load("st-verticals.html", ["ST"]), P = proseOf("st-verticals.html"), T = tablesOf("st-verticals.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    { const L = [X(110, 1), X(115, -1)]; grid("deeper", tableAt(T, ["Stock at 110, day 5"]), r => { const x = ST.px(L, 110, 5, { v: parseFloat(r[0]) / 100 }); return [x, 20 * x]; }); says(P, "The 110/115 call spread costs {}. Suppose the stock jumps to 110", ST.px(L, 100)); says(P, "gives only about a {}% chance", 100 * load("st-box.html", ["bs"]).bs(110, 115, 25 / 365, .3, .045, 0, true).N2); } }
 };
 
 PAGES["st-synthetic"] = () => {
@@ -1854,6 +1881,10 @@ PAGES["st-synthetic"] = () => {
   says(P, "long call paid in full ({})", c.price); says(P, "10% × 100) = {}. Total {} a contract", [p.price + 20, 100 * (c.price + p.price + 20)]);
   { const x = 100 - a.price, f = x * (Math.exp(0.0425 * T0) - 1); says(P, "4.25% on {} for 30 days: {}", [x, f]); const y = 100 - x - f; says(P, "Edge: {} a share, {} a contract, {} on 1,000 lots", [y, 100 * y, 1e5 * y]); says(P, "worth about {} a share, more than half", 100 * 0.0425 / 360); }
   says(P, "the combo falls from {} to {}: {} a share", [M.EP(100, 100, 30, { q: 0.005 }), M.EP(100, 100, 30, { q: 0.18 }), M.mark(0.18, 30)]); says(P, "goes from {} to {} a share (ACT/360)", [0.5 * 30 / 360, 18 * 30 / 360]);
+  /* chapter 10 */
+  { const { ST } = load("st-synthetic.html", ["ST"]), P = proseOf("st-synthetic.html"), T = tablesOf("st-synthetic.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    { const { bs } = load("st-box.html", ["bs"]), t = 90 / 365, px = (f, v, c) => bs(100, 100, t, v, .045, f, c).price, iv = (f, c) => 100 * solve(v => px(f, v, c) - px(.08, .3, c), .01, 1.5); grid("deeper", tableAt(T, ["Fee you assume"]), r => { const f = parseFloat(r[0]) / 100; return [100 * Math.exp((.045 - f) * t), iv(f, true), iv(f, false)]; });
+    says(P, "moves the 90-day combo by about {}", 100 * Math.exp(-.07 * t) - 100 * Math.exp(-.08 * t)); } }
 };
 
 PAGES["st-seagull"] = () => {
@@ -1884,6 +1915,9 @@ PAGES["st-seagull"] = () => {
   says(P, "Collar: {}. The 95 put is 15 in the money", M.hit(M.HC, 80, 0.1)); says(P, "Seagull: {}. The short 85 put", M.hit(M.HG, 80, 0.1));
   says(P, "call at {} (collar with no short put: {})", [M.cap(80, 90, 0), M.cap(0, 90, 0)]); says(P, "call at {} (collar: {})", [M.cap(80, 90, 0.3), M.cap(0, 90, 0.3)]);
   says(P, "buys {} of cap on the skewed surface, against {} on a flat one", [M.cap(80, 90, 0.3) - M.cap(0, 90, 0.3), M.cap(80, 90, 0) - M.cap(0, 90, 0)]);
+  /* chapter 10 */
+  { const { ST } = load("st-seagull.html", ["ST"]), P = proseOf("st-seagull.html"), T = tablesOf("st-seagull.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    { const L = [U(95, 1), X(105, -1), U(85, -1)], p = (Q, S) => ST.px(Q, S, 5, { v: .55 }) - ST.px(Q, 100); grid("deeper", tableAt(T, ["Five days in, vol 55"]), r => { const d = parseFloat(r[1]); return [d, p(L.slice(0, 2), 100 - d), p(L, 100 - d)]; }); says(P, "{} points, against 10 more lost", p(L, 70) - p(L, 80)); } }
 };
 
 PAGES["st-strangle"] = () => {
@@ -1926,6 +1960,10 @@ PAGES["st-strangle"] = () => {
     grid("earnings", tableAt(T, ["Overnight move", "Strangle P&L"]), r => { const m = +r[0].match(/\d+/)[0] / 100, u = c => m ? [c.pnl(-m), c.pnl(m)] : c.pnl(0); return [u(e), u(s)]; });
     says(P, "Breakeven on the overnight move: {}% / {}%, against {}% / {}% for the straddle", [e.be[1] * 100, e.be[0] * 100, s.be[1] * 100, s.be[0] * 100]); says(P, "costs {}% less", (1 - e.p0 / s.p0) * 100); says(P, "variance is a {}% standard deviation, a {}% expected absolute move", [e.J * 100, e.mad * 100]); says(P, "clears its breakeven {}% of the time, the straddle {}%", [f(e), f(s)]); }
   eq("five days out the gamma at 100 is 0.083", at(100, 25).gamma, 0.083, 0.0006);
+  /* chapter 10 */
+  { const { ST } = load("st-strangle.html", ["ST"]), P = proseOf("st-strangle.html"), T = tablesOf("st-strangle.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    { const f = (r, v) => { const [a, b] = r[0].split("/").map(Number); return ST.at([U(a, -1), X(b, -1)], 100, 0, { v }).vega; }; grid("deeper", tableAt(T, ["Short strangle", "Vega at 30 vol"]), r => [f(r, .3), f(r, .5)]);
+    const w = ["85/115"], n = ["95/105"]; yes("four times, two and a half times, less than double", f(n, .3) / f(w, .3) > 3.7 && f(w, .5) / f(w, .3) > 2.5 && f(n, .5) / f(w, .5) < 2); yes("same vega today: the wide seller has more than double after", f(w, .5) / f(w, .3) / (f(n, .5) / f(n, .3)) > 2); } }
 };
 
 PAGES["st-butterfly"] = () => {
@@ -1958,6 +1996,9 @@ PAGES["st-butterfly"] = () => {
   { const x = ST.px(M.FLY, 98, 0, { v: 0.15 }); says(P, "at 15 vol, the fly is {}: a {}% implied payout", [x, x / 5 / DF * 100]); says(P, "about 0.90 × {} = {}", [5 * DF, 4.5 * DF]); }
   { const e = ST.crushCase(M.FLY, 0.4, 0.25), s = ST.crushCase(STR, 0.4, 0.25); says(P, "trades at 40 vol before earnings: {}", e.p0); grid("earnings", tableAt(T, ["Overnight move", "Fly P&L"]), r => { const m = +r[0].match(/\d+/)[0] / 100; return [m ? [e.pnl(-m), e.pnl(m)] : e.pnl(0)]; });
     says(P, "Breakevens on the overnight move: {}% / {}%", e.be.map(b => b * 100)); says(P, "in profit {}% of the time", (M.ncdf(e.be[1] / e.J) - M.ncdf(e.be[0] / e.J)) * 100); says(P, "{} on no move, unlimited loss", -s.flat); }
+  /* chapter 10 */
+  { const { ST } = load("st-butterfly.html", ["ST"]), P = proseOf("st-butterfly.html"), T = tablesOf("st-butterfly.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    { const L = [X(95, 1), X(100, -2), X(105, 1)], v = d => ST.px(L, 100, d); grid("deeper", tableAt(T, ["Days gone, stock at 100", "0"]), () => [0, 10, 20, 25, 29, 30].map(v)); says(P, "you have made {} of a possible {}.", [v(20) - v(0), 5 - v(0)]); says(P, "of 3.88, which is {}%", 100 * (v(20) - v(0)) / (5 - v(0))); yes("more than half comes in the last five days", (5 - v(25)) / (5 - v(0)) > 0.5); } }
 };
 
 PAGES["st-iron-butterfly"] = () => {
@@ -1989,6 +2030,9 @@ PAGES["st-iron-butterfly"] = () => {
   grid("expiry", tableAt(T, ["Stock at expiry", "P&L / share"]), r => [cr - Math.min(Math.abs(r[0].match(/\d+/)[0] - 100), 5)]);
   { const q = L => ST.px(L, 95, 1, { v: 0.4 }) - ST.px(L, 100, 0); says(P, "The short iron fly loses {}. The short straddle on the same strike loses {}", [q(M.IF), q(M.SS)]); }
   { const e = ST.crushCase(M.IF, 0.4, 0.25), s = ST.crushCase(M.SS, 0.4, 0.25); says(P, "for {} (max loss {})", [-e.p0, 5 + e.p0]); grid("earnings", tableAt(T, ["Overnight move", "Iron fly P&L"]), r => { const m = +r[0].match(/\d+/)[0] / 100, u = c => m ? [c.pnl(-m), c.pnl(m)] : c.pnl(0); return [u(e), u(s)]; }); says(P, "Breakevens on the overnight move: {}% / {}%", e.be.map(b => b * 100)); says(P, "the next morning {}% of the time", (M.ncdf(e.be[1] / e.J) - M.ncdf(e.be[0] / e.J)) * 100); }
+  /* chapter 10 */
+  { const { ST } = load("st-iron-butterfly.html", ["ST"]), P = proseOf("st-iron-butterfly.html"), T = tablesOf("st-iron-butterfly.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    { const L = [U(95, 1), U(100, -1), X(100, -1), X(105, 1)], c = -ST.px(L, 100), f = d => ST.px(L, 100, d) + c, day = t => { let d = 0; while (f(d) < t) d++; return d; }; grid("deeper", tableAt(T, ["Days gone, stock at 100", "10"]), () => [10, 20, 25, 29].map(f)); says(P, "the first target takes {} days and the second takes {}.", [day(c / 4), day(c / 2)]); yes("near the end, gamma is within a tenth of the naked straddle's", ST.at(L, 100, 28).gamma / ST.at([U(100, -1), X(100, -1)], 100, 28).gamma > 0.9); } }
 };
 
 PAGES["st-iron-condor"] = () => {
@@ -2017,6 +2061,9 @@ PAGES["st-iron-condor"] = () => {
   grid("expiry", tableAt(T, ["Stock at expiry", "P&L / share"]), r => { const S = +r[0].match(/[\d.]+/)[0]; return [cr - Math.min(Math.max(95 - S, S - 105, 0), 10)]; });
   { const x = M.mark(95, 10, 0.3), y = M.mark(95, 10, 0.35); says(P, "Vol unchanged at 30: P&L is {}", x.price + cr); says(P, "delta {} (from {}), gamma {}, 20 days left", [x.delta, a.delta, x.gamma]); says(P, "P&L {}, delta {}", [y.price + cr, y.delta]); }
   { const e = ST.crushCase(M.IC, 0.4, 0.25), s = ST.crushCase(SS, 0.4, 0.25); says(P, "before earnings for {} (max loss {})", [-e.p0, 10 + e.p0]); grid("earnings", tableAt(T, ["Overnight move", "Iron condor P&L"]), r => { const m = +r[0].match(/\d+/)[0] / 100, u = c => m ? [c.pnl(-m), c.pnl(m)] : c.pnl(0); return [u(e), m > 0.16 ? null : u(s)]; }); says(P, "Breakevens on the overnight move: {}% / {}%", e.be.map(b => b * 100)); says(P, "the next morning {}% of the time", (M.ncdf(e.be[1] / e.J) - M.ncdf(e.be[0] / e.J)) * 100); }
+  /* chapter 10 */
+  { const { ST } = load("st-iron-condor.html", ["ST"]), P = proseOf("st-iron-condor.html"), T = tablesOf("st-iron-condor.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    { const e = (n, r) => n / (1 + (n - 1) * r), L = [U(85, 1), U(95, -1), X(105, -1), X(115, 1)]; grid("deeper", tableAt(T, ["Correlation between the ten"]), r => [e(10, +r[0]), Math.sqrt(1 + 9 * +r[0])]); says(P, "It collected {} and is down {} if the stock falls 8%", [-ST.px(L, 100), -(ST.px(L, 92, 10, { v: .36 }) - ST.px(L, 100))]); says(P, "takes you from {} to {}. At this correlation you can never have more than {}.", [e(10, .4), e(20, .4), 1 / .4]); } }
 };
 
 PAGES["st-calendar"] = () => {
@@ -2055,6 +2102,9 @@ PAGES["st-calendar"] = () => {
   says(P, "Buy the 1×1 calendar at {}", ST.px(M.withVols(1, 0.4, 0.32), 100, 0)); grid("the print", tableAt(T, ["Overnight move", "1×1 calendar"]), r => { const x = /J/.test(r[0]) ? -M.JUMP : parseFloat(r[0].replace("−", "-")) / 100; return [M.printPnl(1, x), M.printPnl(M.WT, x, 1)]; }); says(P, "breaks even at {}% / {}%", ST.zeros(x => M.printPnl(1, x), -0.3, 0.3, 300).map(x => x * 100));
   says(P, "the front leg makes {} and the back gives back {}", [one(30, 100, { v: 0.4 }).price - ST.leg({ k: "C", K: 100, d: 30 }, 100, 1, { v: M.SD }).price, ST.leg({ k: "C", K: 100, d: 90 }, 100, 1, { v: M.SD }).price - one(90, 100, { v: 0.32 }).price]);
   { const q = (v1, v2) => ST.px(M.withVols(1, v1, v2), 95, 1) - c.price, w = [6, 6 * M.NEUTRAL, M.backMove[2](6)]; grid("sell-off", tableAt(T, ["Back month moves", "Why"]), (r, i) => { shown("  back moves", r[0].split(" ")[0], w[i]); const x = q(0.36, 0.3 + w[i] / 100); return [null, x, x + 5 * c.delta]; }); says(P, "Spot and a day of time cost {} in every row; the vol part ranges from {} to {}", [q(0.3, 0.3), q(0.36, 0.36) - q(0.3, 0.3), q(0.36, 0.3 + w[2] / 100) - q(0.3, 0.3)]); }
+  /* chapter 10 */
+  { const { ST } = load("st-calendar.html", ["ST"]), P = proseOf("st-calendar.html"), T = tablesOf("st-calendar.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    { const L = [X(100, -1, 30), X(100, 1, 90)], c = ST.px(L, 100); grid("deeper", tableAt(T, ["What happens", "P&L a share"]), (r, i) => [i ? ST.px([X(100, 1, 90)], 85, 1, { v: .38 }) - ST.px([X(100, 1, 30)], 85, 1, { v: .5 }) - c : ST.px(L, 100, 30) - c]); says(P, "You lose {} on a {} premium", [1.6685, c]); } }
 };
 
 PAGES["st-diagonal"] = () => {
@@ -2081,6 +2131,9 @@ PAGES["st-diagonal"] = () => {
   grid("to front expiry", tableAt(T, ["Stock at front expiry", "PMCC"]), r => [end(+r[0]), M.ccAt(+r[0])]);
   { const x = ST.at(M.PM, 115, 10), y = ST.at(CCL, 115, 10), g = x.price - p.price, h = y.price - c.price; says(P, "PMCC {}, covered call {} ({} after 10 days of financing). Both are now nearly flat delta, {} and {}", [g, h, h - 100 * 0.045 * 10 / 365, x.delta, y.delta]); says(P, "On 15.08 of capital the PMCC's +5.23 is {}%; on 98.33 the covered call's is {}%", [g / p.price * 100, h / c.price * 100]); }
   says(P, "is its put value plus interest, {}: far", lg("C", 105, 2, {}, 110).price - 5); says(P, "(62 days) has time value {}", lg("C", 85, 62, {}, 110).price - 25); eq("its delta, 0.99", lg("C", 85, 62, {}, 110).delta, 0.99, 0.006);
+  /* chapter 10 */
+  { const { ST } = load("st-diagonal.html", ["ST"]), P = proseOf("st-diagonal.html"), T = tablesOf("st-diagonal.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    { const L = [X(85, 1, 90), X(105, -1, 30)], c = ST.px(L, 100), k = ST.px([ST.stock(1), X(105, -1)], 100); says(P, "The 85/105 diagonal costs {}. A covered call with the same short strike costs {}.", [c, k]); grid("deeper", tableAt(T, ["Ten days later", "Diagonal P&L"]), (r, i) => { const x = ST.px(L, i ? 110 : 90, 10, { v: i ? .27 : .36 }) - c; return [x, 100 * x / c]; }); eq("about 58 shares of stock", 100 * ST.at(L, 100).delta, 58, 0.5); eq("about sixty-five diagonals", 98000 / 100 / c, 65, 0.7); } }
 };
 
 PAGES["st-ratio"] = () => {
@@ -2105,6 +2158,9 @@ PAGES["st-ratio"] = () => {
   grid("expiry", tableAt(T, ["Stock at expiry", "Call 1×2 P&L"]), r => { const x = M.early(+r[0], 30, 0.3); return [x, -x]; });
   says(P, "the 1×2 is worth {} less than it cost at unchanged 30 vol, and {} if a squeeze lifts vol to 35. At 118 on the same day it would be {}", [-M.early(125, 10, 0.3), M.early(125, 10, 0.35), M.early(118, 10, 0.3)]);
   { const b = ST.px(M.PR, 100, 0, sk); grid("sell-off", tableAt(T, ["Stock, 20 days left", "All vols +10"]), r => [ST.px(M.PR, +r[0], 10, { v: 0.4, skew: 0.3 }) - b, ST.px(M.PR, +r[0], 10, sk) - b, ST.px(M.PR, +r[0], 30) - b]); }
+  /* chapter 10 */
+  { const { ST } = load("st-ratio.html", ["ST"]), P = proseOf("st-ratio.html"), T = tablesOf("st-ratio.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    { const L = [X(105, 1), X(115, -2)], c = ST.px(L, 100), a = ST.at(L, 112, 10), b = ST.at(L, 118, 11); grid("deeper", tableAt(T, ["", "Stock 112, day 10"]), (r, i) => [a, b].map(g => [g.price - c, g.delta, g.gamma][i])); eq("delta is zero near 113", solve(S => ST.at(L, S, 10).delta, 108, 118), 113, 0.6); } }
 };
 
 PAGES["st-ladder"] = () => {
@@ -2130,6 +2186,9 @@ PAGES["st-ladder"] = () => {
   grid("expiry", tableAt(T, ["Stock at expiry", "Call ladder (1.28)"]), r => [M.finish(M.LA)(+r[0]), M.finish(M.TREE)(+r[0])]);
   says(P, "mid-plateau: {}, a twelfth", M.early(108, 10, 0.3)); says(P, "At 115 it is {}; at 120, {}, or {} if a squeeze", [M.early(115, 10, 0.3), M.early(120, 10, 0.3), M.early(120, 10, 0.35)]);
   { const b = ST.px(M.PL, 100, 0, sk); says(P, "Bought for {} (100 put at 30 vol", b); grid("sell-off", tableAt(T, ["Stock, 20 days left", "All vols +10"]), r => [ST.px(M.PL, +r[0], 10, { v: 0.4, skew: 0.3 }) - b, ST.px(M.PL, +r[0], 10, sk) - b, ST.px(M.PL, +r[0], 30) - b]); }
+  /* chapter 10 */
+  { const { ST } = load("st-ladder.html", ["ST"]), P = proseOf("st-ladder.html"), T = tablesOf("st-ladder.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    { const L = [X(100, 1), X(105, -1), X(110, -1)]; grid("deeper", tableAt(T, ["Stock at 115 after ten days"]), (r, i) => { const g = ST.at(L, 115, 10, { v: i ? .4 : .3 }); return [g.price - ST.px(L, 100), g.delta]; }); says(P, "use the call spread and pay the extra {}", ST.px(L.slice(0, 2), 100) - ST.px(L, 100)); } }
 };
 
 PAGES["st-lizards"] = () => {
@@ -2160,6 +2219,9 @@ PAGES["st-lizards"] = () => {
   { const b = -ST.px(M.JT, 100, 1); says(P, "it buys back for {}, a {} gain", [b, M.credit(M.JT, { v: 0.4 }) - b]); }
   { const x = M.hit(M.JL, 92, 10, 0.4), y = M.hit(M.NP, 92, 10, 0.4); says(P, "marks at {} a share", x); says(P, "would mark at {}", y); says(P, "the jade is {}% of a short put's loss", x / y * 100); }
   { const w = M.credit(M.jade(98, 102, 112)); says(P, "adds 8 of width and {} of credit ({} to {}): the floor goes from {} to {}", [w - c, c, w, c - 2, w - 10]); }
+  /* chapter 10 */
+  { const { ST } = load("st-lizards.html", ["ST"]), P = proseOf("st-lizards.html"), T = tablesOf("st-lizards.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    { const L = [U(98, -1), X(102, -1), X(104, 1)], p = Q => ST.px(Q, 88, 5, { v: .45 }) - ST.px(Q, 100); grid("deeper", tableAt(T, ["Stock at 88 after five days, vol 45"]), (r, i) => [p([L, L.slice(0, 1), L.slice(1)][i])]); says(P, "jade lizard collects {} against a 2-point call spread, so above 104 it still makes {}", [-ST.px(L, 100), -ST.px(L, 100) - 2]); } }
 };
 
 PAGES["st-conversion"] = () => {
@@ -2186,6 +2248,9 @@ PAGES["st-conversion"] = () => {
   says(P, "One trading day at 30 vol is a {}% move: {} a standard deviation", [30 / Math.sqrt(252), Math.round(1e5 * 100 * 0.3 / Math.sqrt(252) / 1000) * 1000]); says(P, "reads lower by {} bp at 30 days and {} bp at 90", [30, 90].map(d => { const i = 0.045 * d / 360; return (i / (1 - i) * 360 / d - 0.045) * 1e4; }));
   says(P, "about {} a contract initial here", 100 * (50 + P0 - C0)); says(P, "360/30 = {}% Reads as", 100 * M.impRate(-0.13 - 0.005, 0.5, 0, 100, 30)); says(P, "worth 13 × $83.33 = {} on 1,000", 13 * 1000 / 12); says(P, "Pay 0.14 instead and it's {}%", 100 * M.impRate(-0.145, 0.5, 0, 100, 30));
   says(P, "= {} a share, $111 a contract, as much again", M.extraFee(0.4, 10)); eq("a cut dividend moves the package from −0.125 to +0.375", 0.375 - (0.375 - 0.5), 0.5, 1e-9);
+  /* chapter 10 */
+  { const { ST } = load("st-conversion.html", ["ST"]), P = proseOf("st-conversion.html"), T = tablesOf("st-conversion.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    { const e = 0.05, L = 3; grid("deeper", tableAt(T, ["True chance of a recall, per trade"]), r => { const p = parseFloat(r[0]) / 100; return [(1 - p) * e - p * L, 100 * Math.pow(1 - p, 100)]; }); says(P, "The break-even chance is about {}% per trade", 100 * 0.05 / 3.05); eq("sixty winners", L / e, 60, 1e-9); } }
 };
 
 PAGES["st-box"] = () => {
@@ -2210,6 +2275,9 @@ PAGES["st-box"] = () => {
   says(P, "A 30-day SPX box at 4.30% is {}; at 4.61% (31 bp over) {}. The {} difference", [pv(1e5, 0.043, 30), pv(1e5, 0.0461, 30), pv(1e5, 0.043, 30) - pv(1e5, 0.0461, 30)]); says(P, "Selling 100 boxes raises {}", 100 * pv(1e5, 0.0461, 30)); says(P, "Interest: {}, fixed today", 100 * (1e5 - pv(1e5, 0.0461, 30)));
   says(P, "at 4.50% for {} each", pv(1e5, 0.045, 90)); says(P, "The box is worth {} against {} on the unchanged-rate path: {} a box, {} on 1,000", [pv(1e5, 0.0425, 60), pv(1e5, 0.045, 60), pv(1e5, 0.0425, 60) - pv(1e5, 0.045, 60), 1000 * (pv(1e5, 0.0425, 60) - pv(1e5, 0.045, 60))]);
   says(P, "the American 105 put is worth exactly its {} intrinsic", amTree(80, 105, 20 / 365, 0.3, M.contRate(20), false, 1500)); says(P, "after 10 days: {}% annualized", 100 * M.boxRate(10, box, 10)); says(P, "short the 95/105 call spread ({} now)", eu(80, 95, true, 20) - eu(80, 105, true, 20));
+  /* chapter 10 */
+  { const { ST } = load("st-box.html", ["ST"]), P = proseOf("st-box.html"), T = tablesOf("st-box.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    grid("deeper", tableAt(T, ["30-day box", "One cent is worth"]), r => [0.01 / parseFloat(r[0]) * 12 * 1e4]); }
 };
 
 PAGES["st-jelly-roll"] = () => {
@@ -2233,6 +2301,9 @@ PAGES["st-jelly-roll"] = () => {
   says(P, "{} a one-day standard deviation at 30 vol", Math.round(1e5 * 100 * 0.3 / Math.sqrt(252) / 1000) * 1000); says(P, "= (0.25 + 0.50)/100 × 360/60 = {}%", 4.5); says(P, "100 × 0.0025 × 60/360 × 100 × 1,000 = {}", 1e5 * 100 * 0.0025 / 6);
   says(P, "so the market implies 0.75 − 0.30 = {}", 0.45); grid("bet", tableAt(T, ["Outcome", "Fair roll"]), (r, i) => { const f = M.rollShort(100, i ? 0 : 0.5, 60, 0.045); return [f, f - 0.3, (f - 0.3) * 1e5]; }); eq("the bet is fair at 10%", M.betEV(0.3, 0.1), 0, 1e-12); yes("  and pays above it", M.betEV(0.3, 0.2) > 0 && M.betEV(0.3, 0.05) < 0);
   says(P, "The roll goes from +0.25 to −1.42: {} a share, {}. You'll", [-100 / 60, -Math.round(1e5 / 60 / 1) * 100 / 1]);
+  /* chapter 10 */
+  { const { ST } = load("st-jelly-roll.html", ["ST"]), P = proseOf("st-jelly-roll.html"), T = tablesOf("st-jelly-roll.html").filter(t => t.length), X = ST.legC, U = ST.legP;
+    { const q = .1 * .6 / (.1 * .6 + .9 * .15); grid("deeper", tableAt(T, ["", "Chance of a cut"]), (r, i) => [100 * [.1, q][i], .5 * (1 - [.1, q][i])]); } }
 };
 
 PAGES["workbook"] = () => {

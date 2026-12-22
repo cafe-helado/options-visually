@@ -43,6 +43,7 @@
  <a href="#c7"><span>Desk</span><i></i></a>
  <a href="#c8"><span>Scenarios</span><i></i></a>
  <a href="#c9"><span>Traps</span><i></i></a>
+ <a href="#c10"><span>Deeper</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -562,6 +563,52 @@
 <tr><td>"Selling the extra call is free money when the stock has run."</td><td>It turns a defined-risk spread into an unlimited one. It is a new trade with a new margin requirement ($1,066).</td></tr></table></div>
 </section>
 
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>Right on direction, wrong on size of move</h2>
+<p class="dek">The trade is sold as a cheap bullish idea. It loses in a strong rally.</p>
+</div>
+<div class="prose">
+<p class="lead">The 100/105/110 call ladder costs 1.28 and is usually sold as a cheap bullish trade. Let the stock rally 15% in ten days.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Ten days in: the ladder and the plain call spread</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Ladder 100/105/110</span><span><i class="swl" style="background:var(--ochre)"></i>Call spread 100/105</span></span></div>
+<canvas id="cv_d10" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>Ten days in</h4>
+<div id="ctl_d10"></div>
+<div class="kv" style="margin-top:20px" id="kv_d10"></div>
+</div>
+</div>
+<figcaption>The extra short call pays part of the premium. In a rally it costs far more than it paid.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Stock at 115 after ten days</th><th>P&amp;L a share</th><th>Delta</th></tr>
+<tr><td>Vol unchanged</td><td>−3.02</td><td>−0.69</td></tr>
+<tr><td>Vol up to 40</td><td>−4.21</td><td>−0.62</td></tr>
+</table></div>
+<div class="prose">
+<p>A bullish trader got a powerful rally and lost more than twice the premium. The ladder is not a view on direction. It says &ldquo;up a little, and quietly&rdquo;.</p><p><b>Before trading it, write the unhappy sentence:</b> &ldquo;I lose if I am too right.&rdquo; If the client or the note cannot say that comfortably, use the call spread and pay the extra 0.66.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">A client is bullish into a takeover rumour and wants a cheap trade. Is the call ladder a good fit?</p>
+<div class="opts">
+<button>Yes, because it costs the least</button>
+<button data-ok="1">No, a takeover is the outcome where it loses most</button>
+<button>Yes, if vol is high</button>
+</div>
+<div class="ans"><b>No.</b> A jump takes the stock far through the last strike, where you are short an uncovered call.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Who should ever own this instead of a call spread?&rdquo;</i></p>
+</div>
+</section>
+
 </main>
 
 <footer>
@@ -631,6 +678,15 @@ ST.fig("e8", {
     const a = early(s.S, s.gone, s.v), b = early(s.S, 30, 0.3); return [["P&L now", ST.sg(a, 2)], ["If the stock stays to expiry", ST.sg(b, 2)], ["Difference", ST.sg(b - a, 2)]];
   }
 },"e8");
+
+/* ══ 10 ══ */
+{
+  const L = [ST.legC(100, 1), ST.legC(105, -1), ST.legC(110, -1)], K = L.slice(0, 2), p = (Q, s) => x => ST.px(Q, x, s.d, { v: s.v / 100 }) - ST.px(Q, 100);
+  ST.plot("d10", { state: { S: 115, v: 30, d: 10 }, x: [90, 125], yf: v => ST.num(v, 0),
+    sliders: [{ k: "S", name: "Stock", min: 90, max: 125, step: 1, fmt: ST.F.usd }, { k: "v", name: "Vol", min: 15, max: 50, step: 1, fmt: ST.F.usd }, { k: "d", name: "Days gone", min: 0, max: 30, step: 1, fmt: ST.F.days }],
+    curves: s => [[p(K, s), "--ochre", 2.4], [p(L, s), "--blue"]], at: s => [s.S, "stock " + s.S],
+    read: s => [["Ladder", ST.sg(p(L, s)(s.S), 2)], ["Call spread", ST.sg(p(K, s)(s.S), 2)], ["Ladder's delta", ST.sg(ST.at(L, s.S, s.d, { v: s.v / 100 }).delta, 2)], ["Paid for the ladder", ST.num(ST.px(L, 100), 2)], ["Paid for the call spread", ST.num(ST.px(K, 100), 2)]] },"d10");
+}
 
 function drawAll() { drawHero(); ST.drawAll(); }
 LAB.boot(drawAll);

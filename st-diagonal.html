@@ -43,6 +43,7 @@
  <a href="#c7"><span>Desk</span><i></i></a>
  <a href="#c8"><span>Scenarios</span><i></i></a>
  <a href="#c9"><span>Traps</span><i></i></a>
+ <a href="#c10"><span>Deeper</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -515,6 +516,53 @@
 <tr><td>"A diagonal is a calendar."</td><td>Only with K₁ = K₂. Otherwise it is a calendar plus a back-month vertical, and the vertical carries most of the risk.</td></tr></table></div>
 </section>
 
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>Compare it with what it replaces</h2>
+<p class="dek">The cash is small. The exposure is not.</p>
+</div>
+<div class="prose">
+<p class="lead">The 85/105 diagonal costs 15.08. A covered call with the same short strike costs 98.33. The smaller number invites a larger position, so look at the moves before you size it.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Ten days later: the diagonal and the covered call</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Diagonal</span><span><i class="swl" style="background:var(--ochre)"></i>Covered call</span></span></div>
+<canvas id="cv_d10" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>Ten days in</h4>
+<div class="seg" id="seg_d10" role="group" aria-label="Units" style="margin-bottom:16px"></div>
+<div id="ctl_d10"></div>
+<div class="kv" style="margin-top:20px" id="kv_d10"></div>
+</div>
+</div>
+<figcaption>The same dollars, then the same dollars as a share of the cash each trade took.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Ten days later</th><th>Diagonal P&amp;L</th><th>As a share of cash paid</th></tr>
+<tr><td>Stock −10%, vol 36</td><td>−5.98</td><td>−40%</td></tr>
+<tr><td>Stock +10%, vol 27</td><td>+4.71</td><td>+31%</td></tr>
+</table></div>
+<div class="prose">
+<p>In dollars this looks like 58 shares of stock with less upside than downside. As a return on cash it is highly leveraged. Someone who puts their whole covered-call budget into diagonals has multiplied their exposure several times.</p><p><b>Size on the dollar loss at &minus;10%,</b> then see how much cash that takes. The cash left over is part of the trade.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You used to run $98,000 of covered calls. How many dollars go into diagonals to keep a similar risk?</p>
+<div class="opts">
+<button>$98,000</button>
+<button>About $50,000</button>
+<button data-ok="1">About $15,000, with the rest kept in cash</button>
+</div>
+<div class="ans"><b>About $15,000.</b> Ten diagonals replace ten covered calls. Spending the full budget would buy about sixty-five.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Where is the rest of the money while this is on?&rdquo;</i></p>
+</div>
+</section>
+
 </main>
 
 <footer>
@@ -582,6 +630,15 @@ ST.fig("c3", {
 ST.greeks("c4", { legs: PM, greek: 1, daysName: "Front days left" },"c4");
 ST.skew("k5", { sets: [{ n: "105", legs: PM }, { n: "100", legs: diag(80, 100) }, { n: "95", legs: diag(75, 95) }] },"k5");
 ST.hedge("c6", { legs: PM, intro: "Day 0: long the diagonal, short 58 shares against it. Press Next day." },"c6");
+
+/* ══ 10 ══ */
+{
+  const L = [ST.legC(85, 1, 90), ST.legC(105, -1, 30)], K = [ST.stock(1), ST.legC(105, -1)], c0 = ST.px(L, 100), k0 = ST.px(K, 100), p = (Q, q0, s) => x => (ST.px(Q, x, 10, { v: s.v / 100 }) - q0) * (s.set ? 100 / q0 : 1);
+  ST.plot("d10", { state: { set: 0, S: 90, v: 36 }, seg: ["Dollars", "% of cash"], x: [80, 120], yf: v => v.toFixed(0),
+    sliders: [{ k: "S", name: "Stock", min: 80, max: 120, step: 1, fmt: ST.F.usd }, { k: "v", name: "Vol", min: 20, max: 45, step: 1, fmt: ST.F.usd }],
+    curves: s => [[p(K, k0, s), "--ochre", 2.4], [p(L, c0, s), "--blue"]], at: s => [s.S, "stock " + s.S],
+    read: s => { const a = p(L, c0, { v: s.v, set: 0 })(s.S), b = p(K, k0, { v: s.v, set: 0 })(s.S); return [["Diagonal, a share", ST.sg(a, 2)], ["Diagonal, % of cash", ST.sg(100 * a / c0, 0) + "%"], ["Covered call, a share", ST.sg(b, 2)], ["Covered call, % of cash", ST.sg(100 * b / k0, 0) + "%"]]; } },"d10");
+}
 
 function drawAll() { drawHero(); ST.drawAll(); }
 LAB.boot(drawAll);

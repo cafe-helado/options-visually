@@ -43,6 +43,7 @@
  <a href="#c7"><span>Desk</span><i></i></a>
  <a href="#c8"><span>Scenarios</span><i></i></a>
  <a href="#c9"><span>Traps</span><i></i></a>
+ <a href="#c10"><span>Deeper</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -525,6 +526,52 @@
 <tr><td>"Guts and strangles are different trades."</td><td>Guts = strangle + box. The difference is financing, not vol.</td></tr></table></div>
 </section>
 
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>Limit the vega you will have</h2>
+<p class="dek">A strangle&rsquo;s vega grows as vol rises. The report shows only today&rsquo;s.</p>
+</div>
+<div class="prose">
+<p class="lead">A strangle&rsquo;s vega is not fixed. When vol rises, the wings start to behave like at-the-money options, and the vega you are short gets bigger at the worst time.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Vega of two short strangles as vol rises</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Short 95/105</span><span><i class="swl" style="background:var(--verm)"></i>Short 85/115</span></span></div>
+<canvas id="cv_d10" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>After the shock</h4>
+<div id="ctl_d10"></div>
+<div class="kv" style="margin-top:20px" id="kv_d10"></div>
+</div>
+</div>
+<figcaption>The wide one starts near zero and does most of its growing between 20 and 50 vol.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Short strangle</th><th>Vega at 30 vol</th><th>Vega at 50 vol</th></tr>
+<tr><td>95/105</td><td>−0.192</td><td>−0.214</td></tr>
+<tr><td>85/115</td><td>−0.051</td><td>−0.131</td></tr>
+</table></div>
+<div class="prose">
+<p>The wide strangle looks four times safer on today&rsquo;s report. After a vol shock its vega has grown more than two and a half times, and the gap to the tight one has shrunk to less than double. A trader who sells more of the wide one to reach the same opening vega holds far more risk when it counts.</p><p><b>Set the limit on the stressed number,</b> and size from it.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Two traders are each short the same vega today. One sold 95/105 strangles, the other 85/115. Vol goes to 50. Who has more vega?</p>
+<div class="opts">
+<button>They still match</button>
+<button>The 95/105 seller</button>
+<button data-ok="1">The 85/115 seller, by more than double</button>
+</div>
+<div class="ans"><b>The wide seller.</b> They sold almost four times as many contracts, and each contract grew more.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Do our vega limits look at the book after a shock?&rdquo;</i></p>
+</div>
+</section>
+
 </main>
 
 <footer>
@@ -580,6 +627,15 @@ ST.fig("v8", {
   }
 },"v8");
 ST.crush("e8", { legs: SG },"e8");
+
+/* ══ 10 ══ */
+{
+  const A = [ST.legP(95, -1), ST.legC(105, -1)], B = [ST.legP(85, -1), ST.legC(115, -1)], f = (L, s) => v => ST.at(L, s.S, 0, { v: v / 100 }).vega;
+  ST.plot("d10", { state: { v: 50, S: 100 }, x: [10, 80], yf: v => ST.num(v, 2),
+    sliders: [{ k: "v", name: "Vol after the shock", min: 10, max: 80, step: 1, fmt: ST.F.usd }, { k: "S", name: "Stock", min: 85, max: 115, step: 1, fmt: ST.F.usd }],
+    curves: s => [[f(A, s), "--blue"], [f(B, s), "--verm"]], at: s => [s.v, "vol " + s.v],
+    read: s => [["95/105 vega", ST.sg(f(A, s)(s.v), 3)], ["85/115 vega", ST.sg(f(B, s)(s.v), 3)], ["Times today's, 95/105", (f(A, s)(s.v) / f(A, { S: 100 })(30)).toFixed(2) + "×"], ["Times today's, 85/115", (f(B, s)(s.v) / f(B, { S: 100 })(30)).toFixed(2) + "×"]] },"d10");
+}
 
 function drawAll() { drawHero(); ST.drawAll(); }
 LAB.boot(drawAll);

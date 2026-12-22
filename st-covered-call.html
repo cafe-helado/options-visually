@@ -43,6 +43,7 @@
  <a href="#c7"><span>Desk</span><i></i></a>
  <a href="#c8"><span>Scenarios</span><i></i></a>
  <a href="#c9"><span>Traps</span><i></i></a>
+ <a href="#c10"><span>Deeper</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -506,6 +507,54 @@
 <tr><td>"Theta is all profit."</td><td>0.0509 of the 0.0546 is gamma rent you pay back on moves over 1.57%. The rest is carry the stock leg costs you.</td></tr></table></div>
 </section>
 
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>Price the call as if you did not own the stock</h2>
+<p class="dek">Two questions hide inside one trade, and only one of them is about vol.</p>
+</div>
+<div class="prose">
+<p class="lead">The 105 call sells for 1.67 at 30 vol. Take the stock away for a moment. A hedged seller earns the gap between what they were paid and what the option turned out to be worth.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>What a hedged seller of the 105 call expects to keep</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Expected profit</span><span><i class="swl" style="background:var(--grey)"></i>Zero</span></span></div>
+<canvas id="cv_d10" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>The vols</h4>
+<div id="ctl_d10"></div>
+<div class="kv" style="margin-top:20px" id="kv_d10"></div>
+</div>
+</div>
+<figcaption>Profit a share against the vol the stock goes on to realize. The hedge is done in stock, so the shares you already own do not enter.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Stock goes on to realize</th><th>Hedged seller of the 105 call expects</th></tr>
+<tr><td>20 vol</td><td>+0.95</td></tr>
+<tr><td>25 vol</td><td>+0.50</td></tr>
+<tr><td>30 vol</td><td>0</td></tr>
+<tr><td>35 vol</td><td>−0.52</td></tr>
+</table></div>
+<div class="prose">
+<p>Owning the shares changes none of these numbers. So split the decision.</p><ol><li><b>Is the call rich?</b> That is a vol question, and the answer is the same for someone with no stock.</li><li><b>Do I want less upside?</b> That is a portfolio question. Selling some shares may answer it better.</li></ol><p>If the answer to the first is no, the premium is only an exchange: upside given away at a fair price. &ldquo;I&rsquo;d be happy to sell at 105&rdquo; explains why the cap is tolerable. It does not make 1.67 a good price.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You own the stock and would be happy to sell at 105. You expect the stock to realize 32 vol. Is selling the 105 call at 30 vol a good trade?</p>
+<div class="opts">
+<button>Yes, since you would sell there anyway</button>
+<button data-ok="1">No, you are selling the option too cheaply</button>
+<button>It depends on your cost basis</button>
+</div>
+<div class="ans"><b>No.</b> At 32 realized the call is worth more than 1.67. If you want to own less stock, sell stock.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;What vol would make you stop overwriting this name?&rdquo;</i></p>
+</div>
+</section>
+
 </main>
 
 <footer>
@@ -584,6 +633,15 @@ ST.fig("c8", {
       ["  and gains", go ? "$" + (s.D - h.total).toFixed(2) : "—"], ["Strikes taken", k > 40 ? "below " + k.toFixed(1) : "none"]];
   }
 },"c8");
+
+/* ══ 10 ══ */
+{
+  const c = v => ST.px([ST.legC(105, 1)], 100, 0, { v: v / 100 });
+  ST.plot("d10", { state: { iv: 30, rv: 25 }, x: [10, 50], yf: v => ST.num(v, 1),
+    sliders: [{ k: "iv", name: "Vol you sell at", min: 15, max: 45, step: 1, fmt: ST.F.usd }, { k: "rv", name: "Vol it realizes", min: 10, max: 50, step: 1, fmt: ST.F.usd }],
+    curves: s => [[() => 0, "--grey", 1.4], [x => c(s.iv) - c(x), "--blue"]], at: s => [s.rv, "realized " + s.rv],
+    read: s => [["Premium", ST.num(c(s.iv), 2)], ["Worth at the realized vol", ST.num(c(s.rv), 2)], ["Expected to keep, a share", ST.sg(c(s.iv) - c(s.rv), 2)], ["Share of the premium", Math.round(100 * (c(s.iv) - c(s.rv)) / c(s.iv)) + "%"]] },"d10");
+}
 
 function drawAll() { drawHero(); ST.drawAll(); }
 LAB.boot(drawAll);

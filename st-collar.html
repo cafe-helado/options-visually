@@ -43,6 +43,7 @@
  <a href="#c7"><span>Desk</span><i></i></a>
  <a href="#c8"><span>Scenarios</span><i></i></a>
  <a href="#c9"><span>Traps</span><i></i></a>
+ <a href="#c10"><span>Deeper</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -535,6 +536,53 @@
 <tr><td>"It's 25-delta each side, so it's 50-delta."</td><td>Close, at 56 here, and it moves with spot, vol and time. Charm alone takes it from 0.56 to 0.23 over the next 23 days.</td></tr></table></div>
 </section>
 
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>The skew you sold is not the skew you hold</h2>
+<p class="dek">The quoted risk reversal floats with the stock. Your strikes stay where you put them.</p>
+</div>
+<div class="prose">
+<p class="lead">The 25-delta risk reversal is a measurement that follows the stock. Your 95/105 position is fixed. The two describe the same thing only on the day you trade.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The long 105 call, short 95 put as the stock walks</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>After the days you set</span><span><i class="swl" style="background:var(--grey)"></i>On the day you trade</span></span></div>
+<canvas id="cv_d10" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>Greek</h4>
+<div class="seg" id="seg_d10" role="group" aria-label="Greek" style="margin-bottom:16px"></div>
+<div id="ctl_d10"></div>
+<div class="kv" style="margin-top:20px" id="kv_d10"></div>
+</div>
+</div>
+<figcaption>At entry the two legs nearly cancel. Walk the stock to either strike and one of them takes over.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Long 105 call, short 95 put</th><th>Gamma</th><th>Vega</th></tr>
+<tr><td>At entry, stock 100</td><td>+0.005</td><td>+0.011</td></tr>
+<tr><td>Ten days later, stock 95</td><td>−0.036</td><td>−0.053</td></tr>
+</table></div>
+<div class="prose">
+<p>At 95 you are short a put with the stock on its strike. The quoted skew could have flattened just as you predicted, and you would still lose money on that put.</p><p><b>Keep three lines in the P&amp;L:</b> skew repricing, realized movement around the strike you are near, and the effect of the delta you hedged with. If you cannot separate them, you cannot tell whether the skew view worked.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You sold rich skew with this risk reversal. The stock falls to 95 and skew flattens. What decides your P&amp;L now?</p>
+<div class="opts">
+<button>The skew reading, since that was the trade</button>
+<button data-ok="1">How much the stock moves around 95, because you are short that option</button>
+<button>The vol of the 105 call</button>
+</div>
+<div class="ans"><b>Realized movement near 95.</b> The skew trade turned into a short at-the-money put.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;When spot reaches a strike, do you re-centre or live with it?&rdquo;</i></p>
+</div>
+</section>
+
 </main>
 
 <footer>
@@ -624,6 +672,15 @@ ST.fig("g8", {
     return [["The sheet says", ST.sg(sheet(s.S), 2)], ["What happens", ST.sg(f(s.S), 2)], ["Missed", ST.sg(f(s.S) - sheet(s.S), 2)], ["Gamma at 100", ST.sg(G0.gamma, 4)], ["Gamma now", ST.sg(x.gamma, 4)], ["Delta now", ST.sg(x.delta, 2)]];
   }
 },"g8");
+
+/* ══ 10 ══ */
+{
+  const L = [ST.legC(105, 1), ST.legP(95, -1)];
+  ST.plot("d10", { state: { set: 0, d: 10, S: 95 }, seg: ["Gamma", "Vega"], x: [80, 120], yf: v => ST.num(v, 2),
+    sliders: [{ k: "d", name: "Days gone", min: 0, max: 28, step: 1, fmt: ST.F.days }, { k: "S", name: "Stock", min: 80, max: 120, step: 1, fmt: ST.F.usd }],
+    curves: s => { const k = ["gamma", "vega"][s.set]; return [[x => ST.at(L, x, 0)[k], "--grey", 2, [5, 4]], [x => ST.at(L, x, s.d)[k], "--blue"]]; }, at: s => [s.S, "stock " + s.S],
+    read: s => { const g = ST.at(L, s.S, s.d); return [["Delta", ST.sg(g.delta, 2)], ["Gamma", ST.sg(g.gamma, 3)], ["Vega / pt", ST.sg(g.vega, 3)], ["Theta / day", ST.sg(g.theta, 3)]]; } },"d10");
+}
 
 function drawAll() { drawHero(); ST.drawAll(); }
 LAB.boot(drawAll);

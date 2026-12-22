@@ -43,6 +43,7 @@
  <a href="#c7"><span>Desk</span><i></i></a>
  <a href="#c8"><span>Scenarios</span><i></i></a>
  <a href="#c9"><span>Traps</span><i></i></a>
+ <a href="#c10"><span>Deeper</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -580,6 +581,52 @@
 <tr><td>"Theta is free money."</td><td>The +0.024 a day is rent on −0.0197 of gamma, the same 1.57% breakeven as any flat-vol structure. By the last day the rent and the risk are both about eleven times larger.</td></tr></table></div>
 </section>
 
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>Two ways to be paid, one way to be hurt</h2>
+<p class="dek">A calendar can collect from a quiet stock and from forward vol. A crash gives you neither.</p>
+</div>
+<div class="prose">
+<p class="lead">A long calendar is paid by a quiet stock and by forward vol rising. Know which one you are counting on. Then look at the case where both vols rise and you still lose.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>P&amp;L of the 30/90 calendar, one day in</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>With the vol changes you set</span><span><i class="swl" style="background:var(--grey)"></i>Vol unchanged</span></span></div>
+<canvas id="cv_d10" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>Overnight</h4>
+<div id="ctl_d10"></div>
+<div class="kv" style="margin-top:20px" id="kv_d10"></div>
+</div>
+</div>
+<figcaption>The stock gaps and both vols change overnight. The front month nearly always moves more than the back.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>What happens</th><th>P&amp;L a share</th></tr>
+<tr><td>Stock at 100, vol at 30, held to front expiry</td><td>+2.35</td></tr>
+<tr><td>Stock falls 15% overnight, front vol 50, back vol 38</td><td>−1.67</td></tr>
+</table></div>
+<div class="prose">
+<p>In the second row both vols went up and you were &ldquo;long vega&rdquo;. You lost because the stock left the strike and the front vol rose more than the back.</p><p>So a calendar is a poor substitute for owning vol. It is short the violent version of the event people buy vol for. If you want the forward and not the gamma, use the ratio that is flat gamma at entry, and expect to maintain it.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Front vol rises 20 points, back vol 8, and the stock gaps down 15%. You are long the calendar. What happens?</p>
+<div class="opts">
+<button>You gain, because you are long vega</button>
+<button data-ok="1">You lose, because you are short the front month and far from the strike</button>
+<button>Nothing much, because the legs offset</button>
+</div>
+<div class="ans"><b>You lose 1.67 on a 2.86 premium.</b> Far from the strike both legs shrink toward the same value, so the spread between them closes.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;If vol doubles tomorrow, does this calendar make money?&rdquo;</i></p>
+</div>
+</section>
+
 </main>
 
 <footer>
@@ -667,6 +714,15 @@ ST.fig("e8", {
     return [["Priced-in move, 1 sd", (JUMP * 100).toFixed(2) + "%"], ["Vol after the print", (SD * 100).toFixed(2)], ["Front leg", ST.sg(n * (ST.px([a], 100, 0, { v: 0.4 }) - ST.px([a], S, 1, { v: SD })), 2)], ["Back leg", ST.sg(ST.px([z], S, 1, { v: SD }) - ST.px([z], 100, 0, { v: 0.32 }), 2)], ["Total" + (s.set ? ", with the hedge" : ""), ST.sg(f(s.x), 2)]];
   }
 },"e8");
+
+/* ══ 10 ══ */
+{
+  const c0 = ST.px([ST.legC(100, -1, 30), ST.legC(100, 1, 90)], 100), pl = (S, f, b) => ST.px([Object.assign(ST.legC(100, -1, 30), { v: f / 100 }), Object.assign(ST.legC(100, 1, 90), { v: b / 100 })], S, 1) - c0;
+  ST.plot("d10", { state: { S: 85, f: 50, b: 38 }, x: [75, 125], yf: v => ST.num(v, 1),
+    sliders: [{ k: "S", name: "Stock opens at", min: 75, max: 125, step: 1, fmt: ST.F.usd }, { k: "f", name: "Front vol", min: 20, max: 60, step: 1, fmt: ST.F.usd }, { k: "b", name: "Back vol", min: 20, max: 50, step: 1, fmt: ST.F.usd }],
+    curves: s => [[x => pl(x, 30, 30), "--grey", 2, [5, 4]], [x => pl(x, s.f, s.b), "--blue"]], at: s => [s.S, "stock " + s.S],
+    read: s => [["Paid", ST.num(c0, 2)], ["P&L a share", ST.sg(pl(s.S, s.f, s.b), 2)], ["From the stock alone", ST.sg(pl(s.S, 30, 30), 2)], ["Added by vol", ST.sg(pl(s.S, s.f, s.b) - pl(s.S, 30, 30), 2)]] },"d10");
+}
 
 function drawAll() { drawHero(); ST.drawAll(); }
 LAB.boot(drawAll);

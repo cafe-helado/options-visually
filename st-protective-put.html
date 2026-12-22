@@ -43,6 +43,7 @@
  <a href="#c7"><span>Desk</span><i></i></a>
  <a href="#c8"><span>Scenarios</span><i></i></a>
  <a href="#c9"><span>Traps</span><i></i></a>
+ <a href="#c10"><span>Deeper</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -529,6 +530,53 @@
 <tr><td>"Theta is the cost."</td><td>Gamma rent is 0.0453 a day; interest on the strike gives back 0.0032. Judge the rent against the moves you expect.</td></tr></table></div>
 </section>
 
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>The same fall can pay three times as much</h2>
+<p class="dek">A crash and a slow decline take the same 10 points. The put treats them very differently.</p>
+</div>
+<div class="prose">
+<p class="lead">Take a 90-day 95 put bought for 3.23, and a 10% drop in the stock. How much does the put give back? It depends on how long the drop takes and what vol does on the way.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>What the 95 put gains on a 10% drop, by how long the drop takes</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>With the vol you set</span><span><i class="swl" style="background:var(--grey)"></i>Vol unchanged</span></span></div>
+<canvas id="cv_d10" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>The drop</h4>
+<div id="ctl_d10"></div>
+<div class="kv" style="margin-top:20px" id="kv_d10"></div>
+</div>
+</div>
+<figcaption>The stock ends at 90 every time. Only the number of days and the vol differ.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>How the drop happens</th><th>Gain on the put</th></tr>
+<tr><td>Tomorrow, vol to 45</td><td>+7.04</td></tr>
+<tr><td>Over 60 days, vol unchanged</td><td>+2.79</td></tr>
+<tr><td>Over 60 days, vol drifting to 26</td><td>+2.44</td></tr>
+</table></div>
+<div class="prose">
+<p>The stockholder loses 10 each time. The put is worth much more in a crash because it still has time value and vol has jumped. In a slow decline, time decay takes back much of the gain, and falling vol takes a little more.</p><p><b>Before buying,</b> decide which fall you fear. If it is the slow one, a shorter hedge that you re-strike, a put spread or simply less stock may serve better.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The stock grinds down 10% over two months. Your put gains 2.79. What did the hedge cover?</p>
+<div class="opts">
+<button>All of the loss</button>
+<button>Most of the loss</button>
+<button data-ok="1">Under a third of the loss</button>
+</div>
+<div class="ans"><b>28% of it.</b> The put did its job at expiry terms, and most of that job was paid for in time decay.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Which of our hedges worked in the last slow decline?&rdquo;</i></p>
+</div>
+</section>
+
 </main>
 
 <footer>
@@ -627,6 +675,15 @@ ST.fig("v8", {
     return [["Sell the put for", am.toFixed(2)], ["Exercise for", ex.toFixed(2)], ["Left behind by exercising", (am - ex).toFixed(2)], ["European value", e.toFixed(2)], ["Position P&L", ST.sg(s.S + am - 100 - P0, 2)], ["Stock alone", ST.sg(s.S - 100, 2)]];
   }
 },"v8");
+
+/* ══ 10 ══ */
+{
+  const L = [ST.legP(95, 1, 90)], c = ST.px(L, 100), f = v => d => ST.px(L, 90, d, { v: v / 100 }) - c;
+  ST.plot("d10", { state: { d: 60, v: 45 }, x: [0, 90], xf: v => v.toFixed(0) + "d", yf: v => v.toFixed(0),
+    sliders: [{ k: "d", name: "The drop takes", min: 0, max: 90, step: 1, fmt: ST.F.days }, { k: "v", name: "Vol afterwards", min: 20, max: 60, step: 1, fmt: ST.F.usd }],
+    curves: s => [[f(30), "--grey", 2, [5, 4]], [f(s.v), "--blue"]], at: s => [s.d, s.d + " days"],
+    read: s => [["Stock loses", "10.00"], ["Put gains", ST.sg(f(s.v)(s.d), 2)], ["Covered", Math.round(10 * f(s.v)(s.d)) + "%"], ["Paid for the put", ST.num(c, 2)]] },"d10");
+}
 
 function drawAll() { drawHero(); ST.drawAll(); }
 LAB.boot(drawAll);

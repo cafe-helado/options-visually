@@ -43,6 +43,7 @@
  <a href="#c7"><span>Desk</span><i></i></a>
  <a href="#c8"><span>Scenarios</span><i></i></a>
  <a href="#c9"><span>Traps</span><i></i></a>
+ <a href="#c10"><span>Deeper</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -486,6 +487,53 @@
 <tr><td>"Interest is on the stock price."</td><td>On the strike. The forward settles at K, so K is what's financed.</td></tr></table></div>
 </section>
 
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>Two vols at one strike means a wrong forward</h2>
+<p class="dek">Forget the borrow fee and the model blames vol.</p>
+</div>
+<div class="prose">
+<p class="lead">Price a 90-day at-the-money pair on a stock with an 8% borrow fee, using a true vol of 30 on both options. Then forget the fee and back out the vols.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The vols you read, by the borrow fee you assume</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>From the call</span><span><i class="swl" style="background:var(--verm)"></i>From the put</span></span></div>
+<canvas id="cv_d10" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>The fee</h4>
+<div id="ctl_d10"></div>
+<div class="kv" style="margin-top:20px" id="kv_d10"></div>
+</div>
+</div>
+<figcaption>The options are priced with one vol of 30. The two lines meet at the true fee and nowhere else.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Fee you assume</th><th>Forward you use</th><th>Call reads</th><th>Put reads</th></tr>
+<tr><td>8% (the true fee)</td><td>99.14</td><td>30.0</td><td>30.0</td></tr>
+<tr><td>7%</td><td>99.39</td><td>29.4</td><td>30.6</td></tr>
+<tr><td>0%</td><td>101.12</td><td>24.7</td><td>34.7</td></tr>
+</table></div>
+<div class="prose">
+<p>Nothing about volatility changed. You used the wrong forward, so the model pushed the error into vol in opposite directions. A one-point mistake in the borrow rate moves the 90-day combo by about 0.24, which is larger than many edges people think they see.</p><p><b>Order of work:</b> solve the combo for the forward, use that forward for both options, and only then look at vol. If the two vols still disagree, suspect a stale quote or early exercise.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">At one strike and expiry the put reads 34.7 and the call 24.7. What do you do first?</p>
+<div class="opts">
+<button>Sell the put and buy the call</button>
+<button data-ok="1">Back the forward out of the combo</button>
+<button>Average the two and use 30</button>
+</div>
+<div class="ans"><b>Fix the forward.</b> The &ldquo;ten points of edge&rdquo; is a borrow fee, and you would be the one paying it.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Where does our forward come from, and who changes it?&rdquo;</i></p>
+</div>
+</section>
+
 </main>
 
 <footer>
@@ -594,6 +642,15 @@ ST.fig("v8", {
     return [["Combo before", ST.sg(EP(100, 100, s.days, { q: 0.005 }), 3)], ["Combo after", ST.sg(EP(100, 100, s.days, { q: s.fee }), 3)], ["Marked loss", ST.sg(m, 2)], ["Extra borrow bill to expiry", ST.sg(bill(s.days), 2)], ["On 100 contracts", ST.sg(m * 1e4, 0) + " $"]];
   }
 },"v8");
+
+/* ══ 10 ══ */
+{
+  const T = 90 / 365, px = (fee, v, cp) => bs(100, 100, T, v, 0.045, fee / 100, cp).price, iv = (p, fee, cp) => ST.root(v => px(fee, v, cp) - p, 0.01, 1.5) * 100;
+  ST.plot("d10", { state: { t: 8, a: 0 }, x: [0, 12], xf: v => v.toFixed(0) + "%", yf: v => v.toFixed(0), y: [15, 45],
+    sliders: [{ k: "a", name: "Fee you assume", min: 0, max: 12, step: 0.5, fmt: v => v.toFixed(1) + "%" }, { k: "t", name: "True fee", min: 0, max: 12, step: 0.5, fmt: v => v.toFixed(1) + "%" }],
+    curves: s => [[x => iv(px(s.t, 0.3, true), x, true), "--blue"], [x => iv(px(s.t, 0.3, false), x, false), "--verm"]], at: s => [s.a, "you assume " + s.a + "%"],
+    read: s => [["Call reads", iv(px(s.t, 0.3, true), s.a, true).toFixed(1)], ["Put reads", iv(px(s.t, 0.3, false), s.a, false).toFixed(1)], ["Forward you use", (100 * Math.exp((0.045 - s.a / 100) * T)).toFixed(2)], ["True forward", (100 * Math.exp((0.045 - s.t / 100) * T)).toFixed(2)]] },"d10");
+}
 
 function drawAll() { drawHero(); ST.drawAll(); }
 LAB.boot(drawAll);

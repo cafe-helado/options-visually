@@ -43,6 +43,7 @@
  <a href="#c7"><span>Desk</span><i></i></a>
  <a href="#c8"><span>Scenarios</span><i></i></a>
  <a href="#c9"><span>Traps</span><i></i></a>
+ <a href="#c10"><span>Deeper</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -528,6 +529,53 @@
 <tr><td>"Vol going up after entry hurts the condition."</td><td>The floor is set at entry. Vol after entry moves the mark, not the expiry guarantee.</td></tr></table></div>
 </section>
 
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>The side with no risk is not the side that matters</h2>
+<p class="dek">A locked-in profit above, and a naked put below.</p>
+</div>
+<div class="prose">
+<p class="lead">The 98/102/104 jade lizard collects 3.07 against a 2-point call spread, so above 104 it still makes 1.07. The sales pitch stops there. Look the other way.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Five days in: the jade lizard and its put alone</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Jade lizard</span><span><i class="swl" style="background:var(--ochre)"></i>Short 98 put alone</span></span></div>
+<canvas id="cv_d10" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>Five days in</h4>
+<div id="ctl_d10"></div>
+<div class="kv" style="margin-top:20px" id="kv_d10"></div>
+</div>
+</div>
+<figcaption>Below the put strike the two lines run side by side. The call spread only moves the line up a little.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Stock at 88 after five days, vol 45</th><th>P&amp;L a share</th></tr>
+<tr><td>The jade lizard</td><td>−7.92</td></tr>
+<tr><td>The short 98 put inside it</td><td>−8.48</td></tr>
+<tr><td>The short call spread inside it</td><td>+0.56</td></tr>
+</table></div>
+<div class="prose">
+<p>The loss is more than seven times the profit it locked in above. All of it comes from the 98 put, and the call spread gives back less than a dollar.</p><p>A lizard is a short put whose premium has been topped up by a call spread. Judge it as that:</p><ul><li>Is the put rich enough to sell alone?</li><li>Is the call spread fairly priced, or are you selling the cheap side of the skew to complete a pattern?</li></ul>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">What does &ldquo;no upside risk&rdquo; tell you about the size to trade?</p>
+<div class="opts">
+<button>You can trade it larger than a short put</button>
+<button data-ok="1">Nothing. Size it like the short put</button>
+<button>You can trade it larger if the credit is big</button>
+</div>
+<div class="ans"><b>Nothing.</b> In the move that hurts, you own a short put and 56 cents of help.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Would you sell the 98 put by itself today? If not, why this?&rdquo;</i></p>
+</div>
+</section>
+
 </main>
 
 <footer>
@@ -596,6 +644,15 @@ ST.fig("e8", {
     const a = hit(JL, s.S, s.gone, s.v), b = hit(NP, s.S, s.gone, s.v); return [["Jade", ST.sg(a, 2)], ["98 put alone", ST.sg(b, 2)], ["Difference", ST.sg(a - b, 2)], ["Jade as a share of the put", b < 0 && a < 0 ? (a / b * 100).toFixed(0) + "%" : "&mdash;"]];
   }
 },"e8");
+
+/* ══ 10 ══ */
+{
+  const L = [ST.legP(98, -1), ST.legC(102, -1), ST.legC(104, 1)], K = L.slice(0, 1), p = (Q, s) => x => ST.px(Q, x, s.d, { v: s.v / 100 }) - ST.px(Q, 100);
+  ST.plot("d10", { state: { S: 88, v: 45, d: 5 }, x: [80, 115], yf: v => ST.num(v, 0),
+    sliders: [{ k: "S", name: "Stock", min: 80, max: 115, step: 1, fmt: ST.F.usd }, { k: "v", name: "Vol", min: 20, max: 60, step: 1, fmt: ST.F.usd }, { k: "d", name: "Days gone", min: 0, max: 30, step: 1, fmt: ST.F.days }],
+    curves: s => [[p(K, s), "--ochre", 2.4], [p(L, s), "--blue"]], at: s => [s.S, "stock " + s.S],
+    read: s => [["Jade lizard", ST.sg(p(L, s)(s.S), 2)], ["Its short put", ST.sg(p(K, s)(s.S), 2)], ["Its call spread", ST.sg(p(L.slice(1), s)(s.S), 2)], ["Credit", ST.num(-ST.px(L, 100), 2)], ["Locked in above 104", ST.sg(-ST.px(L, 100) - 2, 2)]] },"d10");
+}
 
 function drawAll() { drawHero(); ST.drawAll(); }
 LAB.boot(drawAll);

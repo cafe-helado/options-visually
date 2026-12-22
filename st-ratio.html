@@ -43,6 +43,7 @@
  <a href="#c7"><span>Desk</span><i></i></a>
  <a href="#c8"><span>Scenarios</span><i></i></a>
  <a href="#c9"><span>Traps</span><i></i></a>
+ <a href="#c10"><span>Deeper</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -560,6 +561,54 @@
 <tr><td>"A backspread is free convexity."</td><td>Its worst outcome is a moderate move to the long strike at expiry, −8.77, seven times the credit it took in.</td></tr></table></div>
 </section>
 
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>A stop based on loss comes too late</h2>
+<p class="dek">The position turns against you while it still shows a profit.</p>
+</div>
+<div class="prose">
+<p class="lead">You are long one 105 call and short two 115 calls, for 1.23. Ten days in the stock is at 112. You are up 2.72 and feel fine. Now read the greeks.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The 1&times;2 call ratio after the days you set</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>The position</span></span></div>
+<canvas id="cv_d10" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>View</h4>
+<div class="seg" id="seg_d10" role="group" aria-label="View" style="margin-bottom:16px"></div>
+<div id="ctl_d10"></div>
+<div class="kv" style="margin-top:20px" id="kv_d10"></div>
+</div>
+</div>
+<figcaption>Look at the profit first, then at the delta behind it.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th></th><th>Stock 112, day 10</th><th>Stock 118, day 11</th></tr>
+<tr><td>P&amp;L a share</td><td>+2.72</td><td>+1.99</td></tr>
+<tr><td>Delta</td><td>+0.08</td><td>−0.38</td></tr>
+<tr><td>Gamma</td><td>−0.066</td><td>−0.079</td></tr>
+</table></div>
+<div class="prose">
+<p>At 112 the delta is only +0.08 and the gamma is &minus;0.066, so each further dollar up turns you shorter. A day later at 118 the profit is down to 1.99, and it falls faster from there. A stop set on losses has not triggered, because you are still ahead. By the time it does, you are short a fast market.</p><p><b>Use a position trigger instead.</b> Act when delta changes sign or gamma passes a set size, whatever the P&amp;L says. For this trade that means doing something around 112 to 115, while it still looks like a win.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You are up 2.72 at 112. Which number tells you to act?</p>
+<div class="opts">
+<button>The profit, because it is near its peak</button>
+<button data-ok="1">The delta, because it is about to change sign</button>
+<button>The days left</button>
+</div>
+<div class="ans"><b>The delta.</b> It goes through zero near 113. After that every dollar up costs you more than the last one.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Which positions do you cut while they are making money?&rdquo;</i></p>
+</div>
+</section>
+
 </main>
 
 <footer>
@@ -628,6 +677,15 @@ ST.fig("e8", {
     const a = early(s.S, s.gone, s.v), b = early(s.S, 30, 0.3); return [["P&L now", ST.sg(a, 2)], ["If the stock stays to expiry", ST.sg(b, 2)], ["Difference", ST.sg(b - a, 2)], ["Backspread, now", ST.sg(-a, 2)]];
   }
 },"e8");
+
+/* ══ 10 ══ */
+{
+  const L = [ST.legC(105, 1), ST.legC(115, -2)], c = ST.px(L, 100), f = s => x => { const g = ST.at(L, x, s.d); return [g.price - c, g.delta, g.gamma][s.set]; };
+  ST.plot("d10", { state: { set: 0, S: 112, d: 10 }, seg: ["P&L", "Delta", "Gamma"], x: [95, 130], yf: v => ST.num(v, Math.abs(v) < 0.2 ? 2 : 1),
+    sliders: [{ k: "S", name: "Stock", min: 95, max: 130, step: 1, fmt: ST.F.usd }, { k: "d", name: "Days gone", min: 0, max: 28, step: 1, fmt: ST.F.days }],
+    curves: s => [[() => 0, "--grey", 1.2], [f(s), "--blue"]], at: s => [s.S, "stock " + s.S],
+    read: s => { const g = ST.at(L, s.S, s.d); return [["P&L a share", ST.sg(g.price - c, 2)], ["Delta", ST.sg(g.delta, 2)], ["Gamma", ST.sg(g.gamma, 3)], ["P&L if it runs 5 more", ST.sg(ST.px(L, s.S + 5, s.d) - c, 2)]]; } },"d10");
+}
 
 function drawAll() { drawHero(); ST.drawAll(); }
 LAB.boot(drawAll);

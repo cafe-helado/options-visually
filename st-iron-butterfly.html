@@ -43,6 +43,7 @@
  <a href="#c7"><span>Desk</span><i></i></a>
  <a href="#c8"><span>Scenarios</span><i></i></a>
  <a href="#c9"><span>Traps</span><i></i></a>
+ <a href="#c10"><span>Deeper</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -528,6 +529,51 @@
 <tr><td>"Fat tails hurt short premium."</td><td>Held to expiry they help the iron fly seller even at the same MAD (+0.16). Hedged at the higher σ, they hurt.</td></tr></table></div>
 </section>
 
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>What you give up by leaving early</h2>
+<p class="dek">Even on the perfect path, most of the credit arrives in the last week.</p>
+</div>
+<div class="prose">
+<p class="lead">Suppose the stock never leaves 100. The short 95/100/105 iron fly collected 3.86, and this is the best path it can have. See how long it takes to be paid.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Profit on the short iron fly as days pass</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Stock where you put it</span><span><i class="swl" style="background:var(--ochre)"></i>A quarter and half of the credit</span></span></div>
+<canvas id="cv_d10" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>The path</h4>
+<div id="ctl_d10"></div>
+<div class="kv" style="margin-top:20px" id="kv_d10"></div>
+</div>
+</div>
+<figcaption>The stock sits still at the price you choose. The two flat lines are the usual profit targets.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Days gone, stock at 100</th><th>10</th><th>20</th><th>25</th><th>29</th></tr>
+<tr><td>Profit, a share</td><td>0.23</td><td>0.72</td><td>1.30</td><td>2.61</td></tr>
+</table></div>
+<div class="prose">
+<p>Many traders take profits at a quarter or half of the credit. On this perfect path the first target takes 23 days and the second takes 28. During those last days the gamma is almost that of a naked straddle.</p><p><b>The trade-off is plain.</b> Early exits give up most of the premium. Late exits accept the risk the wings were bought to remove. Choose on purpose. Test a rule by its average after costs, since any profit target raises the win rate on its own.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You add a rule: close at a quarter of the credit. Your win rate goes from 45% to 70%. What have you learned?</p>
+<div class="opts">
+<button>The rule adds edge</button>
+<button data-ok="1">Almost nothing until you see the average result</button>
+<button>You should close even earlier</button>
+</div>
+<div class="ans"><b>Almost nothing.</b> Taking small wins early always raises the win rate. The large losses are still there.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Is your exit rule there for the edge or for your sleep?&rdquo;</i></p>
+</div>
+</section>
+
 </main>
 
 <footer>
@@ -577,6 +623,15 @@ ST.fig("b7", {
   }
 },"b7");
 ST.crush("e8", { legs: IF },"e8");
+
+/* ══ 10 ══ */
+{
+  const L = [ST.legP(95, 1), ST.legP(100, -1), ST.legC(100, -1), ST.legC(105, 1)], c = -ST.px(L, 100), f = S => d => ST.px(L, S, d) + c;
+  ST.plot("d10", { state: { S: 100, d: 20 }, x: [0, 30], xf: v => v.toFixed(0) + "d", yf: v => ST.num(v, 1),
+    sliders: [{ k: "S", name: "Stock sits at", min: 92, max: 108, step: 0.5, fmt: ST.F.usd1 }, { k: "d", name: "Days gone", min: 0, max: 30, step: 1, fmt: ST.F.days }],
+    curves: s => [[() => c / 4, "--ochre", 1.6, [5, 4]], [() => c / 2, "--ochre", 1.6, [5, 4]], [f(s.S), "--blue"]], at: s => [s.d, "day " + s.d],
+    read: s => { const g = ST.at(L, s.S, Math.min(s.d, 29.9)), n = ST.at([ST.legP(100, -1), ST.legC(100, -1)], s.S, Math.min(s.d, 29.9)); return [["Credit", ST.num(c, 2)], ["Profit so far", ST.sg(f(s.S)(s.d), 2)], ["Share of the credit", Math.round(100 * f(s.S)(s.d) / c) + "%"], ["Gamma", ST.num(g.gamma, 3)], ["Naked straddle's gamma", ST.num(n.gamma, 3)]]; } },"d10");
+}
 
 function drawAll() { drawHero(); ST.drawAll(); }
 LAB.boot(drawAll);

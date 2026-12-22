@@ -126,6 +126,17 @@ const ST = (function () {
     DRAW.push(redraw);
     return state;
   }
+  /* a figure that is only curves of the sliders:
+     curves(s) -> [[f, "--colour", width, dash], …], at(s) -> [x, label], read(s) -> rows */
+  function plot(id, c, key) {
+    return fig(id, Object.assign({}, c, { draw(s) {
+      const fs = c.curves(s), [x0, x1] = c.x, [y0, y1] = c.y || span(fs.map(f => f[0]), x0, x1), o = Fig(el("cv_" + id), { h: c.h || 290, x0, x1, y0, y1, pad: { l: c.l || 54 } });
+      axes(o, c.xf || F.usd, c.yf || F.usd, 5, 5);
+      clip(o, () => fs.forEach(([f, col, w, dash]) => curve(o, f, C(col), w || 3, dash)));
+      if (c.at) { const [x, t] = c.at(s); vline(o, x, C("--ochre"), t); }
+      return c.read(s);
+    } }), key);
+  }
   const F = {
     days: v => v.toFixed(0) + "d", usd: v => v.toFixed(0), usd1: v => v.toFixed(1), usd2: v => v.toFixed(2),
     pct: v => (v * 100).toFixed(0) + "%", s2: v => sg(v, 2)
@@ -411,5 +422,5 @@ const ST = (function () {
   const drawAll = () => DRAW.forEach(f => f());
 
   return { MKT, F, sg, num, vol, leg, at, px, first, legC, legP, stock, bond, crr, putBoundary, root, zeros,
-    el, curve, span, kv, fig, value, greeks, skew, hedge, hedgeRun, vegaEst, crush, crushCase, t4pdf, t4cdf, shape, expect, rulers, land, tails, hero, drawAll };
+    el, curve, span, kv, fig, plot, value, greeks, skew, hedge, hedgeRun, vegaEst, crush, crushCase, t4pdf, t4cdf, shape, expect, rulers, land, tails, hero, drawAll };
 })();

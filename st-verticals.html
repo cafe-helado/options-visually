@@ -43,6 +43,7 @@
  <a href="#c7"><span>Desk</span><i></i></a>
  <a href="#c8"><span>Scenarios</span><i></i></a>
  <a href="#c9"><span>Traps</span><i></i></a>
+ <a href="#c10"><span>Deeper</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -543,6 +544,52 @@
 <tr><td>"Max loss is the debit, so there's no tail risk."</td><td>No price tail risk, but assignment, pin and dividend events are operational tails, and the short leg owns them.</td></tr></table></div>
 </section>
 
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>When a cheap spread is telling you something</h2>
+<p class="dek">You can be right by ten points and own 40% of the payout.</p>
+</div>
+<div class="prose">
+<p class="lead">In a stock where vol rises with price, upside call spreads can look like gifts and then disappoint on the way up. The 110/115 call spread costs 0.44. Suppose the stock jumps to 110 five days later.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The 110/115 call spread after the jump</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>30 vol</span><span><i class="swl" style="background:var(--verm)"></i>50 vol</span></span></div>
+<canvas id="cv_d10" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>After the jump</h4>
+<div id="ctl_d10"></div>
+<div class="kv" style="margin-top:20px" id="kv_d10"></div>
+</div>
+</div>
+<figcaption>The stock jumps on day five and then stays at the price you choose. The maximum is 5.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Stock at 110, day 5</th><th>Spread is worth</th><th>Share of the maximum</th></tr>
+<tr><td>30 vol</td><td>1.94</td><td>39%</td></tr>
+<tr><td>50 vol</td><td>2.07</td><td>41%</td></tr>
+</table></div>
+<div class="prose">
+<p>You were right by ten points and own 40% of the payout, because the market still gives only about a 29% chance of finishing above 115.</p><ul><li><b>The rest is earned by staying there.</b> A vertical pays for the destination, so plan to hold it or accept the partial mark.</li><li><b>Steep call skew cheapens the spread</b> by lifting the price of the leg you sell. That is a statement about the odds of a high finish, not a discount.</li></ul>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The stock has jumped to 110 and stays there until expiry. What does your 110/115 spread pay?</p>
+<div class="opts">
+<button>About 2</button>
+<button>The full 5</button>
+<button data-ok="1">Nothing</button>
+</div>
+<div class="ans"><b>Nothing.</b> The mark of 1.94 is hope of going higher. Drag the slider to 110 and watch it run out.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Is this spread cheap against my odds, or only against its width?&rdquo;</i></p>
+</div>
+</section>
+
 </main>
 
 <footer>
@@ -610,6 +657,15 @@ ST.fig("v8", {
     return [["100 call", ST.sg(f(s.m), 2)], ["100/110 call spread", ST.sg(g(s.m), 2)], ["Better", f(s.m) > g(s.m) ? "the call" : "the spread"], ["Paid for the call", ST.px(CALL, 100, 0, { v: 0.4 }).toFixed(2)], ["Paid for the spread", ST.px(VC, 100, 0, { v: 0.4 }).toFixed(2)]];
   }
 },"v8");
+
+/* ══ 10 ══ */
+{
+  const L = [ST.legC(110, 1), ST.legC(115, -1)], f = (s, v) => d => ST.px(L, s.S, d, { v });
+  ST.plot("d10", { state: { S: 110, d: 5 }, x: [5, 30], y: [0, 5.3], xf: v => v.toFixed(0) + "d", yf: v => v.toFixed(0),
+    sliders: [{ k: "S", name: "Stock jumps to", min: 100, max: 125, step: 1, fmt: ST.F.usd }, { k: "d", name: "Days gone", min: 5, max: 30, step: 1, fmt: ST.F.days }],
+    curves: s => [[f(s, 0.5), "--verm", 2.4], [f(s, 0.3), "--blue"]], at: s => [s.d, "day " + s.d],
+    read: s => [["Paid", ST.num(ST.px(L, 100), 2)], ["Worth at 30 vol", ST.num(f(s, 0.3)(s.d), 2)], ["Worth at 50 vol", ST.num(f(s, 0.5)(s.d), 2)], ["Pays if it finishes here", ST.num(f(s, 0.3)(30), 2)]] },"d10");
+}
 
 function drawAll() { drawHero(); ST.drawAll(); }
 LAB.boot(drawAll);

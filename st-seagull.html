@@ -43,6 +43,7 @@
  <a href="#c7"><span>Desk</span><i></i></a>
  <a href="#c8"><span>Scenarios</span><i></i></a>
  <a href="#c9"><span>Traps</span><i></i></a>
+ <a href="#c10"><span>Deeper</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -502,6 +503,53 @@
 <tr><td>"Hedged, it's just theta income."</td><td>It's short gamma with a skewed breakeven of 1.33% a day, and skew carry that turns against you when R is below 2.</td></tr></table></div>
 </section>
 
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>Find where the hedge stops being one</h2>
+<p class="dek">Show the client the bad day today, not only the picture at expiry.</p>
+</div>
+<div class="prose">
+<p class="lead">Both packages protect a stock from 95 down. The seagull also sells the 85 put. Compare them when the stock drops hard in five days and vol goes to 55.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>What the options gain when the stock falls, five days in</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Seagull</span><span><i class="swl" style="background:var(--ochre)"></i>Collar</span><span><i class="swl" style="background:var(--grey)"></i>What the stock lost</span></span></div>
+<canvas id="cv_d10" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>Five days in</h4>
+<div id="ctl_d10"></div>
+<div class="kv" style="margin-top:20px" id="kv_d10"></div>
+</div>
+</div>
+<figcaption>The options only, without the stock. The space between a line and the dashed one is what the holder still loses.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Five days in, vol 55</th><th>Stock loses</th><th>Collar options gain</th><th>Seagull options gain</th></tr>
+<tr><td>Down 10%</td><td>10</td><td>7.28</td><td>4.54</td></tr>
+<tr><td>Down 20%</td><td>20</td><td>15.64</td><td>8.26</td></tr>
+<tr><td>Down 30%</td><td>30</td><td>25.13</td><td>9.99</td></tr>
+</table></div>
+<div class="prose">
+<p>At 20% down the collar covers most of the loss and the seagull well under half, because the extra short put is now in the money at a much higher vol. That one leg paid 0.08 at entry on flat vol, and more with skew.</p><p><b>Write the test into the proposal.</b> Show the client the package at &minus;10%, &minus;20% and &minus;30% today, not only at expiry. The gap between the last two columns is what they sold.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Going from 20% down to 30% down, how much more does the seagull protect?</p>
+<div class="opts">
+<button>About 10 more points</button>
+<button>About 5 more points</button>
+<button data-ok="1">Less than 2 more points</button>
+</div>
+<div class="ans"><b>1.74 points, against 10 more lost in the stock.</b> Below the 85 strike the seagull has almost stopped being a hedge.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Would the client still choose this if we showed the &minus;30% line first?&rdquo;</i></p>
+</div>
+</section>
+
 </main>
 
 <footer>
@@ -585,6 +633,15 @@ ST.fig("g8", {
     const a = hit(HG, s.S, s.dv), b = hit(HC, s.S, s.dv); return [["Seagull", ST.sg(a, 2)], ["Collar", ST.sg(b, 2)], ["Stock alone", ST.sg(s.S - 100, 2)], ["Cost of the trapdoor", (b - a).toFixed(2)], ["The short put&rsquo;s vol", ((ST.vol(85, 100, { skew: 0.3 }) + s.dv) * 100).toFixed(1) + "%"]];
   }
 },"g8");
+
+/* ══ 10 ══ */
+{
+  const L = [ST.legP(95, 1), ST.legC(105, -1), ST.legP(85, -1)], K = L.slice(0, 2), p = (Q, s) => x => ST.px(Q, x, s.d, { v: s.v / 100 }) - ST.px(Q, 100);
+  ST.plot("d10", { state: { S: 80, v: 55, d: 5 }, x: [60, 105], yf: v => ST.num(v, 0),
+    sliders: [{ k: "S", name: "Stock", min: 60, max: 105, step: 1, fmt: ST.F.usd }, { k: "v", name: "Vol", min: 25, max: 70, step: 1, fmt: ST.F.usd }, { k: "d", name: "Days gone", min: 0, max: 30, step: 1, fmt: ST.F.days }],
+    curves: s => [[x => 100 - x, "--grey", 1.6, [5, 4]], [p(K, s), "--ochre", 2.4], [p(L, s), "--blue"]], at: s => [s.S, "stock " + s.S],
+    read: s => [["Stock", ST.sg(s.S - 100, 2)], ["Collar options", ST.sg(p(K, s)(s.S), 2)], ["Seagull options", ST.sg(p(L, s)(s.S), 2)], ["Left with the collar", ST.sg(s.S - 100 + p(K, s)(s.S), 2)], ["Left with the seagull", ST.sg(s.S - 100 + p(L, s)(s.S), 2)]] },"d10");
+}
 
 function drawAll() { drawHero(); ST.drawAll(); }
 LAB.boot(drawAll);

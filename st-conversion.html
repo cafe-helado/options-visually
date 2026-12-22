@@ -43,6 +43,7 @@
  <a href="#c7"><span>Desk</span><i></i></a>
  <a href="#c8"><span>Scenarios</span><i></i></a>
  <a href="#c9"><span>Traps</span><i></i></a>
+ <a href="#c10"><span>Deeper</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -461,6 +462,54 @@
 <tr><td>"The conversion's short call won't be exercised: it still has time value."</td><td>It's exercised when the dividend beats interest floor plus put, not when time value is zero. The 90 call at 100 clears it by 0.35.</td></tr></table></div>
 </section>
 
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>Size the trade by the rare day</h2>
+<p class="dek">Sixty quiet wins can go to one forced buy-in.</p>
+</div>
+<div class="prose">
+<p class="lead">Say a reversal has 0.05 of edge for the month. If the stock is recalled and you are bought in 3 points against you, that one event costs sixty winners.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>What a recall does to a small edge</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>The curve</span><span><i class="swl" style="background:var(--grey)"></i>Zero</span></span></div>
+<canvas id="cv_d10" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>The trade</h4>
+<div class="seg" id="seg_d10" role="group" aria-label="View" style="margin-bottom:16px"></div>
+<div id="ctl_d10"></div>
+<div class="kv" style="margin-top:20px" id="kv_d10"></div>
+</div>
+</div>
+<figcaption>Average profit per trade as the chance of a recall rises. The second view shows how often a run of trades would look spotless anyway.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>True chance of a recall, per trade</th><th>Average profit a trade</th><th>Chance that 100 trades show no recall</th></tr>
+<tr><td>0.5%</td><td>+0.035</td><td>61%</td></tr>
+<tr><td>1.6%</td><td>+0.001</td><td>20%</td></tr>
+<tr><td>3%</td><td>−0.042</td><td>5%</td></tr>
+</table></div>
+<div class="prose">
+<p>The break-even chance is about 1.6% per trade. Now look at the last column. A hundred trades without a recall is roughly what you would expect if the true chance is 0.5%. It would still happen about 5% of the time if the chance is 3% and the trade loses money.</p><p><b>So do not size from the history.</b> Size from the squeeze. How many shares could be recalled at once, how far could the stock gap, and does the desk survive it? Spread across names and lenders, and pay attention when borrow starts to tighten.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">A desk has done 100 reversals with no recall. What does that prove?</p>
+<div class="opts">
+<button>The trade has edge</button>
+<button>The true chance is under 1%</button>
+<button data-ok="1">Not much. A losing trade can also produce that record</button>
+</div>
+<div class="ans"><b>Not much.</b> At a 3% chance the record appears one time in twenty, and at the 1.6% break-even one time in five.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;What did the last forced buy-in cost, and what did we change?&rdquo;</i></p>
+</div>
+</section>
+
 </main>
 
 <footer>
@@ -560,6 +609,15 @@ ST.fig("b8", {
     const e = extraFee(s.fee, s.day); return [["Package at the trade", "−1.292"], ["Extra fee, a share", e.toFixed(3)], ["  a contract", "$" + (100 * e).toFixed(0)], ["Edge you were working for, 25 bp", "$" + (100 * 100 * 0.0025 * 30 / 360).toFixed(2)], ["Edges lost", (e / 0.0208333).toFixed(0)]];
   }
 },"b8");
+
+/* ══ 10 ══ */
+{
+  const avg = (p, s) => (1 - p / 100) * s.e - p / 100 * s.loss, clean = (p, s) => 100 * Math.pow(1 - p / 100, s.n);
+  ST.plot("d10", { state: { set: 0, p: 1.5, e: 0.05, loss: 3, n: 100 }, seg: ["Average profit", "Clean record"], x: [0, 5], xf: v => v.toFixed(0) + "%", yf: v => Math.abs(v) >= 1 ? v.toFixed(0) + "%" : ST.num(v, 2), l: 58,
+    sliders: [{ k: "p", name: "Chance of a recall", min: 0, max: 5, step: 0.1, fmt: v => v.toFixed(1) + "%" }, { k: "e", name: "Edge a trade", min: 0.01, max: 0.2, step: 0.01, fmt: ST.F.usd2 }, { k: "loss", name: "Loss in a buy-in", min: 1, max: 10, step: 0.5, fmt: ST.F.usd1 }, { k: "n", name: "Trades in the record", min: 20, max: 300, step: 10, fmt: ST.F.usd }],
+    curves: s => s.set ? [[x => clean(x, s), "--blue"]] : [[() => 0, "--grey", 1.4], [x => avg(x, s), "--blue"]], at: s => [s.p, s.p.toFixed(1) + "%"],
+    read: s => [["Average profit a trade", ST.sg(avg(s.p, s), 3)], ["Break-even chance", (100 * s.e / (s.e + s.loss)).toFixed(1) + "%"], ["Winners lost to one buy-in", (s.loss / s.e).toFixed(0)], ["Chance of a clean record", clean(s.p, s).toFixed(0) + "%"]] },"d10");
+}
 
 function drawAll() { drawHero(); ST.drawAll(); }
 LAB.boot(drawAll);

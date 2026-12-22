@@ -43,6 +43,7 @@
  <a href="#c7"><span>Desk</span><i></i></a>
  <a href="#c8"><span>Scenarios</span><i></i></a>
  <a href="#c9"><span>Traps</span><i></i></a>
+ <a href="#c10"><span>Deeper</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -452,6 +453,52 @@
 <tr><td>"Cash-settled index boxes have pin risk."</td><td>No: the settlement value is the width at any settlement price. Physically settled single-stock boxes have two pins.</td></tr></table></div>
 </section>
 
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>Width decides how good your rate is</h2>
+<p class="dek">The same one-cent error is a small mistake on one box and a huge one on another.</p>
+</div>
+<div class="prose">
+<p class="lead">A box is a loan, so its price is a rate. How well can you read that rate? The price moves in cents, and a cent matters more when the loan is small.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The rate you read off a price that is a few cents wrong</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--verm)"></i>10 wide</span><span><i class="swl" style="background:var(--ochre)"></i>50 wide</span><span><i class="swl" style="background:var(--blue)"></i>100 wide</span></span></div>
+<canvas id="cv_d10" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>The quote</h4>
+<div id="ctl_d10"></div>
+<div class="kv" style="margin-top:20px" id="kv_d10"></div>
+</div>
+</div>
+<figcaption>The true rate is 4.5%. Each line shows the rate you would calculate if the quote were off by the number of cents on the axis.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>30-day box</th><th>One cent is worth</th></tr>
+<tr><td>10 wide</td><td>about 120 bp a year</td></tr>
+<tr><td>100 wide</td><td>about 12 bp a year</td></tr>
+</table></div>
+<div class="prose">
+<p>So a 10-wide box that looks 50 bp cheap is less than half a cent cheap. That is well inside the noise of four quotes. The rate becomes readable with wide strikes, longer dates and cash-settled European index options.</p><p><b>Use it as an instrument too.</b> The box gives you the market&rsquo;s own funding rate. Compare it with the rate your pricer assumes. If they differ, every long-dated forward in your book is slightly off, and so are the put and call vols at each strike.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">A 10-wide, 30-day box looks 60 bp cheap on your screen. What do you conclude?</p>
+<div class="opts">
+<button>You can borrow 60 bp under the market</button>
+<button data-ok="1">The quotes are off by about half a cent, so you know very little</button>
+<button>The strikes are mispriced</button>
+</div>
+<div class="ans"><b>It is about half a cent.</b> At 120 bp a cent, that is noise from four bid&ndash;ask spreads.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Is the rate in our model one we could actually borrow or lend at?&rdquo;</i></p>
+</div>
+</section>
+
 </main>
 
 <footer>
@@ -541,6 +588,15 @@ ST.fig("s8", {
     return [["Borrowed", "9.9626"], ["Repaid on day 10", "10.00"], ["Rate for those days", (boxRate(10, boxPV(10, 0.045, 30), 10) * 100).toFixed(1) + "%"], ["Still owed at expiry", halves(s.S)[0].toFixed(2)], ["Total paid", owed(s.S).toFixed(2)]];
   }
 },"s8");
+
+/* ══ 10 ══ */
+{
+  const rate = (W, c, d) => (W / (W / (1 + 0.045 * d / 360) + c / 100) - 1) * 360 / d * 100;
+  ST.plot("d10", { state: { days: 30, c: 1 }, x: [-3, 3], xf: v => ST.sg(v, 0) + "c", yf: v => v.toFixed(1) + "%", l: 58,
+    sliders: [{ k: "days", name: "Days", min: 10, max: 180, step: 5, fmt: ST.F.days }, { k: "c", name: "Price is wrong by", min: -3, max: 3, step: 0.5, fmt: v => ST.sg(v, 1) + "c" }],
+    curves: s => [[x => rate(10, x, s.days), "--verm"], [x => rate(50, x, s.days), "--ochre"], [x => rate(100, x, s.days), "--blue"]], at: s => [s.c, "quote"],
+    read: s => [10, 50, 100].map(W => [W + " wide reads", rate(W, s.c, s.days).toFixed(2) + "%"]).concat([["True rate", rate(10, 0, s.days).toFixed(2) + "%"]]) },"d10");
+}
 
 function drawAll() { drawHero(); ST.drawAll(); }
 LAB.boot(drawAll);

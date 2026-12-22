@@ -43,6 +43,7 @@
  <a href="#c7"><span>Desk</span><i></i></a>
  <a href="#c8"><span>Scenarios</span><i></i></a>
  <a href="#c9"><span>Traps</span><i></i></a>
+ <a href="#c10"><span>Deeper</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -514,6 +515,54 @@
 <tr><td>"Theta is on my side."</td><td>Only while the stock stays away from 95. At the strike a week out, one 3% day costs 0.41 of gamma against 0.107 of daily theta.</td></tr></table></div>
 </section>
 
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>A short put is not a resting bid</h2>
+<p class="dek">They look alike at one price and differ on almost every path.</p>
+</div>
+<div class="prose">
+<p class="lead">People sell the 95 put as &ldquo;getting paid to place a limit order&rdquo;. Put the two side by side and follow the stock.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>A bid at 95 against a short 95 put, at expiry</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--ochre)"></i>The resting bid</span><span><i class="swl" style="background:var(--blue)"></i>Short 95 put at 1.32</span></span></div>
+<canvas id="cv_d10" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>The path</h4>
+<div class="seg" id="seg_d10" role="group" aria-label="Did the stock touch 95?" style="margin-bottom:16px"></div>
+<div id="ctl_d10"></div>
+<div class="kv" style="margin-top:20px" id="kv_d10"></div>
+</div>
+</div>
+<figcaption>If the stock touches 95 on the way, the bid is filled and owns the rebound. If it never touches, the bid earns nothing.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Path</th><th>Resting bid at 95</th><th>Short 95 put at 1.32</th></tr>
+<tr><td>Never trades below 95</td><td>0</td><td>+1.32</td></tr>
+<tr><td>Dips to 94, ends at 103</td><td>+8.00</td><td>+1.32</td></tr>
+<tr><td>Falls to 85 and stays</td><td>−10.00</td><td>−8.68</td></tr>
+</table></div>
+<div class="prose">
+<p>The bid can be cancelled when news breaks, and it owns the rebound. The put pays you for giving up both. It can also hurt before it matters. With the stock at 94 halfway through and vol at 34, the put is marked at a 1.71 loss, though it is only a dollar in the money.</p><p><b>The right question</b> is whether 1.32 is enough for the vol you sold. Willingness to own the stock does not answer it.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Bad news breaks and the stock opens at 88. How do the two differ?</p>
+<div class="opts">
+<button>The bid is worse, because it got filled</button>
+<button data-ok="1">The bid could have been pulled before the open, and the put could not</button>
+<button>They are the same</button>
+</div>
+<div class="ans"><b>You can cancel a bid.</b> A short put stays short until you buy it back, at the new vol.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Would you sell this put if you could never take delivery?&rdquo;</i></p>
+</div>
+</section>
+
 </main>
 
 <footer>
@@ -597,6 +646,15 @@ ST.fig("v8", {
     return [["Premium", x.price.toFixed(2)], ["Worth at what happens", fair.toFixed(2)], ["Expected edge", ST.sg(x.price - fair, 2)], ["Seller's delta", ST.sg(-x.delta, 2)], ["Expiry breakeven", (95 - x.price * Math.exp(0.045 * 30 / 365)).toFixed(2)]];
   }
 },"v8");
+
+/* ══ 10 ══ */
+{
+  const c = ST.px([ST.legP(95, 1)], 100), put = x => c - Math.max(0, 95 - x), bid = s => x => s.set ? (x >= 95 ? 0 : NaN) : x - 95;
+  ST.plot("d10", { state: { set: 0, S: 103 }, seg: ["Touched 95", "Never touched"], x: [80, 115], yf: v => ST.num(v, 0),
+    sliders: [{ k: "S", name: "Stock at expiry", min: 80, max: 115, step: 1, fmt: ST.F.usd }],
+    curves: s => [[bid(s), "--ochre", 2.4], [put, "--blue"]], at: s => [s.S, "ends at " + s.S],
+    read: s => { const b = bid(s)(s.S); return [["Resting bid", isNaN(b) ? "not possible" : ST.sg(b, 2) || "0"], ["Short put", ST.sg(put(s.S), 2)], ["Better", isNaN(b) ? "—" : b > put(s.S) ? "the bid" : "the put"]]; } },"d10");
+}
 
 function drawAll() { drawHero(); ST.drawAll(); }
 LAB.boot(drawAll);

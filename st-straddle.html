@@ -53,6 +53,7 @@
   <a href="#c7"><span>Desk</span><i></i></a>
   <a href="#c8"><span>Scenarios</span><i></i></a>
   <a href="#c9"><span>Traps</span><i></i></a>
+ <a href="#c10"><span>Deeper</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -632,6 +633,52 @@
   </table></div>
 </section>
 
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>Your hedging rule is part of the trade</h2>
+<p class="dek">The vol you use for the delta decides which paths pay you.</p>
+</div>
+<div class="prose">
+<p class="lead">Buy the straddle at 30, let the stock realize 30, and hedge once a day. The average result is about zero, whichever vol you use to compute delta. On a particular path the choice matters a great deal.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Average result by where the stock finishes</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Delta from your hedge vol</span><span><i class="swl" style="background:var(--ochre)"></i>Delta from 30 vol</span></span></div>
+<canvas id="cv_d10" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>The hedge</h4>
+<div id="ctl_d10"></div>
+<div class="kv" style="margin-top:20px" id="kv_d10"></div>
+</div>
+</div>
+<figcaption>Implied and realized are both 30. Each point averages every path that ends there, hedged once a day.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Stock finishes at</th><th>Delta from 20 vol</th><th>Delta from 30 vol</th><th>Delta from 45 vol</th></tr>
+<tr><td>100</td><td>−0.07</td><td>−1.30</td><td>−2.63</td></tr>
+<tr><td>112</td><td>−0.57</td><td>+0.19</td><td>+1.04</td></tr>
+</table></div>
+<div class="prose">
+<p>A low hedge vol trades more stock around the strike and suits chop. A high one lets the position run and suits a trend.</p><p>Frequency works differently. It changes the spread of results, from about 5.1 a share with one hedge to 1.1 with daily hedging, and leaves the average alone.</p><p>Decide both before you trade. Switching rules halfway because the last one lost is a new directional bet. There is more in <a href="execution.html">page 13</a>.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You are long the straddle and expect the stock to trend. Which hedge vol suits that view?</p>
+<div class="opts">
+<button>A low one, so you hedge more often</button>
+<button data-ok="1">A high one, so your delta reacts less and the position runs</button>
+<button>It makes no difference on any path</button>
+</div>
+<div class="ans"><b>A high one.</b> It also loses more if the stock comes back to the strike, so it is a view and not free edge.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;What would make you hedge off something other than implied?&rdquo;</i></p>
+</div>
+</section>
+
 </main>
 
 <footer>
@@ -639,6 +686,7 @@
 </footer>
 
 <script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
 <script>
 "use strict";
@@ -979,8 +1027,26 @@ function eventCase(pre, post) {
   }
 })();
 
+/* ══ 10 ══ */
+{
+  /* exact average over every path from 100 to e: a Brownian bridge at each daily hedge */
+  const DAY = 1 / 365, SD = 0.3 * Math.sqrt(DAY), GRW = Math.exp(0.045 * DAY), Z = [], c = ST.px([ST.legC(100, 1), ST.legP(100, 1)], 100);
+  for (let z = -4; z <= 4.001; z += 0.25) Z.push([z, 0.25 * Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI)]);
+  const avg = (e, h) => { let t = Math.abs(e - 100) - c * Math.exp(0.045 * 30 * DAY); const E = Math.log(e / 100);
+    for (let i = 0; i < 30; i++) { const m = E * i / 30, sd = SD * Math.sqrt(i * (30 - i) / 30), n = 30 - i, T = n * DAY;
+      (i ? Z : [[0, 1]]).forEach(([z, w]) => { const y = m + sd * z, S = 100 * Math.exp(y), d = 2 * ncdf((y + (0.045 + h * h / 2) * T) / (h * Math.sqrt(T))) - 1, nx = S * Math.exp((E - y) / n + SD * SD * (n - 1) / n / 2);
+        t -= w * d * (nx - S * GRW); }); }
+    return t; };
+  window.__hedgeAvg = avg;
+  const memo = {}, tab = h => memo[h] || (memo[h] = Array.from({ length: 31 }, (_, i) => avg(85 + i, h / 100))), f = h => x => { const a = tab(h), i = Math.min(29, Math.max(0, Math.floor(x - 85))), u = x - 85 - i; return a[i] * (1 - u) + a[i + 1] * u; };
+  ST.plot("d10", { state: { h: 45, e: 112 }, x: [85, 115], yf: v => ST.num(v, 1),
+    sliders: [{ k: "h", name: "Hedge vol", min: 15, max: 60, step: 5, fmt: ST.F.usd }, { k: "e", name: "Stock finishes at", min: 85, max: 115, step: 1, fmt: ST.F.usd }],
+    curves: s => [[() => 0, "--grey", 1.2], [f(30), "--ochre", 2.4], [f(s.h), "--blue"]], at: s => [s.e, "ends at " + s.e],
+    read: s => [["Delta from " + s.h + " vol", ST.sg(f(s.h)(s.e), 2)], ["Delta from 30 vol", ST.sg(f(30)(s.e), 2)], ["Difference", ST.sg(f(s.h)(s.e) - f(30)(s.e), 2)]] },"d10");
+}
+
 function drawAll() {
-  drawHero(); draw3(); draw5(); draw6(); draw7(); draw8();
+  ST.drawAll(); drawHero(); draw3(); draw5(); draw6(); draw7(); draw8();
 }
 LAB.boot(drawAll);
 
