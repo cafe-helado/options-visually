@@ -345,6 +345,42 @@ const ST = (function () {
     }, key);
   }
 
+  /* The same question for a structure with an open tail: log moves cut off at
+     ±150% and the average stock price pinned to the forward. A t(4) log move
+     has no finite average price without the cut. Returns the average P&L at
+     expiry (cost carried) and the chance of a profit. */
+  function land(legs, kind) {
+    const n = first(legs), d = shape(kind, MKT.v * Math.sqrt(n / 365)), h = 0.001, up = Math.exp(MKT.r * n / 365), cost = px(legs, 100, 0) * up, w = [];
+    let m = 0, q = 0, a = 0, win = 0, u;
+    for (let i = -1500; i <= 1500; i++) { const p = d.pdf(i * h) * h; w.push(p); m += p; q += p * Math.exp(i * h); }
+    const s = 100 * up * m / q, all = d.cdf(1.5) - d.cdf(-1.5);
+    w.forEach((p, j) => {
+      const x = (j - 1500) * h, v = px(legs, s * Math.exp(x), n) - cost; a += p * v / m;
+      if (j) { const z = u * v < 0 ? x - h * v / (v - u) : x, A = d.cdf(z) - d.cdf(x - h), B = d.cdf(x) - d.cdf(z); win += (u > 0 ? A : 0) + (v > 0 ? B : 0); }
+      u = v;
+    });
+    return { avg: a, win: win / all, sd: d.sd };
+  }
+  /* sets: [{n, legs}]; which structure is a slider, the shape is the toggle */
+  function tails(id, c, key) {
+    const lo = c.lo || 70, hi = c.hi || 135, R = c.sets.map(z => [0, 1, 2].map(k => land(z.legs, k))), sig = MKT.v * Math.sqrt(first(c.sets[0].legs) / 365), nd = shape(0, sig);
+    return fig(id, {
+      state: { kind: 1, side: 0 }, seg: SHAPES, segKey: "kind",
+      sliders: [{ k: "side", name: c.name || "Which structure", min: 0, max: c.sets.length - 1, step: 1, fmt: v => c.sets[v].n }],
+      draw(s) {
+        const z = c.sets[s.side].legs, d = shape(s.kind, sig), top = Math.max(d.pdf(0), nd.pdf(0)) * 1.1, g = S => px(z, S, first(z)), P = [];
+        for (let S = lo; S <= hi; S += 0.5) P.push(g(S)); const a = Math.max(Math.min(...P), Math.max(...P) - 25), b = Math.max(...P);
+        const o = Fig(el("cv_" + id), { h: c.h || 280, x0: lo, x1: hi, y0: 0, y1: top, pad: { l: 40 } });
+        axes(o, F.usd, () => "", 6, 4);
+        clip(o, () => {
+          curve(o, S => (g(S) - a) / (b - a) * top * 0.9, C("--ochre"), 1.8, [6, 4]);
+          curve(o, S => nd.pdf(Math.log(S / 100)), C("--grey"), 1.6); curve(o, S => d.pdf(Math.log(S / 100)), C("--blue"), 3);
+        });
+        const r = R[s.side][s.kind]; return [["Structure", c.sets[s.side].n], ["σ of the month", (r.sd * 100).toFixed(1) + "%"], ["Average P&L at expiry", sg(r.avg, 2)], ["Finishes in profit", (r.win * 100).toFixed(1) + "%"], ["Price", num(px(z, 100, 0), 2)]];
+      }
+    }, key);
+  }
+
   /* ── the hero: value curves draining toward the expiry payoff ── */
   function hero(legs, c) {
     c = c || {};
@@ -375,5 +411,5 @@ const ST = (function () {
   const drawAll = () => DRAW.forEach(f => f());
 
   return { MKT, F, sg, num, vol, leg, at, px, first, legC, legP, stock, bond, crr, putBoundary, root, zeros,
-    el, curve, span, kv, fig, value, greeks, skew, hedge, hedgeRun, vegaEst, crush, crushCase, t4pdf, t4cdf, shape, expect, rulers, hero, drawAll };
+    el, curve, span, kv, fig, value, greeks, skew, hedge, hedgeRun, vegaEst, crush, crushCase, t4pdf, t4cdf, shape, expect, rulers, land, tails, hero, drawAll };
 })();

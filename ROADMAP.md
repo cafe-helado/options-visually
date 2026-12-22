@@ -148,9 +148,9 @@ greeks per option, per share.
 | 09.13 | st-iron-condor.html | Iron condor & condor | ✅ live |
 | 09.14 | st-calendar.html | Calendar | ✅ live |
 | 09.15 | st-diagonal.html | Diagonal & PMCC | ✅ live |
-| 09.16 | st-ratio.html | Ratio & backspread | planned |
-| 09.17 | st-ladder.html | Ladder / Christmas tree | planned |
-| 09.18 | st-lizards.html | Lizards | planned |
+| 09.16 | st-ratio.html | Ratio & backspread | ✅ live |
+| 09.17 | st-ladder.html | Ladder / Christmas tree | ✅ live |
+| 09.18 | st-lizards.html | Lizards | ✅ live |
 | 09.19 | st-conversion.html | Conversion / reversal | planned |
 | 09.20 | st-box.html | Box | planned |
 | 09.21 | st-jelly-roll.html | Jelly roll | planned |

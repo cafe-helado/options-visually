@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>The ratio spread — right about the direction, wrong about how far</title>
+<meta name="description" content="Buy one, sell two further out: why a 1×2 is a spread with a naked option stapled to it, where its gamma changes sign, which side of a skew sells the expensive wing, what happens when the right move comes too fast, and the backspread that owns the other side.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The ratio spread — right about the direction, wrong about how far">
+<meta property="og:description" content="Buy one, sell two further out: why a 1×2 is a spread with a naked option stapled to it, where its gamma changes sign, which side of a skew sells the expensive wing, what happens when the right move comes too fast, and the backspread that owns the other side.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+ <div class="in">
+ <a class="home" href="index.html">&larr; Options, visually</a>
+ <span class="num">No. 09.16 &middot; Ratio spread and backspread</span>
+ </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+ <a href="#c0"><span>The other side</span><i></i></a>
+ <a href="#c1"><span>Build</span><i></i></a>
+ <a href="#c2"><span>Bounds</span><i></i></a>
+ <a href="#c3"><span>Spot and time</span><i></i></a>
+ <a href="#c4"><span>Greeks</span><i></i></a>
+ <a href="#c5"><span>Surface</span><i></i></a>
+ <a href="#c6"><span>Hedged</span><i></i></a>
+ <a href="#c7"><span>Desk</span><i></i></a>
+ <a href="#c8"><span>Scenarios</span><i></i></a>
+ <a href="#c9"><span>Traps</span><i></i></a>
+</nav>
+
+<div class="hero">
+ <canvas id="heroCv" aria-hidden="true"></canvas>
+ <div class="heroInner">
+ <div class="eyebrow">A structure page &middot; No. 09.16</div>
+ <h1>Right about the way, wrong about <em>how far</em></h1>
+ <p class="sub">A 1&times;2 is paid for by selling one more option than you bought. It makes the most if the stock goes where you said and stops. If it keeps going you lose a point for every point you were right, and the option that does it to you was worth 22 cents.</p>
+ </div>
+ <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient glance">
+<h2>At a glance</h2>
+<p><b>Base market for every number:</b> S = 100, σ = 30% flat (unless discussing skew), T = 30 calendar days, r = 4.5%, no dividends, European Black–Scholes. Theta is per calendar day. Prices are per share; × 100 for one contract. Call 1×2: long one 105 call, short two 115 calls (the field guide's strikes). Call backspread: the reverse. Put 1×2: long one 100 put, short two 90 puts.</p>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Quantity</th><th>Call 1×2 (105/115)</th><th>Call backspread (−1 105 / +2 115)</th><th>Put 1×2 (100/90)</th></tr>
+<tr><td>Price</td><td>1.23 debit</td><td>1.23 credit</td><td>2.45 debit</td></tr>
+<tr><td>Delta</td><td>+0.191</td><td>−0.191</td><td>−0.276</td></tr>
+<tr><td>Gamma</td><td>+0.0129</td><td>−0.0129</td><td>+0.0069</td></tr>
+<tr><td>Vega per vol point</td><td>+0.032</td><td>−0.032</td><td>+0.017</td></tr>
+<tr><td>Theta per day</td><td>−0.018</td><td>+0.018</td><td>−0.005</td></tr>
+<tr><td>Volga (vega per vol pt)</td><td>−0.0049</td><td>+0.0049</td><td>−0.0052</td></tr>
+<tr><td>Peak at expiry</td><td>+8.77 at 115</td><td>worst −8.77 at 115</td><td>+7.54 at 90</td></tr>
+<tr><td>Far breakeven</td><td>123.77</td><td>123.77</td><td>82.46</td></tr></table></div>
+<p>Leg prices: 105 call 1.67, 115 call 0.22, 100 put 3.24, 90 put 0.40. Note the sign at inception: with spot below the long strike and 30 days left, the 1×2 is long gamma and long vega. It turns short both as the stock approaches the short strike (chapter 04).</p>
+<p>The call 1×2 bets the stock climbs to 115 by expiry and stops there; the backspread bets on a big, fast rally past it.</p>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th></th><th>Call 1×2</th><th>Call backspread</th></tr>
+<tr><td>Build</td><td>Long 1 × 105 call, short 2 × 115 calls (30 days)</td><td>Short 1 × 105 call, long 2 × 115 calls (30 days)</td></tr>
+<tr><td>Cost / credit</td><td>1.23 debit</td><td>1.23 credit</td></tr>
+<tr><td>Max gain / max loss</td><td>+8.77 at 115 / unlimited above 123.77</td><td>unlimited above 123.77 (keeps +1.23 below 105) / −8.77 at 115</td></tr>
+<tr><td>Breakevens at expiry</td><td>106.23 / 123.77</td><td>106.23 / 123.77</td></tr>
+<tr><td>Hedged breakeven</td><td>Daily move 1.57%, counting interest on the hedge (theta alone gives 1.68%). Long gamma at 100, so it wins on bigger days; it flips short near 103</td><td>Same 1.57%; short gamma at 100, so it wins on smaller days; flips long near 103</td></tr>
+<tr><td>Twin</td><td>105/115/125 butterfly (1.24) with the 125 wing sold for 0.016</td><td>Short that butterfly plus a long 125 call</td></tr></table></div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th></th><th>Delta</th><th>Gamma</th><th>Vega (per vol pt)</th><th>Theta (per day)</th><th>Vanna (Δ per vol pt)</th></tr>
+<tr><td>Call 1×2</td><td>+0.191</td><td>+0.0129</td><td>+0.032</td><td>−0.018</td><td>−0.007</td></tr>
+<tr><td>Call backspread</td><td>−0.191</td><td>−0.0129</td><td>−0.032</td><td>+0.018</td><td>+0.007</td></tr></table></div>
+<p>1×2 at inception: long gamma, long vega, pays theta, delta long; near 115 it turns short gamma and vega (vega −0.194 at 115). Backspread: every sign flipped.</p>
+<ul><li><b>Wins when (1×2):</b> the stock grinds to 115 by expiry and stops; the sold 115 wing is rich (call skew bid); vol falls once the stock is near 115. The backspread wins on the opposite: a fast gap well past 123.77, or a drop below 105.</li><li><b>Loses when (1×2):</b> a rally past 123.77, or the right move too fast (125 in 10 days: −2.42); the stock stays under 106.23; a squeeze lifts vol near 115. The backspread loses most on a moderate move to 115.</li><li><b>Who's usually on the other side:</b> market makers and vol traders, who end up long the wing and price in the gap risk; backspreads usually come from informed vol flow that thinks the far wing is cheap.</li><li><b>The trap:</b> calling the 1×2 "a cheap bullish trade": it is a call spread plus a naked 115 call, and that 0.22 call carries the whole tail.</li></ul>
+<p>This page assumes the vertical, <a href="st-verticals.html">page 09.06</a>, and the <a href="st-butterfly.html">butterfly, page 09.11</a>: a 1&times;2 is the first with an extra option sold, and the second with a wing missing. Each "check yourself" asks for a prediction before the figure or text that answers it.</p>
+</div>
+
+<section class="chapter" id="c0">
+<div class="chead">
+<div class="cnum">00</div>
+<h2>Someone selling a wing, or a hedge they can&rsquo;t afford</h2>
+<p class="dek">Ask which wing is dear today before you take the other side.</p>
+</div>
+<div class="prose">
+<p class="lead">Ratio flow is mostly someone selling a <span class="term" data-t="Wing" data-def="The far out-of-the-money strikes on either side.">wing</span> they think is overpriced, or buying a hedge they don't want to pay for in full. Ask which wing is rich today before you take the other side.</p>
+</div>
+
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Who</th><th>Side</th><th>Why they do it</th><th>What it means if you take the other side</th></tr>
+<tr><td>Hedge funds and prop desks on the S&amp;P</td><td>Long 1×2 put spreads</td><td>GlobalCapital reported growing interest from "hedge funds and prop desks" using 1×2 S&amp;P put spreads to express a view that realized variance and vol "will remain low and range-bound"; selling the extra put cuts the cost (<a href="https://www.globalcapital.com/article/28mssnrew086objcsgj4r/derivatives/one-by-two-put-spreads-pick-up" target="_blank" rel="noopener">GlobalCapital</a>, undated).</td><td>You end up long the extra downside put: the crash tail they sold. In a sell-off with a vol spike they are short the wing at the worst moment, and any forced buy-back adds to the put bid.</td></tr>
+<tr><td>Index hedgers when skew is steep</td><td>Sell the far put to finance the near one</td><td>When Cboe reported SPX skew "in the 99+ percentile highs" over the past year (June 2025), out-of-the-money puts were as expensive relative to at-the-money as they had been all year (<a href="https://www.cboe.com/insights/posts/spx-skew-in-the-99th-percentile-high-as-downside-risks-rise" target="_blank" rel="noopener">Cboe</a>). Put spreads and 1×2s sell exactly that strike.</td><td>Steep skew is when the put 1×2 has its edge (chapter 05). Buying their far puts is buying expensive insurance from people who are cheapening their own hedge.</td></tr>
+<tr><td>Upside chasers</td><td>Long calls, call spreads; backspread buyers</td><td>In May 2026 Cboe noted call demand "surged with investors turning to options to help lever their upside exposure," with 3-month call skew at the 60th percentile (<a href="https://www.cboe.com/insights/posts/week-of-5-4-2026-spx-realized-skew-inverts-as-traders-focus-on-right-tail" target="_blank" rel="noopener">Cboe</a>).</td><td>When upside vol is bid, a call 1×2 sells the wing at a better price; when it is cheap (the usual equity case) the call 1×2 is selling the cheap wing.</td></tr>
+<tr><td>Floor and vol traders</td><td>Both</td><td>CME calls ratio spreads "one of the most common options volatility strategies"; its example buys two 23-delta calls against one 46-delta, a backspread (<a href="https://www.cmegroup.com/education/lessons/option-ratio-spreads.html" target="_blank" rel="noopener">CME</a>).</td><td>Informed vol flow. A backspread from them says they think the far wing is cheap against the near strike.</td></tr></table></div>
+<aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+</section>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>A call spread and one more short call</h2>
+<p class="dek">Or a butterfly whose top wing was sold for a cent and a half.</p>
+</div>
+<div class="prose">
+<p class="lead">Long one option at K₁, short n at K₂ further out, same type and expiry. The 1×2 is a call spread with one extra short call stapled on, and that extra call is the whole risk.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">What does it cost to cap the tail by buying the 125 call?</p>
+<div class="opts">
+<button data-ok="1">0.016</button>
+<button>0.22</button>
+<button>1.23</button>
+</div>
+<div class="ans"><b>A cent and a half.</b> The capped trade is the 105/115/125 butterfly, 1.24 against 1.23.</div>
+</div>
+<div class="mline">C(K<sub>1</sub>) &minus; 2C(K<sub>2</sub>) = [C(K<sub>1</sub>) &minus; C(K<sub>2</sub>)] &minus; C(K<sub>2</sub>) = 1.45 &minus; 0.22 = 1.23</div>
+<p class="mread">Reads as: the 1×2 is a 105/115 call spread financed by selling one more 115 call. Up to 115 it behaves like the spread; past 115 the naked call takes over, one point of loss for each point of rally.</p>
+<div class="prose">
+<p><b>The twins a desk uses:</b></p>
+<ul><li><b>1×2 + a far call = a butterfly.</b> Add the 125 call (0.016) and the 1×2 becomes the 105/115/125 butterfly, 1.24. The 1×2 is a butterfly whose top wing was sold for 1.6 cents: you are short the 125 call to save almost nothing. That is the cleanest way to see what the tail is worth on paper, and why it feels free.</li><li><b>Call 1×2 ≡ put 1×2 at the same strikes, short one share, plus bonds.</b> By <span class="term" data-t="Parity" data-def="Call minus put equals stock minus the present value of the strike. It ties any option to its twin.">parity</span>, C(105) − 2C(115) = P(105) − 2P(115) − S + 2·PV(115) − PV(105). Same gamma, vega and theta; delta differs by exactly 1.</li><li><b>Backspread = the 1×2 reversed.</b> Short one 105 call, long two 115s, for a 1.23 credit. Every greek flips sign; it keeps the credit below 105, loses most at 115, and owns the tail above 123.77.</li><li><b>Zero-cost 1×2.</b> Sell two calls at the strike where they pay for the 105: 108.81 on a flat surface, 108.16 with <span class="term" data-t="Skew" data-def="The way implied vol differs by strike. On most stocks low strikes carry more vol than high ones.">skew</span> (the sold calls are cheaper, so you must sell closer). The closer the short strike, the nearer the point where the tail starts.</li><li><b>1×3.</b> Debit 1.01, peak 8.99, but the far breakeven comes in from 123.77 to 119.50, and the loss runs at two points per point (later: <a href="spreading.html">page 10</a>, chapter 05).</li><li><b>Put 1×2</b> (100/90): the downside mirror. Long one put near the money, short two further down. Its tail is a crash, and on an equity surface its sold wing is the rich one (chapter 05).</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>A turning point, not a cap</h2>
+<p class="dek">The best case and the start of the tail are the same price.</p>
+</div>
+<div class="prose">
+<p class="lead">The call 1×2 makes at most 8.77, at 115, and has no floor above 123.77. The put 1×2's tail is bounded only because stocks stop at zero, and at −82.46 it is 34 times the debit.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Long one 105 call, short two 115 calls, for 1.23. Where is the far breakeven at expiry?</p>
+<div class="opts">
+<button>116.23</button>
+<button>120.00</button>
+<button data-ok="1">123.77</button>
+<button>There isn&rsquo;t one</button>
+</div>
+<div class="ans"><b>123.77.</b> The peak is 8.77 at 115, and past it you give back a point per point.</div>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Sell a third 115 call, so it costs 1.01. Does the far breakeven move out or in?</p>
+<div class="opts">
+<button>Out: it was cheaper</button>
+<button data-ok="1">In</button>
+<button>It doesn&rsquo;t move</button>
+</div>
+<div class="ans"><b>In, to 119.50.</b> The peak rises a little to 8.99, but the loss now runs two points per point.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Where the tail starts</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>1&times;n at expiry</span><span><i class="swl" style="background:var(--grey)"></i>The spread alone</span></span></div>
+<canvas id="cv_v2" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The ticket</h4>
+<div id="ctl_v2"></div>
+<div class="kv" style="margin-top:20px" id="kv_v2"></div>
+</div>
+</div>
+<figcaption>Bringing the short strike in makes the trade cheaper and brings the tail closer. Selling a third call does it faster. A trade that costs nothing has a tail like any other.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Move the short strike in until the trade is free. <b>Predict</b> the far breakeven.</p>
+<div class="btnrow"><button class="act ghost" data-preset="v2" data-patch='{"k":115,"n":2}' data-focus="cv_v2">1&times;2 at 115</button><button class="act ghost" data-preset="v2" data-patch='{"k":108.8,"n":2}' data-focus="cv_v2">Free, 108.8</button><button class="act ghost" data-preset="v2" data-patch='{"k":115,"n":3}' data-focus="cv_v2">1&times;3 at 115</button></div>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Bound</th><th>European</th><th>American</th><th>Call 1×2</th><th>Backspread</th><th>Put 1×2</th></tr>
+<tr><td>Ceiling on value today</td><td>PV(K₂ − K₁) − C(K₂)</td><td>K₂ − K₁ − C(K₂)</td><td>9.74</td><td>0.22</td><td>9.57</td></tr>
+<tr><td>Floor on value today</td><td>−C(K₂)</td><td>same</td><td>−0.22</td><td>−9.74</td><td>−0.40</td></tr>
+<tr><td>Max gain at expiry</td><td>(K₂ − K₁) − debit (FV)</td><td>same</td><td>+8.77 at 115</td><td>unlimited</td><td>+7.54 at 90</td></tr>
+<tr><td>Max loss at expiry</td><td>unbounded / 2K₂ − K₁ + debit for puts</td><td>same</td><td>unbounded</td><td>−8.77 at 115</td><td>−82.46 at 0</td></tr>
+<tr><td>Breakevens at expiry</td><td>K₁ + debit; K₂ + (K₂ − K₁ − debit)</td><td>same</td><td>106.23 / 123.77</td><td>106.23 / 123.77</td><td>97.54 / 82.46</td></tr></table></div>
+<details class="derive"><summary>Derivation &mdash; the ceiling and the floor</summary><div class="body">
+<p><b>Ceiling and floor proof.</b> The 1×2 is a call spread minus one call: C(K₁) − 2C(K₂) = [C(K₁) − C(K₂)] − C(K₂). A call spread is worth between 0 and PV(K₂ − K₁), so the 1×2 sits between −C(K₂) and PV(K₂ − K₁) − C(K₂). Both bounds use the market price of the sold call; nothing else is model-free.</p>
+<p><b>Where it breaks.</b> At expiry, for the loss. These bounds hold for the price today, which leans on what the sold call is worth now. Nothing here limits what that call can be worth later.</p>
+</div></details>
+<div class="prose">
+<p><b>The turning point.</b> The peak at K₂ is not a cap. Past it the payoff falls one point per point (n − 1 points for a 1×n), and crosses zero K₂ − K₁ − debit above the short strike. For a 1×2 the far breakeven is 2K₂ − K₁ − debit = 123.77.</p>
+<p><b>American.</b> The bounds hold; the difference is <span class="term" data-t="Assignment" data-def="The short option holder being made to deliver on the contract.">assignment</span>. The extra short call can be exercised the day before an ex-date when the dividend beats its put value plus the interest on the strike (<a href="parity.html">page 03</a>), leaving you short stock with one long call against two obligations.</p>
+<p><b>Credit vs debit.</b> Move the short strike in to 108.81 and the 1×2 costs nothing. That changes the cash flow, not the shape: a zero-cost 1×2 still has a tail starting at 2 × 108.81 − 105 = 112.62. Whether you are paid or pay to put it on says nothing about its risk (later: <a href="spreading.html">page 10</a>, chapter 02).</p>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>A tent that rises late</h2>
+<p class="dek">And past the far breakeven you lose more today than you would at expiry.</p>
+</div>
+<div class="prose">
+<p class="lead">The tent only rises in the last ten days; before that, the two short 115s hold back most of the gain even with the stock sitting on the short strike. Past the far breakeven the earlier curves sit below the expiry line: the short calls' remaining time value adds to the loss. The backspread is this picture upside down.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>P&amp;L across the stock price</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Days left (slider)</span><span><i class="swl" style="background:var(--grey)"></i>30, 14, 7 days</span><span><i class="swl" style="background:var(--ink)"></i>At expiry</span></span></div>
+<canvas id="cv_c3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Which side</h4>
+<div class="seg" id="seg_c3" role="group" aria-label="Ratio or backspread" style="margin-bottom:16px"></div>
+<div id="ctl_c3"></div>
+<div class="kv" style="margin-top:20px" id="kv_c3"></div>
+</div>
+</div>
+<figcaption>With a month left even a stock sitting on the short strike has earned very little. Switch to the backspread to turn the picture upside down.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Stock at 115 with 20 days left. <b>Predict</b> how much of the 8.77 you have.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":20,"S":115}' data-focus="cv_c3">115, 20 days</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":0,"S":115}' data-focus="cv_c3">115, expiry</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":20,"S":125}' data-focus="cv_c3">125, 20 days</button></div>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>Long gamma here, short gamma where it matters</h2>
+<p class="dek">The sign changes near 103. The short side is five times larger.</p>
+</div>
+<div class="prose">
+<p class="lead">A 1×2 is long gamma and long vega far from the short strike and short both near it. The label "short vol" is true where the money is made and lost, not necessarily on the day you trade it.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Stock at 100, thirty days left. Is the call 1&times;2 long or short gamma?</p>
+<div class="opts">
+<button data-ok="1">Long</button>
+<button>Short</button>
+<button>Flat</button>
+</div>
+<div class="ans"><b>Long, +0.0129.</b> It changes sign near 103 and reaches &minus;0.0594 at 115.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The 1&times;2&rsquo;s greeks across the stock price</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Days left (slider)</span><span><i class="swl" style="background:var(--grey)"></i>30 days</span></span></div>
+<canvas id="cv_c4" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Greek</h4>
+<div class="seg" id="seg_c4" role="group" aria-label="Which greek" style="margin-bottom:16px"></div>
+<div id="ctl_c4"></div>
+<div class="kv" style="margin-top:20px" id="kv_c4"></div>
+</div>
+</div>
+<figcaption>The curve crosses zero near 103. To its left you own a cheap long call, and to its right a short straddle&rsquo;s worth of trouble that peaks between 115 and 120.</figcaption>
+</figure>
+<div class="prose">
+<p><b>Across spot (call 1×2, 30 days left):</b></p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Stock</th><th>Value</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Theta / day</th><th>Vanna</th><th>Volga</th></tr>
+<tr><td>95</td><td>0.47</td><td>+0.108</td><td>+0.0173</td><td>+0.039</td><td>−0.020</td><td>+0.003</td><td>−0.001</td></tr>
+<tr><td>100</td><td>1.23</td><td>+0.191</td><td>+0.0129</td><td>+0.032</td><td>−0.018</td><td>−0.007</td><td>−0.005</td></tr>
+<tr><td>105</td><td>2.26</td><td>+0.203</td><td>−0.0111</td><td>−0.030</td><td>+0.013</td><td>−0.018</td><td>−0.005</td></tr>
+<tr><td>110</td><td>3.01</td><td>+0.068</td><td>−0.0422</td><td>−0.126</td><td>+0.062</td><td>−0.018</td><td>−0.001</td></tr>
+<tr><td>115</td><td>2.73</td><td>−0.195</td><td>−0.0594</td><td>−0.194</td><td>+0.100</td><td>−0.007</td><td>+0.003</td></tr>
+<tr><td>120</td><td>1.01</td><td>−0.489</td><td>−0.0552</td><td>−0.196</td><td>+0.105</td><td>+0.006</td><td>+0.001</td></tr>
+<tr><td>125</td><td>−2.07</td><td>−0.726</td><td>−0.0385</td><td>−0.148</td><td>+0.085</td><td>+0.012</td><td>−0.003</td></tr></table></div>
+<div class="prose">
+<p>Reads as: gamma and vega flip sign near 103, and the short exposure peaks around 115–120, five times the size of the long exposure at 100. Delta peaks near 105 and turns negative above about 111: past there, the further the stock rallies, the shorter you get.</p>
+<p><b>By tenor (stock at 100):</b></p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Days left</th><th>Value</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Theta / day</th></tr>
+<tr><td>30</td><td>1.23</td><td>+0.191</td><td>+0.0129</td><td>+0.032</td><td>−0.018</td></tr>
+<tr><td>20</td><td>0.95</td><td>+0.211</td><td>+0.0288</td><td>+0.047</td><td>−0.038</td></tr>
+<tr><td>10</td><td>0.45</td><td>+0.170</td><td>+0.0485</td><td>+0.040</td><td>−0.062</td></tr>
+<tr><td>5</td><td>0.14</td><td>+0.088</td><td>+0.0453</td><td>+0.019</td><td>−0.057</td></tr>
+<tr><td>1</td><td>0.00</td><td>+0.001</td><td>+0.0021</td><td>+0.000</td><td>−0.003</td></tr></table></div>
+<div class="prose">
+<p>With the stock stuck at 100 the 1×2 behaves like a cheap long call and decays to nothing. Its edge only appears if the stock travels toward 115.</p>
+<p><b>Gamma and theta.</b> At every spot, theta ≈ −½ΓS²σ²/365: −0.018 against +0.0129 at 100, +0.100 against −0.0594 at 115. The short-strike theta is rent on a large short gamma.</p>
+<p><b><span class="term" data-t="Vanna" data-def="How delta changes when implied vol moves.">Vanna</span> and <span class="term" data-t="Volga" data-def="How vega changes when implied vol moves: exposure to the vol of vol.">volga</span>.</b> Short volga at the money (−0.005): the 1×2 sells two wings and buys one body, so a vol-of-vol spike hurts it even before the level moves. Vanna −0.018 between 105 and 110: a vol rise shortens the delta as the stock approaches the short strike. The backspread is the mirror on every line.</p>
+<p><b>Put 1×2 (100/90).</b> On a flat surface: delta −0.276, gamma +0.0069, vega +0.017, theta −0.005, volga −0.005. On the skewed surface in chapter 05 its theta turns positive (+0.008) at inception: the sold puts carry more vol than the bought one.</p>
+</div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>Which wing are you selling?</h2>
+<p class="dek">On an equity skew the puts are the dear ones. The call version usually sells the cheap side.</p>
+</div>
+<div class="prose">
+<p class="lead">The ratio is a skew trade first. On a normal equity surface the put 1×2 sells the expensive wing and the call 1×2 sells the cheap one. The field guide's "sell expensive wing volatility" is true for the put version and usually false for the call version.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Put a normal equity skew on the surface. Which 1&times;2 gets cheaper?</p>
+<div class="opts">
+<button>The call version</button>
+<button data-ok="1">The put version</button>
+<button>Both</button>
+<button>Neither</button>
+</div>
+<div class="ans"><b>The put version, 2.45 to 2.12.</b> The puts you sell are the dear ones. The call version goes from 1.23 to 1.32.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The skew charges one side and pays the other</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Call 1&times;2, 105/115</span><span><i class="swl" style="background:var(--moss)"></i>Put 1&times;2, 100/90</span><span><i class="swl" style="background:var(--ochre)"></i>Your skew</span></span></div>
+<canvas id="cv_s5" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The surface</h4>
+<div id="ctl_s5"></div>
+<div class="kv" style="margin-top:20px" id="kv_s5"></div>
+</div>
+</div>
+<figcaption>Both lines show the change in the debit against a flat 30 vol. An equity skew sits to the right of zero, a squeeze or a takeover name to the left.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Go from flat to 0.3. <b>Predict</b> which line falls.</p>
+<div class="btnrow"><button class="act ghost" data-preset="s5" data-patch='{"s":0.3}' data-focus="cv_s5">Equity</button><button class="act ghost" data-preset="s5" data-patch='{"s":0}' data-focus="cv_s5">Flat</button><button class="act ghost" data-preset="s5" data-patch='{"s":-0.3}' data-focus="cv_s5">Inverse</button></div>
+</div>
+<div class="prose">
+<p><b>Skew.</b> Put the standard regular skew on the surface, σ(K) = 0.30 − 0.30·ln(K/100), about 0.3 vol points per 1% of strike near the money:</p>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Structure</th><th>Strikes and vols</th><th>Flat surface</th><th>With skew</th><th>Effect</th></tr>
+<tr><td>Call 1×2</td><td>105 at 28.5, 115 at 25.8</td><td>1.23 debit</td><td>1.32 debit</td><td>+0.09: the sold calls got cheaper</td></tr>
+<tr><td>Put 1×2</td><td>100 at 30.0, 90 at 33.2</td><td>2.45 debit</td><td>2.12 debit</td><td>−0.33: the sold puts got richer</td></tr></table></div>
+<div class="prose">
+<p>Reads as: skew pays the put 1×2 0.33 and charges the call 1×2 0.09. With skew the put 1×2's peak rises from 7.54 to 7.87 and its theta turns positive. The zero-cost call 1×2 strike moves in from 108.81 to 108.16, closer to the tail.</p>
+<p><b>Level.</b> +0.032 per point at 100, −0.194 at 115 (chapter 04). A vol rise helps on the day you trade it and hurts on the day it matters.</p>
+<p><b>Hidden delta.</b> Under a <span class="term" data-t="Local vol" data-def="A model where vol depends on where the stock is. Under it a fixed strike&#x27;s implied vol falls as the stock rises.">local-vol</span>-like surface (regular skew, s = 0.30: fixed-strike vol falls 0.003 per $1 rise in spot) the extra delta is net vega × (−0.003): −0.010 at 100, +0.058 at 115. At the short strike that partly offsets the −0.195 Black–Scholes delta; the hedge you run depends on which rule your risk system uses.</p>
+<p><b>Vol-of-vol and the skew move.</b> Short volga, and worse in practice: in a sell-off, the far puts' vol rises more than the near put's. A put 1×2 then loses on the level, the skew and the delta at once (chapter 08, part C). A call 1×2 meets the same thing in a squeeze, when upside skew flips and the 115s reprice above the 105.</p>
+<p><b>Term and crush.</b> Both legs share one expiry, so no term exposure. An event inside the expiry raises both legs' vol; the crush afterward helps the 1×2 only where it is short vega, near the short strike.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Hedged with the screen delta, then the stock moves</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>Sticky strike</span><span><i class="swl" style="background:var(--blue)"></i>Your spot&ndash;vol rule</span></span></div>
+<canvas id="cv_k5" height="280"></canvas>
+</div>
+<div class="rail panel">
+<h4>Skew and stickiness</h4>
+<div class="seg" id="seg_k5" role="group" aria-label="Long strike" style="margin-bottom:16px"></div>
+<div id="ctl_k5"></div>
+<div class="kv" style="margin-top:20px" id="kv_k5"></div>
+</div>
+</div>
+<figcaption>The base trade is long vega today, so its hidden delta on an equity skew is negative. Start with the long strike in the money and the sign turns round.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Compare the 105 and the 95 long strike on a regular skew. <b>Predict</b> the two signs.</p>
+<div class="btnrow"><button class="act ghost" data-preset="k5" data-patch='{"skew":0.3,"rule":1}' data-focus="cv_k5">Regular skew</button><button class="act ghost" data-preset="k5" data-patch='{"skew":-0.3,"rule":1}' data-focus="cv_k5">Inverse skew</button><button class="act ghost" data-preset="k5" data-patch='{"skew":0.3,"rule":0}' data-focus="cv_k5">Sticky strike</button></div>
+</div>
+<div class="prose">
+<h3>Skew regimes and moneyness</h3>
+<p>Call 1×2 (long one, short two, strikes 10 apart), 30 days, spot 100. Placement is the long strike against spot: OTM = 105/115 (the base trade, both strikes above spot), ATM = 100/110, ITM = 95/105. Standard skew σ(K) = 0.30 − s·ln(K/100). Hidden delta = net vega × the fixed-strike vol move under the local-vol-like rule (−s/S per $1). Far breakeven = 2K₂ − K₁ − debit carried to expiry. Per share, theta per calendar day.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Skew</th><th>Placement (long / short vol)</th><th>Debit</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Theta / day</th><th>Hidden delta</th><th>Far breakeven</th></tr>
+<tr><td>Flat</td><td>OTM, 105/115 (30.0 / 30.0)</td><td>1.23</td><td>+0.191</td><td>+0.0129</td><td>+0.032</td><td>−0.018</td><td>0</td><td>123.77</td></tr>
+<tr><td>Flat</td><td>ATM, 100/110 (30.0 / 30.0)</td><td>2.29</td><td>+0.228</td><td>−0.0088</td><td>−0.022</td><td>+0.008</td><td>0</td><td>117.70</td></tr>
+<tr><td>Flat</td><td>ITM, 95/105 (30.0 / 30.0)</td><td>3.32</td><td>+0.122</td><td>−0.0459</td><td>−0.113</td><td>+0.055</td><td>0</td><td>111.66</td></tr>
+<tr><td>Regular</td><td>OTM, 105/115 (28.5 / 25.8)</td><td>1.32</td><td>+0.233</td><td>+0.0215</td><td>+0.055</td><td>−0.031</td><td>−0.017</td><td>123.67</td></tr>
+<tr><td>Regular</td><td>ATM, 100/110 (30.0 / 27.1)</td><td>2.65</td><td>+0.279</td><td>−0.0074</td><td>−0.006</td><td>−0.006</td><td>+0.002</td><td>117.34</td></tr>
+<tr><td>Regular</td><td>ITM, 95/105 (31.5 / 28.5)</td><td>3.76</td><td>+0.133</td><td>−0.0500</td><td>−0.108</td><td>+0.046</td><td>+0.033</td><td>111.22</td></tr>
+<tr><td>Inverse</td><td>OTM, 105/115 (31.5 / 34.2)</td><td>1.03</td><td>+0.144</td><td>+0.0067</td><td>+0.010</td><td>−0.003</td><td>+0.003</td><td>123.96</td></tr>
+<tr><td>Inverse</td><td>ATM, 100/110 (30.0 / 32.9)</td><td>1.88</td><td>+0.179</td><td>−0.0090</td><td>−0.035</td><td>+0.023</td><td>−0.011</td><td>118.11</td></tr>
+<tr><td>Inverse</td><td>ITM, 95/105 (28.5 / 31.5)</td><td>2.89</td><td>+0.113</td><td>−0.0419</td><td>−0.118</td><td>+0.065</td><td>−0.035</td><td>112.10</td></tr></table></div>
+<div class="prose">
+<ul><li><b>Regular skew makes the call 1×2 sell the cheap wing.</b> The 115s drop to 25.8 vol, so the debit rises (1.23 to 1.32) and the far breakeven comes in slightly (123.67). The base trade gets more long gamma and vega, because the sold calls lost more vega than the bought one. The put 1×2 is the mirror: its sold 90s sit at 33.2, which pays it 0.33 and turns its theta positive.</li><li><b>Inverse skew is where the call 1×2 has edge.</b> The 115s at 34.2 vol cut the debit to 1.03, theta is nearly flat, and the far breakeven moves out to 123.96. That is the squeeze and takeover surface, so the wing is rich because the tail is real.</li><li><b>Hidden delta follows net vega.</b> Long vega (OTM placement) under regular skew loses delta (−0.017); short vega (ITM placement) gains it (+0.033). Inverse skew flips both signs. Near the short strike, where the trade is short vega, regular skew partly offsets the negative Black–Scholes delta (chapter 05's +0.058 at 115).</li><li><b>Placement decides what the trade is.</b> OTM it is a cheap long-gamma ticket that needs the stock to travel to 115 and stop. ATM it starts slightly short gamma and vega, a pure shape bet. ITM it is already a short-vol position with the stock 5 below the short strike: theta +0.055, vega −0.113, and the far breakeven only 11.7 points away.</li><li><b>The tail starts closer as the trade moves in.</b> Far breakevens of 123.8, 117.7 and 111.7: each 5-point shift in placement brings the naked call's tail about 6 points nearer spot.</li><li><b>Desk takeaway:</b> quote the sold wing in vol against the bought strike. On a regular-skew equity, do the 1×2 with puts if you want to sell rich vol; do it with calls only when upside skew is bid.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c6">
+<div class="chead">
+<div class="cnum">06</div>
+<h2>Paid for movement first, charged for it later</h2>
+<p class="dek">The hedged trade depends on where the stock spends its month. The unhedged one depends on the shape of the tails.</p>
+</div>
+<div class="prose">
+<p class="lead"><span class="term" data-t="Delta-hedge" data-def="Trade stock against the option so a small move in the stock no longer matters.">Delta-hedged</span>, the 1×2 is a gamma position whose sign depends on where the stock is: long near 100, short near 115. Either way it breaks even on the 1.57% flat-vol move.</p>
+</div>
+<p class="simmsg" id="msg_c6" aria-live="polite"></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>A hedged month, one day at a time</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Hedged P&amp;L</span><span><i class="swl" style="background:var(--moss)"></i>Gamma</span><span><i class="swl" style="background:var(--verm)"></i>Theta</span></span></div>
+<canvas id="cv_c6" height="250"></canvas>
+<div class="figtop" style="margin:22px 0 6px"><h3>Each day's move against the 1.57% bar</h3></div>
+<canvas id="cv_c6b" height="150"></canvas>
+</div>
+<div class="rail panel">
+<h4>The month</h4>
+<div id="ctl_c6"></div>
+<div class="btnrow simbtns"><button class="act" id="next_c6">Next day</button><button class="act ghost" id="rest_c6">Rest of month</button><button class="act ghost" id="new_c6">New path</button></div>
+<div class="kv" style="margin-top:20px" id="kv_c6"></div>
+</div>
+</div>
+<figcaption>Watch the gamma line change direction. While the stock is low the moves pay you, and near 115 they cost you.</figcaption>
+</figure>
+<div class="mline">d&Pi; &asymp; &frac12;&Gamma;(S) S&sup2; [ (dS/S)&sup2; &minus; &sigma;&sup2;/365 ]</div>
+<p class="mread">Reads as: the same equation as any option book, with Γ(S) changing sign across the strikes. Hedged, the trade is a bet on realized vol along the path, weighted by where the stock spends its time.</p>
+<div class="prose">
+<p><b>At 100 (long gamma):</b> a 3% day makes ½ × 0.0129 × 9 − 0.018 = <b>+0.040</b>; a flat day costs −0.018.</p>
+<p><b>At 110 (short gamma):</b> a 3% day costs ½ × 0.0422 × 110² × 0.0009 = 0.230 against +0.062 of theta, <b>−0.167 net</b>; a flat day earns <b>+0.062</b>.</p>
+<p><b>Path matters more than for any single-strike structure.</b> A hedged 1×2 is paid for volatility while the stock is low and charged for it once it nears the short strike. A grind up to 115 followed by chop is its best path; a fast gap through 115 is the worst, because the hedge can't follow a jump.</p>
+<h3>Two rulers: to expiry it's a bet on the shape of the distribution, hedged it's a variance bet</h3>
+<p>Held to expiry, the 1×2 is a bet on where the stock lands, so tail shape matters even with σ unchanged. Integrated over 30-day log moves, with the average stock price pinned to the forward:</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Where the month lands</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>The shape you choose</span><span><i class="swl" style="background:var(--grey)"></i>Normal at 30 vol</span><span><i class="swl" style="background:var(--ochre)"></i>Payoff at expiry, not to scale</span></span></div>
+<canvas id="cv_r6" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The true month</h4>
+<div class="seg" id="seg_r6" role="group" aria-label="Shape of the month" style="margin-bottom:16px"></div>
+<div id="ctl_r6"></div>
+<div class="kv" style="margin-top:20px" id="kv_r6"></div>
+</div>
+</div>
+<figcaption>Fat tails take weight off the shoulders, which is where the peak of the tent is. They put it in the middle, where you lose the debit, and past the far breakeven, where you lose without limit.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Go from normal to fat tails with the same &sigma;. <b>Predict</b> the sign for both trades.</p>
+<div class="btnrow"><button class="act ghost" data-preset="r6" data-patch='{"kind":0,"side":0}' data-focus="cv_r6">Normal</button><button class="act ghost" data-preset="r6" data-patch='{"kind":1,"side":0}' data-focus="cv_r6">Fat, same &sigma;</button><button class="act ghost" data-preset="r6" data-patch='{"kind":1,"side":1}' data-focus="cv_r6">The put version</button></div>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>If the true move is…</th><th>σ of log move</th><th>Call 1×2 held to expiry</th><th>Wins</th><th>Put 1×2 held to expiry</th><th>Wins</th></tr>
+<tr><td>Normal, 30 vol</td><td>8.6%</td><td>0.00</td><td>23.4%</td><td>0.00</td><td>37.4%</td></tr>
+<tr><td>Fat-tailed (t, 4 df), same σ</td><td>8.6%</td><td>−0.49</td><td>17.6%</td><td>−0.39</td><td>33.5%</td></tr>
+<tr><td>Fat-tailed (t, 4 df), same MAD</td><td>9.7%</td><td>−0.44</td><td>19.3%</td><td>−0.31</td><td>34.8%</td></tr></table></div>
+<div class="prose">
+<p>Reads as: at the same σ, fat tails put more mass both near the middle, where the 1×2 loses its debit, and past the far breakeven, where it loses without limit. The expiry holder gives up about 40% of the debit; a hedger, whose P&amp;L is driven by variance, roughly breaks even. Fairly priced, the call 1×2 wins less than one time in four (<a href="rulers.html">page 18</a> for the MAD vs σ machinery).</p>
+</div>
+</section>
+
+<section class="chapter" id="c7">
+<div class="chead">
+<div class="cnum">07</div>
+<h2>One short option is covered and one is naked</h2>
+<p class="dek">That is how the margin sees it, and it is a good way to see it yourself.</p>
+</div>
+<div class="prose">
+<p class="lead">Price the 1×2 as a call spread minus one out-of-the-money call, and quote the wing in vol. The 0.22 you collect for the extra 115 is cheap in price and expensive in risk; the vol you sell it at is the number that matters.</p>
+</div>
+
+<div class="prose">
+<p><b>Price in your head.</b> 105/115 call spread 1.45, less one 115 call 0.22 = 1.23. The far breakeven is 2K₂ − K₁ − debit; know it before you quote.</p>
+<p><b>Quoting.</b> It trades as one package, "1 by 2", in the complex book. Market makers on the other side end up long the wing and price in the gap risk; expect a wider market than the two legs' combined spread suggests.</p>
+<p><b>Legging.</b> Buy the 105 first and you hold a long call until the 115s fill. Sell the 115s first and you are naked short two calls until the 105 fills. Never leg into the naked side.</p>
+<p><b>Early exercise and dividends (American).</b> The extra short call can be assigned the day before an ex-date when the dividend beats its put value plus interest on the strike. You wake up short 100 shares, owe the dividend, and still have one long and one short call.</p>
+<p><b><span class="term" data-t="Pin risk" data-def="Not knowing, at the close on expiry day, whether a short option at the money will be assigned.">Pin risk</span> at the peak.</b> The max-profit point at expiry is the short strike, and that is where you don't know whether you'll be assigned on zero, one or two of the short calls: your 105 call is exercised for +100 shares, so Monday you are anywhere from long 100 to short 100. Close or flatten before the bell.</p>
+<p><b><span class="term" data-t="Hard to borrow" data-def="A stock with few shares to lend, so shorting it costs a fee.">Hard to borrow</span>.</b> Borrow cheapens the forward, so puts look rich against calls. A put 1×2 on a hard-to-borrow name looks like selling an expensive wing when part of the richness is borrow. Strip it through parity first (<a href="carry.html">page 06</a>).</p>
+<p><b>Margin.</b> Under the standard strategy-based rule, one short is paired with the long as a spread and the extra short is naked (<a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf" target="_blank" rel="noopener">Cboe Margin Manual</a>; <a href="https://www.cboe.com/us/options/strategy_based_margin" target="_blank" rel="noopener">Cboe</a>):</p>
+<ul><li><b>Call 1×2:</b> the naked 115 call needs 0.22 + 20% × 100 − 15 out of the money = 5.22, but the minimum is 0.22 + 10% × 100 = 10.22: <b>$1,022 a spread</b>, on top of the $123 debit.</li><li><b>Put 1×2:</b> the naked 90 put needs 0.40 + 20 − 10 = 10.40 (minimum 0.40 + 10% of the 90 strike = 9.40): <b>$1,040</b>, on top of the $245 debit.</li><li><b>Backspread:</b> the short 105 is paired with a long 115; the spread's max loss is the $1,000 strike difference, less the credit taken in. The second 115 is paid for in full.</li></ul>
+<p>Portfolio margin sizes the 1×2 to a stress move, and for the call 1×2 that means the tail.</p>
+</div>
+</section>
+
+<section class="chapter" id="c8">
+<div class="chead">
+<div class="cnum">08</div>
+<h2>To expiry, too fast, and into a sell-off</h2>
+<p class="dek">Three ways to be right about direction.</p>
+</div>
+<div class="prose">
+<p class="lead"><b>A. Call 1×2 bought at 1.23, held to expiry.</b> The tent covers 106.23 to 123.77; past that the loss runs a point per point.</p>
+</div>
+
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Stock at expiry</th><th>Call 1×2 P&amp;L</th><th>Backspread P&amp;L</th></tr>
+<tr><td>100</td><td>−1.23</td><td>+1.23</td></tr>
+<tr><td>110</td><td>+3.77</td><td>−3.77</td></tr>
+<tr><td>115</td><td>+8.77</td><td>−8.77</td></tr>
+<tr><td>120</td><td>+3.77</td><td>−3.77</td></tr>
+<tr><td>130</td><td>−6.23</td><td>+6.23</td></tr>
+<tr><td>140</td><td>−16.23</td><td>+16.23</td></tr></table></div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Ten days after you buy the call 1&times;2 the stock gaps to 125. Do you make or lose?</p>
+<div class="opts">
+<button>Make: you were bullish</button>
+<button data-ok="1">Lose</button>
+<button>Break even</button>
+</div>
+<div class="ans"><b>Lose 2.42, or 2.97 if vol goes to 35.</b> The two calls you sold still have twenty days of time value.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The right move, too soon</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>P&amp;L now</span><span><i class="swl" style="background:var(--ink)"></i>If held to expiry there</span></span></div>
+<canvas id="cv_e8" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The rally</h4>
+<div id="ctl_e8"></div>
+<div class="kv" style="margin-top:20px" id="kv_e8"></div>
+</div>
+</div>
+<figcaption>The gap between the two lines is the time value of two calls you are short. A squeeze that lifts vol makes it wider.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Stock 125 after ten days. <b>Predict</b> the sign.</p>
+<div class="btnrow"><button class="act ghost" data-preset="e8" data-patch='{"S":125,"gone":10,"v":0.3}' data-focus="cv_e8">125, vol 30</button><button class="act ghost" data-preset="e8" data-patch='{"S":125,"gone":10,"v":0.35}' data-focus="cv_e8">125, vol 35</button><button class="act ghost" data-preset="e8" data-patch='{"S":118,"gone":10,"v":0.3}' data-focus="cv_e8">118, vol 30</button></div>
+</div>
+<div class="prose">
+<p><b>B. Right too fast: the stock runs to 125 in 10 days.</b> With 20 days left the 1×2 is worth 2.42 less than it cost at unchanged 30 vol, and <b>−2.97</b> if a squeeze lifts vol to 35. At 118 on the same day it would be +1.85. The backspread holder is +2.42 to +2.97. Same direction, same view, opposite results, decided by speed.</p>
+<p><b>C. Put 1×2 into a sell-off, on the skewed surface.</b> Bought for 2.12 (100 put at 30 vol, two 90s at 33.2, standard skew). Vols are sticky-strike: each strike keeps its own vol. Ten days later the market has fallen and every vol is 10 points higher:</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Stock, 20 days left</th><th>All vols +10</th><th>Vols unchanged</th><th>Same stock at expiry</th></tr>
+<tr><td>95</td><td>+1.02</td><td>+1.67</td><td>+2.88</td></tr>
+<tr><td>90</td><td>+1.22</td><td>+2.50</td><td>+7.88</td></tr>
+<tr><td>85</td><td>−0.04</td><td>+1.18</td><td>+2.88</td></tr>
+<tr><td>80</td><td>−2.98</td><td>−2.32</td><td>−2.12</td></tr></table></div>
+<div class="prose">
+<p>Reads as: at the short strike, where the expiry payoff is best (+7.88), the mark is +1.22 because two short 90 puts at 43.2 vol are worth far more than the payoff says. The 1×2 holder who is "right" on a fall to 90 sits on a sixth of the tent, with a short-gamma, short-vega book that loses if the fall continues.</p>
+</div>
+</section>
+
+<section class="chapter" id="c9">
+<div class="chead">
+<div class="cnum">09</div>
+<h2>What people say, and what is true</h2>
+<p class="dek">Eight sentences about ratios, each with the correction.</p>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>What people say</th><th>What's true</th></tr>
+<tr><td>"A 1×2 is a cheap bullish trade."</td><td>It is a call spread plus a naked call. The extra call is worth 0.22 and carries all the tail.</td></tr>
+<tr><td>"Max profit is at the short strike, so that's my target."</td><td>It's a turning point, not a cap. Past 123.77 you lose a point per point, and more the more right you were.</td></tr>
+<tr><td>"Ratios sell expensive wing vol."</td><td>On an equity surface, the put 1×2 does (skew pays it 0.33); the call 1×2 usually sells the cheap wing (skew costs it 0.09).</td></tr>
+<tr><td>"It's a short-vol trade."</td><td>Only near the short strike. At inception with 30 days left it is long gamma (+0.0129) and long vega (+0.032). The short exposure arrives as the stock moves toward 115, five times larger.</td></tr>
+<tr><td>"Zero cost means no risk."</td><td>A zero-cost 1×2 (108.81) has its tail starting at 112.62. Credit and debit describe cash, not risk.</td></tr>
+<tr><td>"The put side is safe because stocks stop at zero."</td><td>The put 1×2's max loss is 82.46, 34 times its debit, and it arrives with vol and skew moving against you.</td></tr>
+<tr><td>"Near the peak I've made most of the tent."</td><td>Before expiry the short options are worth more than intrinsic. At 90 with 20 days left and vol up 10, the put 1×2 marks +1.22 against a +7.88 expiry payoff.</td></tr>
+<tr><td>"A backspread is free convexity."</td><td>Its worst outcome is a moderate move to the long strike at expiry, −8.77, seven times the credit it took in.</td></tr></table></div>
+</section>
+
+</main>
+
+<footer>
+ <p class="n">Every number is European Black&ndash;Scholes at stock 100, 30% vol, 30 calendar days, a 4.5% continuous rate and no dividend unless the text says otherwise, with theta per calendar day. The skew tables use &sigma;(K) = 0.30 &minus; s&middot;ln(K/100) with s = 0, 0.30 or &minus;0.30, and the hidden delta assumes a fixed strike&rsquo;s vol moves by the skew slope when the stock moves. The hedged month assumes daily hedging at the close with no costs. Margin is the generic strategy-based rule, not any firm&rsquo;s. The sell-off table keeps each strike&rsquo;s own vol and lifts them all by ten points. The two-rulers table integrates over log moves cut off at &plusmn;150%, because a t distribution with four degrees of freedom has no finite average stock price without a cut-off.</p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+
+const ratio = (a, b, n, k, d) => [ST[k || "legC"](a, 1, d), ST[k || "legC"](b, -(n || 2), d)], CR = ratio(105, 115), PR = ratio(100, 90, 2, "legP"), BK = CR.map(l => ({ ...l, q: -l.q }));
+window.drawHero = ST.hero(CR, { lo: 88, hi: 132 });
+
+/* ══ 02 — the ticket ══ */
+const deal = (k, n) => { const c = ST.px(ratio(105, k, n), 100, 0), up = k - 105 - c; return { c, up, far: n > 1 ? k + up / (n - 1) : NaN }; };
+ST.fig("v2", {
+  state: { k: 115, n: 2 },
+  sliders: [
+    { k: "k", name: "Short strike", min: 106, max: 125, step: 0.2, fmt: v => v.toFixed(1) },
+    { k: "n", name: "Calls sold per call bought", min: 1, max: 4, step: 1, fmt: v => v.toFixed(0) }
+  ],
+  draw(s) {
+    const d = deal(s.k, s.n), o = Fig(ST.el("cv_v2"), { h: 290, x0: 95, x1: 140, y0: -22, y1: 16, pad: { l: 50 } }), f = n => { const L = ratio(105, s.k, n), c = ST.px(L, 100, 0); return x => ST.px(L, x, 30) - c; };
+    axes(o, ST.F.usd, v => ST.num(v, 0), 9, 6);
+    clip(o, () => { line(o, [95, 140], [0, 0], C("--ink"), 1); ST.curve(o, f(1), C("--grey"), 1.8, [6, 4]); ST.curve(o, f(s.n), C("--blue"), 3); });
+    if (d.far < 140) vline(o, d.far, C("--ochre"), "tail " + d.far.toFixed(1));
+    return [[d.c < 0 ? "Credit" : "Debit", Math.abs(d.c).toFixed(2)], ["Best case, at " + s.k.toFixed(1), ST.sg(d.up, 2)], ["Far breakeven", isNaN(d.far) ? "none" : d.far.toFixed(2)], ["Then loses, per point", String(s.n - 1)], ["Stock at 140", ST.sg(f(s.n)(140), 2)]];
+  }
+},"v2");
+ST.value("c3", { sets: [{ n: "Call 1×2", legs: CR }, { n: "Backspread", legs: BK }], lo: 90, hi: 135, open: 20, snaps: [30, 20, 10] },"c3");
+ST.greeks("c4", { legs: CR, greek: 1, lo: 85, hi: 130, maxDays: 60 },"c4");
+
+/* ══ 05 — which wing ══ */
+const skewCost = (L, s) => ST.px(L, 100, 0, { skew: s }) - ST.px(L, 100, 0);
+ST.fig("s5", {
+  state: { s: 0.3 },
+  sliders: [{ k: "s", name: "Skew slope (vol pts per 1% of strike)", min: -0.5, max: 0.5, step: 0.05, fmt: ST.F.s2 }],
+  draw(s) {
+    const o = Fig(ST.el("cv_s5"), { h: 270, x0: -0.5, x1: 0.5, y0: -0.8, y1: 0.8, pad: { l: 50 } });
+    axes(o, v => ST.sg(v, 1), v => ST.num(v, 1), 5, 4);
+    clip(o, () => { line(o, [-0.5, 0.5], [0, 0], C("--ink"), 1); ST.curve(o, x => skewCost(PR, x), C("--moss"), 2.6); ST.curve(o, x => skewCost(CR, x), C("--blue"), 3); });
+    vline(o, s.s, C("--ochre"), "skew " + ST.sg(s.s, 2));
+    const w = { skew: s.s }; return [["115 call vol", (ST.vol(115, 100, w) * 100).toFixed(1)], ["90 put vol", (ST.vol(90, 100, w) * 100).toFixed(1)], ["Call 1×2 costs", ST.px(CR, 100, 0, w).toFixed(2)], ["  against flat", ST.sg(skewCost(CR, s.s), 2)], ["Put 1×2 costs", ST.px(PR, 100, 0, w).toFixed(2)], ["  against flat", ST.sg(skewCost(PR, s.s), 2)]];
+  }
+},"s5");
+ST.skew("k5", { sets: [{ n: "105", legs: CR }, { n: "100", legs: ratio(100, 110) }, { n: "95", legs: ratio(95, 105) }] },"k5");
+ST.hedge("c6", { legs: CR, intro: "Day 0: long the 1×2, short 19 shares against it. Press Next day." },"c6");
+
+ST.tails("r6", { sets: [{ n: "call 1×2", legs: CR }, { n: "put 1×2", legs: PR }] },"r6");
+
+/* ══ 08B — speed ══ */
+const early = (S, gone, v) => ST.px(CR, S, gone, { v }) - ST.px(CR, 100, 0);
+ST.fig("e8", {
+  state: { S: 125, gone: 10, v: 0.3 },
+  sliders: [
+    { k: "S", name: "Stock price", min: 95, max: 135, step: 1, fmt: ST.F.usd },
+    { k: "gone", name: "Days since you bought it", min: 0, max: 30, step: 1, fmt: v => v.toFixed(0) },
+    { k: "v", name: "Implied vol now", min: 0.2, max: 0.6, step: 0.01, fmt: ST.F.pct }
+  ],
+  draw(s) {
+    const o = Fig(ST.el("cv_e8"), { h: 280, x0: 95, x1: 135, y0: -14, y1: 10, pad: { l: 50 } });
+    axes(o, ST.F.usd, v => ST.num(v, 0), 8, 6);
+    clip(o, () => { line(o, [95, 135], [0, 0], C("--grey"), 1); ST.curve(o, x => early(x, 30, 0.3), C("--ink"), 1.6); ST.curve(o, x => early(x, s.gone, s.v), C("--blue"), 3); });
+    vline(o, s.S, C("--ochre"), "stock " + s.S);
+    const a = early(s.S, s.gone, s.v), b = early(s.S, 30, 0.3); return [["P&L now", ST.sg(a, 2)], ["If the stock stays to expiry", ST.sg(b, 2)], ["Difference", ST.sg(b - a, 2)], ["Backspread, now", ST.sg(-a, 2)]];
+  }
+},"e8");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

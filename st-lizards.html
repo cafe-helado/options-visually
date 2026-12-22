@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>The lizards — a promise that depends on the price</title>
+<meta name="description" content="Jade lizard, big lizard and twisted sister: why no upside risk is a condition on the credit and not on the legs, the vol below which it fails, how skew helps two of them and hurts the third, what a close inside the call spread leaves you with on Monday, and the side the name doesn&#x27;t mention.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The lizards — a promise that depends on the price">
+<meta property="og:description" content="Jade lizard, big lizard and twisted sister: why no upside risk is a condition on the credit and not on the legs, the vol below which it fails, how skew helps two of them and hurts the third, what a close inside the call spread leaves you with on Monday, and the side the name doesn&#x27;t mention.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+ <div class="in">
+ <a class="home" href="index.html">&larr; Options, visually</a>
+ <span class="num">No. 09.18 &middot; Lizards: jade, big, twisted sister</span>
+ </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+ <a href="#c0"><span>The other side</span><i></i></a>
+ <a href="#c1"><span>Build</span><i></i></a>
+ <a href="#c2"><span>Bounds</span><i></i></a>
+ <a href="#c3"><span>Spot and time</span><i></i></a>
+ <a href="#c4"><span>Greeks</span><i></i></a>
+ <a href="#c5"><span>Surface</span><i></i></a>
+ <a href="#c6"><span>Hedged</span><i></i></a>
+ <a href="#c7"><span>Desk</span><i></i></a>
+ <a href="#c8"><span>Scenarios</span><i></i></a>
+ <a href="#c9"><span>Traps</span><i></i></a>
+</nav>
+
+<div class="hero">
+ <canvas id="heroCv" aria-hidden="true"></canvas>
+ <div class="heroInner">
+ <div class="eyebrow">A structure page &middot; No. 09.18</div>
+ <h1>A promise that depends on the <em>price</em></h1>
+ <p class="sub">Sell a put, sell a call spread, and collect at least as much as the call spread is wide. Then nothing can go wrong on the upside. People remember the legs and forget the sentence about the credit. At ordinary strikes and 30 vol, the credit usually falls short.</p>
+ </div>
+ <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient glance">
+<h2>At a glance</h2>
+<p><b>Base market for every number:</b> S = 100, σ = 30% flat (unless skew is stated), T = 30 calendar days, r = 4.5%, no dividends, European Black–Scholes. Theta is per calendar day. Prices are per share; × 100 for one contract. The main example is the <b>98 / 102 / 104 jade lizard</b>: short the 98 put, short the 102 call, long the 104 call.</p>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Quantity (98/102/104 jade)</th><th>Value</th></tr>
+<tr><td>Short 98 put</td><td>2.34</td></tr>
+<tr><td>Short 102 call</td><td>2.71</td></tr>
+<tr><td>Long 104 call</td><td>−1.98</td></tr>
+<tr><td>Credit</td><td>3.07</td></tr>
+<tr><td>Call-spread width</td><td>2.00</td></tr>
+<tr><td>Credit − width (upside floor at expiry)</td><td>+1.07</td></tr>
+<tr><td>Delta</td><td>+0.29</td></tr>
+<tr><td>Gamma</td><td>−0.047</td></tr>
+<tr><td>Vega per vol point</td><td>−0.115</td></tr>
+<tr><td>Theta per day</td><td>+0.054</td></tr></table></div>
+<p>The condition across the family, same base market:</p>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Structure</th><th>Legs</th><th>Credit</th><th>Width</th><th>Credit − width</th><th>Holds?</th></tr>
+<tr><td>Jade, tight</td><td>−98p, −102c, +104c</td><td>3.07</td><td>2</td><td>+1.07</td><td>Yes</td></tr>
+<tr><td>Jade, textbook deltas</td><td>−95p, −105c, +107c</td><td>1.82</td><td>2</td><td>−0.18</td><td>No</td></tr>
+<tr><td>Jade, wide</td><td>−92p, −105c, +110c</td><td>1.68</td><td>5</td><td>−3.32</td><td>No</td></tr>
+<tr><td>Big lizard</td><td>−100p, −100c, +105c</td><td>5.18</td><td>5</td><td>+0.18</td><td>Yes, barely</td></tr>
+<tr><td>Twisted sister</td><td>−105c, −95p, +92p</td><td>2.33</td><td>3 (put side)</td><td>−0.67</td><td>No</td></tr></table></div>
+<p>A short strangle with one wing bought back: a bet the stock stays between the short strikes, with one side protected only if the credit beats the bought spread's width.</p>
+<div class="tblwrap"><table class="wtab txt">
+<tr><td>Build</td><td>Jade: short 98 put, short 102 call, long 104 call. Big lizard: short 100 put, short 100 call, long 105 call. Twisted sister: short 105 call, short 95 put, long 92 put. All 1 × each, 30 days</td></tr>
+<tr><td>Cost / credit</td><td>Jade 3.07; big lizard 5.18; twisted sister 2.33 (all credits)</td></tr>
+<tr><td>Max gain / max loss</td><td>Jade +3.07 / −94.93 (stock to 0; upside floor +1.07). Big +5.18 / −94.82 (upside floor +0.18). Twisted +2.33 / unlimited up (downside floor −0.67)</td></tr>
+<tr><td>Breakevens at expiry</td><td>Jade 94.93. Big 94.82. Twisted 92.67 and 107.33</td></tr>
+<tr><td>Hedged breakeven</td><td>1.57% daily move (σ/√365). All net short gamma: smaller days win, bigger days lose</td></tr>
+<tr><td>Twin</td><td>Jade = short 98/102 strangle + long 104 call; big = short 100 straddle + long 105 call; twisted = short 95/105 strangle + long 92 put</td></tr></table></div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Structure</th><th>Delta</th><th>Gamma</th><th>Vega (per vol pt)</th><th>Theta (per day)</th><th>Vanna (Δ per vol pt)</th></tr>
+<tr><td>Jade 98/102/104</td><td>+0.287</td><td>−0.0466</td><td>−0.115</td><td>+0.0536</td><td>+0.0056</td></tr>
+<tr><td>Big lizard 100/100/105</td><td>+0.247</td><td>−0.0511</td><td>−0.126</td><td>+0.0593</td><td>+0.0067</td></tr>
+<tr><td>Twisted sister 105c/95p/92p</td><td>−0.213</td><td>−0.0515</td><td>−0.127</td><td>+0.0658</td><td>−0.0078</td></tr></table></div>
+<p>Short gamma, short vega, collects theta. Jade and big lizard are long delta (a bullish short put); the twisted sister is short delta.</p>
+<ul><li><b>Wins when:</b> the stock pins between the short strikes; vol falls (a 5-point crush pays the jade +0.58); days are quieter than 1.57%; skew favors your short wing at entry (put skew for jade/big, call skew for twisted).</li><li><b>Loses when:</b> jade/big: a sell-off with vol up (jade −4.29 at 92, 40 vol); twisted: a rally past 107.33, no cap; big days; spot pinned inside the bought spread at expiry.</li><li><b>Who's usually on the other side:</b> market makers buying routed retail flow, hedging delta in stock and netting vega.</li><li><b>The trap:</b> "A jade lizard has no upside risk." Only if credit ≥ width at the fill; the textbook 95/105/107 misses by 0.18.</li></ul>
+<p>This page assumes the <a href="st-short-put.html">short put, page 09.02</a>, which is most of the risk here, and the <a href="st-strangle.html">strangle, page 09.10</a>, because every lizard is one with a wing bought back. The condor that finishes the job is on <a href="st-iron-condor.html">page 09.13</a>. Each "check yourself" asks for a prediction before the figure or text that answers it.</p>
+</div>
+
+<section class="chapter" id="c0">
+<div class="chead">
+<div class="cnum">00</div>
+<h2>Retail sells it, a market maker hedges it</h2>
+<p class="dek">The seller looks at IV rank. The buyer looks at the spread.</p>
+</div>
+<div class="prose">
+<p class="lead">Lizards are a retail premium-selling product. The seller is almost always a self-directed trader; the buyer is almost always a market maker who gets the flow routed to it and hedges it. If you're the desk on the other side, you're buying put <span class="term" data-t="Skew" data-def="The way implied vol differs by strike. On most stocks low strikes carry more vol than high ones.">skew</span> after a sell-off and a call spread that's usually cheap.</p>
+</div>
+
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Who</th><th>Side</th><th>Why they do it</th><th>What it means if you take the other side</th></tr>
+<tr><td><a href="https://www.tastylive.com/concepts-strategies/jade-lizard" target="_blank" rel="noopener">tastytrade-school premium sellers</a></td><td>Short (sell the lizard)</td><td>The broker-educator that popularized the name teaches it as a neutral-to-slightly-bullish trade for high IV rank, often in names that have just sold off, with no upside risk when credit beats the call spread's width.</td><td>Price-driven only on IV rank, not on your fair value. They sell put skew when it's richest, which is when it's most deserved. You're long a put after a down move: hedge the delta, and expect them to roll rather than close.</td></tr>
+<tr><td>Retail wholesalers and options market makers</td><td>Long (buy the lizard)</td><td>Routed retail option orders go to a handful of firms. One study's order-routing table shows Citadel, Global Execution Brokers and Wolverine taking 42%, 28% and 14% (<a href="https://www.nber.org/system/files/working_papers/w29883/revisions/w29883.rev0.pdf" target="_blank" rel="noopener">Bryzgalova, Pavlova and Sikorskaya, NBER</a>). Brokers were paid about 27–33 cents a contract for that flow in 2024 (<a href="https://capmktsreg.org/ccmr-staff-report-empirical-research-on-u-s-retail-options-markets" target="_blank" rel="noopener">CCMR</a>).</td><td>This is you if you make markets. You buy the package below mid, hedge delta in stock, and net the vega against other flow. The edge is the spread and the information-free flow, not a view.</td></tr>
+<tr><td>Hedgers buying puts after a sell-off</td><td>Long puts (same side as the MM)</td><td>Mandated protection, bought on a calendar, not on price (<a href="structures.html#c6">structures.html chapter 06</a>). The classic jade setup is "after a down move, when put implied volatility is rich" (<a href="https://spotgamma.com/jade-lizard-strategy/" target="_blank" rel="noopener">SpotGamma</a>).</td><td>The lizard seller is supplying the protection hedgers want. The rich put is the pay for taking the downside; skew is not free money.</td></tr>
+<tr><td>Systematic put writers</td><td>Short puts (same side as the lizard seller)</td><td>Cboe's PutWrite index sells one-month ATM S&amp;P 500 puts every month, fully collateralized in T-bills (<a href="https://en.wikipedia.org/wiki/CBOE_S%26P_500_PutWrite_Index" target="_blank" rel="noopener">Wikipedia, Cboe PUT</a>).</td><td>Competing supply on the put leg. Heavy put writing cheapens the put and makes the condition harder to meet.</td></tr>
+<tr><td>Overwriters selling calls</td><td>Short calls (same side as the short call leg)</td><td>Covered-call programs sell upside on a schedule (<a href="structures.html#c6">structures.html chapter 06</a>).</td><td>Upside strikes come in offered, so the call spread sells for little. That's one reason textbook-delta jades fail the condition on a flat-to-normal skew.</td></tr>
+<tr><td>Twisted-sister sellers in breakout names</td><td>Short (sell the reverse lizard)</td><td>It's "a neutral, undefined risk strategy" whose best setup is when skew inverts, calls over puts, often after a sharp rally (<a href="https://www.tastylive.com/definitions/twisted-sister" target="_blank" rel="noopener">tastylive</a>).</td><td>The other side is usually a call buyer chasing the move. Short call into a squeeze has no cap: the only protected side is the put spread.</td></tr></table></div>
+<div class="prose">
+<p>The four questions to ask of any print live on the <a href="st-straddle.html">straddle page</a>; they apply unchanged here.</p>
+</div>
+<aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+</section>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>A strangle with one wing bought back</h2>
+<p class="dek">Which wing, and how far out, decides which side is protected.</p>
+</div>
+<div class="prose">
+<p class="lead">All three lizards are a short strangle (or straddle) with one <span class="term" data-t="Wing" data-def="The far out-of-the-money strikes on either side.">wing</span> bought back. Which wing, and how far out, decides which side is protected.</p>
+</div>
+
+<div class="mline">Jade = &minus;P(K<sub>1</sub>) &minus; C(K<sub>2</sub>) + C(K<sub>3</sub>), &nbsp; K<sub>1</sub> &lt; S &lt; K<sub>2</sub> &lt; K<sub>3</sub></div>
+<p class="mread">Reads as: a short put, a short call above the stock, and a further call bought back.</p>
+<div class="mline">Big lizard = &minus;P(K) &minus; C(K) + C(K<sub>3</sub>), &nbsp; K &asymp; S &lt; K<sub>3</sub></div>
+<p class="mread">Reads as: a short straddle with the upside wing bought.</p>
+<div class="mline">Twisted sister = &minus;C(K<sub>3</sub>) &minus; P(K<sub>2</sub>) + P(K<sub>1</sub>), &nbsp; K<sub>1</sub> &lt; K<sub>2</sub> &lt; S &lt; K<sub>3</sub></div>
+<p class="mread">Reads as: the jade buys back the call wing, the twisted sister buys back the put wing, and the big lizard is a jade whose put and short call share a strike.</p>
+<div class="prose">
+<p><b>The twins a desk uses:</b></p>
+<ul><li><b>Short strangle + long OTM call.</b> Same ticket as the jade. It's how a market maker books it: short the 98/102 strangle (5.05 credit), long the 104 call (1.98 debit).</li><li><b>Iron condor without its put wing.</b> Add a long 94 put to the jade and you have a 94/98/102/104 iron condor. The jade is the condor with the downside cap sold back for 1.07 (the 94 put's value), which is why it has unlimited downside to zero.</li><li><b>Big lizard = jade with K₁ = K₂.</b> A short 100 straddle plus a long 105 call. Width is measured from the straddle strike: 105 − 100 = 5.</li><li><b>Twisted sister = reverse jade.</b> Short call plus a short put spread. Its condition is on the put spread's width, and its open side is the upside, which has no cap.</li><li><b>Through <span class="term" data-t="Parity" data-def="Call minus put equals stock minus the present value of the strike. It ties any option to its twin.">parity</span>,</b> a short put is long stock, short a call at the same strike, and borrowing PV(K₁). So the jade is also a covered call at 98 with a second call sold at 102 and the 104 bought back: a covered ratio-call with a lid on the extra call. That's the version you'd see after a put <span class="term" data-t="Assignment" data-def="The short option holder being made to deliver on the contract.">assignment</span> if the trader keeps the calls.</li><li><b>When the condition holds,</b> the jade is a short 98 put plus a 102/104 call spread you were paid to own the risk of. The site's field-guide card says the same: "a short put plus a free call spread."</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>Every lizard has a vol it needs</h2>
+<p class="dek">Above it the promise holds, below it the promise fails, and the legs are the same.</p>
+</div>
+<div class="prose">
+<p class="lead">The credit is rising in vol and runs from 0 to PV(K₁) + PV(width), so every lizard has a critical vol σ* above which the condition holds and below which it fails. For the 98/102/104 jade, σ* = 20.8%; for the textbook-delta 95/105/107, it's 31.7%, just above the base market.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Short the 95 put, short the 105/107 call spread, 30 vol, 30 days. Does it have no upside risk?</p>
+<div class="opts">
+<button>Yes: it is a jade lizard</button>
+<button data-ok="1">No, it misses by 0.18</button>
+<button>No, it misses by 3.32</button>
+</div>
+<div class="ans"><b>No.</b> The credit is 1.82 and the call spread is 2 wide. It needs 31.7 vol.</div>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You widen the 98/102/104 to 98/102/112. What happens to the worst case on the upside?</p>
+<div class="opts">
+<button>It improves: more credit</button>
+<button data-ok="1">It goes from +1.07 to &minus;5.39</button>
+<button>It stays at +1.07</button>
+</div>
+<div class="ans"><b>&minus;5.39.</b> The credit rises by 1.54 and the width by 8.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The vol each lizard needs</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Credit</span><span><i class="swl" style="background:var(--ochre)"></i>Width to beat</span><span><i class="swl" style="background:var(--grey)"></i>Credit at flat skew</span></span></div>
+<canvas id="cv_f2" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The market</h4>
+<div class="seg" id="seg_f2" role="group" aria-label="Which lizard" style="margin-bottom:16px"></div>
+<div id="ctl_f2"></div>
+<div class="kv" style="margin-top:20px" id="kv_f2"></div>
+</div>
+</div>
+<figcaption>Where the blue line crosses the ochre one the promise starts to hold. For the textbook jade that is just above 30 vol, so a small change in the market decides whether it is a jade lizard at all.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Take the textbook jade from 30 vol to 35. <b>Predict</b> whether it qualifies.</p>
+<div class="btnrow"><button class="act ghost" data-preset="f2" data-patch='{"set":1,"v":0.3,"s":0}' data-focus="cv_f2">Textbook, 30</button><button class="act ghost" data-preset="f2" data-patch='{"set":1,"v":0.35,"s":0}' data-focus="cv_f2">Textbook, 35</button><button class="act ghost" data-preset="f2" data-patch='{"set":3,"v":0.3,"s":0.3}' data-focus="cv_f2">Twisted, skewed</button></div>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Bound (98/102/104 jade)</th><th>European</th><th>American</th><th>Base market</th></tr>
+<tr><td>Ceiling on credit</td><td>PV(K₁) + PV(K₃ − K₂)</td><td>K₁ + (K₃ − K₂)</td><td>99.63</td></tr>
+<tr><td>Floor on credit</td><td>max(0, PV(K₁) − S)</td><td>max(0, K₁ − S)</td><td>0</td></tr>
+<tr><td>Max profit at expiry</td><td>credit, for K₁ ≤ S<sub>T</sub> ≤ K₂</td><td>same if not assigned early</td><td>3.07</td></tr>
+<tr><td>Upside P&amp;L at expiry (S<sub>T</sub> ≥ K₃)</td><td>credit − width</td><td>same</td><td>+1.07</td></tr>
+<tr><td>Downside breakeven</td><td>K₁ − credit</td><td>same</td><td>94.93</td></tr>
+<tr><td>Max loss (stock to zero)</td><td>K₁ − credit</td><td>same</td><td>94.93</td></tr></table></div>
+<details class="derive"><summary>Derivation &mdash; the condition, the bounds and the critical vol</summary><div class="body">
+<p><b>Upside floor proof.</b> For S<sub>T</sub> ≥ K₁ the put is worthless. Between K₂ and K₃ the call spread owes S<sub>T</sub> − K₂, which is less than the width. Above K₃ it owes the full width and nothing else changes. So the worst upside P&amp;L is credit − (K₃ − K₂), and it's non-negative exactly when credit ≥ width.</p>
+<div class="mline">worst P&amp;L for S<sub>T</sub> &ge; K<sub>1</sub> = c &minus; (K<sub>3</sub> &minus; K<sub>2</sub>) &ge; 0 &nbsp;&hArr;&nbsp; c &ge; K<sub>3</sub> &minus; K<sub>2</sub></div>
+<p class="mread">Reads as: collect at least the width of the call spread and no finish above the put strike can cost you money.</p>
+<p><b>Credit bounds proof.</b> The put is worth between max(0, PV(K₁) − S) and PV(K₁). The call spread pays between 0 and the width, so it's worth between 0 and PV(width). Add them.</p>
+<p><b>Why the critical vol exists.</b> As σ → 0 all three OTM legs go to zero, so the credit goes to 0 and fails. As σ → ∞ the two calls both go to S and cancel, while the put goes to PV(K₁), far above any width. The credit rises steadily with vol (+0.115 per point at 30 vol; checked monotone from 5% to 200%), so it crosses the width once.</p>
+<p><b>Where it breaks.</b> The proof is about expiry with all three legs in place. An early assignment, a dividend owed on the way, or a close between the call strikes takes a leg away and the argument with it.</p>
+</div></details>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Structure</th><th>Width</th><th>σ* flat</th><th>σ* with regular skew (standard, s = 0.30)</th></tr>
+<tr><td>Jade 98/102/104</td><td>2</td><td>20.8%</td><td>19.9%</td></tr>
+<tr><td>Jade 95/105/107</td><td>2</td><td>31.7%</td><td>30.1%</td></tr>
+<tr><td>Jade 92/105/110</td><td>5</td><td>62.0%</td><td>58.5%</td></tr>
+<tr><td>Big lizard 100/100/105</td><td>5</td><td>28.6%</td><td>27.5%</td></tr>
+<tr><td>Twisted sister 105c / 95p / 92p</td><td>3</td><td>35.3%</td><td>36.9%</td></tr></table></div>
+<div class="prose">
+<p>Reads as: skew lowers the bar for jades and big lizards, because their short put is the leg skew makes rich, and raises it for the twisted sister, because its long 92 put gets dearer and its short call cheaper. On the site's steeper −0.8 per unit log-moneyness the column reads 18.5 / 27.7 / 53.1 / 25.7 / 39.9%.</p>
+<p><b>When it fails,</b> the upside loss is capped at width − credit (0.18 for 95/105/107) and there's an upside breakeven at K₂ + credit (106.82). The twisted sister has the same pair on the downside: a floor of credit − put width (−0.67 below 92) and an upside breakeven of 105 + 2.33 = 107.33 with no cap above it.</p>
+<p><b>European vs American.</b> The expiry algebra is the same. What changes is that the short legs can be assigned before expiry, which removes a leg and breaks the expiry argument. Chapter 07 has when that happens.</p>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>Flat above, a short put below</h2>
+<p class="dek">The upside line sits above zero because of what you were paid.</p>
+</div>
+<div class="prose">
+<p class="lead">From 108 up, every date sits between +1.07 and +1.38, because the credit beat the width. The downside is a short put's: close to one-for-one below 90 (delta +0.79 at 90 with 30 days left, 1.00 at expiry). Time decay piles up between the strikes: at 100 the P&amp;L goes from 0 at entry to +1.43 with 10 days left and +2.92 with one. Between 102 and 104 the expiry line slopes down, which is where chapter 04's sign flips and chapter 07's <span class="term" data-t="Pin risk" data-def="Not knowing, at the close on expiry day, whether a short option at the money will be assigned.">pin risk</span> live.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The seller&rsquo;s P&amp;L across the stock price</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Days left (slider)</span><span><i class="swl" style="background:var(--grey)"></i>30, 14, 7 days</span><span><i class="swl" style="background:var(--ink)"></i>At expiry</span></span></div>
+<canvas id="cv_c3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Which lizard</h4>
+<div class="seg" id="seg_c3" role="group" aria-label="Which lizard" style="margin-bottom:16px"></div>
+<div id="ctl_c3"></div>
+<div class="kv" style="margin-top:20px" id="kv_c3"></div>
+</div>
+</div>
+<figcaption>To the right the jade flattens out above zero. To the left it is a short put and nothing else. The twisted sister is the other way round, and its open side has no end.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Take the stock to 110 at expiry, then to 88. <b>Predict</b> both.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":0,"S":110}' data-focus="cv_c3">110</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":0,"S":88}' data-focus="cv_c3">88</button><button class="act ghost" data-preset="c3" data-patch='{"set":2,"days":0,"S":115}' data-focus="cv_c3">Twisted, 115</button></div>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>Short gamma, until it isn&rsquo;t</h2>
+<p class="dek">Inside the call spread in the last days every sign turns round.</p>
+</div>
+<div class="prose">
+<p class="lead">At spot the jade is a short-gamma, short-vega, long-delta position: a short put with the upside sold off. Near expiry, above the short call, every second-order sign flips.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The jade&rsquo;s greeks across the stock price</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Days left (slider)</span><span><i class="swl" style="background:var(--grey)"></i>30 days</span></span></div>
+<canvas id="cv_c4" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Greek</h4>
+<div class="seg" id="seg_c4" role="group" aria-label="Which greek" style="margin-bottom:16px"></div>
+<div id="ctl_c4"></div>
+<div class="kv" style="margin-top:20px" id="kv_c4"></div>
+</div>
+</div>
+<figcaption>Take gamma to one day left. Around the short strikes it is deeply negative, and just above 104 it is positive: for that moment you are long an option.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Days left (98/102/104, S = 100)</th><th>Credit</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Theta / day</th></tr>
+<tr><td>90</td><td>5.27</td><td>+0.336</td><td>−0.026</td><td>−0.192</td><td>+0.027</td></tr>
+<tr><td>30</td><td>3.07</td><td>+0.287</td><td>−0.047</td><td>−0.115</td><td>+0.054</td></tr>
+<tr><td>7</td><td>1.28</td><td>+0.150</td><td>−0.107</td><td>−0.062</td><td>+0.130</td></tr>
+<tr><td>1</td><td>0.15</td><td>−0.004</td><td>−0.214</td><td>−0.018</td><td>+0.264</td></tr></table></div>
+<div class="prose">
+<p>Each row is a fresh lizard on the same strikes with that many days left; the condition holds in all four.</p>
+<p><b>Delta.</b> Positive at spot, because the 98 put (−0.374 as a long, +0.374 short) outweighs the short call spread (−0.087 net). Across spot at 30 days: +0.79 at 90, +0.55 at 95, +0.29 at 100, +0.13 at 104, +0.01 at 110. At 30 days it dips just below zero above 112 (−0.010 at 116). With a week left it does: −0.024 at 102, −0.119 at 105. With a day left it hits −0.46 at 103, the middle of the call spread, where the expiry payoff slopes down one-for-one.</p>
+<p><b>Gamma and theta flip together.</b> At 30 days, −½ΓS²σ² = +0.058 a day against a theta of +0.054; the gap is the carry on the credit. With a day left and spot at 104, gamma is +0.133 and theta −0.172: the long 104 call now dominates, and the position pays rent. A trader who thinks of the jade as "always short gamma" is wrong inside the call spread near expiry.</p>
+<p><b>Vega</b> scales with √T like any short premium position: the 90-day jade has 1.7× the vega and 0.55× the gamma of the 30-day.</p>
+<p><b><span class="term" data-t="Vanna" data-def="How delta changes when implied vol moves.">Vanna</span> and <span class="term" data-t="Volga" data-def="How vega changes when implied vol moves: exposure to the vol of vol.">volga</span>.</b> Vanna is +0.0056 delta per vol point at spot: five points of vol up adds +0.024 of delta (0.287 to 0.311). That's the wrong way for a short put seller: a sell-off lifts vol, and the delta gets longer just as the stock falls. At S = 90 vanna turns to −0.010. Volga is about zero (+0.0002), so the jade carries almost no vol-of-vol view.</p>
+<p><b><span class="term" data-t="Charm" data-def="How delta drifts as a day passes with the stock still.">Charm</span>.</b> At 30 days the delta drifts −0.0022 a day toward the expiry payoff's slope, which at 100 is zero.</p>
+</div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>Sell the dear leg, buy the cheap one</h2>
+<p class="dek">A put skew helps the jade and the big lizard, and hurts the twisted sister.</p>
+</div>
+<div class="prose">
+<p class="lead">A lizard is short vol level and long skew richness: it sells the leg skew makes expensive and buys the leg skew makes cheap. The condition is set by the vol you sell at, and nothing after entry changes it.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Which of the three does a steep put skew hurt?</p>
+<div class="opts">
+<button>The jade</button>
+<button>The big lizard</button>
+<button data-ok="1">The twisted sister</button>
+</div>
+<div class="ans"><b>The twisted sister.</b> It buys the low put the skew makes dear and sells the call it makes cheap.</div>
+</div>
+<div class="prose">
+<ul><li><b>Level.</b> −0.115 per vol point. Five points of vol up costs 0.58 a share, $58 a contract. Chapter 02's σ* is the level view in one number: 98/102/104 needs 20.8 vol to qualify, 95/105/107 needs 31.7.</li><li><b>Term.</b> Front lizards trade gamma, back ones trade vega (chapter 04). Shorter tenors make the condition harder to meet for a given strike spacing, because credit grows with √T while width doesn't move: the same 98/102/104 collects 5.27 at 90 days against 3.07 at 30.</li><li><b>Skew helps jades and big lizards and hurts the twisted sister.</b> On the standard regular skew, σ(K) = 0.30 − 0.30·ln(K/S), about +0.3 vol pt per 1% lower strike, the 98/102/104 credit rises from 3.07 to 3.19, and 95/105/107 goes from 1.82 to 1.99, still failing by 0.01. The big lizard goes from 5.18 to 5.33. The twisted sister falls from 2.33 to 2.15, because its long 92 put picks up vol and its short 105 call loses it. On <a href="structures.html">page 09</a>'s steeper −0.8 per unit log-moneyness the four read 3.40, 2.27 (holds by 0.27), 5.57 and 1.84.</li><li><b>Skew: the hidden delta.</b> Rule used: <span class="term" data-t="Local vol" data-def="A model where vol depends on where the stock is. Under it a fixed strike&#x27;s implied vol falls as the stock rises.">local-vol</span>-like, where a fixed strike's vol falls by about the skew slope as spot rises, −0.3 vol pt per $1 on the standard regular skew. A short-vega position then picks up delta: vega × dσ/dS = (−0.115) × (−0.30) = <b>+0.035</b>. Under <span class="term" data-t="Sticky strike" data-def="The assumption that each strike keeps its implied vol when the stock moves.">sticky strike</span> the jade's delta is +0.287; under local-vol-like dynamics it's +0.322. On the site's steeper −0.8 slope the hidden delta is +0.092 (delta +0.379). On a put skew you hedge more shares short than Black–Scholes says; on an inverse skew the sign flips (−0.035) and you hedge fewer. That is unlike the straddle, where the hidden delta cancels the Black–Scholes delta.</li><li><b>Vol-of-vol.</b> Volga is +0.0002: no view. If you want to be short wings exploding, a lizard does it only through vega level.</li><li><b>Crush.</b> The classic entry is after a sell-off or before earnings at high IV rank. A five-point crush pays +0.58. The expiry floor (credit − width) is fixed at entry, so a crush improves the mark, not the guarantee.</li><li><b>Inverted skew</b> (calls over puts, typical after a squeeze) is the twisted sister's setup, not the jade's: it makes the short call rich and the long put cheap.</li></ul>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Hedged with the screen delta, then the stock moves</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>Sticky strike</span><span><i class="swl" style="background:var(--blue)"></i>Your spot&ndash;vol rule</span></span></div>
+<canvas id="cv_k5" height="280"></canvas>
+</div>
+<div class="rail panel">
+<h4>Skew and stickiness</h4>
+<div class="seg" id="seg_k5" role="group" aria-label="Placement" style="margin-bottom:16px"></div>
+<div id="ctl_k5"></div>
+<div class="kv" style="margin-top:20px" id="kv_k5"></div>
+</div>
+</div>
+<figcaption>The hidden delta is about +0.035 on an equity skew whatever the strikes. The skew changes the credit, and the credit is what the promise depends on.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>At the money, compare a regular and an inverse skew. <b>Predict</b> how much the credit moves.</p>
+<div class="btnrow"><button class="act ghost" data-preset="k5" data-patch='{"skew":0.3,"rule":1}' data-focus="cv_k5">Regular skew</button><button class="act ghost" data-preset="k5" data-patch='{"skew":-0.3,"rule":1}' data-focus="cv_k5">Inverse skew</button><button class="act ghost" data-preset="k5" data-patch='{"skew":0.3,"rule":0}' data-focus="cv_k5">Sticky strike</button></div>
+</div>
+<div class="prose">
+<h3>Skew regimes and moneyness</h3>
+<p>The regime moves the credit, and so the condition; placement decides what the trade is. Skew is the standard σ(K) = 0.30 − s·ln(K/100): flat s = 0, regular s = 0.30 (95 put at 31.5, 105 call at 28.5), inverse s = −0.30 (95 put at 28.5, 105 call at 31.5). Placement, spot 100, width 2 throughout: <b>OTM</b> = 95 / 105 / 107 (both short strikes out of the money, the textbook jade); <b>ATM</b> = 100 / 100 / 102 (big-lizard form, short strikes at spot); <b>ITM</b> = 105 / 110 / 112 (short put 5 in the money, calls out). Per share, 30 days, short position greeks. Hidden Δ = vega × dσ/dS under the local-vol-like rule (fixed-strike vol moves −s vol pts per 1% spot move).</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Skew</th><th>Placement</th><th>Credit</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Theta / day</th><th>Credit − width</th><th>Hidden Δ</th></tr>
+<tr><td>Flat</td><td>OTM 95/105/107</td><td>1.82</td><td>+0.174</td><td>−0.042</td><td>−0.103</td><td>+0.049</td><td>−0.18</td><td>0</td></tr>
+<tr><td>Flat</td><td>ATM 100/100/102</td><td>4.15</td><td>+0.374</td><td>−0.047</td><td>−0.115</td><td>+0.052</td><td>+2.15</td><td>0</td></tr>
+<tr><td>Flat</td><td>ITM 105/110/112</td><td>6.51</td><td>+0.641</td><td>−0.047</td><td>−0.116</td><td>+0.049</td><td>+4.51</td><td>0</td></tr>
+<tr><td>Regular</td><td>OTM 95/105/107</td><td>1.99</td><td>+0.176</td><td>−0.041</td><td>−0.107</td><td>+0.054</td><td>−0.01</td><td>+0.032</td></tr>
+<tr><td>Regular</td><td>ATM 100/100/102</td><td>4.21</td><td>+0.372</td><td>−0.046</td><td>−0.115</td><td>+0.053</td><td>+2.21</td><td>+0.034</td></tr>
+<tr><td>Regular</td><td>ITM 105/110/112</td><td>6.35</td><td>+0.648</td><td>−0.050</td><td>−0.117</td><td>+0.047</td><td>+4.35</td><td>+0.035</td></tr>
+<tr><td>Inverse</td><td>OTM 95/105/107</td><td>1.65</td><td>+0.170</td><td>−0.043</td><td>−0.099</td><td>+0.044</td><td>−0.35</td><td>−0.030</td></tr>
+<tr><td>Inverse</td><td>ATM 100/100/102</td><td>4.08</td><td>+0.376</td><td>−0.047</td><td>−0.115</td><td>+0.051</td><td>+2.08</td><td>−0.034</td></tr>
+<tr><td>Inverse</td><td>ITM 105/110/112</td><td>6.67</td><td>+0.634</td><td>−0.045</td><td>−0.115</td><td>+0.051</td><td>+4.67</td><td>−0.035</td></tr></table></div>
+<div class="prose">
+<ul><li><b>Regular skew makes the OTM jade's put the rich leg and its call spread the cheap one.</b> Credit goes 1.82 → 1.99, nearly meeting the condition, and the downside breakeven drops from 93.18 to 93.01. Inverse skew does the opposite: 1.65, missing by 0.35, breakeven 93.35. An inverse-skew name is the twisted sister's setup, not the jade's.</li><li><b>ATM, skew barely matters.</b> The short put and short call both sit at 30 vol; only the long 102 call moves, so credit changes by 0.06–0.07. This is the most theta per unit of gamma and the position closest to a short straddle.</li><li><b>ITM, the condition is meaningless.</b> Credit − width of +4.35 to +4.67 is mostly the 105 put's 5 points of intrinsic, not edge. Delta +0.65 makes it a capped long-stock position: a directional bet that the stock gets back above 105. Regular skew even lowers its credit (6.51 → 6.35), because the in-the-money put strike sits above spot where regular skew marks vol lower.</li><li><b>Gamma and vega hardly move across regimes</b> (vega −0.099 to −0.117). Skew changes the price of the condition, not the shape of the risk.</li><li><b>Hidden delta flips with the regime.</b> Regular skew adds about +0.034 under the local-vol-like rule, so the OTM jade's true delta is about 0.21, not 0.176: hedge roughly a fifth more shares short. Inverse skew subtracts the same amount. Flat has none.</li><li><b>Vanna flips with placement, not regime.</b> OTM it is about +0.008 delta per vol point (a vol spike makes you longer as the stock falls); ITM it is about −0.008.</li><li><b>Desk takeaway.</b> Check the condition on the skewed screen quotes, not a flat-vol model. On a regular-skew name the textbook jade is a coin flip on the condition; on an inverse-skew name it fails clearly, and an ITM "jade" is a short put with a cap, sized and hedged as such.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c6">
+<div class="chead">
+<div class="cnum">06</div>
+<h2>Hedge it and the promise is gone</h2>
+<p class="dek">What is left is a short-variance trade about half the size of a straddle.</p>
+</div>
+<div class="prose">
+<p class="lead"><span class="term" data-t="Delta-hedge" data-def="Trade stock against the option so a small move in the stock no longer matters.">Delta-hedged</span>, a jade lizard is a short-gamma book that earns on any day the stock moves less than 1.57% and loses on any day it moves more. The no-upside-risk property is an expiry statement about an unhedged position; once you hedge, it no longer matters.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Delta-hedged and short the jade, the stock moves 1.2% today. Do you make or lose?</p>
+<div class="opts">
+<button data-ok="1">Make</button>
+<button>Lose</button>
+<button>It depends on the direction</button>
+</div>
+<div class="ans"><b>Make.</b> The bar is 1.57% a day and you are short gamma.</div>
+</div>
+<p class="simmsg" id="msg_c6" aria-live="polite"></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>A hedged month, one day at a time</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Hedged P&amp;L</span><span><i class="swl" style="background:var(--moss)"></i>Gamma</span><span><i class="swl" style="background:var(--verm)"></i>Theta</span></span></div>
+<canvas id="cv_c6" height="250"></canvas>
+<div class="figtop" style="margin:22px 0 6px"><h3>Each day's move against the 1.57% bar</h3></div>
+<canvas id="cv_c6b" height="150"></canvas>
+</div>
+<div class="rail panel">
+<h4>The month</h4>
+<div id="ctl_c6"></div>
+<div class="btnrow simbtns"><button class="act" id="next_c6">Next day</button><button class="act ghost" id="rest_c6">Rest of month</button><button class="act ghost" id="new_c6">New path</button></div>
+<div class="kv" style="margin-top:20px" id="kv_c6"></div>
+</div>
+</div>
+<figcaption>Hedged, the free call spread is no longer a feature. The bars are green on days under 1.57% and red over it, as for any short option.</figcaption>
+</figure>
+<div class="mline">dP&amp;L &asymp; &frac12;&Gamma;S&sup2; [ (dS/S)&sup2; &minus; &sigma;<sub>i</sub>&sup2; dt ]</div>
+<p class="mread">Reads as: with Γ negative, half the dollar gamma times how much less the stock moved than implied vol charged for.</p>
+<div class="prose">
+<ul><li><b>Breakeven move:</b> σ/√365 = 1.57% on calendar-day theta, the same as any single-expiry structure on a flat surface (later: <a href="atlas.html">page 19</a>).</li><li><b>A 3% day:</b> −0.21 gamma loss, +0.054 theta, <b>−0.16 net</b>. A flat day: <b>+0.054</b>.</li><li><b>Over the month:</b> if realized comes in at 20 against 30 implied, the expected gain is about |vega| × (σi² − σr²)/(2σi), with |vega| = 11.5 per unit of vol, = <b>+0.96 a share</b>, $96 a contract. At 40 realized it's <b>−1.34</b>.</li><li><b>Path matters.</b> Gamma is largest between the put and the short call (−0.054 at 95, −0.047 at 100) and turns positive inside the call spread in the last days (chapter 04). A stock that drifts up into 103–105 late hands the hedged seller long gamma it didn't ask for; one that grinds down to 95 is the worst path, short gamma and longer delta at once.</li><li><b>What the hedge does to the lizard's pitch.</b> Unhedged, the jade is a short put with a free call spread. Hedged, the call spread's shape is just a gamma profile, and the trade is a plain short-variance bet at roughly half the straddle's vega (0.115 against 0.228).</li></ul>
+<p><b>Two rulers.</b> The gap between average move and variance is the straddle's argument applied to a short put; see the <a href="st-straddle.html">straddle page</a>, chapter 06.</p>
+</div>
+</section>
+
+<section class="chapter" id="c7">
+<div class="chead">
+<div class="cnum">07</div>
+<h2>Check it at the fill, watch it at the close</h2>
+<p class="dek">Slippage, dividends and a Friday settlement can each undo the condition.</p>
+</div>
+<div class="prose">
+<p class="lead">Check the condition at the fill price, not the mid. Then size it like the short put it is, and watch the call spread into expiry, where the real operational risk sits.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Expiry Friday. You are short the 98/102/104 jade, the stock closes at 103, and you do nothing. What do you own on Monday?</p>
+<div class="opts">
+<button>Nothing: it settles for +2.07</button>
+<button data-ok="1">Short 100 shares, with nothing above them</button>
+<button>A short call spread</button>
+<button>Long 100 shares</button>
+</div>
+<div class="ans"><b>Short 100 shares from 102.</b> The 102 call was assigned, the 104 call expired worthless, and nothing caps the short stock now.</div>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The 102 call is assigned the day before a 0.50 dividend. What is the worst case on the upside now?</p>
+<div class="opts">
+<button>+1.07</button>
+<button data-ok="1">+0.57</button>
+<button>&minus;0.50</button>
+</div>
+<div class="ans"><b>+0.57.</b> The 104 call still caps you, but you owe the dividend.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Friday&rsquo;s close, Monday&rsquo;s position</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>P&amp;L at the close</span><span><i class="swl" style="background:var(--verm)"></i>Closes that leave you with stock</span></span></div>
+<canvas id="cv_p7" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Settlement</h4>
+<div id="ctl_p7"></div>
+<div class="kv" style="margin-top:20px" id="kv_p7"></div>
+</div>
+</div>
+<figcaption>Inside the shaded stretches one short option has been assigned and nothing you own covers it. The P&amp;L at the bell looks fine there, which is why people leave it.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Settle at 103. <b>Predict</b> Monday&rsquo;s position.</p>
+<div class="btnrow"><button class="act ghost" data-preset="p7" data-patch='{"S":101}' data-focus="cv_p7">101</button><button class="act ghost" data-preset="p7" data-patch='{"S":103}' data-focus="cv_p7">103</button><button class="act ghost" data-preset="p7" data-patch='{"S":105}' data-focus="cv_p7">105</button><button class="act ghost" data-preset="p7" data-patch='{"S":97}' data-focus="cv_p7">97</button></div>
+</div>
+<div class="prose">
+<ul><li><b>Price the call spread in your head:</b> a narrow call spread is about PV(width) × N(d₂) at its midpoint strike, the chance it finishes in the money. Here 2 × 0.996 × 0.366 = 0.728, against 0.729 from the model. So the condition reads: <b>the put must be worth at least width − call spread</b>, 2 − 0.73 = 1.27. The 98 put is 2.34.</li><li><b>Check it at the fill.</b> The jade trades as a three-leg complex order. Giving up a nickel on each of three legs costs 0.15 of credit; for the textbook 95/105/107, which misses by 0.18 at mid, that's the difference between close and clearly failing.</li><li><b>Legging.</b> Selling the put first leaves you a naked short put until the call spread fills; selling the call spread first leaves you a bear call spread with no premium cushion. Work it as a package.</li><li><b>Early assignment of the short call (American).</b> The 102 call gets exercised early when its time value is less than an upcoming dividend. You're then short 100 shares from 102, still long the 104 call and short the 98 put. The upside stays capped, since short stock from 102 plus a long 104 call loses at most 2, but you <b>owe the dividend</b>. The real upside floor becomes credit − width − dividend: 1.07 − D. A lizard that clears the condition by less than the dividend doesn't clear it. Base market has no dividend; this is the case to check on any name that pays one.</li><li><b>Early assignment of the short put.</b> Deep in the money, an American put is exercised early when its time value is less than the interest on the strike. You become long stock at 98 and keep the short 102/104 call spread: the same expiry P&amp;L, but now you carry the stock financing and lose the put's time value.</li><li><b>Pin risk lives inside the call spread.</b> Settle at 103: the 102 call is assigned, the 104 call expires worthless, and you're short 100 shares into the weekend with nothing capping it. The condition doesn't help, because it assumed you'd still hold the 104 call. Close the call spread, or the whole lizard, when spot is between 102 and 104 on expiry day. The same applies at 98 for the put.</li><li><b><span class="term" data-t="Hard to borrow" data-def="A stock with few shares to lend, so shorting it costs a fee.">Hard to borrow</span>.</b> A borrow fee lowers the forward like a dividend does, so puts get richer and calls cheaper. That raises the credit and makes the condition easier to meet, but it's borrow, not edge. If the short call is assigned you're short a hard-to-borrow stock and pay the fee or face a buy-in.</li><li><b>Margin.</b> Under the standard strategy-based rule, brokers commonly treat a short put plus a short call spread with the combination rule: the larger requirement plus the other side's premium. The naked 98 put needs 2.34 + max(20 − 2, 9.8) = 20.34; the call spread needs its width, 2. So <b>20.34 + 0.73 = 21.07, $2,107 a contract</b>. Some brokers instead add the two (22.34). Portfolio margin is sized to a ±15% stress: the jade loses 9.77 at 85 and makes 1.18 at 115, so about <b>$977</b>. Either way, margin is charged on the downside, which is where the risk is.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c8">
+<div class="chead">
+<div class="cnum">08</div>
+<h2>To expiry, at another vol, and the other side</h2>
+<p class="dek">The upside protection did not help, because the stock went down.</p>
+</div>
+<div class="prose">
+<p class="lead"><b>A. 98/102/104 sold for 3.07, held to expiry.</b> Flat or better anywhere above 94.93; the only real loss is down.</p>
+</div>
+
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Stock at expiry</th><th>P&amp;L / share</th></tr>
+<tr><td>85</td><td>−9.93</td></tr>
+<tr><td>90</td><td>−4.93</td></tr>
+<tr><td>94.93</td><td>0.00</td></tr>
+<tr><td>98 to 102</td><td>+3.07</td></tr>
+<tr><td>103</td><td>+2.07</td></tr>
+<tr><td>104 and above</td><td>+1.07</td></tr></table></div>
+<div class="prose">
+<p><b>B. Same strikes, different vol: the condition is bought at entry.</b> The textbook-delta 95/105/107 jade:</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Vol at entry</th><th>Credit</th><th>Credit − width</th><th>Upside at expiry</th></tr>
+<tr><td>25%</td><td>1.31</td><td>−0.69</td><td>loses up to 0.69</td></tr>
+<tr><td>30%</td><td>1.82</td><td>−0.18</td><td>loses up to 0.18</td></tr>
+<tr><td>31.7% (σ*)</td><td>2.00</td><td>0.00</td><td>flat</td></tr>
+<tr><td>35%</td><td>2.34</td><td>+0.34</td><td>keeps 0.34</td></tr>
+<tr><td>40%</td><td>2.87</td><td>+0.87</td><td>keeps 0.87</td></tr></table></div>
+<div class="prose">
+<p>Sold at 40 vol after a sell-off, it qualifies. If vol drops back to 30 the next day, it buys back for 1.77, a <b>+1.10</b> gain, and the upside floor stays +0.87 because it was set at the fill. Sold at 30 the same morning, it never was a jade lizard.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The side the name doesn&rsquo;t mention</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Jade</span><span><i class="swl" style="background:var(--grey)"></i>The 98 put alone</span></span></div>
+<canvas id="cv_e8" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The sell-off</h4>
+<div id="ctl_e8"></div>
+<div class="kv" style="margin-top:20px" id="kv_e8"></div>
+</div>
+</div>
+<figcaption>The two lines hardly separate on the left. The call spread&rsquo;s credit is worth 73 cents, and that is all the protection there is down there.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Stock 92, vol 40, ten days in. <b>Predict</b> the jade&rsquo;s loss as a share of the put&rsquo;s.</p>
+<div class="btnrow"><button class="act ghost" data-preset="e8" data-patch='{"S":92,"gone":10,"v":0.4}' data-focus="cv_e8">92, vol 40</button><button class="act ghost" data-preset="e8" data-patch='{"S":92,"gone":10,"v":0.3}' data-focus="cv_e8">92, vol 30</button><button class="act ghost" data-preset="e8" data-patch='{"S":108,"gone":10,"v":0.25}' data-focus="cv_e8">108, vol 25</button></div>
+</div>
+<div class="prose">
+<p><b>C. The side the name doesn't mention.</b> Ten days in, the stock is at 92 and vol is up to 40. The 98/102/104 jade marks at <b>−4.29 a share, −$429 a contract</b>. A naked 98 put sold for 2.34 would mark at −4.80. The call spread's 0.73 of credit is the only cushion, so the jade is 89% of a short put's loss here. The upside protection didn't help, because the move went the other way.</p>
+</div>
+</section>
+
+<section class="chapter" id="c9">
+<div class="chead">
+<div class="cnum">09</div>
+<h2>What people say, and what is true</h2>
+<p class="dek">Eight sentences about lizards, each with the correction.</p>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>What people say</th><th>What's true</th></tr>
+<tr><td>"A jade lizard has no upside risk."</td><td>Only if credit ≥ width at the fill. At 30 vol the textbook 95/105/107 misses by 0.18 and the 92/105/110 by 3.32.</td></tr>
+<tr><td>"A wider call spread is safer."</td><td>Width grows faster than credit. Going from 102/104 to 102/112 on the 98 put adds 8 of width and 1.54 of credit (3.07 to 4.61): the floor goes from +1.07 to −5.39.</td></tr>
+<tr><td>"It's a neutral trade."</td><td>Delta +0.29 per share at spot, about the 98 put's own delta less the call spread's 0.09. It's a bullish short put.</td></tr>
+<tr><td>"The lizard is safer than a short strangle."</td><td>Only on the upside. The downside is a naked put; scenario C loses 89% of what the naked put does.</td></tr>
+<tr><td>"Skew helps all lizards."</td><td>Skew helps jades and big lizards (short the rich put). It hurts the twisted sister (long the rich put, short the cheap call): 2.33 becomes 2.15 on the standard skew, 1.84 on the site's steeper one.</td></tr>
+<tr><td>"Once it qualifies, it's safe to hold through expiry."</td><td>Pin inside the call spread leaves you short stock with no cap. Early assignment into a dividend lowers the floor by the dividend.</td></tr>
+<tr><td>"The jade is always short gamma."</td><td>With a day left and spot at 104, gamma is +0.13 and theta −0.17.</td></tr>
+<tr><td>"Vol going up after entry hurts the condition."</td><td>The floor is set at entry. Vol after entry moves the mark, not the expiry guarantee.</td></tr></table></div>
+</section>
+
+</main>
+
+<footer>
+ <p class="n">Every number is European Black&ndash;Scholes at stock 100, 30% vol, 30 calendar days, a 4.5% continuous rate and no dividend unless the text says otherwise, with theta per calendar day. The skew tables use &sigma;(K) = 0.30 &minus; s&middot;ln(K/100) with s = 0, 0.30 or &minus;0.30, and the hidden delta assumes a fixed strike&rsquo;s vol moves by the skew slope when the stock moves. The hedged month assumes daily hedging at the close with no costs. Margin is the generic strategy-based rule, not any firm&rsquo;s. Expiry figures leave out the small interest on the credit. The steeper skew quoted for comparison, 0.80, is the one page 09 uses. The strategy margin adds the other side&rsquo;s premium to the larger requirement, and brokers differ. The portfolio-margin figure is an instant 15% move at unchanged vol.</p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+
+const jade = (p, a, b, d) => [ST.legP(p, -1, d), ST.legC(a, -1, d), ST.legC(b, 1, d)], JL = jade(98, 102, 104), JT = jade(95, 105, 107), BL = jade(100, 100, 105), TS = [ST.legC(105, -1), ST.legP(95, -1), ST.legP(92, 1)];
+window.drawHero = ST.hero(JL, { lo: 82, hi: 118 });
+const credit = (L, o) => -ST.px(L, 100, 0, o);
+
+/* ══ 02 — the condition ══ */
+const FAMILY = [{ n: "98/102/104", legs: JL, w: 2 }, { n: "Textbook 95/105/107", legs: JT, w: 2 }, { n: "Big 100/105", legs: BL, w: 5 }, { n: "Twisted 105/95/92", legs: TS, w: 3 }];
+const needs = (z, s) => ST.root(v => credit(z.legs, { v, skew: s }) - z.w, 0.05, 2);
+ST.fig("f2", {
+  state: { set: 1, v: 0.3, s: 0 }, seg: FAMILY.map(z => z.n),
+  sliders: [
+    { k: "v", name: "Vol at the money", min: 0.1, max: 0.7, step: 0.01, fmt: ST.F.pct },
+    { k: "s", name: "Skew slope (vol pts per 1% of strike)", min: -0.5, max: 0.8, step: 0.05, fmt: ST.F.s2 }
+  ],
+  draw(s) {
+    const z = FAMILY[s.set], o = Fig(ST.el("cv_f2"), { h: 280, x0: 10, x1: 70, y0: 0, y1: 10, pad: { l: 46 } });
+    axes(o, v => v.toFixed(0) + "%", v => v.toFixed(0), 6, 5);
+    clip(o, () => { line(o, [10, 70], [z.w, z.w], C("--ochre"), 2, [6, 4]); ST.curve(o, v => credit(z.legs, { v: v / 100 }), C("--grey"), 1.6, [4, 3]); ST.curve(o, v => credit(z.legs, { v: v / 100, skew: s.s }), C("--blue"), 3); });
+    vline(o, s.v * 100, C("--grey"), "vol " + (s.v * 100).toFixed(0));
+    const c = credit(z.legs, { v: s.v, skew: s.s }), d = c - z.w; return [["Credit", c.toFixed(2)], ["Width", z.w.toFixed(2)], ["Credit less width", ST.sg(d, 2)], [s.set === 3 ? "No downside risk?" : "No upside risk?", d >= 0 ? "holds" : "fails"], ["Vol it needs", (needs(z, s.s) * 100).toFixed(1) + "%"]];
+  }
+},"f2");
+ST.value("c3", { sets: [{ n: "98/102/104", legs: JL }, { n: "Big", legs: BL }, { n: "Twisted sister", legs: TS }], lo: 82, hi: 118, open: 30 },"c3");
+ST.greeks("c4", { legs: JL, greek: 1, lo: 85, hi: 115, maxDays: 90 },"c4");
+ST.skew("k5", { sets: [{ n: "95/105/107", legs: JT }, { n: "100/100/102", legs: jade(100, 100, 102) }, { n: "105/110/112", legs: jade(105, 110, 112) }] },"k5");
+ST.hedge("c6", { legs: JL, intro: "Day 0: short the jade, short 29 shares against it. Press Next day." },"c6");
+
+/* ══ 07 — settlement ══ */
+const monday = S => S < 98 ? ["Long 100 shares from 98", "98 put assigned"] : S <= 102 ? ["Nothing", "everything expires"] : S <= 104 ? ["Short 100 shares from 102", "102 call assigned, 104 call expires"] : ["Nothing", "102 assigned, 104 exercised"];
+ST.fig("p7", {
+  state: { S: 103 },
+  sliders: [{ k: "S", name: "Friday&rsquo;s closing price", min: 94, max: 108, step: 0.5, fmt: ST.F.usd1 }],
+  draw(s) {
+    const c = credit(JL), f = x => ST.px(JL, x, 30) + c, o = Fig(ST.el("cv_p7"), { h: 260, x0: 94, x1: 108, y0: -2, y1: 4, pad: { l: 46 } });
+    o.g.fillStyle = C("--verm"); o.g.globalAlpha = 0.13; [[94, 98], [102, 104]].forEach(([a, b]) => o.g.fillRect(o.X(a), o.Y(4), o.X(b) - o.X(a), o.Y(-2) - o.Y(4))); o.g.globalAlpha = 1;
+    axes(o, ST.F.usd, v => ST.num(v, 0), 7, 6);
+    clip(o, () => ST.curve(o, f, C("--blue"), 3)); vline(o, s.S, C("--ochre"), "close " + s.S.toFixed(1));
+    const m = monday(s.S); return [["P&L at the close", ST.sg(f(s.S), 2)], ["What happened", m[1]], ["You own on Monday", m[0]], ["Stock opens 5% higher", m[0][0] === "S" ? ST.sg(f(s.S) - 0.05 * s.S, 2) : m[0][0] === "L" ? ST.sg(f(s.S) + 0.05 * s.S, 2) : ST.sg(f(s.S), 2)], ["Stock opens 5% lower", m[0][0] === "S" ? ST.sg(f(s.S) + 0.05 * s.S, 2) : m[0][0] === "L" ? ST.sg(f(s.S) - 0.05 * s.S, 2) : ST.sg(f(s.S), 2)]];
+  }
+},"p7");
+
+/* ══ 08C — down ══ */
+const NP = [ST.legP(98, -1)], hit = (L, S, gone, v) => ST.px(L, S, gone, { v }) - ST.px(L, 100, 0);
+ST.fig("e8", {
+  state: { S: 92, gone: 10, v: 0.4 },
+  sliders: [
+    { k: "S", name: "Stock price", min: 80, max: 115, step: 1, fmt: ST.F.usd },
+    { k: "gone", name: "Days since you sold it", min: 0, max: 30, step: 1, fmt: v => v.toFixed(0) },
+    { k: "v", name: "Implied vol now", min: 0.2, max: 0.7, step: 0.01, fmt: ST.F.pct }
+  ],
+  draw(s) {
+    const o = Fig(ST.el("cv_e8"), { h: 280, x0: 80, x1: 115, y0: -18, y1: 5, pad: { l: 50 } });
+    axes(o, ST.F.usd, v => ST.num(v, 0), 7, 6);
+    clip(o, () => { line(o, [80, 115], [0, 0], C("--ink"), 1); ST.curve(o, x => hit(NP, x, s.gone, s.v), C("--grey"), 2.2); ST.curve(o, x => hit(JL, x, s.gone, s.v), C("--blue"), 3); });
+    vline(o, s.S, C("--ochre"), "stock " + s.S);
+    const a = hit(JL, s.S, s.gone, s.v), b = hit(NP, s.S, s.gone, s.v); return [["Jade", ST.sg(a, 2)], ["98 put alone", ST.sg(b, 2)], ["Difference", ST.sg(a - b, 2)], ["Jade as a share of the put", b < 0 && a < 0 ? (a / b * 100).toFixed(0) + "%" : "&mdash;"]];
+  }
+},"e8");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

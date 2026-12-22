@@ -142,15 +142,15 @@
     <ul class="hubGrid">
       <li class="hubE" data-page="st-calendar.html"><span class="n">09.14</span><a class="t" href="st-calendar.html">Calendar</a><p>Short front-month gamma, long the forward vol between the two expiries.</p></li>
       <li class="hubE" data-page="st-diagonal.html"><span class="n">09.15</span><a class="t" href="st-diagonal.html">Diagonal &amp; PMCC</a><p>A leveraged drift up toward the short strike, but not far past it, while the front call decays.</p></li>
-      <li class="hubE" data-page="st-ratio.html"><span class="n">09.16</span><span class="st">page to come</span><span class="t">Ratio &amp; backspread</span><p>The 1×2 wants a climb to the short strike that stops there; the backspread wants a big, fast move past it.</p></li>
-      <li class="hubE" data-page="st-ladder.html"><span class="n">09.17</span><span class="st">page to come</span><span class="t">Ladder / Christmas tree</span><p>The ladder wants a modest move to a plateau, with an unlimited tail beyond; the tree wants a pin, risk capped.</p></li>
+      <li class="hubE" data-page="st-ratio.html"><span class="n">09.16</span><a class="t" href="st-ratio.html">Ratio &amp; backspread</a><p>The 1×2 wants a climb to the short strike that stops there; the backspread wants a big, fast move past it.</p></li>
+      <li class="hubE" data-page="st-ladder.html"><span class="n">09.17</span><a class="t" href="st-ladder.html">Ladder / Christmas tree</a><p>The ladder wants a modest move to a plateau, with an unlimited tail beyond; the tree wants a pin, risk capped.</p></li>
     </ul>
   </div>
   <div class="hubFam">
     <h3>Credit and parity</h3>
     <p class="hubDek">Premium collected against a condition, or a rate locked in with no view on the stock.</p>
     <ul class="hubGrid">
-      <li class="hubE" data-page="st-lizards.html"><span class="n">09.18</span><span class="st">page to come</span><span class="t">Lizards</span><p>A short strangle with one wing bought back. The side is protected only if the credit beats the spread's width.</p></li>
+      <li class="hubE" data-page="st-lizards.html"><span class="n">09.18</span><a class="t" href="st-lizards.html">Lizards</a><p>A short strangle with one wing bought back. The side is protected only if the credit beats the spread's width.</p></li>
       <li class="hubE" data-page="st-conversion.html"><span class="n">09.19</span><span class="st">page to come</span><span class="t">Conversion / reversal</span><p>Lends or borrows cash at the rate the package implies: a bet only on that rate against your funding.</p></li>
       <li class="hubE" data-page="st-box.html"><span class="n">09.20</span><span class="st">page to come</span><span class="t">Box</span><p>A zero-coupon bond made of four options: lending or borrowing at the rate its price implies.</p></li>
       <li class="hubE" data-page="st-jelly-roll.html"><span class="n">09.21</span><span class="st">page to come</span><span class="t">Jelly roll</span><p>Locks the carry between two expiries: a bet on the dividend in that window and on easy borrow.</p></li>
@@ -1287,17 +1287,22 @@ const FG=[
   why:"Sells wing volatility to finance a directional view. On an equity skew the expensive wing is the puts, so the put 1×2 is the version that sells rich vol; this call version sells the cheap wing, and earns its keep only where the calls are rich (a takeover name, an inverse skew).",
   win:"Wins most at the short strike. Its edge is the wing's richness.",
   pit:"Unlimited loss above the upper breakeven — the more right you are, the worse it gets (page 10).",
-  how:"Only where the wing is genuinely rich, and with a plan for the tail: a long further-out call, or a stop.",pg:["spreading.html","Page 10"]},
+  how:"Only where the wing is genuinely rich, and with a plan for the tail: a long further-out call, or a stop.",pg:["st-ratio.html","Page 09.16"]},
  {n:"Backspread",c:"vol",l:[["c",1.05,-1],["c",1.15,2]],v:"A big move in one direction.",
   why:"Buys tail convexity cheaply by selling a nearer option; a favorite before regime changes.",
   win:"Wins on a large move; loses in the middle.",
   pit:"The worst outcome is a moderate move to the long strike at expiry.",
-  how:"Use when you expect a jump rather than drift, and the far wing is cheap.",pg:["spreading.html","Page 10"]},
+  how:"Use when you expect a jump rather than drift, and the far wing is cheap.",pg:["st-ratio.html","Page 09.16"]},
+ {n:"Ladder / Christmas tree",c:"vol",l:[["c",1.00,1],["c",1.05,-1],["c",1.10,-1]],v:"A modest rise that stops between the short strikes.",
+  why:"Drawn here as the ladder: long one call, short one higher, short one higher still. The same name is used for the 1×3×2, long one, skip a strike, short three, long two, which is a lopsided butterfly.",
+  win:"Wins on the plateau between the short strikes, once their time value has gone. The 1×3×2 wins close to its short strike.",
+  pit:"Assuming the name tells you the risk. The ladder loses without limit above the plateau; the 1×3×2 can lose only its debit.",
+  how:"Ask for the legs. On an equity skew sell the wing with puts, or buy a further call and make it a condor.",pg:["st-ladder.html","Page 09.17"]},
  {n:"Jade lizard",c:"income",l:[["p",0.98,-1],["c",1.02,-1],["c",1.04,1]],v:"Flat to up with no upside risk — if the condition holds.",
   why:"A retail income structure designed to remove upside risk from a short strangle.",
   win:"Only when the credit covers the call spread's width (chapter 05); then it is a short put plus a free call spread.",
   pit:"The condition failing on wide spreads; all the risk moved to the downside.",
-  how:"Check credit ≥ width before every trade, and size for the downside like a short put.",pg:["structures.html","Chapter 05"]},
+  how:"Check credit ≥ width before every trade, and size for the downside like a short put.",pg:["st-lizards.html","Page 09.18"]},
  {n:"Conversion / reversal",c:"arb",l:[["s",1,1],["p",1.00,1],["c",1.00,-1]],v:"No market view — a financing trade.",
   why:"Run by financing desks and market makers to lend or borrow through the options market at the implied rate.",
   win:"Wins when the implied rate beats your funding (conversion) or undercuts it (reversal).",
