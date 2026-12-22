@@ -1665,6 +1665,42 @@ PAGES["st-covered-call"] = () => {
   { const w = c(105, 110, 10), n = c(115, 110, 30); says(P, "The 105 call is {} ({} of time value). The overwrite is up {}", [w, w - 5, 10 + k - w]); says(P, "buy back {}, sell {}, net debit {}. New delta {}", [w, n, w - n, 1 - ST.leg({ k: "C", K: 115 }, 110, 0).delta]); }
 };
 
+PAGES["st-protective-put"] = () => {
+  /* 09.04 */
+  const pg = "st-protective-put.html", M = load(pg, ["ST", "prot", "PP", "put", "fall", "yearOf", "P0"]), { ST } = M;
+  const T = tablesOf(pg), P = proseOf(pg), FV = Math.exp(0.045 * 30 / 365), at = (K, S, d, o) => ST.at(M.prot(K, d), S || 100, 0, o), p = (K, o) => ST.leg({ k: "P", K }, 100, 0, o).price, c95 = ST.leg({ k: "C", K: 95 }, 100, 0);
+  const a = at(95), b = at(100), k = p(95);
+  grid("base", tableAt(T, ["Quantity (position)"]), (r, i) => [[95, a], [100, b]].map(([K, x]) => [p(K), 100 + p(K), x.delta, x.gamma, x.vega, x.theta, [100 + p(K) - K, (100 + p(K) - K) / (100 + p(K)) * 100], 100 + p(K), p(K) * 365 / 30][i]));
+  byHead(ST, "glance", tableAt(T, ["Structure", "Delta"]), () => ({ legs: M.PP }));
+  says(P, "101.32 ({} against T-bills)", (100 + k) * FV); says(P, "Long 95 call + {} of T-bills", 95 / FV);
+  says(P, "(100 + {} = {}) is the same position as the 95 call ({}) plus {} of T-bills", [k, 100 + k, c95.price, 95 / FV]);
+  yes("S + P = C + PV(K) to machine precision, delta too", Math.abs(100 + k - c95.price - 95 / FV) < 1e-9 && Math.abs(a.delta - c95.delta) < 1e-12);
+  { const t = tableAt(T, ["Bound", "European"]); shown("bounds: PV(95)", t[1][3].split("= ")[1], 95 / FV); shown("bounds: ceiling", t[2][3], 100 + 95 / FV); shown("bounds: loss", t[4][3], 5 + k); shown("bounds: loss %", t[4][3].split("(")[1], (5 + k) / (100 + k) * 100); }
+  says(P, "at 80 + {} = {}, just above PV(95)", [M.put(80, 95, 30), 80 + M.put(80, 95, 30)]);
+  says(P, "the position is down {}, not 6.32", 5 - M.put(95, 95, 30) + k); says(P, "costing {} over the month", M.put(95, 95, 30));
+  grid("tenor", tableAt(T, ["Days left", "Put, S = 100"]), r => { const d = +r[0], x = at(95, 100, d), y = at(95, 95, d); return [M.put(100, 95, d), x.delta, x.gamma, x.vega, x.theta, M.put(95, 95, d), y.delta, y.gamma, y.theta]; });
+  says(P, "Charm {} a day", a.charm);
+  { const R = 0.5 * a.gamma * 1e4 * 0.09 / 365; says(P, "½ΓS²σ²/365 = {} a day of gamma rent and earns {} of interest on the strike it would receive: {}", [R, a.theta + R, a.theta]); says(P, "Gamma rent is {} a day; interest on the strike gives back {}", [R, a.theta + R]);
+    const g = 0.5 * a.gamma * 1e4 * 0.0009; says(P, "A flat day: {} a share, {} a contract. A 3% day: {} of gamma against {} of rent, {} net, {} a contract", [-R, -R * 100, g, -R, g - R, (g - R) * 100]);
+    eq("a 1.2% day loses about 0.02", 0.5 * a.gamma * 1e4 * 0.000144 - R, -0.02, 0.005); }
+  says(P, "Vega. {} per point at 30 days, {} at 90", [a.vega, at(95, 100, 90).vega]); says(P, "Vanna {} per vol point, volga {}", [a.vanna, a.volga]);
+  says(P, "Five points up adds {} a share, {} a contract", [5 * a.vega, 500 * a.vega]);
+  { const o = { skew: 0.3, rule: 1 }, x = at(95, 100, 30, o), q = p(95, o); says(P, "marks at {} vol: {} instead of {}, {}% more. Rolled monthly that's {}% a year in simple terms, against {}% at flat vol", [ST.vol(95, 100, o) * 100, q, k, (q / k - 1) * 100, q * 365 / 30, k * 365 / 30]);
+    says(P, "its screen delta of {} is really {}, and the position's is {}, not {} ({} at flat vol)", [x.delta - 1, x.carried - 1, x.carried, x.delta, a.delta]); says(P, "of the {} monthly skew markup", q - k); }
+  grid("sell-off", tableAt(T, ["Move", "Vol", "Position P&L, vol fixed"]), r => { const m = parseFloat(r[0].replace("−", "-")), q = v => 100 + m + M.put(100 + m, 95, 30, v) - 100 - k; return [null, q(0.3), q(+r[1] / 100), m]; });
+  { const x = [-5, -10, -15].map(m => M.fall(100 + m, 1) - M.fall(100 + m, 0)); says(P, "worth about {}–{} a share", [Math.min(...x), Math.max(...x)]); }
+  says(P, "The 1-year 95 put costs {}; twelve monthly 95 puts at today's price cost {}", [M.put(100, 95, 365), 12 * k]);
+  byHead(ST, "regimes", tableAt(T, ["Put strike", "Skew"]), r => { const K = parseFloat(r[0]), o = { skew: REG[r[1]], rule: 1 }, q = p(K, o); return { legs: M.prot(K), o, x: { Vol: ST.vol(K, 100, o) * 100, Premium: q, "Total cost": 100 + q, "Max loss / breakeven": [100 + q - K, 100 + q] } }; }, 2);
+  says(P, "Bought on the skew at 31.5 vol, {}%", ST.vol(95, 100, { skew: 0.3 }) * 100 / Math.sqrt(365));
+  says(P, "gives about {} a share, {} a contract", [ST.vegaEst(M.PP, 0.4), ST.vegaEst(M.PP, 0.4) * 100]);
+  eq("the 90 put cuts the premium by 70% again", 1 - p(90) / k, 0.70, 0.005);
+  grid("held", tableAt(T, ["Stock at expiry", "Protective put"]), r => { const S = +r[0]; return [Math.max(S, 95) - 100 - k, S - 100]; });
+  says(P, "{} for twelve rolls, or {}% of the stock a year", [12 * k, k * 365 / 30]); eq("the 95 floor sits 21% below a stock at 120", 1 - 95 / 120, 0.21, 0.005);
+  { const q = M.put(80, 95, 29, 0.6), f = M.put(80, 95, 29, 0.3); says(P, "The 95 put is worth {} ({} if vol had stayed at 30). Position P&L: {}", [q, f, 80 + q - 100 - k]); says(P, "still holds {} of time value", q - 15); says(P, "you've monetized {} of protection", q - k); }
+  eq("95-put exercise boundary near 80.7", ST.putBoundary(95, 30 / 365, 0.3, 0.045, 500), 80.7, 0.2); yes("  and much lower at 60 vol", ST.putBoundary(95, 29 / 365, 0.6, 0.045, 300) < 75);
+  { const y = M.yearOf(120, 85); yes("after a rally and a fall the monthly floor paid nothing or less than its cost: neither policy is free", y.cost > y.c1 && y.S[6] === 120 && y.S[12] === 85); }
+};
+
 PAGES["workbook"] = () => {
   /* every numeric answer is a function; evaluate them all, and pin a sample
      to values that are independently checked elsewhere in this file */
@@ -1678,6 +1714,7 @@ PAGES["workbook"] = () => {
     W.every((e, i) => !e.n.includes(".") || W[i - 1].n.split(".")[0] === e.n.split(".")[0]));
   /* answers to the numeric problems of page 09's sub-pages, by section */
   const SUB = {
+    "09.04": [[10.40, 0.005], [0.095, 0.0005], [7.36, 0.005]],
     "09.03": [[10.66, 0.005], [10.26, 0.005], [0.607, 0.0005]],
     "09.02": [[16.32, 0.005], [0.275, 0.0005], [2.30, 0.005]],
     "09.01": [[106.68, 0.005], [0.0061, 0.00005], [0.356, 0.001]],

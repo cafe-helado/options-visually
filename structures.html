@@ -112,7 +112,7 @@
       <li class="hubE" data-page="st-long-options.html"><span class="n">09.01</span><a class="t" href="st-long-options.html">Long call &amp; long put</a><p>Bets on a move bigger than the premium before theta takes it. Both are long vol too.</p></li>
       <li class="hubE" data-page="st-short-put.html"><span class="n">09.02</span><a class="t" href="st-short-put.html">Short put</a><p>Sells crash insurance: the stock stays above the strike less the premium, and implied was too high.</p></li>
       <li class="hubE" data-page="st-covered-call.html"><span class="n">09.03</span><a class="t" href="st-covered-call.html">Covered call</a><p>A short put in disguise: the stock rises less than strike plus premium, and the call was rich.</p></li>
-      <li class="hubE" data-page="st-protective-put.html"><span class="n">09.04</span><span class="st">page to come</span><span class="t">Protective put</span><p>Long the stock with a floor bought under it, at a premium you pay again every month.</p></li>
+      <li class="hubE" data-page="st-protective-put.html"><span class="n">09.04</span><a class="t" href="st-protective-put.html">Protective put</a><p>Long the stock with a floor bought under it, at a premium you pay again every month.</p></li>
     </ul>
   </div>
   <div class="hubFam">
@@ -1212,7 +1212,7 @@ const FG=[
   why:"Insurance for a concentrated or long-held position. Common for executives with restricted stock, family offices and funds protecting a gain through an event.",
   win:"Wins when the stock falls below the strike by more than the premium — and, as insurance, is worth it when the loss it prevents would be ruinous rather than merely painful.",
   pit:"Continuous cost; the same skew premium as a long put. Rolling every month at the money is one of the most expensive habits in options.",
-  how:"Protect for the window that matters, not forever. Use a put spread when the disaster case below a level is acceptable, or a collar when upside can be given away.",pg:["early-exercise.html","Page 04"]},
+  how:"Protect for the window that matters, not forever. Use a put spread when the disaster case below a level is acceptable, or a collar when upside can be given away.",pg:["st-protective-put.html","Page 09.04"]},
  {n:"Collar",c:"hedge",l:[["s",1,1],["p",0.90,1],["c",1.10,-1]],v:"Floor and cap, often for zero premium.",
   why:"Corporate treasurers and concentrated holders protecting a position on a budget. Banks offer it as a product, and the flow is persistent and one-sided.",
   win:"The collar holder is buying skew: on a steep surface the zero-cost call strike comes in closer to the money (chapter 03). It wins as insurance; economically the holder pays the skew premium to the dealer.",

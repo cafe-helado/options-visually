@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>The protective put — a floor, a deductible and a monthly bill</title>
+<meta name="description" content="Long stock with a put under it: why it is a long call and T-bills, how much of the position is really hedged, what rolling monthly costs against buying a year, the skew markup, and what to do with the put in a crash.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The protective put — a floor, a deductible and a monthly bill">
+<meta property="og:description" content="Long stock with a put under it: why it is a long call and T-bills, how much of the position is really hedged, what rolling monthly costs against buying a year, the skew markup, and what to do with the put in a crash.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+ <div class="in">
+ <a class="home" href="index.html">&larr; Options, visually</a>
+ <span class="num">No. 09.04 &middot; Protective put</span>
+ </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+ <a href="#c0"><span>The other side</span><i></i></a>
+ <a href="#c1"><span>Build</span><i></i></a>
+ <a href="#c2"><span>Bounds</span><i></i></a>
+ <a href="#c3"><span>Spot and time</span><i></i></a>
+ <a href="#c4"><span>Greeks</span><i></i></a>
+ <a href="#c5"><span>Surface</span><i></i></a>
+ <a href="#c6"><span>Hedged</span><i></i></a>
+ <a href="#c7"><span>Desk</span><i></i></a>
+ <a href="#c8"><span>Scenarios</span><i></i></a>
+ <a href="#c9"><span>Traps</span><i></i></a>
+</nav>
+
+<div class="hero">
+ <canvas id="heroCv" aria-hidden="true"></canvas>
+ <div class="heroInner">
+ <div class="eyebrow">A structure page &middot; No. 09.04</div>
+ <h1>Insured, with a <em>deductible</em></h1>
+ <p class="sub">A protective put is long stock with a floor bought under it. It bets the stock goes up and insures against a fall bigger than the deductible. Parity makes it a long call plus T-bills, so it carries what a long call carries, including the rent and the skew premium, every month you hold it.</p>
+ </div>
+ <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient glance">
+<h2>At a glance</h2>
+<p><b>Base market for every number:</b> S = 100, σ = 30% flat, T = 30 calendar days, r = 4.5%, no dividends, European Black–Scholes unless stated. Main strike K = 95, the same 5% out-of-the-money put Cboe's PPUT benchmark buys; the 100 put for comparison. Theta per calendar day. Per share; × 100 per contract. Position = long 100 shares, long 1 put. "Married put" means the stock and put were bought together; the economics are identical.</p>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Quantity (position)</th><th>95 protective put</th><th>100 protective put</th></tr>
+<tr><td>Put premium paid</td><td>1.32</td><td>3.24</td></tr>
+<tr><td>Total cost (S + P)</td><td>101.32</td><td>103.24</td></tr>
+<tr><td>Delta</td><td>+0.753</td><td>+0.534</td></tr>
+<tr><td>Gamma</td><td>+0.0368</td><td>+0.0462</td></tr>
+<tr><td>Vega per vol point</td><td>+0.091</td><td>+0.114</td></tr>
+<tr><td>Theta per day</td><td>−0.042</td><td>−0.051</td></tr>
+<tr><td>Max loss at expiry</td><td>6.32 (6.2%)</td><td>3.24 (3.1%)</td></tr>
+<tr><td>Breakeven at expiry</td><td>101.32</td><td>103.24</td></tr>
+<tr><td>Cost of rolling monthly, simple annual</td><td>16.1%</td><td>39.4%</td></tr></table></div>
+<p>A bet that the stock goes up, with a floor bought under it: you pay a monthly premium to cap the loss at the deductible.</p>
+<div class="tblwrap"><table class="wtab txt">
+<tr><td>Build</td><td>Long 100 shares at 100, long 1 × 95 put (30 days)</td></tr>
+<tr><td>Cost / credit</td><td>101.32 total debit (1.32 put premium)</td></tr>
+<tr><td>Max gain / max loss</td><td>Unlimited / 6.32 (5-point deductible + 1.32)</td></tr>
+<tr><td>Breakevens at expiry</td><td>101.32 (101.70 against T-bills)</td></tr>
+<tr><td>Hedged breakeven</td><td>1.57% daily move; long gamma wins on bigger days</td></tr>
+<tr><td>Twin</td><td>Long 95 call + 94.65 of T-bills</td></tr></table></div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Structure</th><th>Delta</th><th>Gamma</th><th>Vega (per vol pt)</th><th>Theta (per day)</th><th>Vanna (Δ per vol pt)</th></tr>
+<tr><td>95 protective put</td><td>+0.753</td><td>+0.0368</td><td>+0.091</td><td>−0.042</td><td>−0.0063</td></tr></table></div>
+<p>Long gamma, long vega, pays theta; delta about three quarters of the stock, falling toward half as the stock drops to 95.</p>
+<ul><li><b>Wins when:</b> the stock rallies past 101.32; the stock gaps well below 95; vol spikes in a sell-off (the put is long vega on that side).</li><li><b>Loses when:</b> the stock drifts flat or slowly up (theta −0.042 a day); vol falls; you roll monthly, at about twice the cost of a 1-year put.</li><li><b>Who's usually on the other side:</b> put writers on the same third-Friday schedule, structured-note buyers, and dealers warehousing the skew.</li><li><b>The trap:</b> "I'm hedged." At 100 you're hedged on only a quarter of the position; it takes a fall to 95 to hedge half.</li></ul>
+<p>This page assumes <a href="parity.html">page 03</a> for parity and <a href="early-exercise.html">page 04</a> for early exercise. It is the mirror of the <a href="st-short-put.html">short put, page 09.02</a>: the same option from the buyer&rsquo;s side, with stock. Each "check yourself" asks for a prediction before the figure or text that answers it.</p>
+</div>
+
+<section class="chapter" id="c0">
+<div class="chead">
+<div class="cnum">00</div>
+<h2>You are the insurance customer</h2>
+<p class="dek">Buyers of protection are mostly price-insensitive and rarely informed. Everyone on the other side is paid by them.</p>
+</div>
+<div class="prose">
+<p class="lead">Protective-put buyers are the market's insurance customers: mostly price-insensitive, often forced by a mandate or a concentration, and rarely informed about the next month's <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>. The sellers are put writers, structured-note buyers and dealers who warehouse the <span class="term" data-t="Skew" data-def="The way implied vol differs by strike. On most stocks low strikes carry more vol than high ones.">skew</span>. If you are the buyer, you are paying the premium that funds all of them.</p>
+</div>
+
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Who</th><th>Side</th><th>Why they do it</th><th>What it means if you take the other side</th></tr>
+<tr><td>Benchmark protective-put programs</td><td>Long puts</td><td>Cboe's <a href="https://cdn.cboe.com/api/global/us_indices/governance/PPUT_Methodology.pdf" target="_blank" rel="noopener">PPUT index</a> holds the S&amp;P 500 and buys a monthly SPX put struck at the first strike below 95% of spot, rolled on the third Friday.</td><td>Monthly put demand on a calendar, at a known strike. A put seller gets paid to supply it at the roll.</td></tr>
+<tr><td>Pension hedge programs</td><td>Long puts, until they stop</td><td>CalPERS dropped its Universa tail hedge in late 2019; it would have <a href="https://www.advisorperspectives.com/articles/2020/04/13/calpers-missed-a-1-billion-payday-by-scrapping-market-hedge" target="_blank" rel="noopener">paid more than $1 billion</a> in March 2020. Its two tail hedges (Universa and LongTail Alpha) together cost about $140 million in the year to June 2019.</td><td>The insurance customer who cancels after calm years. The bleed is visible every quarter; the payoff, once a decade.</td></tr>
+<tr><td>Tail-risk funds</td><td>Long far OTM puts</td><td>Universa buys <a href="https://en.wikipedia.org/wiki/Universa_Investments" target="_blank" rel="noopener">cheap far OTM puts in calm markets</a>; it reported 3,612% in March 2020.</td><td>Buys convexity far below spot, not a floor at 95. Not your counterparty but your competitor for the same downside supply.</td></tr>
+<tr><td>Corporate insiders</td><td>Long puts, where allowed</td><td>Since 2019 public companies must <a href="https://www.sec.gov/news/press-release/2018-291" target="_blank" rel="noopener">disclose whether employees, officers and directors may hedge</a> declines in the company's stock.</td><td>Concentrated holders want a floor regardless of price, often on single names with steep skew. Many are barred from it by policy, which is why collars and prepaid forwards exist.</td></tr>
+<tr><td>Index hedgers</td><td>Long, then out</td><td>SPX 1-month skew fell from the <a href="https://www.cboe.com/insights/posts/hedgers-capitulate-as-bullish-sentiment-rises-in-options" target="_blank" rel="noopener">99th to the 6th percentile</a> in three weeks in late 2025 as hedgers capitulated.</td><td>Protection is cheapest just after hedgers give up, which is when buyers least want it.</td></tr>
+<tr><td>Put writers</td><td>Short puts</td><td>The Cboe <a href="https://cdn.cboe.com/resources/indices/governance/Cboe_SP_500_PutWrite_Indices_Methodology.pdf" target="_blank" rel="noopener">PUT index</a> sells ATM monthly SPX puts on the same third-Friday schedule.</td><td>Your natural counterparty. Their returns are your insurance bill (<a href="st-short-put.html">short-put page</a>).</td></tr>
+<tr><td>Structured-note buyers</td><td>Short puts, via notes</td><td>Reverse-convertible buyers <a href="https://www.finra.org/investors/alerts/reverse-convertibles-complex-investment-vehicles" target="_blank" rel="noopener">write the issuer a put</a> for a higher coupon, with knock-ins often 20–30% down.</td><td>Their notes are a steady supply of downside vol that cheapens the skew you buy.</td></tr></table></div>
+<div class="prose">
+<p>Whether the insurance is worth it is contested. AQR's <a href="https://www.aqr.com/insights/research/white-papers/pathetic-protection-the-elusive-benefits-of-protective-puts" target="_blank" rel="noopener">"Pathetic Protection"</a> finds puts "quite ineffective at reducing drawdowns versus the simple alternative of statically reducing exposure", because of path dependence and the volatility risk premium.</p>
+</div>
+<aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about realized vol, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+</section>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>Stock and a put is a call and T-bills</h2>
+<p class="dek">The 95 protective put behaves like an in-the-money 95 call, not like a stock with a safety net.</p>
+</div>
+<div class="prose">
+<p class="lead">Two legs: long 100 shares, long one put. <span class="term" data-t="Parity" data-def="Call minus put equals stock minus the present value of the strike. It ties any option to its twin.">Parity</span> says that's a long call plus T-bills at the same strike:</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You own stock at 100 and buy the 30-day 95 put for 1.32. Which single option has the same greeks?</p>
+<div class="opts">
+<button>A long 95 put</button>
+<button>A long 105 call</button>
+<button data-ok="1">A long 95 call</button>
+<button>A short 95 put</button>
+</div>
+<div class="ans"><b>A long 95 call</b>, with a delta of +0.753. The two cost the same as well: 100 + 1.32 is 6.67 plus PV(95).</div>
+</div>
+<div class="mline">S + P = C + PV(K) &nbsp; (with dividends: S &minus; PV(div) + P = C + PV(K))</div>
+<p class="mread">Reads as: the 95 protective put (100 + 1.32 = 101.32) is the same position as the 95 call (6.67) plus 94.65 of T-bills. Every greek is the 95 call's. Note which call: an out-of-the-money put protects a position that behaves like an <b>in-the-money</b> call, delta +0.753.</p>
+<div class="prose">
+<p><b>The twins a desk uses:</b></p>
+<ul><li><b>Protective put = long call + T-bills.</b> Stock replacement in reverse: an investor who owns the stock and buys the put holds what the call buyer holds, with the strike's cash parked in bills instead of in the stock. What differs is dividends (the stock holder gets them), borrow (the stock holder can lend), and tax and voting.</li><li><b>Protective put = <span class="term" data-t="Conversion" data-def="Long stock, long put, short call at one strike: a loan in disguise.">conversion</span> − short call.</b> A conversion is long stock, long put, short call, and earns the financing rate. Buy back its call and you're left with the protective put. To a revcon desk, the hedger is a conversion that has bought back its call.</li><li><b>Protective put + short OTM call = collar.</b> Sell upside to pay for the floor; a zero-cost collar is a protective put financed by a covered call. See the collar page.</li><li><b>Protective put + short lower put = put-spread protection.</b> Buy the 95, sell the 85: cheaper, with the floor gone below 85. The disaster case comes back.</li><li><b>Protective put vs long put alone.</b> Same put; the stock leg adds +1 delta and nothing else. The hedge changes direction, never the volatility position (later: <a href="atlas.html">page 19</a>).</li><li><b>Deep in-the-money protective put = a T-bill.</b> Long stock with a 120 put: 100 + P(120) is about PV(120) plus a small call. You've locked in a sale at 120 and own the residual upside above it.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>The floor is a promise about one date</h2>
+<p class="dek">At expiry you cannot lose more than 6.32. Before then the floor is softer, in your favor.</p>
+</div>
+<div class="prose">
+<p class="lead">The 95 protective put is worth at least max(S, PV(K)) today and at least K at expiry. Held to expiry it can lose at most 6.32, the 5-point deductible plus the premium, and its upside is the stock's less 1.32.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">What are the maximum loss and the breakeven at expiry?</p>
+<div class="opts">
+<button>5.00 and 100.00</button>
+<button data-ok="1">6.32 and 101.32</button>
+<button>1.32 and 101.32</button>
+<button>95.00 and 101.32</button>
+</div>
+<div class="ans"><b>6.32 and 101.32.</b> The 5-point deductible plus the premium. Against T-bills the breakeven is 101.70.</div>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Bound</th><th>European</th><th>American</th><th>Base market (95 strike)</th></tr>
+<tr><td>Floor on value today</td><td>max(S, PV(K))</td><td>max(S, K)</td><td>100 (S binds; PV(95) = 94.65)</td></tr>
+<tr><td>Ceiling on value today</td><td>S + PV(K)</td><td>S + K</td><td>194.65 / 195</td></tr>
+<tr><td>Floor at expiry</td><td>K</td><td>K</td><td>95</td></tr>
+<tr><td>Max loss at expiry</td><td>S₀ + premium − K</td><td>same</td><td>6.32 (6.2% of 101.32)</td></tr>
+<tr><td>Max gain</td><td>unlimited</td><td>unlimited</td><td>—</td></tr>
+<tr><td>Breakeven at expiry</td><td>S₀ + premium</td><td>same</td><td>101.32; 101.70 against T-bills</td></tr></table></div>
+<details class="derive"><summary>Derivation &mdash; the floors and the ceiling</summary><div class="body">
+<p><b>Floor today.</b> S + P = C + PV(K) and C ≥ max(0, S − PV(K)), so the position is worth at least max(S, PV(K)). An American put can be exercised for K at once, so its floor is max(S, K).</p>
+<p><b>Floor at expiry.</b> The payoff is S<sub>T</sub> + max(K − S<sub>T</sub>, 0) = max(S<sub>T</sub>, K) ≥ K. The deductible is S₀ − K = 5; the premium is what you paid for the policy.</p>
+<p><b>Ceiling.</b> P ≤ PV(K), so the position is worth at most S + PV(K). It never binds; it's a check on a quote.</p>
+<p><b>Where it breaks.</b> The floor at expiry assumes the put still delivers the shares you hold. After a merger, a split or a special dividend the contract is adjusted, and a put that no longer matches its stock is two positions, not a floor.</p>
+</div></details>
+<div class="prose">
+<p><b>Breakeven against what.</b> Money in the position could have been in bills at 4.5%. Against cash the stock must finish at 101.70, not 101.32.</p>
+<p><b>European vs American.</b> Deep in the money the American put is exercised early: you deliver the stock you hold at 95 and start earning interest on the cash. For the 30-day 95 put that happens below about 80.7 (binomial, 2,000 steps). The European version trades below its expiry floor of 95 there, at 80 + 14.72 = 94.72, just above PV(95).</p>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>1.32 behind the stock all the way up</h2>
+<p class="dek">The premium is the whole cost in a rally, and the value that drains away if nothing happens.</p>
+</div>
+<div class="prose">
+<p class="lead">Above 100 every curve runs parallel to the stock line, 1.32 below it at expiry: the premium is the whole cost of the policy in a rally. Below 95 the curves flatten toward the −6.32 floor. Before expiry the floor is softer: with the stock at the 95 strike now, the position is down 3.24, not 6.32, because the put still holds time value. Sit there and that time value drains, costing 3.08 over the month: the price of insurance that was never claimed.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The protected position across the stock price</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Days left (slider)</span><span><i class="swl" style="background:var(--grey)"></i>30, 14, 7 days</span><span><i class="swl" style="background:var(--ink)"></i>At expiry</span><span><i class="swl" style="background:var(--ochre)"></i>Stock alone</span></span></div>
+<canvas id="cv_c3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Time</h4>
+<div id="ctl_c3"></div>
+<div class="kv" style="margin-top:20px" id="kv_c3"></div>
+</div>
+</div>
+<figcaption>At expiry the position runs 1.32 below the stock and then stops at &minus;6.32. Before expiry the corner is rounded: at 95 today you are down 3.24, because the put still has time in it.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Hold the stock at 95 and run the days down. <b>Predict</b> how much the wait costs.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"days":30,"S":95}' data-focus="cv_c3">At 95, day one</button><button class="act ghost" data-preset="c3" data-patch='{"days":0,"S":95}' data-focus="cv_c3">At 95, at expiry</button><button class="act ghost" data-preset="c3" data-patch='{"days":7,"S":80}' data-focus="cv_c3">At 80, a week left</button></div>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>At 100, only a quarter of the position is hedged</h2>
+<p class="dek">The put&rsquo;s delta is small until you need it. That is how the floor works, and why it surprises people.</p>
+</div>
+<div class="prose">
+<p class="lead">The stock adds +1 of delta; everything else is the long 95 put's, and by parity the position's greeks are exactly the long 95 call's. At 100 you're hedged on a quarter of the position. Let the stock fall to 95 and the hedge covers half, and gamma and theta grow fast into expiry.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The position&rsquo;s greeks across the stock price</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Days left (slider)</span><span><i class="swl" style="background:var(--grey)"></i>30 days</span></span></div>
+<canvas id="cv_c4" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Greek</h4>
+<div class="seg" id="seg_c4" role="group" aria-label="Which greek" style="margin-bottom:16px"></div>
+<div id="ctl_c4"></div>
+<div class="kv" style="margin-top:20px" id="kv_c4"></div>
+</div>
+</div>
+<figcaption>Start with delta at 100: 0.75, so three quarters of the stock is still unhedged. Drag the price down and watch the put take over. With a week left it takes over later and faster.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Days left</th><th>Put, S = 100</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Theta / day</th><th>Put, S = 95</th><th>Delta</th><th>Gamma</th><th>Theta / day</th></tr>
+<tr><td>90</td><td>3.23</td><td>+0.689</td><td>+0.0237</td><td>+0.175</td><td>−0.0250</td><td>5.10</td><td>+0.559</td><td>+0.0279</td><td>−0.0252</td></tr>
+<tr><td>30</td><td>1.32</td><td>+0.753</td><td>+0.0368</td><td>+0.091</td><td>−0.0421</td><td>3.08</td><td>+0.534</td><td>+0.0486</td><td>−0.0483</td></tr>
+<tr><td>7</td><td>0.20</td><td>+0.899</td><td>+0.0425</td><td>+0.024</td><td>−0.0512</td><td>1.53</td><td>+0.517</td><td>+0.1010</td><td>−0.1065</td></tr>
+<tr><td>1</td><td>0.00</td><td>+0.999</td><td>+0.0012</td><td>0.000</td><td>−0.0014</td><td>0.59</td><td>+0.506</td><td>+0.2674</td><td>−0.2917</td></tr></table></div>
+<div class="prose">
+<p>Position greeks, per share of stock held.</p>
+<ul><li><b>Delta.</b> +0.753 = 1 − 0.247. <span class="term" data-t="Charm" data-def="How delta drifts as a day passes with the stock still.">Charm</span> +0.0027 a day: with the stock still at 100 the put's delta fades and the position drifts back toward plain stock. A month-end protective put that hasn't been hit is nearly no protection in its last week.</li><li><b>Gamma.</b> Positive: the position gets shorter as the stock falls (+0.534 at 95) and longer as it rises. That's the floor, expressed locally.</li><li><b>Theta is rent less carry.</b> The put pays ½ΓS²σ²/365 = 0.0453 a day of gamma rent and earns 0.0032 of interest on the strike it would receive: −0.0421. Same rent as the 95 call; the carry runs the other way.</li><li><b>Vega.</b> +0.091 per point at 30 days, +0.175 at 90. Protection bought long-dated is mostly a vol-level position.</li><li><b><span class="term" data-t="Vanna" data-def="How delta changes when implied vol moves.">Vanna</span> −0.0063 per vol point, <span class="term" data-t="Volga" data-def="How vega changes when implied vol moves: exposure to the vol of vol.">volga</span> +0.0012.</b> A vol rise makes the put's delta more negative, so the position gets shorter: protection kicks in harder when vol jumps. Its vega also grows as vol rises.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>You are buying the most expensive vol on the screen</h2>
+<p class="dek">The skew is the markup on the policy. The way vol rises in a sell-off is the part that pays some of it back.</p>
+</div>
+<div class="prose">
+<p class="lead">The protective-put buyer is long vol level and long the downside skew, which on an equity surface is the most expensive vol on the screen. The skew is the insurance markup; the spot–vol correlation is the part of it that pays back.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The stock drops 10% and vol goes to 40. Is the position better or worse off than if vol had stayed at 30?</p>
+<div class="opts">
+<button data-ok="1">Better, by about 0.9</button>
+<button>Worse, by about 0.9</button>
+<button>The same; the floor has taken over</button>
+<button>Better, by about 5</button>
+</div>
+<div class="ans"><b>Better:</b> &minus;4.38 against &minus;5.30. The put is long vega on the side where vol rises.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>A sell-off, with vol fixed and with vol rising</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>Vol stays at 30</span><span><i class="swl" style="background:var(--blue)"></i>Vol rises with the fall</span><span><i class="swl" style="background:var(--ochre)"></i>Stock alone</span></span></div>
+<canvas id="cv_c5" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The sell-off</h4>
+<div id="ctl_c5"></div>
+<div class="kv" style="margin-top:20px" id="kv_c5"></div>
+</div>
+</div>
+<figcaption>The blue curve sits above the grey one on the left because the put you own gains vega as well as delta. That gap is what the skew markup buys.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Turn the vol response off. <b>Predict</b> what the 10% fall then costs.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c5" data-patch='{"S":90,"k":1}' data-focus="cv_c5">Vol up a point per 1%</button><button class="act ghost" data-preset="c5" data-patch='{"S":90,"k":0}' data-focus="cv_c5">Vol unchanged</button></div>
+</div>
+<div class="prose">
+<ul><li><b>Level.</b> +0.091 per vol point. Five points up adds 0.45 a share, $45 a contract.</li><li><b>Skew is the markup.</b> With the standard regular skew, σ(K) = 30% − 0.30·ln(K/100), about 0.3 vol points per 1% of strike (check your name), the 95 put marks at 31.5 vol: 1.46 instead of 1.32, 11% more. Rolled monthly that's 17.8% a year in simple terms, against 16.1% at flat vol.</li><li><b>Hidden delta.</b> Under a <span class="term" data-t="Local vol" data-def="A model where vol depends on where the stock is. Under it a fixed strike&#x27;s implied vol falls as the stock rises.">local-vol</span>-like surface the 95 put's vol rises 0.3 points per 1% fall, so on the skew its screen delta of −0.257 is really −0.284, and the position's is +0.716, not +0.743 (+0.753 at flat vol). You're more hedged than the screen says.</li><li><b>Spot–vol pays back.</b> Vol tends to rise in sell-offs, and the put is long vega on that side. Let vol rise a point per 1% fall and drop on rallies:</li></ul>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Move</th><th>Vol</th><th>Position P&amp;L, vol fixed</th><th>With vol move</th><th>Stock P&amp;L</th></tr>
+<tr><td>+5%</td><td>27</td><td>+4.15</td><td>+4.00</td><td>+5</td></tr>
+<tr><td>−5%</td><td>35</td><td>−3.24</td><td>−2.70</td><td>−5</td></tr>
+<tr><td>−10%</td><td>40</td><td>−5.30</td><td>−4.38</td><td>−10</td></tr>
+<tr><td>−15%</td><td>45</td><td>−6.28</td><td>−5.36</td><td>−15</td></tr></table></div>
+<div class="prose">
+<p>Reads as: in a sell-off the vol rise is worth about 0.54–0.93 a share on top of the delta, four to seven months of the 0.14 monthly skew markup; the vol drop on a 5% rally costs 0.15. Whether skew is "expensive" depends on how much vol really rises in the fall; <a href="dynamics.html">page 21</a>, later in the route, puts the breakeven near R = 2: vol has to rise about twice the skew slope for each 1% of fall.</p>
+<ul><li><b>Term.</b> The 1-year 95 put costs 7.36; twelve monthly 95 puts at today's price cost 15.87. Short-dated protection is mostly gamma rent; long-dated is mostly vega. Same floor on paper, very different bills.</li><li><b>Vol-of-vol.</b> Volga +0.0012: the put's vega grows as vol rises. In a crash both the delta and the vol term pay (scenario 8C).</li><li><b>Event vol.</b> Protection bought across earnings pays the event premium. Buy it only for the window that matters.</li></ul>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Hedged with the screen delta, then the stock moves</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>Sticky strike</span><span><i class="swl" style="background:var(--blue)"></i>Your spot&ndash;vol rule</span></span></div>
+<canvas id="cv_k5" height="280"></canvas>
+</div>
+<div class="rail panel">
+<h4>Skew and stickiness</h4>
+<div class="seg" id="seg_k5" role="group" aria-label="Put strike" style="margin-bottom:16px"></div>
+<div id="ctl_k5"></div>
+<div class="kv" style="margin-top:20px" id="kv_k5"></div>
+</div>
+</div>
+<figcaption>The readout&rsquo;s price is stock plus put. On a regular skew a fall lifts the strike&rsquo;s vol, so the put gains delta faster than the screen says and you are more hedged than it shows.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Look at the hidden delta on a regular skew. <b>Predict</b> its sign on an inverse one.</p>
+<div class="btnrow"><button class="act ghost" data-preset="k5" data-patch='{"skew":0.3,"rule":1}' data-focus="cv_k5">Regular skew</button><button class="act ghost" data-preset="k5" data-patch='{"skew":-0.3,"rule":1}' data-focus="cv_k5">Inverse skew</button><button class="act ghost" data-preset="k5" data-patch='{"skew":0.3,"rule":0}' data-focus="cv_k5">Sticky strike</button></div>
+</div>
+<div class="prose">
+<h3>Skew regimes and moneyness</h3>
+<p>Long 100 shares at 100 plus one 30-day put. Placement by the put strike: OTM = 90, ATM = 100, ITM = 110. Standard skew σ(K) = 30% − s·ln(K/100), s = 0 / 0.30 / −0.30. Position greeks per share; delta is <span class="term" data-t="Sticky strike" data-def="The assumption that each strike keeps its implied vol when the stock moves.">sticky strike</span>, local-vol delta lets a fixed strike's vol move by the skew slope as spot moves. Max loss and breakeven at expiry, ignoring financing.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Put strike</th><th>Skew</th><th>Vol</th><th>Premium</th><th>Total cost</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Theta / day</th><th>Max loss / breakeven</th><th>Local-vol delta</th></tr>
+<tr><td>90 OTM</td><td>flat</td><td>30.0</td><td>0.40</td><td>100.40</td><td>+0.905</td><td>0.0196</td><td>0.048</td><td>−0.023</td><td>10.40 / 100.40</td><td>+0.905</td></tr>
+<tr><td>90 OTM</td><td>regular</td><td>33.2</td><td>0.56</td><td>100.56</td><td>+0.884</td><td>0.0206</td><td>0.056</td><td>−0.029</td><td>10.56 / 100.56</td><td>+0.867</td></tr>
+<tr><td>90 OTM</td><td>inverse</td><td>26.8</td><td>0.26</td><td>100.26</td><td>+0.927</td><td>0.0180</td><td>0.040</td><td>−0.017</td><td>10.26 / 100.26</td><td>+0.939</td></tr>
+<tr><td>100 ATM</td><td>flat</td><td>30.0</td><td>3.24</td><td>103.24</td><td>+0.534</td><td>0.0462</td><td>0.114</td><td>−0.051</td><td>3.24 / 103.24</td><td>+0.534</td></tr>
+<tr><td>100 ATM</td><td>regular</td><td>30.0</td><td>3.24</td><td>103.24</td><td>+0.534</td><td>0.0462</td><td>0.114</td><td>−0.051</td><td>3.24 / 103.24</td><td>+0.500</td></tr>
+<tr><td>100 ATM</td><td>inverse</td><td>30.0</td><td>3.24</td><td>103.24</td><td>+0.534</td><td>0.0462</td><td>0.114</td><td>−0.051</td><td>3.24 / 103.24</td><td>+0.568</td></tr>
+<tr><td>110 ITM</td><td>flat</td><td>30.0</td><td>10.26</td><td>110.26</td><td>+0.153</td><td>0.0275</td><td>0.068</td><td>−0.022</td><td>0.26 / 110.26</td><td>+0.153</td></tr>
+<tr><td>110 ITM</td><td>regular</td><td>27.1</td><td>10.07</td><td>110.07</td><td>+0.127</td><td>0.0268</td><td>0.060</td><td>−0.015</td><td>0.07 / 110.07</td><td>+0.110</td></tr>
+<tr><td>110 ITM</td><td>inverse</td><td>32.9</td><td>10.46</td><td>110.46</td><td>+0.177</td><td>0.0276</td><td>0.075</td><td>−0.029</td><td>0.46 / 110.46</td><td>+0.200</td></tr></table></div>
+<div class="prose">
+<ul><li>Regular skew is the insurance markup: the OTM 90 put costs 0.56 instead of 0.40 (+42%), more in percentage terms than the 95 (+11%). The cheaper the policy looks in dollars, the bigger the markup in vol.</li><li>Inverse skew makes downside cover cheap (0.26 for the 90) because the bid is in the calls. On a meme or takeover name the put is the inexpensive side; the risk you're insuring against may also be smaller than the call <span class="term" data-t="Wing" data-def="The far out-of-the-money strikes on either side.">wing</span>'s.</li><li>Hidden delta flips with the regime. Regular skew: a fall lifts the strike's vol, so the put gains delta and you're more hedged than the screen (+0.867 against +0.884 on the 90; +0.500 against +0.534 at the money). Inverse skew: less hedged (+0.939, +0.568).</li><li>OTM placement is catastrophe cover: delta 0.88–0.93, a 10-point deductible, and a low hit rate; it pays only on a large fall. ATM halves the delta and costs 3.24 a month, a vol trade more than a hedge. ITM (110) is a locked-in sale at 110 with a small call on top: delta 0.11–0.18, and max loss under 0.50 is mostly carry and time value.</li><li>The ITM version under regular skew is the cheapest lock (0.07 of loss to the floor) because the 110 strike sits at low vol; under inverse skew the same lock costs 0.46.</li><li>Desk takeaway: price the floor off the skew at its strike, compare the markup with what vol does in your sell-offs (the breakeven test above), and quote the hedge ratio with its dynamics rule.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c6">
+<div class="chead">
+<div class="cnum">06</div>
+<h2>Hedge it, and it is a long-vol position with a bill</h2>
+<p class="dek">Most of the stock goes. What is left needs days bigger than 1.57%.</p>
+</div>
+<div class="prose">
+<p class="lead"><span class="term" data-t="Delta-hedge" data-def="Trade stock against the option so a small move in the stock no longer matters.">Delta-hedge</span> a protective put and you sell most of the stock you were protecting. What remains is a delta-hedged long 95 put (equivalently a hedged long 95 call): it makes money on any day the stock moves more than 1.57% and pays on any day it moves less. Insurance, hedged, is a long-vol position with a monthly bill.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You delta-hedge the protective put. The stock moves 1.2% today. Make or lose?</p>
+<div class="opts">
+<button>Make: long gamma likes a move</button>
+<button data-ok="1">Lose a little</button>
+<button>Nothing</button>
+<button>It depends on the direction</button>
+</div>
+<div class="ans"><b>Lose, about 0.02.</b> You are long a hedged option and 1.2% is under the 1.57% breakeven.</div>
+</div>
+<p class="simmsg" id="msg_c6" aria-live="polite"></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>A hedged month, one day at a time</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Hedged P&amp;L</span><span><i class="swl" style="background:var(--moss)"></i>Gamma</span><span><i class="swl" style="background:var(--verm)"></i>Theta</span></span></div>
+<canvas id="cv_c6" height="250"></canvas>
+<div class="figtop" style="margin:22px 0 6px"><h3>Each day's move against the 1.57% bar</h3></div>
+<canvas id="cv_c6b" height="150"></canvas>
+</div>
+<div class="rail panel">
+<h4>The month</h4>
+<div id="ctl_c6"></div>
+<div class="btnrow simbtns"><button class="act" id="next_c6">Next day</button><button class="act ghost" id="rest_c6">Rest of month</button><button class="act ghost" id="new_c6">New path</button></div>
+<div class="kv" style="margin-top:20px" id="kv_c6"></div>
+</div>
+</div>
+<figcaption>Stock and put, then hedged at each close by selling most of the stock. The rent runs down every day. The month pays only if enough days clear the bar near 95.</figcaption>
+</figure>
+<div class="mline">daily P&amp;L &asymp; &frac12;&Gamma;S&sup2; [ (&Delta;S/S)&sup2; &minus; &sigma;&sup2;&Delta;t ]</div>
+<p class="mread">Reads as: half the dollar gamma times the gap between today's squared move and the one implied vol charged for.</p>
+<div class="prose">
+<ul><li><b>The hedge.</b> Sell 75 of the 100 shares per contract. You're left long 25 shares and one put: delta-flat, long gamma.</li><li><b>Breakeven move:</b> 30/√365 = 1.57% a day on calendar-day theta (later: <a href="atlas.html">page 19</a>, chapter 05). Bought on the skew at 31.5 vol, 1.65%: the markup widens the band you need to beat.</li><li><b>A flat day:</b> −0.045 a share, −$4.53 a contract. <b>A 3% day:</b> +0.165 of gamma against −0.045 of rent, +0.120 net, +$12.01 a contract.</li><li><b>Over the month:</b> realized 40 against 30 implied gives about +1.06 a share, $106 a contract.</li><li><b>Path.</b> The gamma sits at 95. A sharp fall to 95 and chop there pays the most; a slow drift up from 100 pays nothing and bleeds rent.</li><li><b>Unhedged is what most holders run.</b> They keep the stock, so day to day it's 75% stock delta plus a long-vol overlay paying the skew. That's why AQR finds simply holding less stock often caps drawdowns more cheaply (chapter 00).</li></ul>
+<p>The <a href="st-straddle.html">straddle page</a>, chapter 06, covers how a trade held to expiry and the same trade hedged can be judged differently.</p>
+</div>
+</section>
+
+<section class="chapter" id="c7">
+<div class="chead">
+<div class="cnum">07</div>
+<h2>Pick the deductible, then the length of the policy</h2>
+<p class="dek">The two choices that decide the cost, and the mechanics that catch people out.</p>
+</div>
+<div class="prose">
+<p class="lead">The hard parts of a protective put are choosing the strike and tenor for the risk you actually face, and not paying for protection you don't need.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Premium against deductible</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Premium</span><span><i class="swl" style="background:var(--verm)"></i>Most you can lose by expiry</span></span></div>
+<canvas id="cv_c7" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The policy</h4>
+<div id="ctl_c7"></div>
+<div class="kv" style="margin-top:20px" id="kv_c7"></div>
+</div>
+</div>
+<figcaption>A lower strike costs less and covers less. The premium falls quickly at first, so the first few points of deductible save the most money.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Move the strike from 100 to 95. <b>Predict</b> how much of the premium goes.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c7" data-patch='{"K":100}' data-focus="cv_c7">Strike 100</button><button class="act ghost" data-preset="c7" data-patch='{"K":95}' data-focus="cv_c7">Strike 95</button><button class="act ghost" data-preset="c7" data-patch='{"K":90}' data-focus="cv_c7">Strike 90</button><button class="act ghost" data-preset="c7" data-patch='{"K":95,"days":365}' data-focus="cv_c7">A year, strike 95</button></div>
+</div>
+<div class="prose">
+<ul><li><b>Strike = deductible.</b> The 100 put costs 3.24 with no deductible; the 95 costs 1.32 with a 5-point deductible. Another 5 points (the 90 put, 0.40) cuts it by 70% again. Choose it from the loss you can't take, not from the premium you like.</li><li><b>Tenor = bill shape.</b> One 1-year 95 put costs 7.36; rolling monthly at today's price costs 15.87. Monthly rolling re-strikes the floor each month (it follows the stock up), and you pay for that with gamma rent (<a href="structures.html">page 09</a> calls monthly at-the-money rolling "one of the most expensive habits in options").</li><li><b>Protect the window.</b> Hedge through the event or the lock-up that matters, then stop. The put's theta is highest in its last weeks.</li><li><b>Quote as a package.</b> A married put trades stock and put together at a net price (101.32). Check it through parity against the 95 call plus PV(95); a mismatch is a mispriced leg or a forward (dividend, borrow) you didn't account for (<a href="parity.html">page 03</a>).</li><li><b>Early exercise.</b> Deep in the money the American put should be exercised: below about 80.7 for the 30-day 95. Exercising delivers your stock at 95 and starts the interest on the proceeds. Wait until after an ex-date if a dividend is due: the stock you hold earns it (<a href="early-exercise.html">page 04</a>).</li><li><b><span class="term" data-t="Hard to borrow" data-def="A stock with few shares to lend, so shorting it costs a fee.">Hard to borrow</span>.</b> Don't exercise: the stock you own earns the lending fee, and puts on HTB names trade rich because the forward is low. That richness is borrow, not insurance markup.</li><li><b>Expiry.</b> OCC exercises puts a cent or more in the money automatically. If you want to keep the stock, file a do-not-exercise or sell the put before the close.</li><li><b>Corporate actions.</b> After a special dividend, split or merger the put is adjusted and may deliver something other than the 100 shares you hold. Check the memo; a protective put that no longer matches its stock is a position in two things.</li><li><b>Margin.</b> Under the Cboe margin rules the put is paid in full and the stock carries 50% initial. Maintenance on the stock is the lower of 10% of the put strike plus any out-of-the-money amount, or 25% of the stock's value: min(9.50 + 5, 25) = $1,450 a contract here (<a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf" target="_blank" rel="noopener">Cboe Margin Manual</a>).</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c8">
+<div class="chead">
+<div class="cnum">08</div>
+<h2>Held, rolled, and through a crash</h2>
+<p class="dek">What the policy pays, what a year of it costs, and what to do with it on the worst day.</p>
+</div>
+<div class="prose">
+<p class="lead"><b>A. Married put at 101.32, held to expiry.</b> Long stock at 100, long the 95 put at 1.32. P&amp;L per share, ignoring financing:</p>
+</div>
+
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Stock at expiry</th><th>Protective put</th><th>Stock alone</th></tr>
+<tr><td>70</td><td>−6.32</td><td>−30</td></tr>
+<tr><td>80</td><td>−6.32</td><td>−20</td></tr>
+<tr><td>90</td><td>−6.32</td><td>−10</td></tr>
+<tr><td>95</td><td>−6.32</td><td>−5</td></tr>
+<tr><td>100</td><td>−1.32</td><td>0</td></tr>
+<tr><td>101.32</td><td>0</td><td>+1.32</td></tr>
+<tr><td>110</td><td>+8.68</td><td>+10</td></tr>
+<tr><td>120</td><td>+18.68</td><td>+20</td></tr></table></div>
+<div class="prose">
+<p>The policy lags the stock by 1.32 everywhere above 95 and floors the loss at 6.32 below it. It pays only on months the stock finishes below 93.68.</p>
+<p><b>B. Roll monthly, or buy the year?</b> Same 95 strike, 30 vol held flat.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Roughly what do twelve monthly 95 puts cost, against one 1-year 95 put?</p>
+<div class="opts">
+<button>About the same</button>
+<button data-ok="1">About twice as much</button>
+<button>About twelve times as much</button>
+<button>About half</button>
+</div>
+<div class="ans"><b>About twice as much:</b> 15.9 against 7.4 at a flat 30 vol. What the extra buys is a floor that moves up with the stock.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Twelve monthly floors, or one for the year</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--ink)"></i>Stock</span><span><i class="swl" style="background:var(--blue)"></i>Monthly floor, 95% of the stock at each roll</span><span><i class="swl" style="background:var(--verm)"></i>One-year floor at 95</span></span></div>
+<canvas id="cv_c8" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The year</h4>
+<div id="ctl_c8"></div>
+<div class="kv" style="margin-top:20px" id="kv_c8"></div>
+</div>
+</div>
+<figcaption>The stock climbs for six months and then falls. The monthly floor follows it up and catches the fall near the top. The yearly floor stays at 95. The readout adds up what each one cost and paid.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Take the rally away. <b>Predict</b> which policy wins.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c8" data-patch='{"peak":120,"end":85}' data-focus="cv_c8">Rally, then fall</button><button class="act ghost" data-preset="c8" data-patch='{"peak":100,"end":80}' data-focus="cv_c8">No rally, then fall</button><button class="act ghost" data-preset="c8" data-patch='{"peak":115,"end":130}' data-focus="cv_c8">Straight up</button></div>
+</div>
+<div class="prose">
+<ul><li>Twelve monthly 95 puts at today's 1.32: 15.87 for twelve rolls, or 16.1% of the stock a year on 365/30 rolls in simple terms.</li><li>One 1-year 95 put: 7.36.</li><li>The monthly roll costs twice as much because short-dated options carry the most theta per unit of protection. What it buys is a floor that resets 5% under wherever the stock is each month. If the stock rallies 20% by midyear, the 1-year 95 floor sits 21% below the market; the monthly floor is still 5% below.</li></ul>
+<p><b>C. The crash.</b> Overnight the stock gaps to 80 and implied jumps to 60, with 29 days left.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The stock gaps to 80, vol is 60, and there are 29 days left. Do you exercise the American 95 put or sell it?</p>
+<div class="opts">
+<button>Exercise: it is 15 in the money</button>
+<button data-ok="1">Sell it</button>
+<button>Neither is allowed until expiry</button>
+<button>They are worth the same</button>
+</div>
+<div class="ans"><b>Sell it.</b> It is worth 15.90 against 15 from exercising. The exercise boundary of 80.7 belongs to 30 vol; at 60 vol it is much lower.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The 95 put after the gap</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Sell it</span><span><i class="swl" style="background:var(--ochre)"></i>Exercise it</span></span></div>
+<canvas id="cv_v8" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The crash</h4>
+<div id="ctl_v8"></div>
+<div class="kv" style="margin-top:20px" id="kv_v8"></div>
+</div>
+</div>
+<figcaption>Selling collects the time value, and the higher the vol the more of it there is. Exercising collects 15 whatever vol does.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Bring vol back to 30. <b>Predict</b> what the sale is worth against exercising.</p>
+<div class="btnrow"><button class="act ghost" data-preset="v8" data-patch='{"v":0.6,"S":80}' data-focus="cv_v8">Vol 60</button><button class="act ghost" data-preset="v8" data-patch='{"v":0.3,"S":80}' data-focus="cv_v8">Vol 30</button><button class="act ghost" data-preset="v8" data-patch='{"v":0.8,"S":70}' data-focus="cv_v8">Gap to 70, vol 80</button></div>
+</div>
+<div class="prose">
+<ul><li>The 95 put is worth 15.90 (14.73 if vol had stayed at 30). Position P&amp;L: −5.43, against −20 for the stock.</li><li>That beats the expiry floor of −6.32: the put still holds 0.90 of time value, most of it from the vol spike.</li><li>Sell the put now and you've monetized 14.57 of protection at a 60-vol mark; hold it and the stock may recover through 95, taking the vol premium with it. Many hedgers monetize and re-strike lower, which is a fresh trade at the most expensive vol of the year.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c9">
+<div class="chead">
+<div class="cnum">09</div>
+<h2>What people say, and what is true</h2>
+<p class="dek">Nine sentences about protection, each with the correction.</p>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>What people say</th><th>What's true</th></tr>
+<tr><td>"I'm hedged."</td><td>On a quarter of the position, at 100. Delta is +0.753; it takes a fall to 95 to hedge half.</td></tr>
+<tr><td>"The floor is 95."</td><td>The floor is 95 at expiry. The loss to the floor is 6.32 with the premium, and only on the expiry date.</td></tr>
+<tr><td>"A protective put is a different trade from a long call."</td><td>Same payoff, same greeks: 101.32 = 6.67 + 94.65 (chapter 01).</td></tr>
+<tr><td>"Insurance always loses money, so it's a bad trade."</td><td>It loses on average by the variance and skew premium. Whether it's worth that depends on what the loss would cost you, not on the average.</td></tr>
+<tr><td>"Insurance is always worth it for a concentrated holding."</td><td>AQR finds statically holding less stock often caps drawdowns better per dollar (chapter 00). Compare against selling some shares first.</td></tr>
+<tr><td>"Roll monthly to stay protected."</td><td>Twice the cost of a 1-year put (15.87 vs 7.36), for a floor that follows the stock up. Know which one you're paying for.</td></tr>
+<tr><td>"Exercise the put when the stock crashes."</td><td>Selling it usually beats exercising until it is deep (below about 80.7 at 30 days), and it captures the vol spike (scenario 8C).</td></tr>
+<tr><td>"Puts on hard-to-borrow names are expensive insurance."</td><td>Mostly borrow: the low forward makes puts rich through parity, not through the insurance markup.</td></tr>
+<tr><td>"Theta is the cost."</td><td>Gamma rent is 0.0453 a day; interest on the strike gives back 0.0032. Judge the rent against the moves you expect.</td></tr></table></div>
+</section>
+
+</main>
+
+<footer>
+ <p class="n">Every number is European Black&ndash;Scholes at stock 100, 30% vol, 30 calendar days, a 4.5% continuous rate and no dividend unless the text says otherwise, with theta per calendar day. The skew tables use &sigma;(K) = 0.30 &minus; s&middot;ln(K/100) with s = 0, 0.30 or &minus;0.30, and the hidden delta assumes a fixed strike&rsquo;s vol moves by the skew slope when the stock moves. The hedged month assumes daily hedging at the close with no costs. Margin is the generic strategy-based rule, not any firm&rsquo;s. Breakevens ignore financing unless marked &ldquo;against T-bills&rdquo;. American exercise uses a binomial tree. The sell-off table lets vol rise a point for each 1% of fall and drop three points on a 5% rally. The roll comparison holds vol at 30 and prices all twelve puts at today&rsquo;s cost. The CalPERS and Cboe skew figures are dated.</p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+
+const prot = (K, d) => [ST.stock(1), ST.legP(K, 1, d)], PP = prot(95);
+const put = (S, K, d, v) => ST.leg({ k: "P", K, d }, S, 0, { v: v === undefined ? 0.3 : v }).price, P0 = put(100, 95, 30);
+window.drawHero = ST.hero(PP, { lo: 82, hi: 120, offset: 1 });
+
+ST.value("c3", { sets: [{ n: "95 protective put", legs: PP, ref: x => x - 100 }], open: 30 },"c3");
+ST.greeks("c4", { legs: PP, greek: 0, maxDays: 90 },"c4");
+
+/* ══ 05 — the sell-off ══ */
+const fall = (S, k) => S + put(S, 95, 30, Math.max(0.05, 0.3 + k * (100 - S) / 100)) - 100 - P0;
+ST.fig("c5", {
+  state: { S: 90, k: 1 },
+  sliders: [
+    { k: "S", name: "Stock price", min: 80, max: 105, step: 1, fmt: ST.F.usd },
+    { k: "k", name: "Vol points per 1% fall", min: 0, max: 2.5, step: 0.25, fmt: ST.F.usd2 }
+  ],
+  draw(s) {
+    const o = Fig(ST.el("cv_c5"), { h: 290, x0: 80, x1: 105, y0: -12, y1: 6, pad: { l: 50 } });
+    axes(o, ST.F.usd, v => ST.num(v, 0), 5, 5);
+    clip(o, () => { ST.curve(o, x => x - 100, C("--ochre"), 1.4, [2, 3]); ST.curve(o, x => fall(x, 0), C("--grey"), 1.8, [6, 4]); ST.curve(o, x => fall(x, s.k), C("--blue"), 3); });
+    vline(o, s.S, C("--ochre"), "stock " + s.S);
+    return [["Vol now", Math.max(5, 30 + s.k * (100 - s.S)).toFixed(0) + "%"], ["P&L, vol fixed", ST.sg(fall(s.S, 0), 2)], ["P&L, vol moving", ST.sg(fall(s.S, s.k), 2)],
+      ["  worth of the vol move", ST.sg(fall(s.S, s.k) - fall(s.S, 0), 2)], ["Stock alone", ST.sg(s.S - 100, 2)]];
+  }
+},"c5");
+ST.skew("k5", { sets: [{ n: "90", legs: prot(90) }, { n: "95", legs: PP }, { n: "100", legs: prot(100) }] },"k5");
+ST.hedge("c6", { legs: PP, intro: "Day 0: long 100 shares and the 95 put, then 75 of the shares sold as the hedge. Press Next day." },"c6");
+
+/* ══ 07 — strike as deductible ══ */
+ST.fig("c7", {
+  state: { K: 95, days: 30 },
+  sliders: [
+    { k: "K", name: "Put strike", min: 80, max: 105, step: 1, fmt: ST.F.usd },
+    { k: "days", name: "Length of the policy", min: 7, max: 365, step: 1, fmt: ST.F.days }
+  ],
+  draw(s) {
+    const a = K => put(100, K, s.days), b = K => 100 + a(K) - K, o = Fig(ST.el("cv_c7"), { h: 290, x0: 80, x1: 105, y0: 0, y1: Math.max(b(80), a(105)) * 1.06, pad: { l: 50 } });
+    axes(o, v => "K " + v.toFixed(0), v => v.toFixed(0), 5, 5);
+    clip(o, () => { ST.curve(o, b, C("--verm"), 2.4); ST.curve(o, a, C("--blue"), 3); });
+    vline(o, s.K, C("--ochre"), "strike " + s.K);
+    return [["Premium", a(s.K).toFixed(2)], ["Deductible", Math.max(0, 100 - s.K).toFixed(0)], ["Most you can lose", b(s.K).toFixed(2)], ["Premium per month", (a(s.K) / s.days * 30).toFixed(2)],
+      ["Hedged today", (-ST.leg({ k: "P", K: s.K, d: s.days }, 100, 0).delta * 100).toFixed(0) + "% of the stock"]];
+  }
+},"c7");
+
+/* ══ 08B — roll monthly or buy the year ══
+   The stock moves in twelve equal monthly steps: to `peak` by month six, then
+   to `end`. A monthly put is struck at 95% of the stock and costs 1.32% of it. */
+function yearOf(peak, end) {
+  const S = [100]; for (let i = 1; i <= 12; i++) S.push(i <= 6 ? 100 + (peak - 100) * i / 6 : peak + (end - peak) * (i - 6) / 6);
+  let cost = 0, paid = 0; for (let i = 0; i < 12; i++) { cost += P0 * S[i] / 100; paid += Math.max(0, 0.95 * S[i] - S[i + 1]); }
+  const c1 = put(100, 95, 365), p1 = Math.max(0, 95 - S[12]);
+  return { S, cost, paid, c1, p1 };
+}
+ST.fig("c8", {
+  state: { peak: 120, end: 85 },
+  sliders: [
+    { k: "peak", name: "Stock at month six", min: 85, max: 140, step: 1, fmt: ST.F.usd },
+    { k: "end", name: "Stock at month twelve", min: 60, max: 140, step: 1, fmt: ST.F.usd }
+  ],
+  draw(s) {
+    const y = yearOf(s.peak, s.end), lo = Math.min(90, ...y.S) - 5, hi = Math.max(...y.S) + 5, xs = [], fl = [];
+    for (let i = 0; i < 12; i++) { xs.push(i, i + 1); fl.push(0.95 * y.S[i], 0.95 * y.S[i]); }
+    const o = Fig(ST.el("cv_c8"), { h: 290, x0: 0, x1: 12, y0: lo, y1: hi, pad: { l: 50 } });
+    axes(o, v => "m" + v.toFixed(0), ST.F.usd, 6, 5);
+    clip(o, () => { line(o, [0, 12], [95, 95], C("--verm"), 2); line(o, xs, fl, C("--blue"), 2.4); line(o, y.S.map((_, i) => i), y.S, C("--ink"), 2); });
+    return [["Monthly: cost", y.cost.toFixed(2)], ["Monthly: paid out", y.paid.toFixed(2)], ["Monthly: stock and puts", ST.sg(s.end - 100 - y.cost + y.paid, 2)],
+      ["One year: cost", y.c1.toFixed(2)], ["One year: paid out", y.p1.toFixed(2)], ["One year: stock and put", ST.sg(s.end - 100 - y.c1 + y.p1, 2)], ["Stock alone", ST.sg(s.end - 100, 2)]];
+  }
+},"c8");
+
+/* ══ 08C — sell or exercise ══ */
+ST.fig("v8", {
+  state: { v: 0.6, S: 80 },
+  sliders: [
+    { k: "v", name: "Vol after the gap", min: 0.2, max: 1, step: 0.01, fmt: ST.F.pct },
+    { k: "S", name: "Stock after the gap", min: 65, max: 94, step: 1, fmt: ST.F.usd }
+  ],
+  draw(s) {
+    const f = v => ST.crr(s.S, 95, 29 / 365, v / 100, 0.045, false, 60), xs = [], ys = []; for (let v = 20; v <= 100; v += 4) { xs.push(v); ys.push(f(v)); }
+    const ex = 95 - s.S, o = Fig(ST.el("cv_v8"), { h: 270, x0: 20, x1: 100, y0: ex - 1, y1: Math.max(...ys) + 0.5, pad: { l: 50 } });
+    axes(o, v => v.toFixed(0) + "%", v => v.toFixed(1), 5, 5);
+    clip(o, () => { line(o, [20, 100], [ex, ex], C("--ochre"), 2, [6, 4]); line(o, xs, ys, C("--blue"), 3); });
+    vline(o, s.v * 100, C("--grey"), "vol now");
+    const e = put(s.S, 95, 29, s.v), am = ST.crr(s.S, 95, 29 / 365, s.v, 0.045, false, 400);
+    return [["Sell the put for", am.toFixed(2)], ["Exercise for", ex.toFixed(2)], ["Left behind by exercising", (am - ex).toFixed(2)], ["European value", e.toFixed(2)], ["Position P&L", ST.sg(s.S + am - 100 - P0, 2)], ["Stock alone", ST.sg(s.S - 100, 2)]];
+  }
+},"v8");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>
