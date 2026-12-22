@@ -63,7 +63,7 @@ function calc(src, ans){
    E("100*0.3*sqrt(30/365)", 2) prints a line of working. The value is what
    the printed line comes to, so a student who retypes it gets the same. */
 const pretty = s => s.replace(/sqrt\(/g, "√(").replace(/\bpi\b/g, "π").replace(/\*/g, " × ").replace(/\//g, " ÷ ").replace(/([\d).])\s*\+\s*/g, "$1 + ").replace(/([\d).])\s*-\s*/g, "$1 − ").replace(/(^|[(×÷+−^]\s?)-/g, "$1−");
-function E(expr, d, u){ const v = calc(expr); return '<span class="pm" data-x="' + expr + '" data-d="' + d + '">' + pretty(expr) + " = <b>" + withUnit(v, d, u) + "</b></span>"; }
+function E(expr, d, u){ const v = calc(expr); return '<span class="pm" data-x="' + expr + '" data-d="' + d + '">' + (/^[\d.]+$/.test(expr) ? "" : pretty(expr) + " = ") + "<b>" + withUnit(v, d, u) + "</b></span>"; }
 const num = (q, ans, o) => Object.assign({ t: "num", q, ans, d: 2, u: "x", w: [] }, o, { tol: o.tol !== undefined ? o.tol : Math.max(0.6 * Math.pow(10, -(o.d === undefined ? 2 : o.d)), Math.abs(ans) * 0.01) });
 /* the first option is the right one; the engine shuffles. why[i] answers wrong option i+1 */
 const mc = (q, opts, o) => Object.assign({ t: "mc", q, opts, ok: 0, w: [], why: [] }, o);
@@ -121,6 +121,7 @@ function sibling(q){ for (let k = 1; k < 60; k++){ const s = make(q.id, (q.seed 
 /* a sheet: the set's own problems, then two from earlier sets picked by the seed */
 function sheet(set, seed){
   const own = BANK.filter(t => t.set === set).map(t => ({ id: t.id, seed: (seed + hash(t.id)) | 0, rev: false }));
+  if (set > 12) return own;                       /* the case sheets, 13 to 24, stand alone */
   const old = rng(Math.imul(seed | 0, 31) ^ (set * 7919)).shuffle(BANK.filter(t => t.set && t.set < set)), rev = [];
   for (const t of old){ if (rev.length === 2) break; if (!rev.some(q => BY[q.id].set === t.set) || set === 2) rev.push({ id: t.id, seed: (seed + hash("rev" + t.id)) | 0, rev: true }); }
   return own.concat(rev);

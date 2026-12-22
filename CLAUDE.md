@@ -502,6 +502,9 @@ working (`w`), where `E("expr", d, unit)` prints an expression with its value, a
 `node verify.js problems-set-N` sweeps many seeds: answers finite, choices distinct,
 no listed mistake inside the tolerance, working ending at the graded answer.
 
+**Sets 13 to 24** are the cases: set 12 + k is the harder sheet of block k. They have
+no review problems, and `nameOf()` in `problems.html` calls them “Cases k”.
+
 **Set 0** is for chapters only. Put `<div data-prob="id"></div>` in the chapter, load
 `problems.js` and `problem-sets.js` before the page script, and call `PROB.embed();`
 before `LAB.boot(`. A set 0 problem never appears on a sheet.

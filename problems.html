@@ -67,7 +67,7 @@
 <main>
 <div class="orient">
   <h2>Problem sheets</h2>
-  <p class="lede">Twelve sheets, one for each block of the course. Every problem builds its own numbers, so you can do the same one until the method sticks and never see the same answer twice.</p>
+  <p class="lede">Twelve sheets, one for each block of the course, and twelve sheets of longer cases. Every problem builds its own numbers, so you can do the same one until the method sticks and never see the same answer twice.</p>
   <ol>
     <li><b>Practice</b> marks each part as you go. A wrong answer gets the likely mistake and a hint, then the full working. First try earns full credit, second try half, and nothing once the working is shown.</li>
     <li><b>Graded</b> says nothing until you hand the whole sheet in. One mark a part, one try each. The mark goes in the gradebook.</li>
@@ -84,6 +84,9 @@
     <p class="dek">They follow the blocks of the 252-day course. From the second sheet on, two problems come back from earlier ones.</p>
   </div>
   <div class="setlist" id="setHost"></div>
+  <h3 style="margin:30px 0 6px">Cases</h3>
+  <p class="quiet" style="margin:0 0 14px">A second, harder sheet for each block: three long problems that start from a position, a chain or a day, and end with a decision. Take them after the sheet above, or months later to see what stayed.</p>
+  <div class="setlist" id="caseHost"></div>
 </section>
 
 <section class="chapter" id="c2">
@@ -146,12 +149,15 @@ function sheetFor(s, m){
   return x;
 }
 const when = m => m ? P.fmt(m.got, m.got % 1 ? 1 : 0) + "/" + m.max + " (" + Math.round(100 * m.got / m.max) + "%)" : "";
+/* sheets 1 to 12, then the case sheet of each block */
+const nameOf = k => k <= 12 ? "Sheet " + k : "Cases " + (k - 12);
 function drawSets(){
-  $("setHost").innerHTML = P.SETS.map((s, i) => { const b = P.S.marks[i + 1];
-    return '<button data-act="set" data-s="' + (i + 1) + '" aria-pressed="' + (set === i + 1) + '"><span class="k">Sheet ' + (i + 1) + '</span><span class="t">' + s[0] + '</span><span class="s">' + (b && b.best ? "best " + when(b.best) : "not handed in yet") + "</span></button>"; }).join("");
+  const tile = (s, i) => { const b = P.S.marks[i + 1];
+    return '<button data-act="set" data-s="' + (i + 1) + '" aria-pressed="' + (set === i + 1) + '"><span class="k">' + nameOf(i + 1) + '</span><span class="t">' + s[0] + '</span><span class="s">' + (b && b.best ? "best " + when(b.best) : "not handed in yet") + "</span></button>"; }, all = P.SETS.map(tile);
+  $("setHost").innerHTML = all.slice(0, 12).join(""); $("caseHost").innerHTML = all.slice(12).join("");
 }
 function drawBook(){
-  const rows = P.SETS.map((s, i) => { const b = P.S.marks[i + 1]; return "<tr><td>" + (i + 1) + "</td><td>" + s[0] + "</td><td>" + (b && b.last ? when(b.last) + (b.last.open ? ", part unmarked" : "") : "&ndash;") + "</td><td>" + (b && b.last ? b.last.day : "&ndash;") + "</td><td>" + (b && b.best ? when(b.best) : "&ndash;") + "</td><td>" + (b ? b.n : 0) + "</td></tr>"; });
+  const rows = P.SETS.map((s, i) => { const b = P.S.marks[i + 1]; return "<tr><td>" + nameOf(i + 1) + "</td><td>" + s[0] + "</td><td>" + (b && b.last ? when(b.last) + (b.last.open ? ", part unmarked" : "") : "&ndash;") + "</td><td>" + (b && b.last ? b.last.day : "&ndash;") + "</td><td>" + (b && b.best ? when(b.best) : "&ndash;") + "</td><td>" + (b ? b.n : 0) + "</td></tr>"; });
   const done = P.SETS.map((s, i) => P.S.marks[i + 1]).filter(b => b && b.best);
   $("bookHost").innerHTML = '<p>' + (done.length ? done.length + " of " + P.SETS.length + " sheets handed in. Average best mark " + Math.round(done.reduce((a, b) => a + 100 * b.best.got / b.best.max, 0) / done.length) + "%." : "No sheets handed in yet. Practice one until most parts are right first try, then take it graded.") + '</p><div class="tblwrap"><table class="wtab"><tr><th>Sheet</th><th>Subject</th><th>Latest</th><th>Date</th><th>Best</th><th>Times</th></tr>' + rows.join("") + "</table></div>";
 }
@@ -172,18 +178,18 @@ function drawHand(){
 }
 function drawSheet(){
   const x = sheetFor(set, mode); P.store();
-  $("sheetTitle").textContent = "Sheet " + set + ": " + P.SETS[set - 1][0]; $("sheetDek").textContent = P.SETS[set - 1][1];
+  $("sheetTitle").textContent = nameOf(set) + ": " + P.SETS[set - 1][0]; $("sheetDek").textContent = P.SETS[set - 1][1];
   document.querySelectorAll('[data-act="mode"]').forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === mode)));
   const host = $("sheetHost"); host.innerHTML = ""; cards = [];
   x.items.forEach((it, i) => { const el = document.createElement("div"); host.appendChild(el);
-    cards.push(P.card(el, it, { ns: "s", i, graded: mode === "g", handed: () => x.handed, tag: (it.rev ? "Review, from sheet " + P.BY[it.id].set : "Problem " + (i + 1)),
+    cards.push(P.card(el, it, { ns: "s", i, graded: mode === "g", handed: () => x.handed, tag: (it.rev ? "Review, from sheet " + P.BY[it.id].set : (set > 12 ? "Case " : "Problem ") + (i + 1)),
       save(){ if (x.handed){ const g = P.gradeSheet(x.items); P.record(set, g.got, g.max, x.seed, g.open > 0); drawHand(); drawBook(); drawSets(); } P.store(); tally(); } })); });
   tally(); drawHand(); drawSets();
 }
 function doPrint(html){ $("printHost").innerHTML = html; document.body.setAttribute("data-print", "1"); try { window.print(); } finally { setTimeout(() => document.body.removeAttribute("data-print"), 500); } }
 function printSheet(key){
   const x = sheetFor(set, mode);
-  return "<h2>Sheet " + set + ": " + P.SETS[set - 1][0] + (key ? ", with working" : "") + "</h2>" + x.items.map((it, i) => { const q = P.make(it.id, it.seed);
+  return "<h2>" + nameOf(set) + ": " + P.SETS[set - 1][0] + (key ? ", with working" : "") + "</h2>" + x.items.map((it, i) => { const q = P.make(it.id, it.seed);
     return "<h3>" + (i + 1) + ". " + q.title + "</h3><p>" + q.intro + "</p>" + q.parts.map((p, j) => '<div class="pq"><span class="pl">' + "abcdefgh"[j] + "</span><div><p>" + p.q + "</p>" + (p.t === "mc" && !key ? '<div class="popts">' + p.opts.map(o => "<div>&#9744; " + o + "</div>").join("") + "</div>" : key ? P.working(p) : '<div class="rule"></div>') + "</div></div>").join(""); }).join("");
 }
 function go(s, m){ set = s; mode = m; sure = false; drawSheet(); }
