@@ -540,7 +540,7 @@ ST.fig("b1", {
   draw(s) {
     const p = parts(s.a, s.b), o = Fig(ST.el("cv_b1"), { h: 280, x0: 0, x1: 5, y0: 0, y1: 110, pad: { l: 46 } }), steps = [["stock", p.stock], ["loan", -p.loan], ["put", p.put], ["short call", -p.call]];
     axes(o, () => "", v => v.toFixed(0), 5, 5); let y = 0; const w = o.pw / 5 * 0.7;
-    const bar = (i, y0, y1, col, name) => { const a = Math.max(y0, y1), b = Math.min(y0, y1); o.g.fillStyle = col; o.g.fillRect(o.X(i + 0.15), o.Y(a), w, Math.max(2, o.Y(b) - o.Y(a))); o.g.fillStyle = C("--ink"); o.g.font = "12px sans-serif"; o.g.textAlign = "center"; o.g.fillText(name, o.X(i + 0.5), o.Y(a) - 6); };
+    const bar = (i, y0, y1, col, name) => { const a = Math.max(y0, y1), b = Math.min(y0, y1); o.g.fillStyle = col; o.g.fillRect(o.X(i + 0.15), o.Y(a), w, Math.max(2, o.Y(b) - o.Y(a))); o.g.fillStyle = C("--ink"); o.g.font = "12px sans-serif"; o.g.textAlign = "center"; o.g.textBaseline = "alphabetic"; o.g.fillText(name, o.X(i + 0.5), o.Y(a) - 6); };
     steps.forEach(([n, v], i) => { bar(i, y, y + v, C(v > 0 ? "--blue" : "--verm"), n); y += v; }); bar(4, 0, y, C("--grey"), "debit");
     return [["Stock", "100.00"], ["Borrowed", ST.sg(-p.loan, 2)], ["Put at " + s.a, ST.sg(p.put, 2)], ["Short call at " + s.b, ST.sg(-p.call, 2)], ["Debit", y.toFixed(2)], ["Interest inside it, 90 days", (s.a - p.loan).toFixed(2)]];
   }

@@ -204,7 +204,7 @@ const ST = (function () {
       draw(s) {
         const L = c.sets[s.set].legs, w = { skew: s.skew, rule: s.rule }, k = { skew: s.skew, rule: 0 };
         const a = at(L, 100, 0, w), h = u => x => px(L, x, 0, u) - a.price - a.delta * (x - 100);
-        const [y0, y1] = span([h(k), h(w)], lo, hi);
+        const [y0, y1] = (([a, b]) => b - a < 0.01 ? [-0.1, 0.1] : [a, b])(span([h(k), h(w)], lo, hi));
         const o = Fig(el("cv_" + id), { h: c.h || 280, x0: lo, x1: hi, y0, y1, pad: { l: 58 } });
         axes(o, F.usd, v => num(v, 2), 5, 5);
         clip(o, () => { curve(o, h(k), C("--grey"), 1.8, [6, 4]); curve(o, h(w), C("--blue"), 3); });
