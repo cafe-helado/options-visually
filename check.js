@@ -82,7 +82,7 @@ function check(file) {
 
   // 3b. "page 08" inside a link must be the page the link opens (the pages were renumbered once)
   { const ROUTE = ["black-scholes", "binomial", "parity", "early-exercise", "forwards", "carry", "surface", "catalyst", "structures", "spreading", "variance", "dispersion", "execution", "microstructure", "merger", "playbook", "screen", "rulers", "atlas", "real-world", "dynamics", "converts", "book", "capital", "questions"];
-    for (const m of h.matchAll(/<a href="([a-z-]+)\.html[^"]*"[^>]*>(?:<[^>]+>)*[Pp]age (\d\d)\b(?!\.)/g)) { const n = ROUTE.indexOf(m[1]) + 1; if (n && n !== +m[2]) problems.push("link says page " + m[2] + " and opens page " + n); } }
+    for (const m of h.matchAll(/<a href="([a-z-]+)\.html[^"]*"[^>]*>(?:<[^>]+>)*[Pp]age (\d\d)\b(?!\.)/g)) { const n = ROUTE.indexOf(m[1]) + 1; if ((n || m[1] === "index") && n !== +m[2]) problems.push("link says page " + m[2] + " and opens page " + n); } }
   // 4. internal links
   [...h.matchAll(/(?:href|src)="(?!http|data:|#|mailto:)([^"]+)"/g)].forEach(x => {
     const t = x[1].split("#")[0];
