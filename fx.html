@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Currency in the Book — FX options and hedging options trades in another currency</title>
+<meta name="description" content="How currency options work, and how to hedge an options book when the stock, the payoff or the profit is in another currency.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Currency in the Book — FX options and hedging options trades in another currency">
+<meta property="og:description" content="How currency options work, and how to hedge an options book when the stock, the payoff or the profit is in another currency.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">No. 21.03 &middot; Currency in the Book</span>
+  </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>The pair</span><i></i></a>
+  <a href="#c2"><span>The forward</span><i></i></a>
+  <a href="#c3"><span>The smile</span><i></i></a>
+  <a href="#c4"><span>The premium</span><i></i></a>
+  <a href="#c5"><span>Foreign book</span><i></i></a>
+  <a href="#c6"><span>The explain</span><i></i></a>
+  <a href="#c7"><span>ADRs</span><i></i></a>
+  <a href="#c8"><span>Quantos</span><i></i></a>
+  <a href="#c9"><span>Uncertain cash</span><i></i></a>
+  <a href="#c10"><span>Triangles</span><i></i></a>
+  <a href="#c11"><span>Pegs</span><i></i></a>
+  <a href="#c12"><span>The routine</span><i></i></a>
+</nav>
+
+<div class="hero">
+  <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="heroInner">
+    <div class="eyebrow">An interactive companion &middot; No. 21.03</div>
+    <h1>Currency in the <em>book</em></h1>
+    <p class="sub">How currency options work, and what to do when your stock, your payoff or your profit is in someone else&rsquo;s money.</p>
+  </div>
+  <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient">
+<h2>Start here</h2>
+<p class="lede">The first four chapters cover currency options themselves. The rest are about a stock options desk that never wanted a currency position and has one anyway.</p>
+<p>If you only have ten minutes, read <a href="#c5">chapter 5</a>. Unless the text says otherwise, EURUSD is 1.1000 at 8 vol, the dollar rate is 4.5% and the euro rate is 2.5%, both continuous, on a 365-day year.</p>
+</div>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>An option on one currency is an option on two</h2>
+<p class="dek">Every currency call is somebody else&rsquo;s put.</p>
+</div>
+<div class="prose">
+<p class="lead">EURUSD at 1.1000 means one euro costs $1.10. The first currency is the thing being priced. The second is what you pay with. A call on EURUSD is the right to buy euros with dollars.</p>
+<p>Turn that sentence around. The right to buy euros with dollars is also the right to sell dollars for euros. So a EUR call is a USD put, and a trade ticket names both.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>€1,000,000 at strike 1.10, 90 days</th><th>EUR call</th><th>USD put</th></tr>
+<tr><td>You may receive</td><td>€1,000,000</td><td>€1,000,000</td></tr>
+<tr><td>You may pay</td><td>$1,100,000</td><td>$1,100,000</td></tr>
+<tr><td>Price</td><td>$0.0201 per euro</td><td>€0.0166 per dollar</td></tr>
+<tr><td>Total premium</td><td>$20,104</td><td>€18,276</td></tr>
+</table></div>
+<div class="prose">
+<p>Both columns cost the same, because €18,276 at 1.10 is $20,104. That is why the notional comes in two currencies. Before you compute a greek, ask which currency it is per unit of, and which currency it is paid in.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You buy a USDJPY put. What have you also bought?</p>
+<div class="opts">
+<button>A JPY put</button>
+<button data-ok="1">A JPY call</button>
+<button>A EURJPY put</button>
+</div>
+<div class="ans"><b>A yen call.</b> The right to sell dollars for yen is the right to buy yen with dollars.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;When someone here says they are long the euro, do they mean the first currency, or our P&amp;L currency?&rdquo;</i></p>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>Two interest rates set the forward</h2>
+<p class="dek">The forward is not a forecast.</p>
+</div>
+<div class="prose">
+<p class="lead">Hold a euro and you earn the euro rate. Hold the dollars instead and you earn the dollar rate. The forward has to make those two equal, or there is a riskless trade.</p>
+</div>
+<div class="mline">F = S &times; e<sup>(r<sub>USD</sub> &minus; r<sub>EUR</sub>)T</sup></div>
+<p class="mread">Reads as: <b>the currency with the higher rate is worth less for later delivery, by the difference in rates.</b></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>EURUSD forward, by days ahead</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Forward</span><span><i class="swl" style="background:var(--grey)"></i>Spot</span></span></div>
+<canvas id="cv_f2" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Two rates</h4>
+<div id="ctl_f2"></div>
+<div class="kv" style="margin-top:20px" id="kv_f2"></div>
+</div>
+</div>
+<figcaption>With a dollar rate of 4.5% and a euro rate of 2.5%, the euro is dearer forward. Make the rates equal and the line goes flat.</figcaption>
+</figure>
+<div class="prose">
+<p>At those rates the 90-day forward is <b>1.1054</b> and the one-year is <b>1.1222</b>.</p>
+<p>This is the equity forward with one change of name. The euro rate sits where the dividend yield sat, because holding euros pays you, as holding a stock does. Put it there in Black&ndash;Scholes and you have the standard currency option formula, known as Garman&ndash;Kohlhagen.</p>
+<b>What it means for a hedger.</b> You own euros and sell them forward at 1.1222. You collect the two per cent rate gap. It is not a free gain. You gave up the dollar rate when you bought the euros. In practice the forward can sit a little away from this formula, because dollar funding has its own price.
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Where does our hedging carry come from today, and does the quote include a funding basis?&rdquo;</i></p>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>Reading a currency smile</h2>
+<p class="dek">Quoted by delta, in three numbers.</p>
+</div>
+<div class="prose">
+<p class="lead">Equity screens list vols by strike. Currency dealers quote three numbers per expiry instead: the at-the-money vol, the risk reversal and the butterfly.</p>
+</div>
+<div class="mline">&sigma;<sub>25 call</sub> = ATM + BF + &frac12;RR &emsp; &sigma;<sub>25 put</sub> = ATM + BF &minus; &frac12;RR</div>
+<p class="mread">Reads as: <b>the butterfly lifts both wings, and the risk reversal tilts one above the other.</b></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The 90-day smile, from three quotes</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Vol by call delta</span></span></div>
+<canvas id="cv_f3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The quote</h4>
+<div id="ctl_f3"></div>
+<div class="kv" style="margin-top:20px" id="kv_f3"></div>
+</div>
+</div>
+<figcaption>Call delta 25 on the left is the 25-delta call. Call delta 75 on the right is the 25-delta put. Flip the sign of the risk reversal and the dear side changes.</figcaption>
+</figure>
+<div class="prose">
+<p>With ATM at 8.00, a risk reversal of &minus;0.60 and a butterfly of 0.25, the 25-delta EUR put trades at <b>8.55</b> and the call at <b>7.95</b>. The strikes are about 1.0754 and 1.1359.</p>
+<b>The tilt can point either way.</b> An index almost always has dearer puts. In a pair, each side is somebody&rsquo;s crash. The dear side is usually the currency people run to when frightened, and it can change sign within a year.
+<b>Ask three things about any quote.</b> Is the delta spot or forward? Is the premium taken out of the delta? Does &ldquo;at-the-money&rdquo; mean the forward, or the strike where a straddle has no delta? Different pairs use different answers.
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Which of our pairs has changed the sign of its risk reversal this year, and what changed first?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://econpapers.repec.org/RePEc:zbw:cpqfwp:20" rel="noopener">Reiswich and Wystup, FX volatility smile construction</a></p>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>The premium is a currency position too</h2>
+<p class="dek">Pay for a call in the thing it is a call on, and your delta shrinks.</p>
+</div>
+<div class="prose">
+<p class="lead">You buy a EUR call and pay for it in euros. The option makes you long euros. Paying has just made you short some.</p>
+</div>
+<div class="mline">premium-adjusted delta = &Delta; &minus; V &divide; S</div>
+<p class="mread">Reads as: <b>the option&rsquo;s delta, less the euros you spent on it.</b></p>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>At-the-money EUR call</th><th>Premium, % of euros</th><th>Delta</th><th>After premium</th></tr>
+<tr><td>30 days, 8 vol</td><td>1.00%</td><td>0.532</td><td>0.522</td></tr>
+<tr><td>365 days, 8 vol</td><td>4.14%</td><td>0.599</td><td>0.558</td></tr>
+<tr><td>365 days, 25 vol</td><td>10.60%</td><td>0.567</td><td>0.461</td></tr>
+</table></div>
+<div class="prose">
+<p>On a quiet one-month option you could ignore it. On a one-year option in a wild currency it moves the hedge by eleven points. If two systems disagree about a currency delta, check this first.</p>
+<p>The same thing happens to any option whose premium is not in your home currency. That is the next chapter.</p>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Which pairs do we show with the premium taken out, and does the risk system agree with the ticket?&rdquo;</i></p>
+</div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>A stock option book in another currency</h2>
+<p class="dek">The number to hedge is what the book is worth, not how much stock is in it.</p>
+</div>
+<div class="prose">
+<p class="lead">You run dollars. You buy 100 thirty-day at-the-money calls on a European stock at &euro;100 and 30 vol, and short 5,267 shares against them. How many euros do you need to hedge?</p>
+<p>The tempting answer is the stock: &euro;526,700 of it. Lay out everything that is in euros first.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>In euros</th><th>Bought euros for the premium</th><th>Paid from the sale cash</th></tr>
+<tr><td>Calls</td><td>+35,302</td><td>+35,302</td></tr>
+<tr><td>Shares</td><td>−526,700</td><td>−526,700</td></tr>
+<tr><td>Cash</td><td>+526,700</td><td>+491,398</td></tr>
+<tr><td>Net euros</td><td>+35,302</td><td>0</td></tr>
+</table></div>
+<div class="prose">
+<p>The short shares and the cash from selling them cancel. When the euro moves, both change in dollars by the same amount. What is left is the euro value of the whole position, and that is all you hedge.</p>
+</div>
+<div class="mline">currency exposure = net euro value of options + shares + cash</div>
+<p class="mread">Reads as: <b>if you closed everything now, how many euros would you be holding?</b></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Dollar P&amp;L when the euro moves</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>You bought euros for the premium</span><span><i class="swl" style="background:var(--moss)"></i>You borrowed the euros</span><span><i class="swl" style="background:var(--verm)"></i>You “hedged” the short stock with euros</span></span></div>
+<canvas id="cv_f5" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The euro</h4>
+<div id="ctl_f5"></div>
+<div class="kv" style="margin-top:20px" id="kv_f5"></div>
+</div>
+</div>
+<figcaption>The stock has not moved in any of these. Red bought &euro;526,700 to cover the stock line, and built a currency bet fifteen times the size of the premium. Move the stock slider and see blue and green change slope.</figcaption>
+</figure>
+<div class="prose">
+<p>If the euro rises 5%, blue makes $1,942 and red makes $30,910. If it falls, red loses the same. Red thought this was a hedge.</p>
+<b>The exposure moves with your P&amp;L.</b> If the book makes &euro;150,000 you now own &euro;150,000. If it loses, you owe euros. So currency hedging is a routine and not a trade you do once. Sweep the P&amp;L home every day or every week, or whenever it passes a limit.
+<b>Your greeks need converting as well.</b> A vega of &euro;10,000 is $11,000 at 1.10. If you are vega-neutral between a European name and a US name, a 5% move in the euro leaves you $550 a point out of line.
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You are long unhedged calls on a &euro;100 stock, worth &euro;35,302, with a delta of 5,267 shares. The euro falls 1% and the stock stays at &euro;100. What do you lose from the currency?</p>
+<div class="opts">
+<button>1% of the 5,267 shares</button>
+<button data-ok="1">1% of &euro;35,302</button>
+<button>Nothing, since the stock did not move</button>
+</div>
+<div class="ans"><b>One per cent of what the calls are worth.</b> They pay in euros, so in dollars they lose 1% of their value. The share delta does not enter.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Who hedges our foreign P&amp;L, how often, and in whose book does the difference show up?&rdquo;</i></p>
+</div>
+</section>
+
+<section class="chapter" id="c6">
+<div class="chead">
+<div class="cnum">06</div>
+<h2>Put a currency line in the P&amp;L explain</h2>
+<p class="dek">Otherwise it hides in the residual.</p>
+</div>
+<div class="prose">
+<p class="lead">A foreign book&rsquo;s dollar value is its euro value times the exchange rate. When both change, the day splits into three pieces.</p>
+</div>
+<div class="mline">&Delta;$ = X &times; &Delta;V + V &times; &Delta;X + &Delta;V &times; &Delta;X</div>
+<p class="mread">Reads as: <b>the euro P&amp;L at the old rate, the old value at the new rate, and the small piece where both moved.</b></p>
+<div class="prose">
+<p>The book starts the day worth &euro;2.0m. It makes &euro;150,000. The euro falls 2% from 1.10.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Line</th><th>Sum</th><th>Dollars</th></tr>
+<tr><td>Options and stock</td><td>1.10 × €150,000</td><td>+165,000</td></tr>
+<tr><td>Currency on the opening value</td><td>€2,000,000 × −0.022</td><td>−44,000</td></tr>
+<tr><td>Both together</td><td>€150,000 × −0.022</td><td>−3,300</td></tr>
+<tr><td>Day in dollars</td><td></td><td>+117,700</td></tr>
+</table></div>
+<div class="prose">
+<p>A trader who looks only at the euro sheet says the day made $165,000. The firm made $117,700. If the opening &euro;2.0m had been sold forward, the middle line would be about zero.</p>
+<b>The third line matters when the two are linked.</b> If the book tends to make money on days when the euro falls, that line is a small steady cost. Nothing on the euro sheet shows it. It is the same effect that prices a quanto, two chapters on.
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;On our worst residual this month, how much was currency?&rdquo;</i></p>
+</div>
+</section>
+
+<section class="chapter" id="c7">
+<div class="chead">
+<div class="cnum">07</div>
+<h2>ADRs and dollar strikes</h2>
+<p class="dek">The same company, with a second source of vol.</p>
+</div>
+<div class="prose">
+<p class="lead">An ADR is a foreign share trading in dollars. Its price is the local price times the exchange rate. So its vol contains both, and how they move together.</p>
+</div>
+<div class="mline">&sigma;&sup2;<sub>ADR</sub> = &sigma;&sup2;<sub>stock</sub> + &sigma;&sup2;<sub>FX</sub> + 2&rho;&sigma;<sub>stock</sub>&sigma;<sub>FX</sub></div>
+<p class="mread">Reads as: <b>add the variances, then add twice the part they share.</b></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Vol of the ADR, by how stock and currency move together</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>ADR vol</span><span><i class="swl" style="background:var(--grey)"></i>Local stock vol</span></span></div>
+<canvas id="cv_f7" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The link</h4>
+<div id="ctl_f7"></div>
+<div class="kv" style="margin-top:20px" id="kv_f7"></div>
+</div>
+</div>
+<figcaption>The correlation is between the local stock price and the dollar value of its currency.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Correlation</th><th>−0.4</th><th>0.0</th><th>+0.4</th></tr>
+<tr><td>ADR vol, 30 stock and 10 currency</td><td>27.6</td><td>31.6</td><td>35.2</td></tr>
+</table></div>
+<div class="prose">
+<p>Look at the left side. For an exporter, a weak home currency is often good news. The stock rises as the currency falls, and the ADR is <em>quieter</em> than the local share. Two listings of one company at different vols need not be a mispricing.</p>
+<b>Hedging an ADR option with local shares takes two trades.</b> Suppose the ADR is $110, you own 100 calls with a delta of 0.535, and only the local market is open. Short 5,346 local shares. Then <em>sell the &euro;534,600 you received for dollars</em>. Skip the second step and the stock is hedged, but you are still long &euro;534,600.
+<p>Compare that with the last case. There you kept the euros, because the option also paid in euros. The currency the option pays in decides what you do with the cash.</p>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Which of our ADR options are marked off local vol, and what correlation does that assume?&rdquo;</i></p>
+</div>
+</section>
+
+<section class="chapter" id="c8">
+<div class="chead">
+<div class="cnum">08</div>
+<h2>Quantos: when the exchange rate is fixed</h2>
+<p class="dek">You removed the currency risk from the payoff and put it in the hedge.</p>
+</div>
+<div class="prose">
+<p class="lead">A quanto pays the foreign stock&rsquo;s move at a fixed rate, such as one dollar for every euro. The buyer no longer cares about the euro. The seller, who hedges in euro shares, cares a lot.</p>
+<p>You sold the call and own shares worth euros, so you short euros to stay flat. The stock rises. Now your shares are worth more euros, and you must short more. If the euro usually falls on days the stock rises, you are always selling euros after they have dropped. That costs money every time.</p>
+</div>
+<div class="mline">F<sub>quanto</sub> = F<sub>local</sub> &times; e<sup>&minus;&rho;&sigma;<sub>stock</sub>&sigma;<sub>FX</sub>T</sup></div>
+<p class="mread">Reads as: <b>shift the forward by the correlation times both vols. Negative correlation pushes it up.</b></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>One-year at-the-money call, paid in dollars at a fixed rate</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Quanto call</span><span><i class="swl" style="background:var(--grey)"></i>With no correlation</span></span></div>
+<canvas id="cv_f8" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The link</h4>
+<div id="ctl_f8"></div>
+<div class="kv" style="margin-top:20px" id="kv_f8"></div>
+</div>
+</div>
+<figcaption>Correlation between the stock in euros and the dollar price of a euro.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Correlation</th><th>Quanto forward</th><th>Call</th></tr>
+<tr><td>−0.4</td><td>103.77</td><td>13.50</td></tr>
+<tr><td>0.0</td><td>102.53</td><td>12.79</td></tr>
+<tr><td>+0.4</td><td>101.31</td><td>12.11</td></tr>
+</table></div>
+<div class="prose">
+<p>With 30 vol in the stock and 10 in the currency, correlation is worth about 0.7 on a 13 option across this range. That is often more than the edge you quoted.</p>
+<b>You cannot hedge the correlation with ordinary options.</b> You can trade the stock&rsquo;s vol and the currency&rsquo;s vol. The link between them needs another quanto, or a client on the other side. Keep a separate limit for it, and test it at a correlation far from the average, because that is where it goes in a crisis.
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You sell a quanto call on a stock that rises when its currency falls. Compared with zero correlation, you should charge&hellip;</p>
+<div class="opts">
+<button>Less</button>
+<button>The same, since the rate is fixed</button>
+<button data-ok="1">More</button>
+</div>
+<div class="ans"><b>More.</b> Your currency hedge sells low and buys back high. The forward adjustment is that expected cost.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;How much equity&ndash;currency correlation are we short, and what would we pay to close it?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://en.wikipedia.org/wiki/Quanto" rel="noopener">Quanto, an overview</a></p>
+</div>
+</section>
+
+<section class="chapter" id="c9">
+<div class="chead">
+<div class="cnum">09</div>
+<h2>Hedging money you may not receive</h2>
+<p class="dek">A forward is a promise. The deal is not.</p>
+</div>
+<div class="prose">
+<p class="lead">You own 100,000 shares of a European company being bought for &euro;50 in cash, 120 days from now. If the deal closes you receive &euro;5.0m. If it breaks, the stock is worth about &euro;35 and you hold &euro;3.5m. How many euros do you sell?</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Dollar P&amp;L from the currency alone</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>No hedge</span><span><i class="swl" style="background:var(--blue)"></i>Sell &euro;5.0m forward</span><span><i class="swl" style="background:var(--ochre)"></i>Buy a &euro;5.0m put at 1.10</span></span></div>
+<canvas id="cv_f9" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The deal</h4>
+<div class="seg" id="seg_f9" role="group" aria-label="Outcome" style="margin-bottom:16px"></div>
+<div id="ctl_f9"></div>
+<div class="kv" style="margin-top:20px" id="kv_f9"></div>
+</div>
+</div>
+<figcaption>Start with the deal closing, then break it. The forward goes from a hedge to a short euro position.</figcaption>
+</figure>
+<div class="prose">
+<p>Sell &euro;5.0m forward at 1.1073 and the deal closes: every dollar is fixed. If it breaks, you must deliver &euro;5.0m and you have &euro;3.5m. You are short &euro;1.5m on the day you are already losing. If the euro is then at 1.155, that is another <b>$71,615</b>.</p>
+<p>A put on the full &euro;5.0m has no such trap. It costs <b>$82,634</b>, and you pay it whether or not you need it.</p>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Choice</th><th>Good when</th><th>What it costs you</th></tr>
+<tr><td>Forward on the full amount</td><td>The cash is close to certain</td><td>A currency loss on top of a broken deal</td></tr>
+<tr><td>Forward on the expected amount</td><td>Many small deals, so the errors average out</td><td>A small mismatch either way</td></tr>
+<tr><td>Option</td><td>One big deal, and the break would come with a currency move</td><td>Premium</td></tr>
+<tr><td>Hedge as you go</td><td>The odds change slowly</td><td>Selling after the move, if they change at once</td></tr>
+</table></div>
+<div class="prose">
+<p>With an 80% chance of closing, the expected amount is 0.8 &times; 5.0 + 0.2 &times; 3.5 = <b>&euro;4.7m</b>. The same question comes up with an option you may exercise, a dividend that may be cut, and a tender that may be scaled back.</p>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Tell me about a hedge that became the position.&rdquo;</i></p>
+</div>
+</section>
+
+<section class="chapter" id="c10">
+<div class="chead">
+<div class="cnum">10</div>
+<h2>Three currencies, three vols, one hidden correlation</h2>
+<p class="dek">The cross tells you how the other two move together.</p>
+</div>
+<div class="prose">
+<p class="lead">EURUSD times USDJPY is EURJPY. The dollars cancel. So the vol of the third pair is fixed by the other two and their correlation.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>EURJPY vol, from EURUSD at 8 and USDJPY at 10</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>EURJPY vol</span></span></div>
+<canvas id="cv_f10" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The link</h4>
+<div id="ctl_f10"></div>
+<div class="kv" style="margin-top:20px" id="kv_f10"></div>
+</div>
+</div>
+<figcaption>At a correlation of &minus;1 the two moves offset and only the difference is left. At +1 they add.</figcaption>
+</figure>
+<div class="prose">
+<p>Read it backwards and the market is quoting correlation. If EURJPY trades at 11, the implied correlation is <b>&minus;0.27</b>. At a correlation of +0.20 the same cross would trade at 14.0.</p>
+<p>This is index and single stocks again, with only three names and every one of them liquid. A trader who thinks the correlation is wrong can sell the cross vol and buy the two legs. Hedge each pair&rsquo;s own delta, and remember the vega weights drift as the spots move.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">EURUSD vol is 8, USDJPY vol is 10 and EURJPY trades at 9. What does that say about the correlation?</p>
+<div class="opts">
+<button>It is above zero</button>
+<button>It is about zero</button>
+<button data-ok="1">It is clearly negative</button>
+</div>
+<div class="ans"><b>Negative.</b> With no correlation the cross would be 12.8. At 9 the implied figure is about &minus;0.52, so the two pairs are priced to offset each other.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Where do we use currency correlation without quoting it?&rdquo;</i></p>
+</div>
+</section>
+
+<section class="chapter" id="c11">
+<div class="chead">
+<div class="cnum">11</div>
+<h2>Quiet currencies and sudden gaps</h2>
+<p class="dek">Low realized vol can mean calm. It can also mean someone is holding the price.</p>
+</div>
+<div class="prose">
+<p class="lead">From September 2011 the Swiss National Bank held the euro at 1.20 francs or more. As the rate sat near that floor, realized vol was very low. On 15 January 2015 the bank stopped, without warning, and the euro fell far below 1.20 within minutes.</p>
+<p>Think about what a vol model saw the day before. This is an illustration with round numbers, for a 30-day put with a strike of 1.15 on &euro;10m.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>EURCHF</th><th>Vol</th><th>Put, francs per euro</th><th>On €10m</th></tr>
+<tr><td>1.20</td><td>3</td><td>0.0000</td><td>CHF 0</td></tr>
+<tr><td>1.05</td><td>30</td><td>0.1070</td><td>CHF 1,070,418</td></tr>
+</table></div>
+<div class="prose">
+<p>The seller collected almost nothing and the model said the risk was almost nothing. Both came from the same mistake: reading a held price as a calm one.</p>
+<b>It reaches stock books too.</b> Swiss shares fell hard on the same day the franc jumped. Someone who owned them in dollars was cushioned by the currency. Someone who had sold the francs forward was not. The correlation you measured during the peg said nothing about either.
+<b>For any managed currency,</b> do not size from realized vol. Write down the level it could jump to, price the whole book there, and make sure you live. Stops do not help, because the price does not trade on the way.
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Which currency in our book is quiet because someone is holding it?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://www.bis.org/review/r150116a.htm" rel="noopener">Jordan, The rationale for discontinuing the minimum exchange rate</a></p>
+</div>
+</section>
+
+<section class="chapter" id="c12">
+<div class="chead">
+<div class="cnum">12</div>
+<h2>Running currency on an options book</h2>
+<p class="dek">Five questions, in the same order every day.</p>
+</div>
+<div class="prose">
+<p class="lead">Most options desks do not want a currency view. The job is to find the exposure, make it small, and spend little doing it.</p>
+</div>
+<div class="prose"><ol><li><b>What would I hold if I closed everything?</b> Add up options, stock and cash in each currency. That is the exposure.</li><li><b>What currency does each option pay in?</b> A local option, an ADR and a quanto on the same company need three different currency hedges.</li><li><b>Is any of that cash uncertain?</b> Deals, exercises, dividends.</li><li><b>Is the exposure linked to the stock?</b> If so, the hedge will cost or earn money as it is rebalanced.</li><li><b>What if it gaps?</b> Move the currency and the stock together, in the bad direction, by more than you have seen.</li></ol></div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>What an unhedged balance does in a day</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>One standard deviation, $ thousands</span><span><i class="swl" style="background:var(--ochre)"></i>Your limit</span></span></div>
+<canvas id="cv_f12" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The balance</h4>
+<div id="ctl_f12"></div>
+<div class="kv" style="margin-top:20px" id="kv_f12"></div>
+</div>
+</div>
+<figcaption>Hedge when the line crosses what you are willing to lose to something you have no view on.</figcaption>
+</figure>
+<div class="prose">
+<p>An unhedged &euro;2.0m at 8 vol moves about <b>$11,087</b> on an ordinary day, counting 252 days in the year. If the book&rsquo;s own daily swing is $100,000, that is noise. If the book is hedged tightly and swings $15,000, it is your second-largest risk.</p>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Tool</th><th>Use it for</th><th>Watch</th></tr>
+<tr><td>Spot</td><td>Sweeping P&L home</td><td>You then earn or pay the overnight rate gap</td></tr>
+<tr><td>Forward or FX swap</td><td>A steady balance, rolled</td><td>Cash settles at each roll, even when the asset has not been sold</td></tr>
+<tr><td>Currency futures</td><td>Small sizes, exchange margin</td><td>Fixed dates and lot sizes</td></tr>
+<tr><td>Currency option</td><td>Cash that may not come, or a gap you cannot survive</td><td>Premium, and it is a vol position</td></tr>
+</table></div>
+<div class="prose">
+<b>Mind the clocks.</b> Currency trades around the clock on weekdays, and your stock does not. If news breaks when the local market is shut, the currency and the ADR move first. Decide beforehand whether you hedge then with the ADR, with an index future, or not at all. Many currency options also expire at 10 a.m. in New York, hours before a US stock option does.
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Your European book made &euro;400,000 this quarter, and the desk never converted it. The euro then falls 4% from 1.10. What happened?</p>
+<div class="opts">
+<button>Nothing, the profit was locked in</button>
+<button data-ok="1">You lost about $17,600</button>
+<button>You lost 4% of the stock you hold</button>
+</div>
+<div class="ans"><b>About $17,600.</b> The profit was a &euro;400,000 currency position from the day you made it.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;What is our limit on unhedged foreign P&amp;L, and who picked the number?&rdquo;</i></p>
+</div>
+</section>
+
+</main>
+
+<footer>
+  <p class="n">Currency options use Garman&ndash;Kohlhagen, which is Black&ndash;Scholes with the foreign rate in place of the dividend yield. Deltas are spot deltas with no premium taken out unless stated. Rates, vols and the deal are made-up examples, not quotes. The franc table is an illustration and not the prices traded that day. For education, not advice.</p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+const nf = (x, d) => x.toFixed(d), usd = x => (x < -0.5 ? "−$" : "$") + Math.abs(Math.round(x)).toLocaleString("en-US"), sp = x => ST.sg(x, 1) + "%";
+/* currency option: the foreign rate sits where a dividend yield would */
+const fxo = (S, K, d, v, cp, rd, rf) => bs(S, K, d / 365, v, rd === undefined ? 0.045 : rd, rf === undefined ? 0.025 : rf, cp);
+window.drawHero = ST.hero([ST.legC(100, 1, 30), ST.legP(100, 1, 30)], { lo: 85, hi: 115 });
+
+const fwd = (S, d, a, b) => S * Math.exp((a - b) / 100 * d / 365);
+ST.plot("f2", { state: { d: 90, a: 4.5, b: 2.5 }, x: [0, 365], y: [1.04, 1.16], xf: v => nf(v, 0) + "d", yf: v => nf(v, 2),
+  sliders: [{ k: "d", name: "Days ahead", min: 0, max: 365, step: 5, fmt: ST.F.days }, { k: "a", name: "Dollar rate", min: 0, max: 6, step: 0.25, fmt: v => nf(v, 2) + "%" }, { k: "b", name: "Euro rate", min: 0, max: 6, step: 0.25, fmt: v => nf(v, 2) + "%" }],
+  curves: s => [[() => 1.1, "--grey", 1.8, [5, 4]], [d => fwd(1.1, d, s.a, s.b), "--blue"]], at: s => [s.d, s.d + " days"],
+  read: s => { const f = fwd(1.1, s.d, s.a, s.b); return [["Spot", "1.1000"], ["Forward", nf(f, 4)], ["Points", ST.sg(1e4 * (f - 1.1), 0) || "0"], ["On €1m, against spot", usd(1e6 * (f - 1.1))]]; } },"f2");
+
+/* 3 — a parabola in delta through the three quotes */
+const smile = (D, a, rr, bf) => a - 2 * rr * (D - 0.5) + 16 * bf * (D - 0.5) * (D - 0.5);
+const kAt = (D, v, cp) => { let lo = 0.7, hi = 1.6; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2, x = Math.abs(fxo(1.1, m, 90, v / 100, cp).delta); (cp ? x > D : x < D) ? lo = m : hi = m; } return (lo + hi) / 2; };
+ST.plot("f3", { state: { D: 25, a: 8, rr: -0.6, bf: 0.25 }, x: [10, 90], y: s => [s.a * 0.8, s.a * 1.3], xf: v => nf(v, 0) + "Δ", yf: v => nf(v, 1), l: 50,
+  sliders: [{ k: "D", name: "Read at call delta", min: 10, max: 90, step: 5, fmt: v => nf(v, 0) }, { k: "a", name: "At-the-money", min: 5, max: 20, step: 0.25, fmt: v => nf(v, 2) }, { k: "rr", name: "Risk reversal", min: -3, max: 3, step: 0.1, fmt: v => ST.sg(v, 1) || "0" }, { k: "bf", name: "Butterfly", min: 0, max: 1, step: 0.05, fmt: v => nf(v, 2) }],
+  curves: s => [[() => s.a, "--grey", 1.4, [5, 4]], [D => smile(D / 100, s.a, s.rr, s.bf), "--blue"]], at: s => [s.D, s.D + " delta"],
+  read: s => { const c = s.a + s.bf + s.rr / 2, p = s.a + s.bf - s.rr / 2; return [["Vol here", nf(smile(s.D / 100, s.a, s.rr, s.bf), 2)], ["25-delta EUR put", nf(p, 2) + " at " + nf(kAt(0.25, p, false), 4)], ["25-delta EUR call", nf(c, 2) + " at " + nf(kAt(0.25, c, true), 4)], ["Dear side", s.rr < 0 ? "EUR puts" : s.rr > 0 ? "EUR calls" : "neither"]]; } },"f3");
+
+/* 5 — 100 calls on a €100 stock, short shares at the opening delta, euro rate on the stock */
+const EC = S => fxo(S, 100, 30, 0.3, true, 0.025, 0), E0 = EC(100), SH = Math.round(1e4 * E0.delta), eurPL = S => 1e4 * (EC(S).price - E0.price) - SH * (S - 100);
+const bookPL = (S, m, start) => { const X = 1.1 * (1 + m / 100); return X * (start + eurPL(S)) - 1.1 * start; };
+const OPEN = [1e4 * E0.price, 0, 1e4 * E0.price + 100 * SH];
+ST.plot("f5", { state: { m: 5, S: 100 }, x: [-10, 10], xf: v => ST.num(v, 0) + "%", yf: v => ST.num(v / 1000, 0) + "k", l: 50,
+  sliders: [{ k: "m", name: "The euro moves", min: -10, max: 10, step: 0.5, fmt: v => sp(v) }, { k: "S", name: "The stock, in euros", min: 80, max: 120, step: 1, fmt: v => "€" + nf(v, 0) }],
+  curves: s => [[() => 0, "--grey", 1.2], [m => bookPL(s.S, m, OPEN[2]), "--verm", 2.4], [m => bookPL(s.S, m, OPEN[1]), "--moss", 2.4], [m => bookPL(s.S, m, OPEN[0]), "--blue"]], at: s => [s.m, sp(s.m)],
+  read: s => [["Euro P&L of the book", "€" + Math.round(eurPL(s.S)).toLocaleString("en-US").replace("-", "−")], ["Bought euros for premium", usd(bookPL(s.S, s.m, OPEN[0]))], ["Borrowed the euros", usd(bookPL(s.S, s.m, OPEN[1]))], ["Covered the stock line", usd(bookPL(s.S, s.m, OPEN[2]))], ["Euros you now own (blue)", "€" + Math.round(OPEN[0] + eurPL(s.S)).toLocaleString("en-US").replace("-", "−")]] },"f5");
+
+/* 7 */
+const both = (a, b, c) => Math.sqrt(Math.max(0, a * a + b * b + 2 * c * a * b));
+ST.plot("f7", { state: { c: -0.4, s: 30, x: 10 }, x: [-1, 1], xf: v => ST.num(v, 1), yf: v => nf(v, 0), l: 50,
+  sliders: [{ k: "c", name: "Correlation", min: -1, max: 1, step: 0.05, fmt: v => ST.sg(v, 2) || "0" }, { k: "s", name: "Local stock vol", min: 10, max: 60, step: 1, fmt: v => nf(v, 0) }, { k: "x", name: "Currency vol", min: 2, max: 30, step: 1, fmt: v => nf(v, 0) }],
+  curves: s => [[() => s.s, "--grey", 1.8, [5, 4]], [c => both(s.s, s.x, c), "--blue"]], at: s => [s.c, ST.sg(s.c, 2) || "0"],
+  read: s => [["ADR vol", nf(both(s.s, s.x, s.c), 1)], ["Against local", ST.sg(both(s.s, s.x, s.c) - s.s, 1) || "0.0"], ["ADR quieter below a correlation of", nf(-s.x / 2 / s.s, 2).replace("-", "−")]] },"f7");
+
+/* 8 — Black on the shifted forward, discounted in dollars */
+const qF = (c, s, x) => 100 * Math.exp(0.025 - c * s * x / 1e4), qC = (c, s, x) => { const F = qF(c, s, x), v = s / 100, d = Math.log(F / 100) / v + v / 2; return Math.exp(-0.045) * (F * ncdf(d) - 100 * ncdf(d - v)); };
+ST.plot("f8", { state: { c: -0.4, s: 30, x: 10 }, x: [-1, 1], y: s => [0.9 * qC(1, s.s, s.x), 1.05 * qC(-1, s.s, s.x)], xf: v => ST.num(v, 1), yf: v => nf(v, 1), l: 50,
+  sliders: [{ k: "c", name: "Correlation", min: -1, max: 1, step: 0.05, fmt: v => ST.sg(v, 2) || "0" }, { k: "s", name: "Stock vol", min: 10, max: 60, step: 1, fmt: v => nf(v, 0) }, { k: "x", name: "Currency vol", min: 2, max: 30, step: 1, fmt: v => nf(v, 0) }],
+  curves: s => [[() => qC(0, s.s, s.x), "--grey", 1.8, [5, 4]], [c => qC(c, s.s, s.x), "--blue"]], at: s => [s.c, ST.sg(s.c, 2) || "0"],
+  read: s => [["Quanto forward", nf(qF(s.c, s.s, s.x), 2)], ["Quanto call", nf(qC(s.c, s.s, s.x), 2)], ["Correlation is worth", ST.sg(qC(s.c, s.s, s.x) - qC(0, s.s, s.x), 2) || "0.00"]] },"f8");
+
+/* 9 — currency P&L in dollars, in thousands on the axis */
+const DF = fwd(1.1, 120, 4.5, 2.5), DP = fxo(1.1, 1.1, 120, 0.08, false).price, cash = s => s.seg ? 3.5e6 : 5e6;
+const deal = { none: (s, x) => cash(s) * (x - 1.1), fwd: (s, x) => cash(s) * (x - 1.1) + 5e6 * (DF - x), put: (s, x) => cash(s) * (x - 1.1) + 5e6 * (Math.max(1.1 - x, 0) - DP) };
+ST.plot("f9", { state: { seg: 0, x: 1.155 }, seg: ["Deal closes", "Deal breaks"], x: [0.98, 1.22], y: [-6e5, 6e5], xf: v => nf(v, 2), yf: v => ST.num(v / 1000, 0) + "k", l: 58,
+  sliders: [{ k: "x", name: "EURUSD on the day", min: 0.98, max: 1.22, step: 0.005, fmt: v => nf(v, 3) }],
+  curves: s => [[() => 0, "--grey", 1], [x => deal.none(s, x), "--grey", 2, [5, 4]], [x => deal.put(s, x), "--ochre", 2.4], [x => deal.fwd(s, x), "--blue"]], at: s => [s.x, nf(s.x, 3)],
+  read: s => [["Euros you receive", "€" + nf(cash(s) / 1e6, 1) + "m"], ["No hedge", usd(deal.none(s, s.x))], ["Forward", usd(deal.fwd(s, s.x))], ["Put", usd(deal.put(s, s.x))]] },"f9");
+
+/* 10 */
+const impC = (v, a, b) => (v * v - a * a - b * b) / (2 * a * b);
+ST.plot("f10", { state: { c: -0.25, a: 8, b: 10 }, x: [-1, 1], xf: v => ST.num(v, 1), yf: v => nf(v, 0), y: [0, 25], l: 50,
+  sliders: [{ k: "c", name: "Correlation", min: -1, max: 1, step: 0.05, fmt: v => ST.sg(v, 2) || "0" }, { k: "a", name: "EURUSD vol", min: 4, max: 12, step: 0.5, fmt: v => nf(v, 1) }, { k: "b", name: "USDJPY vol", min: 4, max: 12, step: 0.5, fmt: v => nf(v, 1) }],
+  curves: s => [[c => both(s.a, s.b, c), "--blue"]], at: s => [s.c, ST.sg(s.c, 2) || "0"], read: s => [["EURJPY vol", nf(both(s.a, s.b, s.c), 1)], ["With no correlation", nf(both(s.a, s.b, 0), 1)], ["If the cross trades 11, correlation is", Math.abs(impC(11, s.a, s.b)) > 1 ? "impossible" : ST.num(impC(11, s.a, s.b), 2)]] },"f10");
+
+/* 12 */
+const daySd = (m, v) => m * 1e6 * 1.1 * v / 100 / Math.sqrt(252);
+ST.plot("f12", { state: { m: 2, v: 8, lim: 10 }, x: [0, 5], y: [0, 60], xf: v => "€" + nf(v, 0) + "m", yf: v => "$" + nf(v, 0) + "k", l: 54,
+  sliders: [{ k: "m", name: "Unhedged euros", min: 0, max: 5, step: 0.1, fmt: v => "€" + nf(v, 1) + "m" }, { k: "v", name: "Currency vol", min: 4, max: 25, step: 1, fmt: v => nf(v, 0) }, { k: "lim", name: "Most you will risk a day", min: 2, max: 50, step: 1, fmt: v => "$" + nf(v, 0) + "k" }],
+  curves: s => [[() => s.lim, "--ochre", 2, [5, 4]], [m => daySd(m, s.v) / 1000, "--blue"]], at: s => [s.m, "you"], read: s => [["One-day swing", usd(daySd(s.m, s.v))], ["Largest balance inside the limit", "€" + nf(s.lim * 1000 / daySd(1, s.v), 1) + "m"], ["Do", daySd(s.m, s.v) > s.lim * 1000 ? "Hedge the excess" : "Leave it"]] },"f12");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

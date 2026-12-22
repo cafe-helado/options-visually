@@ -192,7 +192,7 @@ const PAGE = {
   "st-ratio": [3, "09.16", "Ratios and backspreads"],
   "st-conversion": [3, "09.19", "Conversion and reversal"],
   "st-box": [3, "09.20", "The box"],
-  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"]
+  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"]
 };
 /* chapter titles, for the "where this is taught" link under each answer */
 const CH = {
@@ -204,7 +204,7 @@ const CH = {
   "st-ratio": { c2: "A turning point, not a cap" },
   "st-conversion": { c4: "No option greeks, three other ones" },
   "st-box": { c2: "The width is a cap only in Europe" },
-  "smile-vega": { c2: "The picture moves too", c3: "A hill that grows with time" }, "greeks-story": { c1: "What moved the price today" }, "corners": { c2: "VIX: the option is not on the number you see", c3: "Touching is easier than finishing", c14: "Right about the odds, wrong about the price" }, "vol-desk": { c4: "Your hedge vol is a view on the path", c7: "Clocks: weekends and the last day", c8: "Events: the glide and the maybe" },
+  "smile-vega": { c2: "The picture moves too", c3: "A hill that grows with time" }, "greeks-story": { c1: "What moved the price today" }, "fx": { c5: "A stock option book in another currency", c8: "Quantos: when the exchange rate is fixed", c9: "Hedging money you may not receive" }, "corners": { c2: "VIX: the option is not on the number you see", c3: "Touching is easier than finishing", c14: "Right about the odds, wrong about the price" }, "vol-desk": { c4: "Your hedge vol is a view on the path", c7: "Clocks: weekends and the last day", c8: "Events: the glide and the maybe" },
   "black-scholes": { c1: "What you actually own", c2: "One path, and the two numbers that shape it", c4: "The price is an average, taken carefully",
     c5: "Now the formula", c6: "Six views of one density", c7: "The part that makes it true", c8: "What the gamma costs", c9: "On the desk" },
   "binomial": { c1: "One step, two outcomes, one price", c2: "The probability that is not a probability", c4: "Convergence is a sawtooth",
@@ -1169,6 +1169,18 @@ mc("hb-coin", "corners", "c14", 3,
   "A contract at 40 pays 60 or 30 tomorrow, and you know it is a fair coin. Rates are zero. What is the 50 call worth?",
   ["3.33, the cost of the hedge that copies it", "5.00, the expected payoff", "4.50", "0, since it is out of the money"],
   "<b>3.33.</b> A third of a contract gains and loses exactly what the call does. Your knowledge of the odds is an edge in the contract, which is worth 45, and not in the option.");
+mc("hb-eurobook", "fx", "c5", 3,
+  "You run dollars. You bought euros to pay €35,000 for calls on a European stock, and shorted €527,000 of shares, keeping the cash in euros. What is your exposure to the euro?",
+  ["Long €35,000", "Short €527,000", "Short €492,000", "None, since the stock is hedged"],
+  "<b>Long €35,000.</b> The short shares and the cash from selling them cancel. What is left is the euro value of the options.");
+mc("hb-quanto", "fx", "c8", 3,
+  "You sold a quanto call on a stock that tends to rise when its currency falls. Why does that link cost you money?",
+  ["As the stock rises you must sell more of the currency, after it has fallen", "It raises the stock's own vol", "It lowers the interest rate on your cash", "The buyer can exercise early"],
+  "<b>Your currency hedge trades at bad prices.</b> Its size grows with the stock, and the currency has usually just moved against you. The adjustment to the forward is that expected cost.");
+mc("hb-dealfx", "fx", "c9", 2,
+  "You are owed €5.0m if a deal closes and hold €3.5m of stock if it breaks. You sell €5.0m forward. The deal breaks. What is your currency position?",
+  ["Short €1.5m", "Flat", "Long €3.5m", "Short €5.0m"],
+  "<b>Short €1.5m.</b> You promised to deliver more euros than you have. You learn this on the day the deal is already costing you money.");
 mc("hb-miss", "greeks-story", "c1", 2,
   "The stock gaps 10% overnight. Yesterday evening's greeks explain a gain of $5,193 on a long straddle and the full repricing says $4,560. Why the difference?",
   ["Gamma shrinks as the stock leaves the strike, and the estimate kept paying yesterday's gamma", "The repricing is wrong", "Theta was left out", "Delta was hedged"],

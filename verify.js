@@ -2320,6 +2320,7 @@ PAGES["workbook"] = () => {
     W.every((e, i) => !e.n.includes(".") || W[i - 1].n.split(".")[0] === e.n.split(".")[0]));
   /* answers to the numeric problems of page 09's sub-pages, by section */
   const SUB = {
+    "21.03": [[1.090854, 0.00001], [8.9, 1e-9], [70000, 1e-9], [33.4216, 0.001]],
     "21.02": [[81.4647, 0.001], [26.1061, 0.0001], [0.36, 1e-9], [104, 1e-9]],
     "21.01": [[0.15, 1e-9], [-2000, 1e-9], [50.80600, 0.0001], [-90, 1e-9]],
     "19.S": [[-1.27, 0.0055], [0.29, 0.0055], [-0.27, 0.0055], [0.04, 0.0055], [3.18, 0.0055], [-4.38, 0.0055], [-0.23, 0.0055], [-0.1, 0.0055], [1.21, 0.0055], [1.78, 0.0055], [0.129, 0.0006], [-3.02, 0.0055], [2.94, 0.0055], [3.66, 0.0055], [-75, 0.6]],
@@ -3138,6 +3139,32 @@ PAGES["corners"] = () => {
     const D = [30, 90, 365], g = d => px(100, 100, d, .3, true).vega; grid("tenor vega", tableAt(T, ["At-the-money call", "30 days"]), (r, i) => D.map(d => g(d) / 100 * (i ? Math.sqrt(90 / d) : 1))); yes("over three times", g(365) / g(30) > 3); yes("about 12 windows", Math.abs(252 / 20 - 12) < 1); }
   /* 14 */
   { const h = 10 / 30, c = h * 10; says(P, "The hedge prices the call at {}", c); says(P, "Tomorrow it has made {} or lost {}.", [20 * h, 10 * h]); says(P, "locks in {} either way", 5 - c); eq("same if it falls", 5 - 10 * h, 5 - c, 1e-9); eq("contract is worth", (60 + 30) / 2, 45, 1e-9); }
+};
+PAGES["fx"] = () => {
+  const M = load("fx.html", ["fwd", "smile", "kAt", "eurPL", "bookPL", "OPEN", "SH", "both", "qF", "qC", "deal", "DF", "DP", "impC", "daySd"]), P = proseOf("fx.html"), T = tablesOf("fx.html").filter(t => t.length);
+  /* a second pricer: integrate the payoff over the lognormal, foreign rate as carry */
+  const V = (S, K, d, v, rd, rf, cp) => { const Y = d / 365, s = v * Math.sqrt(Y), F = S * Math.exp((rd - rf) * Y), z0 = (Math.log(K / F) + s * s / 2) / s, a = cp ? z0 : -10, b = cp ? 10 : z0, n = 4000, h = (b - a) / n; let t = 0; for (let i = 0; i <= n; i++) { const z = a + i * h, w = i === 0 || i === n ? 1 : i % 2 ? 4 : 2; t += w * Math.abs(F * Math.exp(s * z - s * s / 2) - K) * Math.exp(-z * z / 2); } return Math.exp(-rd * Y) * t * h / 3 / Math.sqrt(2 * Math.PI); };
+  const D = (S, ...a) => (V(S * 1.0005, ...a) - V(S * .9995, ...a)) / (.001 * S), F = d => 1.1 * Math.exp(.02 * d / 365), num = s => parseFloat(s.replace("−", "-"));
+  { const c = V(1.1, 1.1, 90, .08, .045, .025, true), m = V(1 / 1.1, 1 / 1.1, 90, .08, .025, .045, false), t = tableAt(T, ["€1,000,000 at strike 1.10, 90 days"]); shown("EUR call per euro", t[3][1].replace(" per euro", ""), c); shown("mirror put", t[3][2].match(/[\d.]+/)[0], m); shown("premium $", t[4][1], 1e6 * c); shown("premium EUR", t[4][2].slice(1), 1.1e6 * m); eq("both sides cost the same", 1.1e6 * m * 1.1, 1e6 * c, .01); }
+  says(P, "the 90-day forward is {} and the one-year is {}.", [F(90), F(365)]); eq("page's forward", M.fwd(1.1, 90, 4.5, 2.5), F(90), 1e-9);
+  { const p = 8.25 + .3, c = 8.25 - .3; says(P, "the 25-delta EUR put trades at {} and the call at {}. The strikes are about {} and {}.", [p, c, solve(k => D(1.1, k, 90, p / 100, .045, .025, false) + .25, 1, 1.1), solve(k => D(1.1, k, 90, c / 100, .045, .025, true) - .25, 1.1, 1.25)]); eq("smile passes the put", M.smile(.75, 8, -.6, .25), p, 1e-9); eq("smile passes the call", M.smile(.25, 8, -.6, .25), c, 1e-9); eq("smile passes the middle", M.smile(.5, 8, -.6, .25), 8, 1e-9); eq("page's strike", D(1.1, M.kAt(.25, p, false), 90, p / 100, .045, .025, false), -.25, 1e-4); }
+  grid("premium adjusted", tableAt(T, ["At-the-money EUR call"]), r => { const [d, v] = r[0].match(/\d+/g).map(Number), p = V(1, 1, d, v / 100, .045, .025, true), g = D(1, 1, d, v / 100, .045, .025, true); return [100 * p, g, g - p]; });
+  { const S0 = [100, 100, 30, .3, .025, 0, true], v = 1e4 * V(...S0), sh = Math.round(1e4 * D(...S0)), t = tableAt(T, ["In euros"]), want = [[v, v], [-100 * sh, -100 * sh], [100 * sh, 100 * sh - v], [v, 0]]; grid("euro balance", t, (r, i) => want[i]); says(P, "and short {} shares against them", sh); eq("page's hedge", M.SH, sh, 0);
+    says(P, "If the euro rises 5%, blue makes {} and red makes {}", [v * .055, (v + 100 * sh) * .055]); eq("blue on the chart", M.bookPL(100, 5, M.OPEN[0]), v * .055, .01); eq("red on the chart", M.bookPL(100, 5, M.OPEN[2]), (v + 100 * sh) * .055, .01); yes("fifteen times the premium", Math.round(100 * sh / v) === 15);
+    eq("book P&L at 110, by repricing", M.eurPL(110), 1e4 * (V(110, 100, 30, .3, .025, 0, true)) - v - sh * 10, 1);
+    /* brute force: hold each line in euros, mark every one at the new rate */
+    const X = 1.1 * .95, S = 112, lines = [1e4 * V(S, 100, 30, .3, .025, 0, true), -sh * S, 100 * sh]; eq("mark line by line", M.bookPL(S, -5, M.OPEN[0]), lines.reduce((a, b) => a + b, 0) * X - v * 1.1, 1); }
+  says(P, "A vega of &euro;10,000 is {} at 1.10", 11000); eq("5% on $11,000", .05 * 11000, 550, 1e-9);
+  { const a = 1.1 * 150000, b = 2e6 * -.022, c = 150000 * -.022; grid("explain", tableAt(T, ["Line", "Sum"]), (r, i) => [[a, b, c, a + b + c][i]], 2); eq("the three lines are the whole day", 2.15e6 * 1.1 * .98 - 2.2e6, a + b + c, 1e-6); }
+  { const w = c => Math.sqrt(900 + 100 + 600 * c); grid("ADR", tableAt(T, ["Correlation", "−0.4", "0.0"]), () => [-.4, 0, .4].map(w)); eq("page's ADR", M.both(30, 10, -.4), w(-.4), 1e-9); const d = Math.round(1e4 * D(110, 110, 30, w(.3) / 100, .045, 0, true)); says(P, "Short {} local shares. Then sell the &euro;{} you", [d, 100 * d]); }
+  /* quanto: simulate stock and currency together and pay in dollars */
+  { const Q = c => { const f = 100 * Math.exp(.025 - c * .03); return [f, Math.exp(-.045) * V(f, 100, 365, .3, 0, 0, true)]; }; grid("quanto", tableAt(T, ["Correlation", "Quanto forward"]), r => Q(num(r[0]))); eq("page's quanto", M.qC(-.4, 30, 10), Q(-.4)[1], 1e-4); yes("worth about 0.7", [-.4, .4].every(c => Math.abs(Math.abs(Q(c)[1] - Q(0)[1]) - .7) < .05));
+    /* dollar-measure argument: E[S X] must grow at the dollar rate */
+    const n = 400, h = 16 / n; let sx = 0, s = 0, c = -.4; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const a = -8 + (i + .5) * h, b = -8 + (j + .5) * h, w = Math.exp(-(a * a + b * b) / 2) / 2 / Math.PI * h * h, x = Math.exp(.02 - .005 + .1 * a), y = M.qF(c, 30, 10) * Math.exp(-.045 + .3 * (c * a + Math.sqrt(1 - c * c) * b)); sx += w * x * y; s += w * y; } eq("stock in dollars earns the dollar rate", sx, 100 * Math.exp(.045), .01); eq("stock's fixed-rate forward", s, M.qF(c, 30, 10), .01); }
+  { const f = F(120), p = V(1.1, 1.1, 120, .08, .045, .025, false); says(P, "forward at {} and the deal closes", f); says(P, "If the euro is then at 1.155, that is another {}.", 1.5e6 * (1.155 - f)); says(P, "It costs {}, and you pay", 5e6 * p); eq("closed and sold forward: fixed", M.deal.fwd({ seg: 0 }, 1) - M.deal.fwd({ seg: 0 }, 1.2), 0, 1e-6); eq("broken: short 1.5m", M.deal.fwd({ seg: 1 }, 1.2) - M.deal.fwd({ seg: 1 }, 1.1), -1.5e5, 1e-6); eq("put on the chart", M.deal.put({ seg: 0 }, 1.1), -5e6 * p, .5); says(P, "= &euro;{}m.", .8 * 5 + .2 * 3.5); }
+  { const ic = v => (v * v - 164) / 160; says(P, "the implied correlation is {}. At a correlation of +0.20 the same cross would trade at {}", [ic(11), Math.sqrt(164 + 32)]); says(P.replace(/\s+/g, " "), "the cross would be {}. At 9 the implied figure is about {}", [Math.sqrt(164), ic(9)]); eq("page's implied", M.impC(11, 8, 10), ic(11), 1e-9); }
+  { const p = [V(1.2, 1.15, 30, .03, 0, 0, false), V(1.05, 1.15, 30, .3, 0, 0, false)], t = tableAt(T, ["EURCHF"]); t.slice(1).forEach((r, i) => { shown("peg put", r[2], p[i]); shown("on 10m", r[3].replace("CHF ", ""), 1e7 * p[i]); }); }
+  says(P, "at 8 vol moves about {} on an ordinary day", 2.2e6 * .08 / Math.sqrt(252)); eq("page's day", M.daySd(2, 8), 2.2e6 * .08 / Math.sqrt(252), 1e-6); eq("400,000 euros, 4%", 4e5 * 1.1 * .04, 17600, 1e-6);
 };
 PAGES["capital"] = () => {
   /* Page 25. Two simplified margin rules, return on capital, and the stress. */

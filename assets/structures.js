@@ -130,7 +130,7 @@ const ST = (function () {
      curves(s) -> [[f, "--colour", width, dash], …], at(s) -> [x, label], read(s) -> rows */
   function plot(id, c, key) {
     return fig(id, Object.assign({}, c, { draw(s) {
-      const fs = c.curves(s), [x0, x1] = c.x, [y0, y1] = c.y || span(fs.map(f => f[0]), x0, x1), o = Fig(el("cv_" + id), { h: c.h || 290, x0, x1, y0, y1, pad: { l: c.l || 54 } });
+      const fs = c.curves(s), [x0, x1] = c.x, [y0, y1] = (typeof c.y === "function" ? c.y(s) : c.y) || span(fs.map(f => f[0]), x0, x1), o = Fig(el("cv_" + id), { h: c.h || 290, x0, x1, y0, y1, pad: { l: c.l || 54 } });
       axes(o, c.xf || F.usd, c.yf || F.usd, 5, 5);
       clip(o, () => fs.forEach(([f, col, w, dash]) => curve(o, f, C(col), w || 3, dash)));
       if (c.at) { const [x, t] = c.at(s); vline(o, x, C("--ochre"), t); }

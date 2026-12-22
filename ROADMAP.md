@@ -741,6 +741,14 @@ The levered-fund formula is checked against a fund that resets step by step, the
 touch probabilities against a lattice, and the Asian moment match by simulation.
 The tax chapter is an outline of US rules for reading flow, not advice.
 
+## 21.03 · Currency in the book  ✅ live (fx.html)
+
+Requested by the owner; not in the handbook. Twelve chapters, eight live figures.
+Four on currency options, then hedging a stock options book when the stock, the
+payoff or the profit is foreign. Prices are checked against a second pricer that
+integrates the payoff, the foreign book by marking every line at the new rate,
+and the quanto forward by a two-factor integral under the dollar measure.
+
 ## 22 · Convertibles  ✅ live (converts.html)
 
 Convertible arbitrage as a volatility trade. $1,000 face, 5 years, 2% coupon,
