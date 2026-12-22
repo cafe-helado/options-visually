@@ -6,10 +6,10 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#EDF0EC">
 <title>Variance and the Log Contract — Options, visually</title>
-<meta name="description" content="Variance is replicable with a static strip of options; volatility is not. The log contract, the 1/K-squared strip, why the wings are a third of the trade, and what VIX actually is.">
+<meta name="description" content="Variance is replicable with a static strip of options; volatility is not. The log contract, the 1/K-squared strip, why the wings hold half of the variance, and what VIX actually is.">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Variance and the Log Contract — Options, visually">
-<meta property="og:description" content="Variance is replicable with a static strip of options; volatility is not. The log contract, the 1/K-squared strip, why the wings are a third of the trade, and what VIX actually is.">
+<meta property="og:description" content="Variance is replicable with a static strip of options; volatility is not. The log contract, the 1/K-squared strip, why the wings hold half of the variance, and what VIX actually is.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,7 +60,7 @@
   <p class="lede">This page needs <a href="black-scholes.html#c6" style="color:var(--blue)">page 01's replication chapter</a> and the smile vocabulary from <a href="surface.html" style="color:var(--blue)">page 07</a>. It adds one genuinely new piece of machinery: static replication, where a payoff is built once from options and then left alone.</p>
   <ol>
     <li><b>Chapter 02 is the load-bearing one.</b> Delta-hedge one particular contract and your profit <em>is</em> the realized variance — not approximately, not on average, but on every path.</li>
-    <li><b>Chapter 04 is the one that will surprise you.</b> Cut the strike range to 92%–108% and a 25% variance swap prices at 17.4%. The wings you would never bother quoting are a third of the contract.</li>
+    <li><b>Chapter 04 is the one that will surprise you.</b> Cut the strike range to 92%–108% and a 25% variance swap prices at 17.4%. The wings you would never bother quoting take almost a third off the strike, and half of the variance.</li>
     <li><b>Variance and volatility are different trades.</b> Chapter 01 puts a number on the gap and chapter 05 explains who pays it.</li>
   </ol>
   <details class="drop">
@@ -290,7 +290,7 @@
   <div class="chead">
     <div class="cnum">04</div>
     <h2>The wings are not a detail either</h2>
-    <p class="dek">Cut the strike range to 92%–108% and a 25 variance swap prices at 17.4. The strikes nobody wants to quote are a third of the contract.</p>
+    <p class="dek">Cut the strike range to 92%–108% and a 25 variance swap prices at 17.4. The strikes nobody wants to quote hold half of the variance.</p>
   </div>
 
   <div class="prose">
@@ -562,7 +562,7 @@
   <div class="prose">
     <p>The variance notional is $100,000 divided by twice 25: $2,000 per point squared. Half a year at 20 banks 200; half a year at an implied 25 adds 312.5; together 512.5 against the strike's 625. The shortfall of 112.5 points squared is worth <b>&minus;$225,000</b>, or <b>&minus;$220,545</b> discounted for six months at 4%. The implied vol going forward is exactly the strike, and the position is still deeply under water, because half the variance it was promised did not happen.</p>
     <p>To get back to zero the remaining six months have to be struck at <b>29.15</b>. With three months left that number is 36.06; with five weeks left it is 51.48. And the position's vega shrinks as the life runs out: halfway through, a point on the remaining implied vol is worth about <b>$50,000</b>, half the notional, because only half the life is still exposed to it.</p>
-    <p>This is how a desk marks the book every night, and it explains two things traders say about variance swaps. A long position that has under-realized is "dead": it needs an implausible vol for the rest of the life. And because realized variance is banked as it happens, a variance swap carries its daily P&amp;L in the realized term even when implied vol does not move, which an option book of the same vega does not.</p>
+    <p>This is how a desk marks the book every night, and it explains two things traders say about variance swaps. A long position that has under-realized is "dead": it needs an implausible vol for the rest of the life. And because realized variance is banked as it happens, a variance swap carries its daily P&amp;L in the realized term even when implied vol does not move, by the same amount wherever the stock is. A hedged option book also earns from movement, but only while the stock is near its strikes.</p>
   </div>
 
   <div class="try">

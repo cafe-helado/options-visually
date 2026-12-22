@@ -558,7 +558,7 @@
         <div class="kv" style="margin-top:22px" id="kv3"></div>
       </div>
     </div>
-    <figcaption>Notice that the estimate approaches the line from wherever it happens to start and the confidence band narrows around it. Monte Carlo isn't an approximation to Black–Scholes; both are approximations to the same integral, and the formula is just the case where somebody did the integral by hand.</figcaption>
+    <figcaption>Notice that the estimate approaches the line from wherever it happens to start and the confidence band narrows around it. Monte Carlo and Black–Scholes are two ways to do the same integral. One samples it, and the other is the exact answer, because somebody did the integral by hand.</figcaption>
   </figure>
 
   <div class="try">
@@ -727,7 +727,7 @@
   </div>
 
   <div class="prose">
-    <p class="lead">Every panel below contains the term <code>n(d₁)</code> — the normal density evaluated at d₁ — multiplied by something that scales it. Gamma is that density divided by <code>Sσ√T</code>. Vega is the same density multiplied by <code>S√T</code>. Theta is largely the same density with a minus sign. They peak in the same place because they <em>are</em> the same place.</p>
+    <p class="lead">Every panel below is built from <code>n(d₁)</code>, the normal density evaluated at d₁. Delta is the area under that curve, and the others are its height multiplied by something that scales it. Gamma is that density divided by <code>Sσ√T</code>. Vega is the same density multiplied by <code>S√T</code>. Theta is largely the same density with a minus sign. They peak in the same place because they <em>are</em> the same place.</p>
     <p>The instructive move is to drag time to expiry toward zero and watch delta. Far from expiry it's a lazy S-curve; near expiry it becomes a step function. That transition is gamma, and the spike you see in the gamma panel is the same event described from a different angle. Pin risk on expiration Friday is nothing more exotic than this cliff.</p>
   </div>
 
@@ -1009,7 +1009,7 @@
       <p class="mread">Reads as: <b>how much your hedge ratio moves when implied vol moves.</b> The d₂ factor out front is what flips its sign across the strike.</p>
       <div class="mline">volga = ∂ν/∂σ = ν · d<sub>1</sub>d<sub>2</sub> / σ</div>
       <p class="mread">Reads as: <b>how much your vol sensitivity itself changes when vol changes</b> — convexity in the volatility dimension rather than the price dimension.</p>
-      <p>Note that vanna carries a factor of d₂ and volga carries d₁d₂. Those factors are why both change sign as you cross the strike, while delta, gamma and vega never do. A greek's sign changes exactly when one of its d-factors passes through zero.</p>
+      <p>Note that vanna carries a factor of d₂ and volga carries d₁d₂. Those factors set their signs. Vanna changes sign once, near the strike, where d₂ passes through zero. Volga has two factors, so it is positive on both sides and slightly negative only in the narrow band between d₂ = 0 and d₁ = 0. Delta, gamma and vega have no such factor and never change sign.</p>
     </div>
   </details>
 
@@ -1355,7 +1355,7 @@
           <tr><td>Daily move from annual vol</td><td>σ ÷ 16</td><td>√252 = 15.9, so under 1%</td></tr>
         </table>
       </div>
-      <figcaption>The theta rule is the weakest of the set and it is weak in a predictable direction: it captures only the gamma-rent portion and ignores rate carry, so it understates the true decay, and it understates it more when rates are high or the option is deep in the money. Use it as a floor, not an estimate.</figcaption>
+      <figcaption>The theta rule is the weakest of the set and it is weak in a predictable direction: it captures only the gamma rent and ignores interest. For a call, interest adds to the decay, so the rule is too small, and more so when rates are high or the call is deep in the money. For a put, interest works the other way and the rule is too large. At 30 vol, 30 days and 4.5%, the rule says 0.057 a day, the call loses 0.063 and the put 0.051.</figcaption>
     </figure>
     <div class="prose">
       <p>The last row is the one to internalize first. <b>Divide the annual vol by 16 to get the daily move.</b> √252 is 15.87, close enough that the error is under 1%. A 32-vol name moves 2% a day. A 16-vol name moves 1%. Once that conversion is instant, most vol conversations become arithmetic you can do while someone is still talking.</p>

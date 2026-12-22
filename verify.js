@@ -4148,7 +4148,7 @@ const AUDIT = {
   "black-scholes"(P) {
     const a = [100, 100, 45, 28, true, .04, 0], N = 5000, D = AX.d(...a), G = AX.g(...a), V = AX.ve(...a), H = AX.th(...a);
     says(P, "{} × 100 × 50", D); eq("shares equivalent", N * D, 2698, .5); says(P, "${} of stock exposure", N * D * 100); says(P, "{} × 1% × $100 × 100 × 50", G); says(P, "{} shares of delta per 1% rally", N * G); says(P, "−${} per calendar day", -N * H); says(P, "${} per vol point", N * V);
-    says(P, "$100 × {} ÷ √365", .28); eq("the break-even move", 28 / Math.sqrt(365), 1.47, .005); says(P, "√365 is about {}, so you should get roughly {}", [Math.sqrt(365), 100 * .32 / Math.sqrt(365)]);
+    says(P, "$100 × {} ÷ √365", .28); eq("the break-even move", 28 / Math.sqrt(365), 1.47, .005); says(P, "the rule says {} a day, the call loses {} and the put {}", [.2 * 30 / Math.sqrt(30 / 365) / 365, -AX.th(100, 100, 30, 30, true), -AX.th(100, 100, 30, 30, false)]); { const vg = K => (AX.ve(100, K, 90, 31, true) - AX.ve(100, K, 90, 29, true)) / 2, vn = K => (AX.d(100, K, 90, 31, true) - AX.d(100, K, 90, 29, true)) / 2; yes("volga is positive on both sides, vanna changes sign", vg(85) > 0 && vg(120) > 0 && vn(85) < 0 && vn(120) > 0); } says(P, "√365 is about {}, so you should get roughly {}", [Math.sqrt(365), 100 * .32 / Math.sqrt(365)]);
     { const t = 1 / 4; says(P, "straddle is about {} contracts", 50000 / (200 * AX.ve(100, 100, 30, 30, true))); }
     says(P, "is σ/√365 ≈ {}% of spot, about ${},", [20 / Math.sqrt(365), 80 / Math.sqrt(365)]);
     yes("a 1.5% day beats it", 1.5 > 20 / Math.sqrt(365)); says(P, "breakeven on a long call is K + premium = {}, not", 105); eq("vega loss $1,620", .18 * 3 * 100 * 30, 1620, 1e-9);
@@ -4203,7 +4203,7 @@ const AUDIT = {
   "questions"(P) {
     const a = .25 / 2; says(P, "the approximation reads {} against a true {}", [100 * .25 / Math.sqrt(2 * Math.PI), 200 * PN(a) - 100]); eq("parity at six months", 100 - 100 * Math.exp(-.02), 1.98, .005); says(P, "four quarterlies cost {} against {} for the year, and the extra {} buys", (() => { const q = 4 * (200 * PN(.0625) - 100), y = 200 * PN(a) - 100; return [q, y, Math.round(100 * q) / 100 - Math.round(100 * y) / 100]; })()); says(P, "Daily is {}×", Math.sqrt(252)); eq("9.51", 10 * Math.exp(-.05), 9.51, .005); },
   "corners"(P) { says(P, "with 60 days left imply a future at {}", 20 + 1.25 * Math.exp(.045 * 60 / 365)); },
-  "variance"(P) { says(P, "is worth −${}, or −${} discounted", [225000, 225000 * Math.exp(-.02)]); }
+  "variance"(P) { yes("half of the variance is outside 92% to 108%", Math.abs(1 - (17.42 / 25) ** 2 - .5) < .02); says(P, "is worth −${}, or −${} discounted", [225000, 225000 * Math.exp(-.02)]); }
 };
 
 const names = only ? [only.replace(/\.html$/, "")] : Object.keys(PAGES);
