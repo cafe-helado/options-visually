@@ -39,7 +39,10 @@
   <a href="#c4"><span>What time does</span><i></i></a>
   <a href="#c5"><span>The same breakeven</span><i></i></a>
   <a href="#c6"><span>In fund units</span><i></i></a>
-  <a href="#c7"><span>Drill</span><i></i></a>
+  <a href="#c7"><span>Seventeen structures</span><i></i></a>
+  <a href="#c8"><span>Tomorrow&rsquo;s greeks</span><i></i></a>
+  <a href="#c9"><span>Explaining yesterday</span><i></i></a>
+  <a href="#c10"><span>Drill</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -458,8 +461,172 @@
 
 <!-- ══════════ 07 ══════════ -->
 <section class="chapter" id="c7">
+<div class="chead">
+<div class="cnum">07</div>
+<h2>Seventeen structures, per share</h2>
+<p class="dek">The same atlas in the units a risk report uses, with real interest rates.</p>
+</div>
+<div class="prose">
+<p class="lead">The atlas in chapter 02 divides everything by one straddle so you can compare shapes. A risk report does not. Here are seventeen structures the way a desk quotes them: per share, at 30 vol, 30 days, with rates at 4.5%. Read the signs first. They tell you the bet.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Structure</th><th>Price</th><th>Delta</th><th>Gamma</th><th>Vega</th><th>Theta</th><th>Vanna</th><th>Volga</th></tr>
+<tr><td>Long call 100</td><td>3.612</td><td>+0.534</td><td>+0.0462</td><td>+0.114</td><td>−0.0631</td><td>0</td><td>0</td></tr>
+<tr><td>Long put 100</td><td>3.242</td><td>−0.466</td><td>+0.0462</td><td>+0.114</td><td>−0.0508</td><td>0</td><td>0</td></tr>
+<tr><td>Short put 100</td><td>−3.242</td><td>+0.466</td><td>−0.0462</td><td>−0.114</td><td>+0.0508</td><td>0</td><td>0</td></tr>
+<tr><td>Covered call 100</td><td>96.388</td><td>+0.466</td><td>−0.0462</td><td>−0.114</td><td>+0.0631</td><td>0</td><td>0</td></tr>
+<tr><td>Protective put 100</td><td>103.242</td><td>+0.534</td><td>+0.0462</td><td>+0.114</td><td>−0.0508</td><td>0</td><td>0</td></tr>
+<tr><td>Collar 95/105</td><td>99.648</td><td>+0.437</td><td>−0.0046</td><td>−0.011</td><td>+0.0125</td><td>−0.0130</td><td>+0.0003</td></tr>
+<tr><td>Risk reversal 95/105</td><td>0.352</td><td>+0.563</td><td>+0.0046</td><td>+0.011</td><td>−0.0125</td><td>+0.0130</td><td>−0.0003</td></tr>
+<tr><td>Call spread 100/110</td><td>2.950</td><td>+0.381</td><td>+0.0187</td><td>+0.046</td><td>−0.0274</td><td>−0.0087</td><td>−0.0026</td></tr>
+<tr><td>Put spread 100/90</td><td>2.846</td><td>−0.371</td><td>+0.0266</td><td>+0.066</td><td>−0.0278</td><td>+0.0069</td><td>−0.0026</td></tr>
+<tr><td>Straddle 100</td><td>6.854</td><td>+0.069</td><td>+0.0924</td><td>+0.228</td><td>−0.1140</td><td>0</td><td>0</td></tr>
+<tr><td>Strangle 95/105</td><td>2.997</td><td>+0.068</td><td>+0.0781</td><td>+0.192</td><td>−0.0967</td><td>+0.0004</td><td>+0.0022</td></tr>
+<tr><td>Long fly 95/100/105</td><td>1.124</td><td>−0.001</td><td>−0.0144</td><td>−0.035</td><td>+0.0179</td><td>+0.0004</td><td>+0.0022</td></tr>
+<tr><td>Short iron fly 95/100/105</td><td>−3.857</td><td>−0.001</td><td>−0.0144</td><td>−0.035</td><td>+0.0172</td><td>+0.0004</td><td>+0.0022</td></tr>
+<tr><td>Short iron condor 85/95/105/115</td><td>−2.693</td><td>−0.030</td><td>−0.0573</td><td>−0.141</td><td>+0.0707</td><td>+0.0026</td><td>+0.0028</td></tr>
+<tr><td>Calendar 100, 30/90</td><td>2.861</td><td>+0.025</td><td>−0.0197</td><td>+0.082</td><td>+0.0244</td><td>0</td><td>0</td></tr>
+<tr><td>Ratio 105/115, 1×2</td><td>1.228</td><td>+0.191</td><td>+0.0129</td><td>+0.032</td><td>−0.0181</td><td>−0.0065</td><td>−0.0049</td></tr>
+<tr><td>Conversion 100</td><td>99.631</td><td>0</td><td>0</td><td>0</td><td>+0.0123</td><td>0</td><td>0</td></tr>
+</table></div>
+<p class="hint">A minus sign on a price is a credit. Where the structure holds stock, its price is included. Theta leaves out the cost of financing that stock. The numbers differ a little from chapter 02, which uses zero rates.</p>
+<div class="prose">
+<ul>
+<li><b>Gamma and theta have opposite signs, in every row but the last.</b> The conversion has no gamma and earns 0.0123 a day. That is a loan growing to its face value.</li>
+<li><b>Gamma and vega share a sign at one expiry.</b> The calendar is the only row where they split, because it is the only row with two expiries.</li>
+<li><b>Twins differ only by carry.</b> The covered call and the short put have the same delta, gamma and vega. Their thetas are 0.0631 and 0.0508, and the gap is the interest on the stock.</li>
+<li><b>Long wings mean long volga.</b> The short iron fly and the short condor lose when vol rises, but less than their vega says if vol rises a lot.</li>
+<li><b>Vanna is what a skew trade leaves you.</b> The collar and the risk reversal have almost no gamma or vega. Vanna is the largest thing left once delta is hedged.</li>
+</ul>
+<p>The zeros for vanna and volga at the 100 strike are exact in this market, and a coincidence. The rate happens to equal half the variance (0.045 = 0.30&sup2; &divide; 2), which puts d&#8322; at zero.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">A position is short gamma and long vega. What do you know about it?</p>
+<div class="opts">
+<button>It is a short straddle</button>
+<button data-ok="1">It holds more than one expiry</button>
+<button>It is long skew</button>
+</div>
+<div class="ans"><b>More than one expiry.</b> At a single expiry vega is gamma times S&sup2;&sigma;T, so the two always share a sign. Splitting them takes a second date.</div>
+</div>
+</section>
+
+<!-- ══════════ 08 ══════════ -->
+<section class="chapter" id="c8">
+<div class="chead">
+<div class="cnum">08</div>
+<h2>Tomorrow&rsquo;s greeks</h2>
+<p class="dek">Six second-order greeks, and what each one feels like.</p>
+</div>
+<div class="prose">
+<p class="lead">Your greeks change even when nothing happens. Vanna and volga say how delta and vega move when vol does. Four more say how things drift on their own or as the stock walks.</p>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Greek</th><th>What changes</th><th>When you notice it</th></tr>
+<tr><td>Vanna</td><td>Delta, when vol moves a point. Also vega, when the stock moves $1.</td><td>The stock falls, vol jumps, and you are longer than gamma said.</td></tr>
+<tr><td>Volga</td><td>Vega, when vol moves a point</td><td>Wings gain more than their vega in a vol spike.</td></tr>
+<tr><td>Charm</td><td>Delta, when a day passes</td><td>Monday morning, with the stock unchanged.</td></tr>
+<tr><td>Veta</td><td>Vega, when a day passes</td><td>Your vol position has shrunk and you did not trade.</td></tr>
+<tr><td>Speed</td><td>Gamma, when the stock moves $1</td><td>The stock walks toward a strike you are short.</td></tr>
+<tr><td>Color</td><td>Gamma, when a day passes</td><td>Expiry week, at the strike.</td></tr>
+</table></div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The same position, stock and vol unchanged</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>As days pass</span><span><i class="swl" style="background:var(--ochre)"></i>Today&rsquo;s daily drift, extended</span></span></div>
+<canvas id="cv_n8" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>Position</h4>
+<div class="seg" id="seg_n8" role="group" aria-label="Greek" style="margin-bottom:16px"></div>
+<div id="ctl_n8"></div>
+<div class="kv" style="margin-top:20px" id="kv_n8"></div>
+</div>
+</div>
+<figcaption>The dashed line is charm, color or veta: today&rsquo;s drift carried forward. It is right for a few days and then the real curve bends away.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Take the 105 call. <b>Predict</b> what its delta does over two quiet weeks, and what its gamma does.</p>
+<div class="btnrow"><button class="act ghost" data-preset="n8" data-patch='{"pos":1,"set":0,"d":14}' data-focus="cv_n8">105 call, delta</button><button class="act ghost" data-preset="n8" data-patch='{"pos":1,"set":1,"d":14}' data-focus="cv_n8">105 call, gamma</button><button class="act ghost" data-preset="n8" data-patch='{"pos":3,"set":1,"d":23}' data-focus="cv_n8">Straddle, gamma</button></div>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Position</th><th>Vanna</th><th>Volga</th><th>Charm</th><th>Veta</th><th>Speed</th><th>Color</th></tr>
+<tr><td>Long 100 call</td><td>0</td><td>0</td><td>−0.0006</td><td>−0.0019</td><td>−0.0009</td><td>+0.0008</td></tr>
+<tr><td>Long 105 call</td><td>+0.0067</td><td>+0.0009</td><td>−0.0039</td><td>−0.0022</td><td>+0.0019</td><td>+0.0005</td></tr>
+<tr><td>Long 95 put</td><td>−0.0063</td><td>+0.0012</td><td>+0.0027</td><td>−0.0020</td><td>−0.0033</td><td>+0.0004</td></tr>
+<tr><td>Long 100 straddle</td><td>0</td><td>0</td><td>−0.0011</td><td>−0.0038</td><td>−0.0018</td><td>+0.0016</td></tr>
+<tr><td>Long 95/105 strangle</td><td>+0.0004</td><td>+0.0022</td><td>−0.0012</td><td>−0.0043</td><td>−0.0014</td><td>+0.0009</td></tr>
+<tr><td>Risk reversal, +105 call −95 put</td><td>+0.0130</td><td>−0.0003</td><td>−0.0066</td><td>−0.0002</td><td>+0.0052</td><td>+0.0001</td></tr>
+</table></div><p class="hint">Per share, 30 days. Vanna and volga are per vol point, charm, veta and color per calendar day, speed per $1.</p>
+<div class="prose">
+<p>Put sizes on them. Vol goes from 30 to 35 with the stock at 100. The 105 call&rsquo;s delta rises from 0.315 to <b>0.345</b>. Ten contracts are 30 shares longer without a tick in the stock. Hold 100 of those calls over a weekend and delta falls by 0.0124. You are <b>124 shares</b> over-hedged on Monday morning.</p>
+<p>A 95/105 strangle has 0.192 of vega. If vol rises 10 points, vega alone promises 1.92. The repriced gain is <b>2.01</b>, and volga is the difference. The 95 put&rsquo;s gamma is 0.0368 with the stock at 100 and <b>0.0453</b> at 97. That is speed.</p>
+<p><b>Out-of-the-money deltas drift to zero, and in-the-money deltas drift to one.</b> At the money, gamma builds into expiry. Far out, it dies: the 110 call loses gamma every day.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You are long 100 of the 105 calls, delta-hedged on Friday. On Monday the stock and vol are unchanged. What do you do?</p>
+<div class="opts">
+<button>Nothing, since nothing moved</button>
+<button data-ok="1">Buy back some of the short stock, because the calls have less delta now</button>
+<button>Sell more stock, because the calls have more delta now</button>
+</div>
+<div class="ans"><b>Buy back about 124 shares.</b> Charm took delta away from the calls, so the short stock is now too big. The hedge went stale because time passed.</div>
+</div>
+</section>
+
+<!-- ══════════ 09 ══════════ -->
+<section class="chapter" id="c9">
+<div class="chead">
+<div class="cnum">09</div>
+<h2>Explaining yesterday</h2>
+<p class="dek">Two days split by greek, and how to read what is left over.</p>
+</div>
+<div class="prose">
+<p class="lead">Each morning a desk splits yesterday&rsquo;s P&amp;L into greeks, using the greeks from the close before. If the pieces add up, the risk was understood. Here are two worked days.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Bucket</th><th>105 call: stock −1.5, vol +1.5</th><th>100 straddle: stock +3, vol −1</th></tr>
+<tr><td>Delta</td><td>−0.4727</td><td>+0.2056</td></tr>
+<tr><td>Gamma</td><td>+0.0465</td><td>+0.4159</td></tr>
+<tr><td>Vega</td><td>+0.1528</td><td>−0.2279</td></tr>
+<tr><td>Theta</td><td>−0.0546</td><td>−0.1140</td></tr>
+<tr><td>Vanna</td><td>−0.0151</td><td>0</td></tr>
+<tr><td>Volga</td><td>+0.0010</td><td>0</td></tr>
+<tr><td><b>Explained</b></td><td>−0.3422</td><td>+0.2797</td></tr>
+<tr><td><b>Repriced</b></td><td>−0.3417</td><td>+0.2876</td></tr>
+<tr><td>Missed</td><td>+0.0005</td><td>+0.0079</td></tr>
+</table></div>
+<p class="hint">Per share, one day. &ldquo;Repriced&rdquo; is the full model price after the move less the price before.</p>
+<div class="prose">
+<p>The first day is a call on a down day. Delta lost 47 cents and higher vol gave back 15. Vanna is small and has the expected sign: vol rose while the stock fell, so the call had more delta on the way down.</p>
+<p>The second is a straddle on a 3% day. Gamma made 0.42 against 0.11 of theta, because 3% is nearly twice the 1.57% breakeven. Lower vol then took back more than half of the gamma.</p>
+<p><b>Read the pattern of what is missed, not one day of it.</b></p>
+<ul>
+<li>It is large on big days. That is normal: gamma itself moved.</li>
+<li>It is large on quiet days. Look for a wrong mark, or for skew moving when you only track one vol.</li>
+<li>It has the same sign every day. Two systems are using different conventions, such as trading days against calendar days, or an old rate or borrow.</li>
+</ul>
+<p><a href="greeks-story.html">Page 19.01</a> does this split for six whole trades.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Your explain misses by about &minus;$900 every single day, on quiet days and busy ones. What is the likeliest cause?</p>
+<div class="opts">
+<button>Gamma is changing during the day</button>
+<button data-ok="1">Theta or carry is being counted on a different convention from the marks</button>
+<button>Bad luck</button>
+</div>
+<div class="ans"><b>A convention mismatch.</b> Something that grows by the same amount daily is a day-count, rate or borrow difference. Gamma effects come and go with the size of the move.</div>
+</div>
+</section>
+
+<!-- ══════════ 10 ══════════ -->
+<section class="chapter" id="c10">
   <div class="chead">
-    <div class="cnum">07</div>
+    <div class="cnum">10</div>
     <h2>Drill it</h2>
     <p class="dek">The conversions a volatility desk does in its head.</p>
   </div>
@@ -587,6 +754,7 @@
 </footer>
 
 <script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
 <script>
 "use strict";
@@ -1344,7 +1512,21 @@ function qdBook(n30, n90){ const a = qdLeg(30), b = qdLeg(90); return { g: n30 *
   }
 })();
 
+/* ══ 08 — how a position's greeks drift with nothing else moving ══ */
+const POS8 = [["100 call", [ST.legC(100, 1)]], ["105 call", [ST.legC(105, 1)]], ["95 put", [ST.legP(95, 1)]], ["100 straddle", [ST.legC(100, 1), ST.legP(100, 1)]], ["95/105 strangle", [ST.legP(95, 1), ST.legC(105, 1)]]];
+ST.fig("n8", {
+  state: { pos: 1, set: 0, d: 7 }, seg: ["Delta", "Gamma", "Vega"],
+  sliders: [{ k: "pos", name: "Position", min: 0, max: 4, step: 1, fmt: v => POS8[v][0] }, { k: "d", name: "Days passed", min: 0, max: 28, step: 1, fmt: ST.F.days }],
+  draw(s) {
+    const k = ["delta", "gamma", "vega"][s.set], L = POS8[s.pos][1], f = d => ST.at(L, 100, d)[k], r = (f(0.01) - f(-0.01)) / 0.02, g = d => f(0) + r * d, dp = s.set === 1 ? 4 : 3;
+    let [lo, hi] = ST.span([f], 0, 28); const o = Fig(ST.el("cv_n8"), { h: 290, x0: 0, x1: 28, y0: lo, y1: hi, pad: { l: 58 } }); axes(o, v => "+" + v.toFixed(0) + "d", v => ST.num(v, s.set === 1 ? 3 : 2), 7, 5);
+    clip(o, () => { ST.curve(o, g, C("--ochre"), 2, [6, 4]); ST.curve(o, f, C("--blue"), 3); }); vline(o, s.d, C("--grey"), "day " + s.d);
+    return [["Today", ST.num(f(0), dp)], ["After " + s.d + " days", ST.num(f(s.d), dp)], ["Today's drift a day", ST.sg(r, dp + 1)], ["Drift says", ST.num(g(s.d), dp)], [["Shares to trade on 100 contracts", ST.sg(-(f(s.d) - f(0)) * 1e4, 0)], ["Change", ST.sg(f(s.d) - f(0), dp)], ["Change", ST.sg(f(s.d) - f(0), dp)]][s.set]];
+  }
+},"n8");
+
 function drawAll() {
+  ST.drawAll();
   drawQD();
   drawHero(); draw1(); draw2(); draw3(); draw4(); draw5(); draw6(); drawDrill();
 }

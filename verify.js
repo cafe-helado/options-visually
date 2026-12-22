@@ -1105,6 +1105,24 @@ PAGES["atlas"] = () => {
     eq("quadrant: 90-day vega per gamma is exactly 3x the 30-day", (b.v / b.g) / (a.v / a.g), 3, 1e-9);
     eq("  +3 near, -2 far: gamma +$1,712", k.g, 1712, 0.5); eq("  vega -$10.46", k.v, -10.46, 0.006); eq("  theta -$21.11 a day", k.th, -21.11, 0.006);
     yes("  no single expiry reaches the quadrant", [-10, -5, -1, 1, 5, 10].every(n => { const x = QDm.qdBook(n, 0), y = QDm.qdBook(0, n); return !(x.g > 0 && x.v < 0) && !(y.g > 0 && y.v < 0); })); }
+  /* chapters 07 to 09: a risk report's units, 4.5% rates */
+  { const { ST } = load("st-box.html", ["ST"]), P = proseOf("atlas.html"), T = tablesOf("atlas.html").filter(t => t.length), X = ST.legC, U = ST.legP, K = ST.stock, near0 = x => Math.abs(x) < 1e-9 ? 0 : x;
+    const L17 = [[X(100, 1)], [U(100, 1)], [U(100, -1)], [K(1), X(100, -1)], [K(1), U(100, 1)], [K(1), U(95, 1), X(105, -1)], [X(105, 1), U(95, -1)], [X(100, 1), X(110, -1)], [U(100, 1), U(90, -1)], [X(100, 1), U(100, 1)], [U(95, 1), X(105, 1)], [X(95, 1), X(100, -2), X(105, 1)],
+      [U(95, 1), U(100, -1), X(100, -1), X(105, 1)], [U(85, 1), U(95, -1), X(105, -1), X(115, 1)], [X(100, -1), X(100, 1, 90)], [X(105, 1), X(115, -2)], [K(1), U(100, 1), X(100, -1)]];
+    const t17 = tableAt(T, ["Structure", "Price", "Delta"]); yes("seventeen structures", t17.length === 18);
+    grid("structures", t17, (r, i) => { const g = ST.at(L17[i], 100); return [g.price, g.delta, g.gamma, g.vega, g.theta, g.vanna, g.volga].map(near0); });
+    L17.slice(0, 16).forEach((L, i) => { const g = ST.at(L, 100); if (i !== 5 && i !== 6) yes(t17[i + 1][0] + ": gamma and theta oppose; gamma and vega agree unless it is the calendar", g.gamma * g.theta < 0 && (g.gamma * g.vega > 0) === (i !== 14)); });
+    const fd = L => { const a = (S, t) => ST.at(L, S, t), e = .01, g = a(100, 0); return [g.vanna, g.volga, g.charm, (a(100, e).vega - a(100, -e).vega) / 2 / e, (a(100 + e, 0).gamma - a(100 - e, 0).gamma) / 2 / e, (a(100, e).gamma - a(100, -e).gamma) / 2 / e]; };
+    grid("second order", tableAt(T, ["Position", "Vanna", "Volga"]), (r, i) => fd([[X(100, 1)], [X(105, 1)], [U(95, 1)], [X(100, 1), U(100, 1)], [U(95, 1), X(105, 1)], [X(105, 1), U(95, -1)]][i]).map(near0));
+    const day = (L, S, v) => { const g = ST.at(L, 100), d = S - 100, w = v - 30, b = [g.delta * d, g.gamma * d * d / 2, g.vega * w, g.theta, g.vanna * d * w, g.volga * w * w / 2].map(near0), e = b.reduce((x, y) => x + y, 0), r = ST.px(L, S, 1, { v: v / 100 }) - g.price; return [...b, e, r, r - e]; };
+    const A = day([X(105, 1)], 98.5, 31.5), B = day([X(100, 1), U(100, 1)], 103, 29); grid("two days", tableAt(T, ["Bucket"]), (r, i) => [A[i], B[i]]);
+    const c5 = [X(105, 1)], g5 = ST.at(c5, 100), sr = [U(95, 1), X(105, 1)];
+    says(P, "delta rises from {} to {}. Ten contracts are {} shares longer", [g5.delta, ST.at(c5, 100, 0, { v: .35 }).delta, 1000 * (ST.at(c5, 100, 0, { v: .35 }).delta - g5.delta)]);
+    says(P, "delta falls by {}. You are {} shares over-hedged", [g5.delta - ST.at(c5, 100, 3).delta, 1e4 * (g5.delta - ST.at(c5, 100, 3).delta)]);
+    says(P, "strangle has {} of vega. If vol rises 10 points, vega alone promises {}. The repriced gain is {}", [ST.at(sr, 100).vega, 10 * ST.at(sr, 100).vega, ST.px(sr, 100, 0, { v: .4 }) - ST.px(sr, 100)]);
+    says(P, "gamma is {} with the stock at 100 and {} at 97", [ST.at([U(95, 1)], 100).gamma, ST.at([U(95, 1)], 97).gamma]);
+    says(P, "Gamma made {} against {} of theta, because 3% is nearly twice the {}% breakeven", [B[1], -B[3], 30 / Math.sqrt(365)]);
+    yes("the 110 call loses gamma with time", fd([X(110, 1)])[5] < 0); }
 };
 
 /* ── claims added by the November 2026 logic audit. Each one guards a
@@ -1167,6 +1185,18 @@ PAGES["black-scholes"] = () => {
     yes("  over 500 paths both average close to zero", Math.abs(D[0]) < 10 && Math.abs(N[0]) < 20);
     eq("  daily spread $33", D[1], 33, 0.5); eq("  never-rehedged spread $168", N[1], 168, 0.5); }
   eq("lens: break-even daily move S x sigma / sqrt(365) = $1.05", 100 * 0.20 / Math.sqrt(365), 1.05, 0.005);
+  /* 8·4 One option, four expiries */
+  { const { ST } = load("st-box.html", ["ST"]), P = proseOf("black-scholes.html"), T = tablesOf("black-scholes.html").filter(t => t.length), at = (K, d, k) => ST.at([ST.legC(K, 1, d)], 100)[k];
+    const D = [7, 30, 90, 365];
+    grid("per option", tableAt(T, ["Call", "Strike", "7 days"]), r => D.map(d => at(+r[1], d, r[0].toLowerCase())), 2);
+    const itm = (K, d) => { const c = k => ST.px([ST.legC(k, 1, d)], 100); return -(c(K + .01) - c(K - .01)) / .02 * Math.exp(.045 * d / 365); };
+    grid("delta and chance", tableAt(T, ["Call", "Delta, 30 days"]), r => [at(+r[0], 30, "delta"), itm(+r[0], 30), at(+r[0], 365, "delta"), itm(+r[0], 365)]);
+    says(P, "the 110 put at 7 days has theta of {}", [ST.at([ST.legP(110, 1, 7)], 100).theta]);
+    says(P, "110 call is a 49 delta with a {}% chance", [100 * itm(110, 365)]);
+    says(P, "a sale of {} shares", [1000 * at(100, 30, "delta")]);
+    says(P, "$50,000 of vega in this straddle is about {} contracts", [50000 / (200 * at(100, 30, "vega"))]);
+    yes("seven days against thirty: gamma about doubles, vega about halves", Math.abs(at(100, 7, "gamma") / at(100, 30, "gamma") - 2) < .1 && Math.abs(at(100, 7, "vega") / at(100, 30, "vega") - .5) < .03);
+    yes("the 110 call: less gamma at 7 days than at 30, and more gamma and vega than the 100 at a year", at(110, 7, "gamma") < at(110, 30, "gamma") && at(110, 365, "gamma") > at(100, 365, "gamma") && at(110, 365, "vega") > at(100, 365, "vega")); }
 };
 
 PAGES["structures"] = () => {
@@ -2218,6 +2248,7 @@ PAGES["workbook"] = () => {
     W.every((e, i) => !e.n.includes(".") || W[i - 1].n.split(".")[0] === e.n.split(".")[0]));
   /* answers to the numeric problems of page 09's sub-pages, by section */
   const SUB = {
+    "19.S": [[-1.27, 0.0055], [0.29, 0.0055], [-0.27, 0.0055], [0.04, 0.0055], [3.18, 0.0055], [-4.38, 0.0055], [-0.23, 0.0055], [-0.1, 0.0055], [1.21, 0.0055], [1.78, 0.0055], [0.129, 0.0006], [-3.02, 0.0055], [2.94, 0.0055], [3.66, 0.0055], [-75, 0.6]],
     "19.01": [[145, 1e-9], [3.09839, 0.00001], [-20, 1e-9], [-71.2329, 0.0001]],
     "18.01": [[0.950744, 0.00001], [0.3, 1e-9], [2.4, 1e-9]],
     "09.21": [[0.25, 1e-9], [0.2, 1e-9], [0.016666667, 1e-8]],
@@ -2422,6 +2453,14 @@ PAGES["dynamics"] = () => {
     eq("  true-delta hedge +$810", RWm.rwBook(r0, 0)[20], 810, 1); eq("  as if sticky strike +$1,226", RWm.rwBook(r0, 1)[20], 1226, 1); eq("  as if local-vol-like +$1,637", RWm.rwBook(r0, 2)[20], 1637, 1);
     const g = [0, 0, 0], c = [0, 0, 0]; for (let n = 0; n < 300; n++) { const r = RWm.rwRound(n), t = RWm.rwBook(r, r.R)[20]; for (let k = 0; k < 3; k++) { const d = Math.abs(k - r.R); g[d] += Math.abs(RWm.rwBook(r, k)[20] - t); c[d]++; } }
     eq("  300 rounds: one notch off, $758 from the right hedge", g[1] / c[1], 758, 1); eq("  two notches, $1,619", g[2] / c[2], 1619, 1); }
+  /* the hidden delta by position, and the risk reversal's gamma */
+  { const { ST } = load("st-box.html", ["ST"]), P = proseOf("dynamics.html"), T = tablesOf("dynamics.html").filter(t => t.length), X = ST.legC, U = ST.legP, o = { skew: .3, rule: 1 };
+    grid("hidden delta", tableAt(T, ["Position", "Vol", "Sheet delta"]), (r, i) => { const L = [[X(100, 1)], [U(100, 1)], [X(100, 1), U(100, 1)], [X(105, 1)], [U(95, 1)]][i], g = ST.at(L, 100, 0, o); return [100 * ST.vol(L[0].K, 100, o), g.delta, g.vega, g.skewD, g.carried]; });
+    says(P, "call becomes a {} delta", [ST.at([X(100, 1)], 100, 0, { skew: -.3, rule: 1 }).carried]);
+    const rr = [X(105, 1), U(95, -1)], felt = L => { const c = S => (ST.px(L, S + .01, 0, o) - ST.px(L, S - .01, 0, o)) / .02; return c(100.5) - c(99.5); }, g = ST.at(rr, 100, 0, o);
+    says(P, "The sheet shows gamma of {}. Vanna is {} per point", [g.gamma, g.vanna]);
+    says(P, "which is {}. A position that looks long gamma", [g.gamma - .6 * g.vanna]); shown("  and the full reprice agrees", "−0.0006", felt(rr));
+    says(P, "hardly changes, from {} to {}", [ST.at([X(100, 1)], 100).gamma, felt([X(100, 1)])]); }
 };
 
 PAGES["book"] = () => {
@@ -3023,7 +3062,7 @@ PAGES["capital"] = () => {
 PAGES["program"] = () => {
   /* The program's drills carry computed keys. Each is re-derived here a
      different way from the one the page uses, over a few hundred deals. */
-  const M = load("program.html", ["seed", "deal", "DRILLS", "SPOT", "STN", "gradeOf", "isRight", "boxOf", "dueList",
+  const M = load("program.html", ["seed", "deal", "DRILLS", "hb", "SIGNSET", "signsOf", "FIELDBANK", "STRUCTBANK", "SPOT", "STN", "gradeOf", "isRight", "boxOf", "dueList",
     "gateOK", "stationState", "summary", "loopLines", "GAP", "DAY", "FEE", "bs", "pinRisk", "poolShare", "parseLog", "betterSprint", "SPRINT", "gradesByDay"]);
   const N = 400, each = (type, f) => { let bad = 0; for (let i = 1; i <= N; i++) { M.seed(i * 7919); if (!f(M.deal(type))) bad++; } return bad; };
   eq("seven stations", M.STN.length, 7, 0);
@@ -3057,7 +3096,18 @@ PAGES["program"] = () => {
     const d = M.deal(t); if (!d.key || !d.template || !(d.sec > 0) || /NaN|undefined/.test(d.key + d.html)) return false; } return true; }));
 
   /* the second batch: carry, exercise, assignment, hedging behavior, games */
-  eq("forty drills", Object.keys(M.DRILLS).length, 40, 0);
+  eq("forty-three drills", Object.keys(M.DRILLS).length, 43, 0);
+  /* the handbook banks, against the drill bank's and field manual's audited answers */
+  { const F = [534, -0.466, 228, 1140, 1.57, 6.85, 0.0462, 0.0959, 92.4, 0.196, 0.057, 9243, 0.145, 2.72, 0.149, 0.345, 124, 0, 37.5, 4095], tF = [0.5, 0.0005, 0.5, 0.01, 0.005, 0.005, 0.00005, 0.00005, 0.05, 0.0005, 0.0005, 1, 0.0005, 0.005, 0.0005, 0.0005, 0.6, 0.0005, 0.05, 1];
+    M.FIELDBANK.forEach((x, i) => eq("field manual drill " + (i + 1), x[2](), F[i], tF[i])); eq("  all twenty", M.FIELDBANK.length, 20, 0);
+    const Q = [-0.693, 0.2, 1800, 1.124, 91.11, 1.124, 0.23, 0.34, 3.612, -0.5, 1632, 0.275, 0.148, 6.67, 7.013, 104.1, 0.369, 0.432, 0.18, 0, 27.16, -0.30, 0.82, -2.42, 20.0, 4.82, 2500, 0.25], tQ = [0.0005, 0.006, 1, 0.0005, 0.006, 0.0005, 0.005, 0.005, 0.0005, 0.0005, 0.6, 0.0005, 0.004, 0.005, 0.0005, 0.05, 0.0005, 0.0005, 0.005, 0, 0.005, 0.005, 0.005, 0.005, 0.01, 0.005, 1e-6, 1e-9];
+    M.STRUCTBANK.forEach((x, i) => eq("structure number " + (i + 1) + " (" + x[0] + ")", x[3](), Q[i], tQ[i])); eq("  twenty-eight of them", M.STRUCTBANK.length, 28, 0);
+    const ST = load("st-box.html", ["ST"]).ST; eq("five signs: the page's position greeks agree with the structure engine's", M.SIGNSET.filter(([nm, L, S, gone]) => { const g = ST.at(L.map(([K, c, q, d]) => K ? { k: c ? "C" : "P", K, q, d: d || 30 } : { k: "S", q }), S || 100, gone || 0), h = M.hb(L, S, gone);
+      return ["delta", "gamma", "vega", "theta", "vanna"].some(k => Math.abs(g[k] - h[k]) > 1e-12); }).length, 0, 0);
+    /* against the drill bank's printed signs, in the same order */
+    const B = ["+++−+", "−++−−", "+++−−", "+−−++", "+++−0", "−++−+", "+++−+", "0−−++", "+++−−", "0++−−", "−−−++", "+−−+−", "+−−+−", "+++−−", "+−−+−", "+++−+", "+++−−", "+−−+−", "−−−++", "−−−+−", "+−−++", "+−−+−", "+++−−", "+++−−", "+−−+−", "−−−++", "+−++0", "−−+++", "+−−+−", "−−−+−", "000+0"];
+    M.SIGNSET.forEach(([nm, L, S, gone], i) => yes("five signs, " + nm + (S ? " at " + S : "") + ": " + B[i], M.signsOf(L, S, gone).join("") === B[i]));
+    eq("five signs: four different choices, one right", each("signset", d => new Set(d.choices).size === 4 && d.choices[d.ans.c] === d.q.s.join("  ")), 0, 0); }
   { const now = 1e12, DAY = 864e5, G = M.gradesByDay([{ t: now - 1000, g: "A" }, { t: now - 2000, g: "F" }, { t: now - DAY - 5, g: "C" }, { t: now - 13.5 * DAY, g: "B" }, { t: now - 15 * DAY, g: "A" }], now);
     yes("grades chart: 14 days, today last, older reps dropped", G.length === 14 && G[13].ab === 1 && G[13].f === 1 && G[12].c === 1 && G[0].ab === 1
       && G.reduce((a, d) => a + d.ab + d.c + d.f, 0) === 4); }

@@ -1350,9 +1350,52 @@
     </div>
   </div>
 
-  <!-- 8·4 drill -->
+  <!-- 8·4 per option -->
   <div class="msec">
-    <div class="mhead"><div class="mtag">8 · 4</div><h3>Drill it</h3></div>
+    <div class="mhead"><div class="mtag">8 · 4</div><h3>One option, four expiries</h3></div>
+    <div class="prose">
+      <p>The approximations above are for at-the-money options. Here is what they leave out: the same three strikes at four expiries. The stock is 100, vol is 30 and the rate is 4.5%. These are calls, per share of one option, with vega per point and theta per calendar day.</p>
+    </div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Call</th><th>Strike</th><th>7 days</th><th>30 days</th><th>90 days</th><th>365 days</th></tr>
+<tr><td>Delta</td><td>90</td><td>0.995</td><td>0.905</td><td>0.804</td><td>0.743</td></tr>
+<tr><td>Delta</td><td>100</td><td>0.517</td><td>0.534</td><td>0.559</td><td>0.618</td></tr>
+<tr><td>Delta</td><td>110</td><td>0.012</td><td>0.153</td><td>0.312</td><td>0.493</td></tr>
+<tr><td>Gamma</td><td>90</td><td>0.0035</td><td>0.0196</td><td>0.0186</td><td>0.0108</td></tr>
+<tr><td>Gamma</td><td>100</td><td>0.0959</td><td>0.0462</td><td>0.0265</td><td>0.0127</td></tr>
+<tr><td>Gamma</td><td>110</td><td>0.0076</td><td>0.0275</td><td>0.0237</td><td>0.0133</td></tr>
+<tr><td>Vega</td><td>90</td><td>0.0020</td><td>0.0484</td><td>0.1373</td><td>0.3227</td></tr>
+<tr><td>Vega</td><td>100</td><td>0.0552</td><td>0.1140</td><td>0.1959</td><td>0.3814</td></tr>
+<tr><td>Vega</td><td>110</td><td>0.0044</td><td>0.0678</td><td>0.1756</td><td>0.3989</td></tr>
+<tr><td>Theta</td><td>90</td><td>−0.0153</td><td>−0.0340</td><td>−0.0312</td><td>−0.0200</td></tr>
+<tr><td>Theta</td><td>100</td><td>−0.1244</td><td>−0.0631</td><td>−0.0387</td><td>−0.0216</td></tr>
+<tr><td>Theta</td><td>110</td><td>−0.0095</td><td>−0.0357</td><td>−0.0328</td><td>−0.0213</td></tr>
+</table></div>
+    <div class="prose">
+      <p>Read across a row, then down a column. Three things are worth keeping.</p>
+      <ul>
+        <li><b>Gamma and vega move opposite ways in time.</b> At the money, going from 30 days to 7 doubles gamma and halves vega. An option you bought for its vega turns into a gamma trade if you leave it alone.</li>
+        <li><b>The wings do not follow the strike.</b> The 110 call has less gamma at 7 days than at 30. A short wing looks safe into expiry until the stock walks up to it. Then it has the at-the-money number.</li>
+        <li><b>At a year the peak has moved.</b> The 110 call has more gamma and more vega than the 100. The peak sits where d&#8321; is zero, and that strike drifts up with time.</li>
+      </ul>
+      <p>Buy any option and you are long gamma and long vega, and nearly always pay theta. Calls and puts at one strike share gamma and vega exactly. They differ in delta, in rho, and in the interest part of theta. That last part is why a deep in-the-money European put can <em>gain</em> with time: the 110 put at 7 days has theta of <b>+0.0040</b>.</p>
+      <p><b>Delta is not the chance of finishing in the money.</b> It is close at a month and far off at a year:</p>
+    </div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Call</th><th>Delta, 30 days</th><th>Chance, 30 days</th><th>Delta, 365 days</th><th>Chance, 365 days</th></tr>
+<tr><td>90</td><td>0.905</td><td>0.890</td><td>0.743</td><td>0.637</td></tr>
+<tr><td>100</td><td>0.534</td><td>0.500</td><td>0.618</td><td>0.500</td></tr>
+<tr><td>110</td><td>0.153</td><td>0.134</td><td>0.493</td><td>0.375</td></tr>
+</table></div>
+    <div class="prose">
+      <p>The one-year 110 call is a 49 delta with a 37.5% chance. The gap is about 0.4 &times; &sigma;&radic;T near the money. Chapter 04 shows why: delta also counts how much you collect when you do finish in the money.</p>
+      <p>Traders still name strikes by delta. A &ldquo;25-delta put&rdquo; is the put whose delta is &minus;0.25, whatever its strike. They trade options tied to stock, so that buying ten of the 100 calls comes with a sale of 534 shares and only the vol trade is left. And they size vol trades in vega: $50,000 of vega in this straddle is about 2,194 contracts.</p>
+    </div>
+  </div>
+
+  <!-- 8·5 drill -->
+  <div class="msec">
+    <div class="mhead"><div class="mtag">8 · 5</div><h3>Drill it</h3></div>
     <div class="prose">
       <p>Reading about unit conversion does not make it automatic; repetition does. Below is a generator of randomized desk questions across six types — dollar P&amp;L from each greek, hedge sizing, delta drift, and breakeven moves. Answers are numeric with a tolerance band, because on a desk you need the right order of magnitude fast, not four decimal places slowly.</p>
       <p>Aim for a streak of ten. If you are reaching for a calculator, you don't have it cold yet.</p>

@@ -94,7 +94,7 @@
   <p class="lede">The series, run the way a trading firm runs a trainee class: a short track of ideas in order, a pit where you answer against a clock, and a ledger that decides what you practice next. The pages show you a thing happening. This page finds out whether you can do it.</p>
   <ol>
     <li><b>The track</b> — seven stations. Each one names a page to watch, drills to clear, and one thing to do on a real screen.</li>
-    <li><b>The pit</b> — forty timed drills with computed answers, and a ten-rep head-math sprint. Some screens have something to trade. Some have nothing, and saying so is the right answer.</li>
+    <li><b>The pit</b> — forty-three timed drills with computed answers, and a ten-rep head-math sprint. Some screens have something to trade. Some have nothing, and saying so is the right answer.</li>
     <li><b>The ledger</b> — every rep is graded and scheduled to come back. It also prints a one-page readiness report.</li>
     <li><b>The edge map</b> — where option edge comes from, one family at a time, and what kills each.</li>
     <li><b>The trade memo</b> — the blanks to fill before any trade, printable.</li>
@@ -791,6 +791,99 @@ function dPeers(){
       nm[decoy] + " has the highest vol on the screen, but its realized is just as high, so its ratio is ordinary." + (none ? "" : " Then check for a flow reason — an overwriter, an event in the window — before calling it edge.") };
 }
 
+/* ── the handbook drills ──────────────────────────────────────────────────
+   Base market: stock 100, 30 vol, 30 days, 4.5%, no dividend, European. A leg
+   is [K, call, quantity, days]; K = 0 is stock. Per share; vega and vanna per
+   vol point, theta per calendar day. */
+function hb(legs, S, gone, v){
+  const t = { price: 0, delta: 0, gamma: 0, vega: 0, theta: 0, vanna: 0, volga: 0, charm: 0 }; S = S || 100; v = v || .3;
+  legs.forEach(([K, call, q, d]) => { if (!K){ t.price += q * S; t.delta += q; return; } const g = bs(S, K, ((d || 30) - (gone || 0)) / 365, v, .045, 0, !!call);
+    t.price += q * g.price; t.delta += q * g.delta; t.gamma += q * g.gamma; t.vega += q * g.vega / 100; t.theta += q * g.theta / 365; t.vanna += q * g.vanna / 100; t.volga += q * g.volga / 1e4; t.charm += q * g.charm / 365; });
+  return t;
+}
+const T30 = 30 / 365, R30 = Math.sqrt(T30), BASE_LINE = "Stock <b>100</b>, <b>30</b> days, <b>30</b> vol, <b>4.5%</b>, no dividend, no skew.";
+const SGN_G = ["delta", "gamma", "vega", "theta", "vanna"], SGN_0 = [.0015, .00005, .0005, .00005, .00005];
+const SIGNSET = [
+  ["long the 105 call", [[105, 1, 1]]], ["long the 95 put", [[95, 0, 1]]], ["long the deep in-the-money 80 call", [[80, 1, 1]]], ["short the 95 put", [[95, 0, -1]]], ["long the 100 straddle", [[100, 1, 1], [100, 0, 1]]],
+  ["long the 110 straddle", [[110, 1, 1], [110, 0, 1]]], ["long the 95/105 strangle", [[95, 0, 1], [105, 1, 1]]], ["long the 95/100/105 call fly", [[95, 1, 1], [100, 1, -2], [105, 1, 1]]], ["long the 95/100/105 call fly", [[95, 1, 1], [100, 1, -2], [105, 1, 1]], 90],
+  ["long the 95/100/105 iron fly", [[95, 0, -1], [100, 0, 1], [100, 1, 1], [105, 1, -1]]], ["short the 85/95/105/115 iron condor", [[85, 0, 1], [95, 0, -1], [105, 1, -1], [115, 1, 1]]], ["short the 85/95/105/115 iron condor", [[85, 0, 1], [95, 0, -1], [105, 1, -1], [115, 1, 1]], 95, 10],
+  ["long stock and short the 105 call", [[0, 0, 1], [105, 1, -1]]], ["long stock and long the 95 put", [[0, 0, 1], [95, 0, 1]]], ["long a 95/105 collar on stock you own", [[0, 0, 1], [95, 0, 1], [105, 1, -1]]], ["long the 105 call and short the 95 put", [[105, 1, 1], [95, 0, -1]]],
+  ["long the 100/110 call spread", [[100, 1, 1], [110, 1, -1]]], ["long the 100/110 call spread", [[100, 1, 1], [110, 1, -1]], 110], ["long the 110/100 put spread", [[110, 0, 1], [100, 0, -1]]], ["long the 95 put, short the 85 put and short the 105 call", [[95, 0, 1], [85, 0, -1], [105, 1, -1]]],
+  ["short a 98/102/104 jade lizard", [[98, 0, -1], [102, 1, -1], [104, 1, 1]]], ["long the 100 call, short the 105 and 110 calls", [[100, 1, 1], [105, 1, -1], [110, 1, -1]]], ["long the 100 call, short the 105 and 110 calls", [[100, 1, 1], [105, 1, -1], [110, 1, -1]], 100, 29],
+  ["long the 105 call and short two 115 calls", [[105, 1, 1], [115, 1, -2]]], ["long the 105 call and short two 115 calls", [[105, 1, 1], [115, 1, -2]], 110], ["short the 105 call and long two 115 calls", [[105, 1, -1], [115, 1, 2]]],
+  ["long a 100 calendar: short the 30-day call, long the 90-day", [[100, 1, -1, 30], [100, 1, 1, 90]]], ["long a 100 calendar: short the 30-day call, long the 90-day", [[100, 1, -1, 30], [100, 1, 1, 90]], 110], ["long the 90-day 85 call and short the 30-day 105 call", [[85, 1, 1, 90], [105, 1, -1, 30]]],
+  ["short the 95/105 strangle", [[95, 0, -1], [105, 1, -1]], 100, 25], ["long stock, long the 100 put and short the 100 call", [[0, 0, 1], [100, 0, 1], [100, 1, -1]]]
+];
+const signsOf = (legs, S, gone) => { const g = hb(legs, S, gone); return SGN_G.map((k, i) => Math.abs(g[k]) < SGN_0[i] ? "0" : g[k] > 0 ? "+" : "−"); };
+function dSignset(){
+  const [nm, legs, S, gone] = pick(SIGNSET), s = signsOf(legs, S, gone), g = hb(legs, S, gone), flip = (a, ...ix) => a.map((x, i) => ix.includes(i) ? (x === "+" ? "−" : x === "−" ? "+" : "−") : x);
+  const all = [s, flip(s, 1, 2, 3), flip(s, 4), flip(s, 0)], ord = [0, 1, 2, 3]; for (let i = 3; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [ord[i], ord[j]] = [ord[j], ord[i]]; }
+  return { html: "<p>" + BASE_LINE + "</p><p>You are <b>" + nm + "</b>" + (S && S !== 100 || gone ? ". Now the stock is <b>" + (S || 100) + "</b>" + (gone ? " and <b>" + gone + "</b> days have passed" : "") : "") + ". Give the signs of delta, gamma, vega, theta and vanna, in that order. A 0 means about zero.</p>",
+    choices: ord.map(i => all[i].join("  ")), ks: null, numLabel: null, ans: { c: ord.indexOf(0), k: null, n: null, tol: 0 }, q: { legs, S: S || 100, gone: gone || 0, s },
+    template: "1) Find the leg with the strike nearest the stock: it has the most gamma and vega. 2) Its side sets gamma and vega, and theta is the opposite of gamma. 3) With two expiries, the near one owns gamma and the far one owns vega. 4) Vanna: long calls above the stock are plus, long puts below are minus.",
+    tag: "SIGN", sec: 30, key: "Delta " + sg(g.delta) + ", gamma " + (g.gamma < 0 ? "−" : "+") + Math.abs(g.gamma).toFixed(4) + ", vega " + (g.vega < 0 ? "−" : "+") + Math.abs(g.vega).toFixed(3) + ", theta " + (g.theta < 0 ? "−" : "+") + Math.abs(g.theta).toFixed(4) + ", vanna " + (g.vanna < 0 ? "−" : "+") + Math.abs(g.vanna).toFixed(4) + " a share." };
+}
+/* fixed questions: [question, label, answer(), tolerance, working, tag, seconds] */
+const C100 = [[100, 1, 1]], C105 = [[105, 1, 1]], STR = [[100, 1, 1], [100, 0, 1]], CAL = [[100, 1, -1, 30], [100, 1, 1, 90]], CONV = [[0, 0, 1], [100, 0, 1], [100, 1, -1]];
+const FIELDBANK = [
+  ["You buy 10 of the 100 calls. Delta is 0.534. How many shares do you sell to be flat?", "Shares", () => hb(C100).delta * 1000, 1, "0.534 × 100 × 10.", "UNITS", 15],
+  ["The 100 call is 0.534 delta. What is the 100 put's delta?", "Delta", () => hb([[100, 0, 1]]).delta, .002, "Call delta less 1, with no dividend.", "SIGN", 15],
+  ["You are long 20 of the 100 straddles. Theta is −0.114 a share. What do you lose a day?", "Dollars a day", () => -hb(STR).theta * 2000, 1, "0.114 × 100 × 20.", "UNITS", 20],
+  ["Vega is $11.40 a contract. You are long 50 contracts and vol rises 2 points. P&L?", "Dollars", () => 11.4 * 100, 5, "11.40 × 50 × 2.", "UNITS", 15],
+  ["A hedged option at 30 vol. What daily move breaks even, on calendar-day theta?", "Move, %", () => 30 / Math.sqrt(365), .02, "30 ÷ √365 = 30 ÷ 19.1. On trading days it is 30 ÷ 15.9 = 1.89%.", "UNITS", 20],
+  ["Price the 30-day 100 straddle in your head.", "Price", () => hb(STR).price, .1, "0.8 × 100 × 0.30 × √(30/365) = 6.88. The model says 6.85.", "UNITS", 30],
+  ["Gamma of the 30-day 100 call, by the rule?", "Gamma", () => hb(C100).gamma, .0006, "0.4 ÷ (100 × 0.30 × 0.287) = 0.0465. The model says 0.0462.", "UNITS", 40],
+  ["That call has 0.0462 of gamma at 30 days. What is it with 7 days left?", "Gamma", () => hb([[100, 1, 1, 7]]).gamma, .002, "Multiply by √(30/7) = 2.07.", "SCALE-vs-SHAPE", 30],
+  ["Gamma is 0.0462. What does gamma make on a $2 move, on 10 contracts?", "Dollars", () => .5 * hb(C100).gamma * 4 * 1000, 2, "½ × 0.0462 × 2² × 1,000 shares.", "UNITS", 30],
+  ["Vega of a 90-day at-the-money option, by the rule?", "Vega per point", () => hb([[100, 1, 1, 90]]).vega, .005, "0.4 × 100 × √(90/365) ÷ 100 = 0.199. The model says 0.196.", "UNITS", 40],
+  ["The 100 call has gamma of 0.0462. How much theta a day does that alone cost?", "Theta from gamma, a day (positive number)", () => .5 * hb(C100).gamma * 1e4 * .09 / 365, .001, "½ × 0.0462 × 10,000 × 0.09 ÷ 365 = 0.057. The screen shows 0.063 because interest adds 0.006.", "UNITS", 60],
+  ["10 of the 100 straddles have gamma of 0.0924 a share. How many dollars of delta does a 1% move add?", "Dollars of delta", () => hb(STR).gamma * 1e4 * .01 * 1000, 40, "0.0924 × 100² × 0.01 = 9.24 a share, times 1,000 shares.", "UNITS", 60],
+  ["You are long the 100 call, hedged. The stock jumps 3% in a day and vol does not move. P&L a share?", "Per share", () => .5 * hb(C100).gamma * 9 + hb(C100).theta, .012, "½ × 0.0462 × 9 − 0.063 = 0.145. Repriced in full it is 0.140.", "SIGN", 60],
+  ["Friday's close to Monday's open, 30 vol, calendar-day theta. What move breaks even?", "Move, %", () => 30 * Math.sqrt(3 / 365), .04, "√3 × 1.57%.", "UNITS", 30],
+  ["A hedged 30/90 calendar has gamma −0.0197, vega +0.082 and theta +0.0244. Vol rises 2 points in both months and the stock moves $2 in a day. P&L a share?", "Per share", () => { const g = hb(CAL); return 2 * g.vega + 2 * g.gamma + g.theta; }, .008, "0.164 − ½ × 0.0197 × 4 + 0.024 = 0.149. Vega won, and the move cost only 0.039.", "SIGN", 75],
+  ["The 105 call is 0.315 delta with vanna of +0.0067 a point. Vol goes from 30 to 35. New delta?", "Delta", () => hb(C105, 100, 0, .35).delta, .006, "0.315 + 5 × 0.0067 = 0.349. The model says 0.345.", "SIGN", 30],
+  ["You are long 100 of the 105 calls, hedged. Charm is −0.0039 a day. Over a weekend nothing moves. How many shares do you buy back on Monday?", "Shares", () => -(hb(C105, 100, 3).delta - hb(C105).delta) * 1e4, 9, "3 × 0.0039 × 10,000 = 117. Repriced it is 124, because charm grows as time passes. The calls lost delta, so the short stock is too big.", "SIGN", 45],
+  ["Long the 100 straddle: delta +0.069, vega 0.228. Vol falls 0.3 points for each $1 the stock rises. What delta do you really have?", "Delta", () => hb(STR).delta - .3 * hb(STR).vega, .004, "0.069 − 0.228 × 0.3. Hedge nothing.", "WRONG-GREEK", 45],
+  ["The one-year 110 call is a 49 delta. What is the risk-neutral chance that it finishes in the money, in percent?", "Chance, %", () => 100 * bs(100, 110, 1, .3, .045, 0, true).N2, 1.2, "N(d₂) = 37.5%. The gap to delta is about 0.4σ√T = 0.12.", "CONVENTION", 45],
+  ["You hold 1,000 conversions at the 100 strike, 30 days. Rates fall half a point. What do you make?", "Dollars", () => { const f = r => 100 * Math.exp(-r * T30); return (f(.04) - f(.045)) * 1e5; }, 60, "Rho is −0.082 a point. Times −0.5 is 0.041 a share, on 100,000 shares.", "CARRY", 60]
+];
+const STRUCTBANK = [
+  ["Straddle", "The stock is 100. What is the delta of the 110-strike straddle?", "Delta", () => hb([[110, 1, 1], [110, 0, 1]]).delta, .04, "The put is 10 in the money and dominates.", "SIGN", 30],
+  ["Strangle", "One 100 straddle against 1.184 of the 95/105 strangles, so the vega is equal. Vol jumps 15 points. How much more do the strangles gain, a share?", "Per share", () => { const L = [[95, 0, 1], [105, 1, 1]]; return 1.184 * (hb(L, 100, 0, .45).price - hb(L).price) - (hb(STR, 100, 0, .45).price - hb(STR).price); }, .08, "The strangles have volga and the straddle has none. +3.62 against +3.42.", "WRONG-GREEK", 90],
+  ["Strangle", "Strategy-based margin on one short 95/105 strangle, with the call at 1.67 and the put at 1.32?", "Dollars a contract", () => (hb(C105).price + 15 + hb([[95, 0, 1]]).price) * 100, 5, "The larger side: 1.67 + (20 − 5) = 16.67. Add the other premium, 1.32.", "CONVENTION", 60],
+  ["Butterfly", "Roughly what is the 95/100/105 call fly worth?", "Price", () => hb([[95, 1, 1], [100, 1, -2], [105, 1, 1]]).price, .06, "Width² × 0.4 ÷ (S·σ√T) = 25 × 0.4 ÷ 8.60 = 1.16. The model says 1.12.", "UNITS", 60],
+  ["Butterfly", "Long the 95/100/105 fly. Below what stock price does its gamma turn positive?", "Stock", () => hbRoot(S => hb([[95, 1, 1], [100, 1, -2], [105, 1, 1]], S).gamma, 85, 98), .7, "Far enough from the body, the near wing's gamma wins. It is about one wing and a bit below the body.", "SIGN", 45],
+  ["Iron butterfly", "The straddle is 6.85 and the 95/105 strangle is 3.00. What is the call fly at the same strikes?", "Price", () => 5 * Math.exp(-.045 * T30) - (hb(STR).price - hb([[95, 0, 1], [105, 1, 1]]).price), .03, "Iron fly credit = 6.85 − 3.00 = 3.86. Call fly = PV(5) − 3.86 = 4.98 − 3.86.", "CARRY", 45],
+  ["Iron butterfly", "Vol jumps 8 points and the stock does not move. What does the short 95/100/105 iron fly lose, a share?", "Loss, a share", () => { const L = [[95, 0, 1], [100, 0, -1], [100, 1, -1], [105, 1, 1]]; return hb(L).price - hb(L, 100, 0, .38).price; }, .06, "Vega is −0.035, so about 0.28, less what the wings' volga gives back: 0.23. The short straddle loses 1.82.", "WRONG-GREEK", 60],
+  ["Iron condor", "Short the 85/95/105/115 condor. Ten days later the stock is 95 and vol is the same. What is your delta?", "Delta", () => hb([[85, 0, 1], [95, 0, -1], [105, 1, -1], [115, 1, 1]], 95, 10).delta, .05, "You are short a put spread now. The mark is about flat, and the position is not.", "SIGN", 60],
+  ["Long call and put", "Rough price of the 100 call, with interest?", "Price", () => hb(C100).price, .06, "0.4 × 0.30 × 0.287 × 100 = 3.44, plus half of the 0.37 of carry.", "CARRY", 40],
+  ["Long call and put", "A fixed strike's vol falls 0.3 points for each $1 the stock rises. What is the true delta of the 100 put?", "Delta", () => { const g = hb([[100, 0, 1]]); return g.delta - .3 * g.vega; }, .006, "−0.466 − 0.114 × 0.3.", "WRONG-GREEK", 40],
+  ["Short put", "Strategy-based margin on the naked 95 put at 1.32?", "Dollars a contract", () => (hb([[95, 0, 1]]).price + 15) * 100, 3, "1.32 + the larger of 20 − 5 and 9.5.", "CONVENTION", 40],
+  ["Short put", "You are short the 95 put, so your delta is +0.247. Vol rises 5 points. Your delta now?", "Delta", () => -hb([[95, 0, 1]], 100, 0, .35).delta, .006, "Vanna is +0.0063 a point for you: 0.279 by the rule, 0.275 repriced. Longer.", "SIGN", 40],
+  ["Covered call", "The 105 call marks at 28.5 vol because of skew. How much less does the overwriter collect than at 30 vol, a share?", "Per share", () => hb(C105).price - hb(C105, 100, 0, .285).price, .02, "1.5 points × 0.10 of vega.", "UNITS", 40],
+  ["Protective put", "Long stock at 100 with the 95 put at 1.32. What is the 95 call worth?", "Price", () => hb([[95, 1, 1]]).price, .03, "Parity: call = stock + put − PV(95) = 101.32 − 94.65.", "CARRY", 40],
+  ["Verticals", "The 100/110 call spread is 2.95. What is the 110/100 put spread worth?", "Price", () => hb([[110, 0, 1], [100, 0, -1]]).price, .03, "The two add to PV(10) = 9.963.", "CARRY", 30],
+  ["Verticals", "At what stock price does the 100/110 call spread's vega cross zero?", "Stock", () => hbRoot(S => hb([[100, 1, 1], [110, 1, -1]], S).vega, 100, 110), .8, "Close to the middle of the strikes, a little below it.", "SIGN", 30],
+  ["Synthetics", "What does the 100 combo cost, call less put?", "Price", () => hb([[100, 1, 1], [100, 0, -1]]).price, .01, "S − PV(K). In the head: 100 × 0.045 × 30/360 = 0.375.", "CARRY", 25],
+  ["Seagull", "The 95/105 collar is a 0.35 credit and the 85 put is 0.08. What credit does the 95/85/105 seagull give?", "Credit", () => -hb([[95, 0, 1], [85, 0, -1], [105, 1, -1]]).price, .01, "A collar plus one more short put.", "SIGN", 25],
+  ["Lizards", "A short 95 put and a short 105/107 call spread. How much more credit does it need before the upside cannot lose?", "Credit still needed", () => 2 + hb([[95, 0, -1], [105, 1, -1], [107, 1, 1]]).price, .03, "The credit is 1.82 and the call spread is 2 wide.", "SIGN", 45],
+  ["Ladder", "Long one 95 call, short three 105s, long two 110s. What is it worth at expiry with the stock at 130?", "Value", () => 35 - 75 + 40, .01, "35 − 3 × 25 + 2 × 20.", "SIGN", 40],
+  ["Calendar", "The 30-day is 35 vol and the 90-day is 30 vol. What is the forward vol between them?", "Forward vol", () => Math.sqrt((900 * 90 - 1225 * 30) / 60), .12, "√((30² × 90 − 35² × 30) ÷ 60).", "VAR-not-VOL", 75],
+  ["Calendar", "Long the 100 calendar, unhedged. At once the stock falls 5%, the front rises 6 points and the back 3.5. P&L a share?", "Per share", () => hb([[100, 1, 1, 90]], 95, 0, .335).price - hb([[100, 1, 1, 30]], 95, 0, .36).price - hb(CAL).price, .06, "The front moved more than the back, and you are short the front. If both rose 6 you would make 0.16.", "WRONG-GREEK", 120],
+  ["Diagonal", "The 90-day 85 call is 16.76. How much of that is worth paying for vol?", "Per share", () => hb([[85, 0, 1, 90]]).price, .03, "Only the 85 put, 0.82. The other 0.94 above intrinsic is interest on the strike.", "CARRY", 60],
+  ["Ratio", "Long the 105 call and short two 115s. Ten days in, the stock is 125 and vol is the same. P&L a share?", "Per share", () => { const L = [[105, 1, 1], [115, 1, -2]]; return hb(L, 125, 10).price - hb(L).price; }, .12, "The extra short call is 10 in the money: worth 20 − 2 × 10 less time value, against the 1.23 you paid.", "SIGN", 90],
+  ["Conversion", "No dividend. The 100 combo trades at −1.292 with 30 days left, on 30/360. What yearly borrow fee does that imply?", "Fee, %", () => (.375 + 1.292) * 12, .2, "(0.375 + 1.292) ÷ 100 × 12.", "CARRY", 60],
+  ["Box", "A 10-wide box with 30 days left trades at 9.960. What simple rate is that, on 30/360?", "Rate, %", () => (10 / 9.96 - 1) * 1200, .05, "(10 ÷ 9.960 − 1) × 12.", "CARRY", 45],
+  ["Box", "1,000 SPX boxes, 1,000 points wide, 90 days. What is one basis point worth, before discounting?", "Dollars", () => 1000 * 1e5 * 1e-4 * .25, 30, "1,000 × $100,000 × 0.0001 × 90/360.", "UNITS", 45],
+  ["Jelly roll", "The 100-strike roll from 30 to 90 days, 4.5%, with $0.50 going ex on day 60. Desk shorthand for its value?", "Price", () => 100 * .045 * 60 / 360 - .5, .01, "Two months of interest less the dividend in between. If it went ex on day 20 it would cancel, and the roll would be 0.75.", "CARRY", 45]
+];
+function hbRoot(f, a, b){ const s0 = f(a) > 0; for (let i = 0; i < 60; i++){ const m = (a + b) / 2; if (f(m) > 0 === s0) a = m; else b = m; } return (a + b) / 2; }
+const fixedDrill = (i, set, [q, label, f, tol, how, tag, sec], nm) => { const n = f(), d = Math.abs(n) < .1 ? 4 : Math.abs(n) < 1 ? 3 : 2;
+  return { html: "<p>" + BASE_LINE + "</p>" + "<p>" + (nm ? "<b>" + nm + ".</b> " : "") + q + "</p>", choices: null, ks: null, numLabel: label, ans: { c: null, k: null, n, tol }, q: { set, i }, template: how, tag, sec,
+    key: "The answer is " + (n < 0 ? "−" : "") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: Math.abs(n) >= 100 ? 0 : d, maximumFractionDigits: Math.abs(n) >= 100 ? 0 : d }) + ". " + how }; };
+function dField(){ const i = Math.floor(rnd() * FIELDBANK.length); return fixedDrill(i, "field", FIELDBANK[i]); }
+function dStructnum(){ const i = Math.floor(rnd() * STRUCTBANK.length), x = STRUCTBANK[i]; return fixedDrill(i, "struct", x.slice(1), x[0]); }
+
 const DRILLS = {
   payoff: [dPayoff, 1, "Payoff at expiry"], synth: [dSynth, 2, "Synthetics"], headparity: [dHeadParity, 2, "Parity in your head"], revcon: [dRevcon, 2, "Conversion rate"],
   parity: [dParity, 2, "Chain"], htb: [dHtb, 2, "Chain"], jelly: [dJelly, 2, "Jelly roll"], borrow: [dBorrow, 2, "Implied borrow"],
@@ -799,6 +892,7 @@ const DRILLS = {
   rule16: [dRule16, 3, "Rule of 16"], strad2iv: [dStrad2iv, 3, "Straddle to vol"], tick: [dTick, 3, "A tick in vol"],
   hedge: [dHedge, 4, "Delta hedge"], gpnl: [dGpnl, 4, "Hedged P&L"], sign: [dSign, 4, "Greek signs"], split: [dSplit, 4, "Hedge split"],
   bleed: [dBleed, 4, "Overnight bleed"], shadow: [dShadow, 4, "Vol moves with spot"], lean: [dLean, 5, "Hidden delta"], wvega: [dWvega, 5, "Weighted vega"],
+  signset: [dSignset, 4, "Five signs"], field: [dField, 4, "Greek head math"], structnum: [dStructnum, 5, "Structure numbers"],
   fwdvar: [dFwdvar, 5, "Forward vol"], event: [dEvent, 5, "Event move"], corr: [dCorr, 5, "Implied correlation"], structure: [dStructure, 5, "Which structure"],
   calendar: [dCalendar, 5, "Term structure"], fly: [dFly, 5, "Call prices"],
   clean: [dClean, 6, "Clean vol"], peers: [dPeers, 6, "Peer group"], fairiv: [dFairiv, 6, "Fair vol and edge"], kelly: [dKelly, 7, "Sizing"],

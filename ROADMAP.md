@@ -648,7 +648,7 @@ The series run as a trainee class, on the shape trading firms publish for
 their own: theory first, then timed practice, then a desk. Seven stations
 (payoff, parity, vol as a price, hedged P&L, the surface, edge after costs,
 sizing), each naming pages to watch, drills to clear twice running, and one
-real-screen task. Forty drills with computed keys (carry and exercise:
+real-screen task. Forty-three drills with computed keys (carry and exercise:
 jelly roll, implied borrow, early exercise, assignment, pin risk, dividend
 play; hedging behavior: Greek signs, hedge split, overnight bleed, vol moving
 with spot, hidden delta, weighted vega; four trading games), plus a ten-rep head-math sprint. Eight are

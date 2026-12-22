@@ -176,6 +176,18 @@
   <p class="mread">Reads as: <b>dollars of vega per point, times the vol level in points, times beta.</b> Long $1,000 of vega at 40 vol with &beta; = 1 is short $40,000 of stock that no delta column shows. To be flat you buy $40,000.</p>
 
   <div class="prose">
+    <p>Here is the same correction on five plain options. The stock is 100, 30 days are left, and the skew adds 0.3 points for each 1% lower strike. The surface moves as local vol does, so a fixed strike loses 0.3 points for each $1 the stock rises.</p>
+  </div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Position</th><th>Vol</th><th>Sheet delta</th><th>Vega</th><th>Hidden delta</th><th>Delta you have</th></tr>
+<tr><td>Long 100 call</td><td>30.0</td><td>+0.534</td><td>0.114</td><td>−0.034</td><td>+0.500</td></tr>
+<tr><td>Long 100 put</td><td>30.0</td><td>−0.466</td><td>0.114</td><td>−0.034</td><td>−0.500</td></tr>
+<tr><td>Long 100 straddle</td><td>30.0</td><td>+0.069</td><td>0.228</td><td>−0.068</td><td>0.000</td></tr>
+<tr><td>Long 105 call</td><td>28.5</td><td>+0.305</td><td>0.100</td><td>−0.030</td><td>+0.275</td></tr>
+<tr><td>Long 95 put</td><td>31.5</td><td>−0.257</td><td>0.092</td><td>−0.028</td><td>−0.284</td></tr>
+</table></div>
+  <div class="prose">
+    <p>Every long option gets shorter. The straddle is the clean case. The sheet says it is long 7 shares a contract, and it is really flat, so hedging the sheet&rsquo;s delta puts on a short stock position you did not want. On an inverse skew the sign turns over and the 100 call becomes a 0.568 delta.</p>
     <p>Neither the sign nor the size of &beta; is a law. It is an estimate from how that name's surface has been behaving, and it changes with regime. The point of the chapter is narrower: a delta-neutral long-vega book in an equity index is short the market, and a delta-neutral short-vega book is long it, by an amount you can compute.</p>
   </div>
 
@@ -233,6 +245,9 @@
 
   <div class="mline">gamma<sub>felt</sub> &asymp; gamma + 2 &times; vanna &times; d&sigma;/dS</div>
   <p class="mread">Reads as: <b>the gamma you live through is the sheet's gamma plus the change in delta caused by vol moving, counted once for the delta you hold and once for the delta your vega was hiding.</b> Both extra pieces carry the sign of vanna times the spot&ndash;vol move.</p>
+  <div class="prose">
+    <p>The correction is largest in a trade that is mostly vanna. Take a 30-day risk reversal, long the 105 call and short the 95 put, on the skew from chapter 01. The sheet shows gamma of <b>+0.0072</b>. Vanna is +0.0130 per point, and vol falls 0.3 points per $1. So the gamma you live through is 0.0072 &minus; 2 &times; 0.0130 &times; 0.3, which is <b>&minus;0.0006</b>. A position that looks long gamma is flat to slightly short. A plain 100 call hardly changes, from 0.0462 to 0.0465, because its vanna is zero.</p>
+  </div>
 
   <div class="try">
     <span class="lab">Try this</span>

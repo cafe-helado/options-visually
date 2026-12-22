@@ -96,6 +96,7 @@
 </footer>
 
 <script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
 <script>
 "use strict";
@@ -122,6 +123,10 @@ const HULL="Hull, Options, Futures, and Other Derivatives";
 const GAT="Gatheral, The Volatility Surface";
 const BEN="Bennett, Trading Volatility";
 const TAL="Taleb, Dynamic Hedging";
+
+/* scenario P&L a share: reprice at stock S and vol v after some days, less today's price and any delta hedge */
+const X=ST.legC,P=ST.legP,STR=q=>[X(100,q),P(100,q)],CAL=[X(100,-1,30),X(100,1,90)];
+const sc=(L,S,v,days,hedged)=>ST.px(L,S,days,{v:v/100})-ST.px(L,100)-(hedged?ST.at(L,100).delta*(S-100):0);
 
 const WB=[
  {n:"01",href:"black-scholes.html",t:"The Price of Uncertainty",
@@ -393,6 +398,24 @@ const WB=[
      {q:"Short 2,000 shares at $50 in a reversal. Rates are 4%, borrow jumps to 30%. Stock carry per day?",f:()=>2000*50*(0.04-0.30)/365,u:"$",how:"Interest earned on the proceeds less the fee, over 365."},
      {q:"Your explained P&L misses the repricing by a third of the day, on a quiet day. What do you suspect first?",ans:"A booking error, a wrong mark or a stale vol. On a quiet day the greeks should explain nearly everything. A large miss is only normal after a large move."}],
   b:"Paper-trade one straddle for five days. Each morning write down delta, gamma, vega and theta. Each night split the P&L into those four and a remainder, and note which day the remainder was biggest."},
+ {n:"19.S",href:"atlas.html",t:"Fifteen desk scenarios",
+  r:[["This series","page 19, the chapter on explaining yesterday, and page 19.01 for six longer trades"]],
+  /* stock 100, 30 vol, 30 days, 4.5%, no skew. Every answer is a full reprice */
+  p:[{q:"You are short the 95/105 strangle, not hedged. The stock drops 4% and vol rises 5 points, at once. P&L a share, and which greek did it?",f:()=>sc([P(95,-1),X(105,-1)],96,35,0),u:"$",how:"Vega. It costs 0.96, against 0.62 for gamma, while delta gives back 0.27. The greeks add to −1.33 and the full reprice is −1.27."},
+     {q:"You are long the 100 straddle, delta-hedged. The stock moves up 3% in one day and vol does not change. P&L a share?",f:()=>sc(STR(1),103,30,1,1),u:"$",how:"Gamma makes 0.42 and theta costs 0.11. A 3% day is (3 ÷ 1.57)² = 3.65 times the rent."},
+     {q:"You are long the 95/100/105 call fly. Vol jumps 10 points at once and the stock stays put. P&L a share?",f:()=>sc([X(95,1),X(100,-2),X(105,1)],100,40,0),u:"$",how:"Vega alone says −0.35. The wings' volga gives back 0.11, and the rest is higher order."},
+     {q:"You are short the 85/95/105/115 iron condor. Ten days pass, the stock drifts to 95 and vol is unchanged. P&L a share?",f:()=>sc([P(85,1),P(95,-1),X(105,-1),X(115,1)],95,30,10),u:"$",how:"Theta makes 0.71, gamma costs 0.72 and delta adds 0.15, for 0.14. The reprice is only 0.04 because gamma grew as the days passed. You are flat on the trade and no longer flat on delta."},
+     {q:"You own stock and are short the 105 call. The stock rallies 5% in a day and vol falls 2 points. P&L a share?",f:()=>sc([ST.stock(1),X(105,-1)],105,28,1),u:"$",how:"Delta makes 3.42, gamma costs 0.52, vega adds 0.20, vanna 0.07 and theta 0.05. The sum is 3.23."},
+     {q:"You own stock and the 95 put. The stock drops 10% and vol goes to 40, at once. P&L a share?",f:()=>sc([ST.stock(1),P(95,1)],90,40,0),u:"$",how:"Delta costs 7.53. Gamma returns 1.84, vega 0.91 and vanna 0.63. At an unchanged vol the loss would be 5.30: the put is long vega exactly where vol rises."},
+     {q:"You are long the 105 call and short the 95 put, delta-hedged. The stock falls 5% and vol rises 4 points, at once. P&L a share, and which greek did it?",f:()=>sc([X(105,1),P(95,-1)],95,34,0,1),u:"$",how:"Vanna, at −0.26. Vega makes 0.05 and gamma 0.06. The position has almost no vega when you put it on. It has plenty of vanna."},
+     {q:"You are long the 100 calendar, short 30 days and long 90, delta-hedged. The stock is flat, front vol rises 6 points and back vol 3, at once. P&L a share?",f:()=>ST.px([ST.legC(100,1,90)],100,0,{v:.33})-ST.px([ST.legC(100,1,30)],100,0,{v:.36})-ST.px(CAL,100),u:"$",how:"The back leg makes 0.196 × 3 = 0.59 and the front leg costs 0.114 × 6 = 0.68. “Long vega” assumed both months would move together."},
+     {q:"You are long the 105 call. The stock rises $2 and vol rises 5 points in one day. P&L a share?",f:()=>sc([X(105,1)],102,35,1),u:"$",how:"Delta makes 0.63 and vega 0.51, so they share the win. Gamma adds 0.08, vanna 0.07, and theta costs 0.05."},
+     {q:"You are long the 105 call and short two 115 calls. The stock rises 8% over five days and vol is unchanged. P&L a share?",f:()=>sc([X(105,1),X(115,-2)],108,30,5),u:"$",how:"Delta makes 1.53, gamma 0.41 and theta costs 0.09, for 1.85. Gamma turned short on the way up, so the opening greeks run a little high."},
+     {q:"You are short the 95 put, delta-hedged. Friday to Monday, the stock and vol do not move. P&L a share?",f:()=>sc([P(95,-1)],100,30,3,1),u:"$",d:3,how:"Theta only: 3 × 0.042 = 0.126. It is a little more in the reprice because theta grows as time passes."},
+     {q:"You are short the 100 straddle, delta-hedged. Overnight the stock drops 6% and vol rises 8 points. P&L a share?",f:()=>sc(STR(-1),94,38,1,1),u:"$",how:"Vega costs 1.82 and gamma 1.66, with 0.11 back from theta. The sum is −3.37. The true loss is smaller because both greeks shrink as the stock leaves the strike."},
+     {q:"You are long the 90-day 85 call and short the 30-day 105 call. The stock rises 5% over a week and vol falls 2 points. P&L a share?",f:()=>sc([X(85,1,90),X(105,-1,30)],105,28,7),u:"$",how:"Delta makes 2.89 and theta 0.21, vanna adds 0.13 and gamma costs 0.36. It is a stock position with some rent."},
+     {q:"You are long the 100/110 call spread. The stock rises $8 over ten days and vol falls 3 points. P&L a share?",f:()=>sc([X(100,1),X(110,-1)],108,27,10),u:"$",how:"Delta makes 3.05, gamma 0.60 and vanna 0.21. Theta costs 0.27 and vega 0.14. The sum is 3.43. Gamma flips short on the way up, and the opening greeks still land within 0.23."},
+     {q:"You are long 1,000 of the 95/105 boxes, 30 days. Rates rise a quarter point and a day passes. P&L in dollars?",f:()=>(10*Math.exp(-.0475*29/365)-10*Math.exp(-.045*30/365))*1e5,u:"$",d:0,how:"Rates cost 0.0020 a share and the day returns 0.0012. Stock and vol do nothing to a European box."}]},
  {n:"20",href:"real-world.html",t:"Every Assumption, and What It Costs",
   r:[[NAT,"Models and the Real World"],[TAL,"the chapters on jumps, fat tails and why hedging fails"]],
   p:[{q:"Under pure diffusion, how much does 32× the rebalancing cut hedging error?",f:()=>Math.sqrt(32),u:"x",how:"Error ∝ 1/√N."},
@@ -449,7 +472,7 @@ const WB=[
       ${e.b?`<h4>Build it</h4><p class="wbBuild">${e.b}</p>`:""}</div></div></section>`;}).join("");
   /* links are set after rendering so the static link checker reads real filenames, not a template */
   body.querySelectorAll("[data-h]").forEach(a=>a.setAttribute("href",a.dataset.h));
-  document.getElementById("wbCount").textContent=k+" problems across "+WB.length+" pages";
+  document.getElementById("wbCount").textContent=k+" problems in "+WB.length+" sections";
   const all=open=>document.querySelectorAll(".wbAns").forEach(d=>d.open=open);
   document.getElementById("wbShow").addEventListener("click",()=>all(true));
   document.getElementById("wbHide").addEventListener("click",()=>all(false));
