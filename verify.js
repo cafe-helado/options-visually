@@ -3511,6 +3511,33 @@ const PN = (() => { /* the normal, by integrating the density */
 const PLN = (F, w, f, n) => { n = n || 2400; let s = 0; const h = 18 / n; for (let i = 0; i <= n; i++){ const z = -9 + i * h; s += (i === 0 || i === n ? 1 : i % 2 ? 4 : 2) * f(F * Math.exp(w * z - w * w / 2)) * Math.exp(-z * z / 2); } return s * h / 3 / Math.sqrt(2 * Math.PI); };
 const pp = x => Math.max(x, 0);
 const PROBLEM_RATE = 0.045;
+/* ── "work it through" steps ─────────────────────────────────────────────
+   Each printed number in a details.how carries the sum that makes it in
+   data-e. Here the sum is done again, with option values from the density
+   integrated numerically and greeks by bumping, and compared with the digits
+   on the page. */
+const WK = (() => {
+  const px = (S, K, d, v, r, q, c) => { const T = d / 365, w = v / 100 * Math.sqrt(T), F = S * Math.exp((r - q) / 100 * T), z = Math.log(F / K) / w + w / 2, D = Math.exp(-r / 100 * T);
+    return c ? D * (F * PN(z) - K * PN(z - w)) : D * (K * PN(w - z) - F * PN(-z)); };
+  const o = { N: PN, exp: Math.exp, ln: Math.log, sqrt: Math.sqrt, pi: Math.PI,
+    call: (S, K, d, v) => px(S, K, d, v, 4.5, 0, 1), put: (S, K, d, v) => px(S, K, d, v, 4.5, 0, 0),
+    black: (f, K, d, v) => px(f, K, d, v, 4.5, 4.5, 1), fxcall: (S, K, d, v, a, b) => px(S, K, d, v, a, b, 1),
+    fxdelta: (S, K, d, v, a, b) => (px(S * 1.001, K, d, v, a, b, 1) - px(S * .999, K, d, v, a, b, 1)) / (.002 * S) };
+  const st = (S, d, v) => o.call(S, 100, d, v) + o.put(S, 100, d, v);
+  o.delta = (S, K, d, v) => (o.call(S + .01, K, d, v) - o.call(S - .01, K, d, v)) / .02;
+  o.str = (d, v) => st(100, d, v); o.svega = (d, v) => (st(100, d, v + .05) - st(100, d, v - .05)) / .1;
+  o.sdelta = (d, v) => (st(100.05, d, v) - st(99.95, d, v)) / .1; o.sgamma = (d, v) => (st(100.2, d, v) - 2 * st(100, d, v) + st(99.8, d, v)) / .04;
+  return o;
+})();
+const wkEval = e => new Function(...Object.keys(WK), "return " + e.replace(/\^/g, "**"))(...Object.values(WK));
+function workedSteps(name) {
+  const f = path.join(__dirname, name + ".html"); if (!fs.existsSync(f)) return;
+  const h = fs.readFileSync(f, "utf8"), all = [...h.matchAll(/<b data-e="([^"]+)">([^<]*)<\/b>/g)];
+  all.forEach(([, e, t]) => { const u = t.replace(/−/g, "-").replace(/,/g, ""), m = u.match(/(-?)[^\d-]*(\d+(?:\.(\d+))?)/);
+    eq("step: " + e + " prints " + t, (m[1] ? -1 : 1) * m[2], wkEval(e), 0.5 * 10 ** -(m[3] || "").length * 1.02); });
+  [...h.matchAll(/<details class="drop how">([\s\S]*?)<\/details>/g)].forEach(m => yes("steps end in computed numbers: " + (m[1].match(/<summary>(.*?)</) || [])[1], (m[1].match(/data-e=/g) || []).length > 2));
+}
+
 /* ═══ study.html ═══
    Every number the curriculum prints, computed again. D(n, "text", value) says: day n (or test
    "105.2") prints this text, and the last number in it is value to the digits shown. Option values
@@ -3837,7 +3864,7 @@ for (const name of names) {
   seedRandom(SEED0 + [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7));
   if (!PAGES[name]) { console.error("no claims recorded for " + name); process.exit(2); }
   console.log("\n  " + name + ".html");
-  try { PAGES[name](); }
+  try { PAGES[name](); workedSteps(name); }
   catch (e) { fails++; console.log("    FAIL threw: " + e.message); }
 }
 console.log("\n" + (fails

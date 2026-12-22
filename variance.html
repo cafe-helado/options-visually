@@ -410,6 +410,15 @@
     <div class="ans"><b>It is a statement about the surface's shape, not its level.</b> This is the single most common misreading of a variance quote, and it has a real consequence: comparing a variance strike to an at-the-money volatility and calling the difference "the variance risk premium" double-counts the skew. Strip the skew contribution out first, or you are measuring the smile and calling it a forecast.</div>
   </div>
 <div data-prob="var-swap"></div>
+<details class="drop how">
+<summary>Settle the swap at 30, 45 and 10</summary>
+<ol>
+<li>Variance notional is $100,000 ÷ (2 × 25) = <b data-e="100000/50">$2,000</b> for each point of variance.</li>
+<li>Realized 30: 30² − 25² = <b data-e="30^2-25^2">275</b> points. Times 2,000 is <b data-e="2000*(30^2-25^2)">$550,000</b>.</li>
+<li>Realized 45: <b data-e="45^2-25^2">1,400</b> points, or <b data-e="2000*(45^2-25^2)">$2,800,000</b>. The miss is four times as far as the first and pays about five times as much.</li>
+<li>Realized 10: <b data-e="10^2-25^2">−525</b> points, or <b data-e="2000*(10^2-25^2)">−$1,050,000</b>. The furthest it can go is 0, which costs <b data-e="2000*25^2">$1,250,000</b>. There is no such limit upward.</li>
+</ol>
+</details>
 </section>
 
 <!-- ══════════ 06 ══════════ -->

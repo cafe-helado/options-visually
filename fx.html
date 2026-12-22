@@ -85,6 +85,15 @@
 <div class="prose">
 <p>Both columns cost the same, because €18,276 at 1.10 is $20,104. That is why the notional comes in two currencies. Before you compute a greek, ask which currency it is per unit of, and which currency it is paid in.</p>
 </div>
+<details class="drop how">
+<summary>Turn one price into the other</summary>
+<ol>
+<li>The call costs $0.0201 for each euro. For €1,000,000 that is <b data-e="fxcall(1.1,1.1,90,8,4.5,2.5)*1000000">$20,104</b>.</li>
+<li>In euros, divide by the spot rate: <b data-e="fxcall(1.1,1.1,90,8,4.5,2.5)*1000000/1.1">€18,276</b>.</li>
+<li>The other side counts dollars. The put is on $1,100,000. Spread the euro premium over them: <b data-e="fxcall(1.1,1.1,90,8,4.5,2.5)*1000000/1.1/1100000">€0.0166</b> per dollar.</li>
+<li>In one step: divide the dollar price by spot, then by strike.</li>
+</ol>
+</details>
 <div class="check">
 <span class="lab">Check yourself</span>
 <p class="q">You buy a USDJPY put. What have you also bought?</p>
@@ -130,6 +139,16 @@
 <p>This is the equity forward with one change of name. The euro rate sits where the dividend yield sat, because holding euros pays you, as holding a stock does. Put it there in Black&ndash;Scholes and you have the standard currency option formula, known as Garman&ndash;Kohlhagen.</p>
 <b>What it means for a hedger.</b> You own euros and sell them forward at 1.1222. You collect the two per cent rate gap. It is not a free gain. You gave up the dollar rate when you bought the euros. In practice the forward can sit a little away from this formula, because dollar funding has its own price.
 </div>
+<details class="drop how">
+<summary>Prove the forward with two bank accounts</summary>
+<ol>
+<li>Borrow $1.10 and buy one euro. Lend the euro for a year at 2.5%. You will have <b data-e="exp(0.025)">€1.0253</b>.</li>
+<li>The dollars grow against you at 4.5%. You will owe <b data-e="1.1*exp(0.045)">$1.1506</b>.</li>
+<li>For this to be worth nothing, <b data-e="exp(0.025)">€1.0253</b> must buy <b data-e="1.1*exp(0.045)">$1.1506</b>. The rate is <b data-e="1.1*exp(0.045)/exp(0.025)">1.1222</b>.</li>
+<li>For 90 days: 1.10 × e<sup>0.02 × 90 ÷ 365</sup> = <b data-e="1.1*exp(0.02*90/365)">1.1054</b>.</li>
+<li>If the bank quotes you more, sell euros forward and do the two loans. If it quotes less, do the reverse.</li>
+</ol>
+</details>
 <div class="prose">
 <p><i>Ask the desk: &ldquo;Where does our hedging carry come from today, and does the quote include a funding basis?&rdquo;</i></p>
 </div>
@@ -166,6 +185,15 @@
 <b>The tilt can point either way.</b> An index almost always has dearer puts. In a pair, each side is somebody&rsquo;s crash. The dear side is usually the currency people run to when frightened, and it can change sign within a year.
 <b>Ask three things about any quote.</b> Is the delta spot or forward? Is the premium taken out of the delta? Does &ldquo;at-the-money&rdquo; mean the forward, or the strike where a straddle has no delta? Different pairs use different answers.
 </div>
+<details class="drop how">
+<summary>From three quotes to two vols</summary>
+<ol>
+<li>The butterfly says how far the wings sit above the middle on average: 8.00 + 0.25 = <b data-e="8+0.25">8.25</b>.</li>
+<li>The risk reversal is call vol less put vol, so each side takes half: −0.60 ÷ 2 = <b data-e="-0.6/2">−0.30</b>.</li>
+<li>Call: <b data-e="8+0.25">8.25</b> − 0.30 = <b data-e="8.25-0.3">7.95</b>. Put: <b data-e="8+0.25">8.25</b> + 0.30 = <b data-e="8.25+0.3">8.55</b>.</li>
+<li>Check it. The call less the put is <b data-e="(8.25-0.3)-(8.25+0.3)">−0.60</b>, and their average less the middle is <b data-e="((8.25-0.3)+(8.25+0.3))/2-8">0.25</b>.</li>
+</ol>
+</details>
 <div class="prose">
 <p><i>Ask the desk: &ldquo;Which of our pairs has changed the sign of its risk reversal this year, and what changed first?&rdquo;</i></p>
 <p class="hint">Further reading: <a href="https://econpapers.repec.org/RePEc:zbw:cpqfwp:20" rel="noopener">Reiswich and Wystup, FX volatility smile construction</a></p>
@@ -193,6 +221,15 @@
 <p>On a quiet one-month option you could ignore it. On a one-year option in a wild currency it moves the hedge by eleven points. If two systems disagree about a currency delta, check this first.</p>
 <p>The same thing happens to any option whose premium is not in your home currency. That is the next chapter.</p>
 </div>
+<details class="drop how">
+<summary>The one-year, 25-vol row</summary>
+<ol>
+<li>With 4.5% in dollars and 2.5% in euros, the one-year at-the-money call costs <b data-e="fxcall(1,1,365,25,4.5,2.5)*100">10.60%</b> of the euros it is on.</li>
+<li>Its delta is <b data-e="fxdelta(1,1,365,25,4.5,2.5)">0.567</b>: owning the call is like owning that many euros for each one of notional.</li>
+<li>You paid with <b data-e="fxcall(1,1,365,25,4.5,2.5)">0.106</b> of a euro. You no longer have those.</li>
+<li>What is left is <b data-e="fxdelta(1,1,365,25,4.5,2.5)">0.567</b> − <b data-e="fxcall(1,1,365,25,4.5,2.5)">0.106</b> = <b data-e="fxdelta(1,1,365,25,4.5,2.5)-fxcall(1,1,365,25,4.5,2.5)">0.461</b>. That is how much to sell to be flat.</li>
+</ol>
+</details>
 <div class="prose">
 <p><i>Ask the desk: &ldquo;Which pairs do we show with the premium taken out, and does the risk system agree with the ticket?&rdquo;</i></p>
 </div>
@@ -319,6 +356,15 @@
 <b>Hedging an ADR option with local shares takes two trades.</b> Suppose the ADR is $110, you own 100 calls with a delta of 0.535, and only the local market is open. Short 5,346 local shares. Then <em>sell the &euro;534,600 you received for dollars</em>. Skip the second step and the stock is hedged, but you are still long &euro;534,600.
 <p>Compare that with the last case. There you kept the euros, because the option also paid in euros. The currency the option pays in decides what you do with the cash.</p>
 </div>
+<details class="drop how">
+<summary>The −0.4 column by hand</summary>
+<ol>
+<li>Square both vols: 30² + 10² = <b data-e="30^2+10^2">1,000</b>.</li>
+<li>Add twice the shared part: 2 × −0.4 × 30 × 10 = <b data-e="2*-0.4*30*10">−240</b>. That leaves <b data-e="30^2+10^2-240">760</b>.</li>
+<li>The root is <b data-e="sqrt(30^2+10^2-240)">27.6</b>. The ADR is quieter than the stock inside it.</li>
+<li>With no link the root of 1,000 is <b data-e="sqrt(1000)">31.6</b>. A 10-vol currency adds only <b data-e="sqrt(1000)-30">1.6</b> points to a 30-vol stock, because variances add and vols do not.</li>
+</ol>
+</details>
 <div class="prose">
 <p><i>Ask the desk: &ldquo;Which of our ADR options are marked off local vol, and what correlation does that assume?&rdquo;</i></p>
 </div>
@@ -360,6 +406,15 @@
 <p>With 30 vol in the stock and 10 in the currency, correlation is worth about 0.7 on a 13 option across this range. That is often more than the edge you quoted.</p>
 <b>You cannot hedge the correlation with ordinary options.</b> You can trade the stock&rsquo;s vol and the currency&rsquo;s vol. The link between them needs another quanto, or a client on the other side. Keep a separate limit for it, and test it at a correlation far from the average, because that is where it goes in a crisis.
 </div>
+<details class="drop how">
+<summary>Why always selling low costs money</summary>
+<ol>
+<li>Say the stock and the euro have a correlation of −0.4. On a day the stock rises one standard deviation, 30 ÷ √252 = <b data-e="30/sqrt(252)">1.89%</b>, the euro falls on average 0.4 × 10 ÷ √252 = <b data-e="0.4*10/sqrt(252)">0.25%</b>.</li>
+<li>The extra euros you must sell go at that lower rate. The cost each day is the product of the two moves, on average 0.4 × 0.30 × 0.10 ÷ 252 of the position.</li>
+<li>Over a year it adds up to 0.4 × 0.30 × 0.10 = <b data-e="0.4*0.3*0.1*100">1.2%</b>.</li>
+<li>The seller charges for it by moving the forward up: <b data-e="100*exp(0.045-0.02)">102.53</b> × e<sup>0.012</sup> = <b data-e="100*exp(0.025)*exp(0.012)">103.77</b>.</li>
+</ol>
+</details>
 <div class="check">
 <span class="lab">Check yourself</span>
 <p class="q">You sell a quanto call on a stock that rises when its currency falls. Compared with zero correlation, you should charge&hellip;</p>
@@ -404,6 +459,16 @@
 <p>Sell &euro;5.0m forward at 1.1073 and the deal closes: every dollar is fixed. If it breaks, you must deliver &euro;5.0m and you have &euro;3.5m. You are short &euro;1.5m on the day you are already losing. If the euro is then at 1.155, that is another <b>$71,615</b>.</p>
 <p>A put on the full &euro;5.0m has no such trap. It costs <b>$82,634</b>, and you pay it whether or not you need it.</p>
 </div>
+<details class="drop how">
+<summary>The two losses on a broken deal</summary>
+<ol>
+<li>You sold €5.0m forward at 1.10 × e<sup>0.02 × 120 ÷ 365</sup> = <b data-e="1.1*exp(0.02*120/365)">1.1073</b>.</li>
+<li>The deal breaks and the stock is worth €35. You hold 100,000 × 35 = <b data-e="100000*35">€3,500,000</b>.</li>
+<li>You must deliver €5,000,000, so you have to buy <b data-e="5000000-3500000">€1,500,000</b> at 1.155.</li>
+<li>You sell them at <b data-e="1.1*exp(0.02*120/365)">1.1073</b>. The loss is <b data-e="1500000*(1.155-1.1*exp(0.02*120/365))">$71,615</b>.</li>
+<li>That comes on top of the €15 a share the stock lost.</li>
+</ol>
+</details>
 <div class="tblwrap"><table class="wtab txt">
 <tr><th>Choice</th><th>Good when</th><th>What it costs you</th></tr>
 <tr><td>Forward on the full amount</td><td>The cash is close to certain</td><td>A currency loss on top of a broken deal</td></tr>
@@ -446,6 +511,15 @@
 <p>Read it backwards and the market is quoting correlation. If EURJPY trades at 11, the implied correlation is <b>&minus;0.27</b>. At a correlation of +0.20 the same cross would trade at 14.0.</p>
 <p>This is index and single stocks again, with only three names and every one of them liquid. A trader who thinks the correlation is wrong can sell the cross vol and buy the two legs. Hedge each pair&rsquo;s own delta, and remember the vega weights drift as the spots move.</p>
 </div>
+<details class="drop how">
+<summary>Read the correlation backwards</summary>
+<ol>
+<li>If the two moved independently, the cross would be √(8² + 10²) = <b data-e="sqrt(8^2+10^2)">12.8</b>.</li>
+<li>It trades at 11, which is lower. So they offset each other a little.</li>
+<li>The gap in variance is 11² − 8² − 10² = <b data-e="11^2-8^2-10^2">−43</b>.</li>
+<li>That gap is twice the correlation times 8 times 10. So the correlation is <b data-e="11^2-8^2-10^2">−43</b> ÷ <b data-e="2*8*10">160</b> = <b data-e="(11^2-8^2-10^2)/160">−0.27</b>.</li>
+</ol>
+</details>
 <div class="check">
 <span class="lab">Check yourself</span>
 <p class="q">EURUSD vol is 8, USDJPY vol is 10 and EURJPY trades at 9. What does that say about the correlation?</p>

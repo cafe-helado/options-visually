@@ -139,6 +139,16 @@
     <div class="ans"><b>A dividend in a short window.</b> Before blaming borrow, subtract the dividends you know about. What is left is the borrow curve, and on this stock it is flat at 1%. The first answer is what the same picture would mean on a stock that pays nothing.</div>
   </div>
 <div data-prob="borrow"></div>
+<details class="drop how">
+<summary>Read 1.00% and 4.64% off two forwards</summary>
+<ol>
+<li>Thirty days, no dividend. Holding the stock costs 4.5% in interest and earns you the 1% lending fee, so the forward is 100 × e<sup>0.035 × 30 ÷ 365</sup> = <b data-e="100*exp(0.035*30/365)">100.288</b>.</li>
+<li>On cash alone it would be 100 × e<sup>0.045 × 30 ÷ 365</sup> = <b data-e="100*exp(0.045*30/365)">100.371</b>. The gap as a yearly rate is <b data-e="(0.045-ln(100*exp(0.035*30/365)/100)/(30/365))*100">1.00%</b>.</li>
+<li>Sixty days, one dividend of 0.60. In today’s money it is about 0.597. Take it off first: 99.403 × e<sup>0.035 × 60 ÷ 365</sup> = <b data-e="99.403*exp(0.035*60/365)">99.977</b>.</li>
+<li>Cash gives <b data-e="100*exp(0.045*60/365)">100.742</b>. The gap is only <b data-e="100*exp(0.045*60/365)-99.403*exp(0.035*60/365)">0.766</b>, but it arrived in 60 days: <b data-e="(0.045-ln(0.99403*exp(0.035*60/365))/(60/365))*100">4.64%</b> a year.</li>
+<li>The same 60 cents over a full year would read as 0.6%. The dividend did not get bigger. The time it was divided by got smaller.</li>
+</ol>
+</details>
 </section>
 
 <!-- ══════════ 02 ══════════ -->

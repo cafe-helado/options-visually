@@ -103,6 +103,16 @@
 <p>With the stock unchanged, the 30-day straddle has made 0.13 and the 90-day 2.07, for the same vega. The short one spent the gain on theta.</p>
 <b>The test.</b> Suppose you are exactly right and nothing else happens. Does this position make money? Now suppose you are right and the stock also moves 8%. If the answer flips, you own a second trade.
 </div>
+<details class="drop how">
+<summary>Work out the 0.13 and the 2.07</summary>
+<ol>
+<li>Start with the prices at 30 vol. The 30-day straddle is <b data-e="str(30,30)">6.85</b> and the 90-day is <b data-e="str(90,30)">11.84</b>.</li>
+<li>One point of vol is worth <b data-e="svega(30,30)">0.228</b> on the short one and <b data-e="svega(90,30)">0.392</b> on the long one. To hold $1 of vega you need <b data-e="1/svega(30,30)">4.39</b> short ones or <b data-e="1/svega(90,30)">2.55</b> long ones.</li>
+<li>Five days later, at 33 vol and with the stock still at 100, they are worth <b data-e="str(25,33)">6.88</b> and <b data-e="str(85,33)">12.65</b>.</li>
+<li>Multiply each change by the number you own. Short: <b data-e="(str(25,33)-str(30,30))/svega(30,30)">0.13</b>. Long: <b data-e="(str(85,33)-str(90,30))/svega(90,30)">2.07</b>.</li>
+<li>Without the five days, three points on $1 of vega would have made about 3 on either. The rest is theta.</li>
+</ol>
+</details>
 <div class="prose">
 <p><i>Ask the desk: &ldquo;On your last winner, which channel paid, and was it the one you put the trade on for?&rdquo;</i></p>
 <p class="hint">Further reading: <a href="https://moontower.substack.com/p/primer-10-trade-expressions-and-structures" rel="noopener">Primer 10, trade expressions</a></p>
@@ -192,6 +202,16 @@
 <p>At &minus;1 the +0.069 of sheet delta is cancelled, and the straddle needs no hedge. At &minus;3 the &ldquo;neutral&rdquo; straddle is really short 14 shares a contract. <a href="dynamics.html">Page 21</a> builds this from the surface up.</p>
 <b>In practice,</b> estimate the beta over the horizon you hedge at. Check it separately for up days and down days, because an average of the two may describe neither.
 </div>
+<details class="drop how">
+<summary>Follow a 1% rally at a beta of −1</summary>
+<ol>
+<li>The stock goes from 100 to 101. Vol falls 1% of 30, which is <b data-e="0.01*30">0.3</b> of a point.</li>
+<li>The 30-day straddle has a vega of <b data-e="svega(30,30)">0.228</b>, so the fall in vol costs <b data-e="0.3*svega(30,30)">0.068</b>.</li>
+<li>The sheet’s delta is <b data-e="sdelta(30,30)">0.069</b>, so the rise in the stock pays about <b data-e="sdelta(30,30)">0.069</b>.</li>
+<li>Add them: <b data-e="sdelta(30,30)-0.3*svega(30,30)">0.000</b>. Per dollar of stock, that is the delta you really have.</li>
+<li>At a beta of −3 the vol loss is three times as big: <b data-e="sdelta(30,30)-0.9*svega(30,30)">−0.137</b>, or about 14 shares short on one contract.</li>
+</ol>
+</details>
 <div class="prose">
 <p><i>Ask the desk: &ldquo;What vol beta is in the delta on my screen, and who set it?&rdquo;</i></p>
 <p class="hint">Further reading: <a href="https://moontower.ai/blog/embedding-spot-vol-correlation-in-option-deltas" rel="noopener">Embedding spot&ndash;vol correlation in option deltas</a> &middot; <a href="https://moontower.ai/blog/sticky-vs-floating-strike" rel="noopener">Sticky and floating strike</a> &middot; <a href="https://moontowermeta.com/when-we-realized-our-deltas-were-wrong/" rel="noopener">When we realized our deltas were wrong</a></p>
@@ -264,6 +284,16 @@
 <tr><td>+1% every day</td><td>15.9</td><td>35.5</td></tr>
 <tr><td>+3%, −3%, repeating</td><td>47.6</td><td>21.3</td></tr>
 </table></div>
+<details class="drop how">
+<summary>Do the four numbers by hand</summary>
+<ol>
+<li>Daily vol from daily returns: square each return, average, take the root, multiply by √252. A stock that moves 1% every day gives <b data-e="1*sqrt(252)">15.9</b>.</li>
+<li>Now look once a week. Five days of +1% is about +5%, and there are 252 ÷ 5 weeks in a year: <b data-e="5*sqrt(252/5)">35.5</b>.</li>
+<li>The chopping stock moves 3% every day, so daily returns give <b data-e="3*sqrt(252)">47.6</b>.</li>
+<li>Over five days, four of its moves cancel and one is left. Each week shows 3%: <b data-e="3*sqrt(252/5)">21.3</b>.</li>
+<li>Same days, same prices. The only thing that changed is how often you looked.</li>
+</ol>
+</details>
 <figure class="bleed">
 <div class="split wide">
 <div>
@@ -321,6 +351,16 @@
 <p>So &ldquo;harvest the premium&rdquo; can mean two trades. In a sell-off the short straddle loses on gamma and vega together. The calendar loses on gamma, and its vega helps only if back-month vol keeps up with the front, which it usually does not.</p>
 <b>Before you sell, answer three things.</b> Is this premium wide against its own history? What is it paying me for? What does the book look like on the day it is collected from me?
 </div>
+<details class="drop how">
+<summary>Where +0.035 a day comes from</summary>
+<ol>
+<li>The 30-day straddle has a gamma of <b data-e="sgamma(30,30)">0.0924</b>.</li>
+<li>What short gamma expects in a day is half the gamma, times the stock price squared, times the gap between the two variances, divided by 365.</li>
+<li>The gap is 0.30² − 0.25² = <b data-e="0.3^2-0.25^2">0.0275</b>.</li>
+<li>So the day is worth <b data-e="sgamma(30,30)/2*100^2*(0.3^2-0.25^2)/365">+0.035</b>.</li>
+<li>The 90-day straddle you own in the calendar has a gamma of <b data-e="sgamma(90,30)">0.0530</b>. It gives back <b data-e="sgamma(90,30)/2*100^2*(0.3^2-0.25^2)/365">0.020</b>, and <b data-e="(sgamma(30,30)-sgamma(90,30))/2*100^2*(0.3^2-0.25^2)/365">+0.015</b> is left.</li>
+</ol>
+</details>
 <div class="prose">
 <p><i>Ask the desk: &ldquo;When does a wide premium mean sell, and when does it mean the market knows something?&rdquo;</i></p>
 <p class="hint">Further reading: <a href="https://moontower.ai/blog/a-devilish-question-for-option-sellers-which-vrp-is-higher" rel="noopener">Which VRP is higher?</a> &middot; <a href="https://moontower.ai/blog/shadow-theta" rel="noopener">Shadow theta</a> &middot; <a href="https://moontower.substack.com/p/mission-plan-4-vega-and-theta-mission" rel="noopener">Mission Plan 4</a></p>
@@ -367,6 +407,15 @@
 <button data-ok="1">No, it went down a little</button>
 <button>It is unchanged</button>
 </div>
+<details class="drop how">
+<summary>Why nothing changed and the screen says 35.9</summary>
+<ol>
+<li>On Friday there are 10 calendar days left. On Monday’s open there are 7. No trading happened between, so say the straddle is still worth <b data-e="str(10,30)">3.96</b>.</li>
+<li>The model only knows vol times the root of time. To keep the price, vol must rise by √(10 ÷ 7): 30 × <b data-e="sqrt(10/7)">1.195</b> = <b data-e="30*sqrt(10/7)">35.9</b>.</li>
+<li>Now give each weekend the weight of half a trading day. Ten calendar days hold six trading days and two weekends, so 7 days of movement. After one weekend, 6.5 are left.</li>
+<li>Vol on the screen: 30 × √(10 ÷ 7 × 6.5 ÷ 7) = <b data-e="30*sqrt(10/7*6.5/7)">34.6</b>.</li>
+</ol>
+</details>
 <div class="ans"><b>Down a little.</b> The clock alone takes it to 34.6.</div>
 </div>
 <div class="prose">
@@ -409,6 +458,16 @@
 <p>&ldquo;Vol is rising into earnings, so buy it&rdquo; confuses arithmetic with edge. The trade is good only if implied climbs faster than this path, or if the stock moves more than 25 vol on the way.</p>
 <b>The maybe.</b> Some events may not happen. A 30-vol stock trades at 45 for the month. If the event is certain, the extra variance is worth a 9.6% one-day move. If it has only a 60% chance, the move is 12.4%, and at 30% it is 17.6%.
 </div>
+<details class="drop how">
+<summary>Build the 43.3 with ten days left</summary>
+<ol>
+<li>Count variance, not vol. Nine ordinary days at 25 vol are worth 0.25² × 9 ÷ 365 = <b data-e="0.25^2*9/365">0.00154</b>.</li>
+<li>The event is one day with a 6% move: 0.06² = <b data-e="0.06^2">0.00360</b>.</li>
+<li>Together <b data-e="0.25^2*9/365+0.06^2">0.00514</b>. The event is <b data-e="0.06^2/(0.25^2*9/365+0.06^2)*100">70%</b> of it.</li>
+<li>Quote it as a yearly vol over ten days: √(<b data-e="0.25^2*9/365+0.06^2">0.00514</b> × 365 ÷ 10) = <b data-e="sqrt((0.25^2*9/365+0.06^2)*365/10)*100">43.3</b>.</li>
+<li>With one day left only the event remains: 0.06 × √365 = <b data-e="0.06*sqrt(365)*100">114.6</b>. The event never changed size.</li>
+</ol>
+</details>
 <div class="mline">J = &radic;( (&sigma;<sub>implied</sub>&sup2; &minus; &sigma;<sub>ordinary</sub>&sup2;) &times; T &divide; p )</div>
 <p class="mread">Reads as: <b>take the extra variance the options charge, divide by the chance it is needed, and the root is the move if the event happens.</b></p>
 <figure class="bleed">
@@ -428,6 +487,16 @@
 <div class="prose">
 <p>A world with two outcomes is not lognormal. One vol number hides a lump.</p>
 </div>
+<details class="drop how">
+<summary>Get 9.6%, 12.4% and 17.6% yourself</summary>
+<ol>
+<li>The options charge 45 vol where 30 is ordinary. The extra yearly variance is 0.45² − 0.30² = <b data-e="0.45^2-0.3^2">0.1125</b>.</li>
+<li>Over 30 days that is <b data-e="(0.45^2-0.3^2)*30/365">0.00925</b>.</li>
+<li>If the event is certain, its move is the root: <b data-e="sqrt((0.45^2-0.3^2)*30/365)*100">9.6%</b>.</li>
+<li>If it has a 60% chance, the same average has to come from fewer cases. Divide by 0.6 first: <b data-e="sqrt((0.45^2-0.3^2)*30/365/0.6)*100">12.4%</b>.</li>
+<li>At 30%, divide by 0.3: <b data-e="sqrt((0.45^2-0.3^2)*30/365/0.3)*100">17.6%</b>.</li>
+</ol>
+</details>
 <div class="prose">
 <p><i>Ask the desk: &ldquo;What event is in this expiry, and what chance is the market putting on it?&rdquo;</i></p>
 <p class="hint">Further reading: <a href="https://moontower.ai/blog/earnings-iv-glide-path" rel="noopener">Earnings IV glide path</a> &middot; <a href="https://moontower.ai/blog/links-between-options-and-event-prediction-markets" rel="noopener">Options and event prediction markets</a></p>
@@ -466,6 +535,15 @@
 <div class="prose">
 <p>Equal vega is flat if the vols move by the same points. Equal theta is flat if they move by the same percentage. Look at the history before choosing. Both weightings go stale, because once one stock walks off its strike you own whatever gamma is left.</p>
 </div>
+<details class="drop how">
+<summary>Weigh the pair by hand</summary>
+<ol>
+<li>Vega first. Both at-the-money 30-day straddles have about the same: <b data-e="svega(30,30)">0.228</b> at 30 vol and <b data-e="svega(30,60)">0.227</b> at 60. So equal vega is one for one.</li>
+<li>A straddle’s decay goes with its vol, so B loses about twice as much a day. Equal theta needs about two A for each B, and 1.99 once interest is counted.</li>
+<li>Raise both vols by 3 points. The two A make 1.99 × 3 × <b data-e="svega(30,30)">0.228</b>, and B costs 3 × <b data-e="svega(30,60)">0.227</b>. Net <b data-e="1.99*3*svega(30,30)-3*svega(30,60)">+0.68</b>.</li>
+<li>Raise both by 10% instead. A gains 3 points and B gains 6. With one for one you make 3 × <b data-e="svega(30,30)">0.228</b> and lose 6 × <b data-e="svega(30,60)">0.227</b>. Net <b data-e="3*svega(30,30)-6*svega(30,60)">−0.68</b>.</li>
+</ol>
+</details>
 <div class="check">
 <span class="lab">Check yourself</span>
 <p class="q">In calm markets these two vols move by equal percentages. In a panic they move by equal points. You weighted by theta and are long A. What does a panic do to you?</p>
@@ -552,6 +630,16 @@
 <b>Halted stocks.</b> A halted name is 8% of an ETF, and the ETF trades 1.2% under a value computed from the stale price. The market is marking the halted stock down 15%. That assumes the rest of the basket is priced live.
 <b>Dispersion.</b> With many equal-weight names averaging 35 vol and an index at 20, implied correlation is about (20 &divide; 35)&sup2; = 0.33. Send correlation to 0.60 with stock vols unchanged and the index goes to 27.1. <a href="dispersion.html">Page 12</a> has the full version.
 </div>
+<details class="drop how">
+<summary>Watch a 3× fund trade</summary>
+<ol>
+<li>The fund has $1,000m and holds 3 times that, <b data-e="3*1000">$3,000m</b> of the index.</li>
+<li>The index rises 5%. The holding is now worth <b data-e="3000*1.05">$3,150m</b>, and the fund made <b data-e="3000*0.05">$150m</b>, so it has <b data-e="1000+3000*0.05">$1,150m</b>.</li>
+<li>To be at 3 times again it needs 3 × 1,150 = <b data-e="3*1150">$3,450m</b>.</li>
+<li>It must buy the difference: <b data-e="3*1150-3150">$300m</b>. The formula says the same: 3 × 2 × 1,000 × 5% = <b data-e="3*2*1000*0.05">$300m</b>.</li>
+<li>Now a −1× fund. It is short $1,000m, loses <b data-e="1000*0.05">$50m</b>, and has <b data-e="1000-50">$950m</b>. Its short has grown to <b data-e="1000*1.05">$1,050m</b> and must shrink to <b data-e="1000-50">$950m</b>, so it buys <b data-e="1050-950">$100m</b>. It bets the other way and still buys.</li>
+</ol>
+</details>
 <div class="check">
 <span class="lab">Check yourself</span>
 <p class="q">The market falls 4%. What does a $2bn fund that promises &minus;1&times; have to do?</p>
@@ -604,6 +692,16 @@
 <div class="prose">
 <p>Half size keeps about three quarters of the growth. Double size gives nearly all of it back. If your 35% is really 29%, every size loses, which is why doubt about your own estimate argues for the small end.</p>
 </div>
+<details class="drop how">
+<summary>Find the Kelly bet</summary>
+<ol>
+<li>You risk 2.95 to make 7.05. That is <b data-e="7.05/2.95">2.39</b> to 1. Call it b.</li>
+<li>You think you win 35% of the time. Edge per dollar risked is 0.35 × b − 0.65 = <b data-e="0.35*7.05/2.95-0.65">0.186</b>.</li>
+<li>Kelly divides the edge by the odds: <b data-e="0.35*7.05/2.95-0.65">0.186</b> ÷ <b data-e="7.05/2.95">2.39</b> = <b data-e="(0.35*7.05/2.95-0.65)/(7.05/2.95)*100">7.8%</b> of the bankroll.</li>
+<li>Growth per bet at that size is 0.35 × ln(1 + 0.078 × b) + 0.65 × ln(1 − 0.078) = <b data-e="(0.35*ln(1+0.078*7.05/2.95)+0.65*ln(1-0.078))*100">0.70%</b>.</li>
+<li>Do the same at half the size and you get <b data-e="(0.35*ln(1+0.039*7.05/2.95)+0.65*ln(1-0.039))*100">0.53%</b>. Half the bet, about three quarters of the growth.</li>
+</ol>
+</details>
 <div class="prose">
 <p><i>Ask the desk: &ldquo;How do you separate a bad fill from bad luck, and how long does it take before you know?&rdquo;</i></p>
 <p class="hint">Further reading: <a href="https://moontower.ai/blog/understanding-edge" rel="noopener">Understanding edge</a> &middot; <a href="https://moontower.ai/blog/deducing-the-market-makers-fair-value" rel="noopener">Deducing the market maker&rsquo;s fair value</a> &middot; <a href="https://moontower.ai/blog/sizing-directional-option-trades" rel="noopener">Sizing directional option trades</a></p>

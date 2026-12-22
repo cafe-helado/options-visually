@@ -162,6 +162,15 @@
 <p>Index smiles usually behave somewhere between the first rule and the third. For a stock on an ordinary day, sticky strike is a fair first guess. <a href="dynamics.html">Page 21</a> tests the rules properly.</p>
 <p><b>This is where a second delta comes from.</b> You own the 100 call and hedge it with the delta on your screen. The stock falls, the option&rsquo;s vol rises by 1.5 points, and you make 0.114 for each of them. That is money from the stock&rsquo;s move that your delta did not include. The structure pages, from <a href="st-long-options.html">09.01</a> on, call it hidden delta.</p>
 </div>
+<details class="drop how">
+<summary>Why at-the-money vol gets the skew twice</summary>
+<ol>
+<li>The skew says the 95 strike has 31.5 vol when the stock is at 100. That is 1.5 above the 30 in the middle.</li>
+<li>The stock falls to 95. The 95 strike is now the money, so with nothing repriced you read <b data-e="30+1.5">31.5</b>. That is the first 1.5.</li>
+<li>Under local vol every strike also gains about 1.5, because the stock moved down the skew. That is the second: <b data-e="31.5+1.5">33.0</b>.</li>
+<li>The page’s own smile bends a little, so it prints 33.1 and not <b data-e="30+2*1.5">33.0</b>.</li>
+</ol>
+</details>
 <div class="mline">local vol: &Delta;&sigma;(K) &asymp; slope of the skew at K &times; ln(S&#8321;/S)</div>
 <p class="mread">Reads as: <b>a fixed strike&rsquo;s vol moves by the skew&rsquo;s slope times the stock&rsquo;s move; the money moves along the skew as well, so ATM vol gets it twice.</b></p>
 <div class="check">
