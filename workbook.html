@@ -320,7 +320,7 @@ const WB=[
   p:[{q:"A European box is 50 points wide with 90 days to go. Money is 4.2% ACT/360. What is it worth?",f:()=>50/(1+0.042*90/360),u:"$",how:"The width, discounted at the simple rate for the days."},
      {q:"A 20-wide box with 60 days to go is offered at 19.85. What rate do you earn by buying it?",f:()=>(20/19.85-1)*360/60,u:"%",how:"Width over price, less one, annualized on 360."},
      {q:"On that 20-wide, 60-day box, how many basis points of rate is one cent of price?",f:()=>0.01/19.85*360/60*10000,u:"",d:1,how:"A cent as a share of the price, annualized."},
-     {q:"A friend wants to borrow by selling a 10-wide box on a single stock because the most they can lose is the width. What have they missed?",ans:"The options are American. If the long put is exercised against them they repay the width early and are still short the call spread, so they can owe up to the width again, with no cash held against it."}],
+     {q:"A friend wants to borrow by selling a 10-wide box on a single stock because the most they can lose is the width. What have they missed?",ans:"The options are American. If the short put is exercised against them and they use their own put to close it, they have repaid the width early. They are still short the call spread, so they can owe up to the width again, with no cash held against it."}],
   b:"Find a European index box about a month out. Work out the rate from the mid, then from the bid and the offer, and compare the three with a one-month bill."},
  {n:"09.21",href:"st-jelly-roll.html",t:"The Jelly Roll",
   r:[[NAT,"the chapter on synthetics and arbitrage, on jelly rolls"],[HULL,"put-call parity across expiries"],["The parity machine, chapter 08","the desk sheet and its convention"]],

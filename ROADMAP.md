@@ -31,6 +31,8 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
     - **23**: a defensive beta rising toward one helps that book. **25**: a long-gamma hedge buys low and sells high. **18**: a binary event moves the two rulers the other way from fat tails. **15**: made-up deals no longer carry real company names.
     Pages 09, 16, 21, 22 and 24 were read and needed nothing.
 
+    Then 21.01 to 21.06, 24.01, the workbook and every multiple-choice question in the exam were read the same way. Two exam questions marked a wrong answer as right: 25-delta strikes are *not* the same number of standard deviations away in every expiry, and gamma across names needs beta squared, not each stock's own 1%. Also: a protective put is long dividends (21.06), and a sold box's short put is the one that gets exercised (workbook). Not read again: the structure pages 09.01 to 09.21, 18.01, 19.01, the case studies, the simulators' prose, the program's templates.
+
 ---
 
 Dependencies: 02 gates 03, 04 and 07. Everything else can be written in any order.

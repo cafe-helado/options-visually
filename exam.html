@@ -594,7 +594,7 @@ mc("str-rr", "structures", "c3", 2,
   "A customer buys the 110 call and sells the 90 put against you (a risk reversal). You, the market maker, are now",
   ["Short delta, so you buy stock to hedge; long the put and short the call", "Long delta, so you sell stock to hedge",
    "Flat delta, since the two options offset", "Long vega on both legs"],
-  "<b>Short delta.</b> You sold the call (short delta) and bought the put (also short delta), so you buy stock. On equity skew the put you own is the richer leg in vol, which is part of why customers pay to do this.");
+  "<b>Short delta.</b> You sold the call (short delta) and bought the put (also short delta), so you buy stock. On equity skew the put you own is the richer leg in vol, which is why customers like the trade: they sell the dear option and buy the cheap one.");
 mc("str-jade", "structures", "c5", 3,
   "A jade lizard (short put plus short call spread) is sold with no upside risk only if",
   ["The total credit is at least as wide as the call spread", "The put is far out of the money",
@@ -816,10 +816,10 @@ num("n-mann", "merger", "c1", 1, () => {
 
 /* ── 5 · Vol is the price, and σ√T is the ruler ──────────────────────── */
 mc("scr-ruler", "screen", "c3", 2,
-  "Compare a 25-delta put on a one-week option with a 25-delta put on a one-year option, same stock.",
-  ["About the same distance in standard deviations, but very different distances in dollars", "The same distance in dollars",
-   "The one-year put is closer to the money in standard deviations", "Delta does not measure distance"],
-  "<b>Same standard deviations.</b> Delta is close to a function of ln(K/F) ÷ σ√T. With √52 ≈ 7 times the σ√T, the one-year 25-delta strike is about seven times further away in dollars.");
+  "A $100 stock has 30 vol and rates are 4%. Compare its one-week 25-delta put with its one-year 25-delta put.",
+  ["The one-year strike is about four times as far in dollars, and closer in standard deviations", "The same distance in standard deviations, since delta is the same",
+   "The same distance in dollars, since delta is the same", "The one-year strike is further on both measures"],
+  "<b>Further in dollars, closer in standard deviations.</b> The strikes are 97.40 and 88.93, so $2.60 away against $11.07. One standard deviation is $4.15 for the week and $30 for the year, which makes them 0.63 and 0.37 of one. A delta names a strike. It is a fixed number of standard deviations only when the expiry is short, because over a year the carry and the lognormal shape both move the strike.");
 mc("scr-spread", "screen", "c4", 2,
   "A far out-of-the-money strike shows a bid IV of 38 and an offer IV of 46. How should you read the IV column?",
   ["With caution: a small vega turns a few cents of spread into many vol points, so the mid IV is a weak estimate",
@@ -893,9 +893,9 @@ mc("atl-time", "atlas", "c4", 2,
   "<b>Gamma up, vega down.</b> The distribution narrows, so the at-the-money delta flips faster, which is gamma. There is less time for vol to matter, which is vega.");
 mc("atl-be", "atlas", "c5", 3,
   "Delta-hedged, long options bought at one implied vol all break even on the same daily move. Which?",
-  ["About σ/√252 of spot, the implied daily standard deviation, whatever the structure", "The move that reaches the strike",
+  ["σ/√365 of spot, the implied daily standard deviation, whatever the structure", "The move that reaches the strike",
    "Twice the implied daily move", "It depends entirely on the structure's delta"],
-  "<b>The implied daily move.</b> Each day you pay θ = −½σ²S²Γ and earn ½Γ(ΔS)². They match when ΔS = σS√(1/252), the same for any structure with gamma. The structure decides how much you make; the implied vol decides where break-even is.");
+  "<b>The implied daily move.</b> Each calendar day you pay ½σ²S²Γ ÷ 365 of theta and earn ½Γ(ΔS)². They match when ΔS = σS ÷ √365, the same for any structure with gamma. (Count theta by trading day and it is σ ÷ √252. Use one clock for both sides.) The structure decides how much you make; the implied vol decides where break-even is.");
 mc("rw-error", "real-world", "c2", 3,
   "You rebalance a delta hedge more and more often. The hedging error",
   ["Shrinks at first, then stops falling, as costs, jumps and the vol gap dominate", "Falls to zero in the limit, in practice",
@@ -978,7 +978,7 @@ mc("bk-add", "book", "c1", 2,
   "Which delta can you add across different stocks to get a meaningful total?",
   ["Dollar delta (shares × price), since it measures dollars at risk per 1% in the same units", "Share delta, since it is in shares",
    "Option delta (0 to 1), summed across names", "None: deltas cannot be added"],
-  "<b>Dollar delta.</b> A share of a $20 stock and a share of a $500 stock are not the same risk. Convert to dollars (and, for gamma, to a common percentage move) before adding.");
+  "<b>Dollar delta.</b> A share of a $20 stock and a share of a $500 stock are not the same risk. Convert to dollars before adding. Gamma needs one step more, a common market move: that is chapter 05.");
 mc("bk-vega", "book", "c4", 2,
   "One total vega number across expiries misleads because",
   ["Front vols move more per point than back vols, so a weighting such as 1/√T is closer to what the book makes",
@@ -986,9 +986,9 @@ mc("bk-vega", "book", "c4", 2,
   "<b>Vols do not move in parallel.</b> A one-point move in the one-year vol is a bigger event than a one-point move in the one-month. Weighted vega puts the expiries in a common currency.");
 mc("bk-gamma", "book", "c5", 2,
   "To add gamma across names you need",
-  ["A common move: express each as dollar P&L for a 1% move in its own stock", "Nothing: gamma in shares adds directly",
-   "The same strike in every name", "The same expiry in every name"],
-  "<b>A common move.</b> Gamma per $1 means a different-sized move for a $10 stock and a $1,000 one. ½·Γ·(1% × S)² in dollars puts every name on the same footing.");
+  ["One market move for all of them: multiply each name's gamma cash by its beta squared, then add", "Nothing: gamma in shares adds directly",
+   "The gamma cash of each name for a 1% move in its own stock, added up", "The same expiry in every name"],
+  "<b>One market move.</b> Gamma cash per 1% puts each name in dollars, but a 1% day in the index is not a 1% day in every stock. Beta scales the move and gamma P&L goes with its square. Long $1,000,000 at a beta of 0.5 and short $500,000 at a beta of 2 adds up to +$500,000 without the betas and −$1,750,000 with them.");
 mc("bk-trust", "book", "c3", 3,
   "Your report shows delta 0 and gamma +500 shares per $1. The stock moves $10. Roughly what is your delta now?",
   ["About +5,000 shares: the report is local, and $10 is far from where it was computed", "Still 0, since you were hedged",
