@@ -4257,7 +4257,28 @@ const REREAD = {
     says(P, "makes the best time {} times longer", bestOf(6, 1.2) / bestOf(2, 1.2)); yes("a wilder stock makes it shorter", bestOf(2, 3) < .62);
     { let a = 0; const n = 20000, m = 60; for (let k = 0; k < n; k++) { let x = 0, t = 0; for (let i = 0; i < m; i++) { x += 1.2 / Math.sqrt(m) * Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()); t += x / m; } a += t * t; } eq("an even day's average price, simulated: sd 0.69", Math.sqrt(a / n), sd(1), .02); }
     { const M = load("execution.html", ["exHorizon"]), H = M.exHorizon; eq("the figure finds the same best time", H.best(), bestOf(2, 1.2), .002); }
-    says(P, "twice as many hedges multiply the bill by {} and not by {}", [2 ** .25, Math.SQRT2]); eq("and by nothing when cost goes with the square", 2 * (1 / Math.SQRT2) ** 2, 1, 1e-12); }
+    says(P, "twice as many hedges multiply the bill by {} and not by {}", [2 ** .25, Math.SQRT2]); eq("and by nothing when cost goes with the square", 2 * (1 / Math.SQRT2) ** 2, 1, 1e-12); },
+  "program"() { const g = AX.g(100, 100, 30, 30, true) - AX.g(100, 105, 30, 30, true) - AX.g(100, 110, 30, 30, true); yes("the leg nearest the stock is long and the ladder is still short gamma, as the drill now says", g < 0 && fs.readFileSync(path.join(ROOT, "program.html"), "utf8").includes("two shorts a little further out outweigh one long at the money")); },
+  "case-franc"(P) { /* a chance p of a break that lands at 1.02 give or take 15% for 90 days */ const pay = AX.px(1.02, 1.15, 90, 15, false, 0) - AX.px(1.02, 1.10, 90, 15, false, 0), cost = .05 * pay; yes("cost over width is a floor on the chance of a break", cost / .05 < .05 && cost / .05 > .04 && /chance of a break ≥ cost ÷ width/.test(P)); says(P, "Divided by the width, that is {}%", 100 * cost / .05); },
+  "st-verticals"(P) { yes("a buffer fund sells its far put, so it supplies the wing", /OTM put they sell is a supply of downside wing/.test(P)); },
+  "st-long-options"(P) { const D = d => 100 * AX.d(100, 105, d, 30, true); says(P, "the 105 call needs {} shares a contract by then, not {}", [D(27), D(30)]); yes("short stock sold on Friday is too much by Monday", D(27) < D(30)); },
+  "st-short-put"(P) { const p = AX.px(100, 90, 30, 30, false); says(P, "the 90 put finishes worthless {}% of the time", 100 * (1 - (AX.px(100, 90.01, 30, 30, false) - AX.px(100, 89.99, 30, 30, false)) / .02 * Math.exp(.045 * 30 / 365))); says(P, "is {} times the $40 taken in", (p + Math.max(20 - 10, 9)) / p); },
+  "st-collar"() { const V = S => Math.max(0, S - 95) - Math.max(0, 105 - S); yes("long 95 call, short 105 put: two for one between, one for one outside", V(103) - V(97) === 12 && V(120) - V(110) === 10 && V(90) - V(80) === 10); },
+  "st-iron-condor"(P) {
+    /* what a short strike k sds out is worth in a fat-tailed month against a normal one, same sigma */
+    const ow = (k, f) => { let t = 0; for (let x = k + .002; x < 300; x += x < 20 ? .004 : .1) t += (x - k) * f(x) * (x < 20 ? .004 : .1); return t; }, n = x => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI), t4 = x => .375 * Math.SQRT2 * (1 + x * x / 2) ** -2.5, rel = k => ow(k, t4) / ow(k, n) - 1;
+    const K = (d, c) => PSOLVE(k => Math.abs(AX.d(100, k, 30, 30, c)) - d, c ? 100 : 60, c ? 160 : 100), sd = 100 * .3 * Math.sqrt(30 / 365), out = d => [(100 - K(d, false)) / sd, (K(d, true) - 100) / sd];
+    yes("a 16-delta short is inside the crossover on both sides", out(.16).every(k => k < 1.15 && rel(k) < 0)); yes("a 10-delta pair is past it taken together", out(.10).reduce((a, k) => a + ow(k, t4) - ow(k, n), 0) > 0 && /about 10-delta and wider/.test(P)); },
+  "st-ratio"() { const g = S => AX.g(S, 105, 10, 30, true) - 2 * AX.g(S, 115, 10, 30, true); yes("hedged, the 1x2 wants swings low down and quiet near 115", g(103) > 0 && g(115) < 0); },
+  "st-ladder"() { const V = S => 2 * Math.max(0, S - 95) - 3 * Math.max(0, S - 100) + Math.max(0, S - 110); yes("2x3x1: steep left, gentle right, zero beyond both ends", V(94) === 0 && V(130) === 0 && V(100) === 10 && V(105) === 5 && V(98) === 6); },
+  "st-lizards"() { const cs = S => Math.max(0, S - 102) - Math.max(0, S - 104), jade = S => 3.07 - Math.max(0, 98 - S) - cs(S), after = S => 3.07 + S - 98 - cs(S); yes("assigned on the put: the same below 98, better above", [70, 98].every(S => Math.abs(jade(S) - after(S)) < 1e-9) && Math.abs(after(110) - jade(110) - 12) < 1e-9); },
+  "st-seagull"() { const g = S => Math.max(0, 95 - S) - Math.max(0, 85 - S); yes("the band pays ten and the credit is kept on top", g(60) === 10 && g(85) === 10); },
+  "st-calendar"() { const rev = S => AX.px(100, 100, 90, 30, true) - AX.px(100, 100, 30, 30, true) + Math.max(0, S - 100) - AX.px(S, 100, 60, 30, true); yes("the reverse calendar loses at the strike and wins far away", rev(100) < 0 && rev(75) > 0 && rev(130) > 0); yes("and gains when the front vol rises alone", AX.ve(100, 100, 30, 30, true) > 0); },
+  "st-diagonal"(P) {
+    const cu = (a, b) => b - a * Math.exp(-.045 * 60 / 365) - AX.px(100, a, 90, 30, true) + AX.px(100, b, 30, 30, true);
+    says(P, "at a long strike of 95 the rally cushion is {} instead of {}, and at 102 it is gone", [cu(95, 105), cu(85, 105)]); yes("gone at 102", cu(102, 105) < 0 && cu(100, 105) > 0); yes("rolling the short up or the long leg down helps", cu(85, 110) > cu(85, 105) && cu(80, 105) > cu(85, 105)); },
+  "st-conversion"(P) { /* shares: a reversal sells them, a conversion buys them */ yes("the stock lender reverses, here and in chapter 01", /Lender of stock reverses; borrower of stock converts/.test(P) && /stock lender selling shares into a long synthetic \(a reversal/.test(P)); },
+  "st-jelly-roll"(P) { const roll = D => 100 * .045 * 60 / 360 - D; yes("the seller of a roll loses if the dividend is cut", roll(.25) > roll(.5) && /Selling them the roll leaves you long the dividend/.test(P)); }
 };
 
 const names = only ? [only.replace(/\.html$/, "")] : Object.keys(PAGES);

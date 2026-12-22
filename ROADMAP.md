@@ -33,9 +33,14 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 
     Then 21.01 to 21.06, 24.01, the workbook and every multiple-choice question in the exam were read the same way. Two exam questions marked a wrong answer as right: 25-delta strikes are *not* the same number of standard deviations away in every expiry, and gamma across names needs beta squared, not each stock's own 1%. Also: a protective put is long dividends (21.06), and a sold box's short put is the one that gets exercised (workbook). The self-checks and "what people say" tables of 09.01 to 09.21 were read too and needed nothing.
 
-All eleven items are done. If more is wanted, in this order:
+12. Prose reading of what had not been read since it was written: **done**. 09.01 to 09.21, 18.01, 19.01, 24.02 to 24.05, the simulators and one to three deals of every program drill. Fifteen pages had a wrong or garbled sentence; every one has a claim in `REREAD`:
+    - Directions: long wings hedged on Friday are *over*-hedged on Monday (09.01); an iron-condor short at 16 delta is still inside the crossover where fat tails help, 10 delta is outside; a hedged 1×2 wants swings low down and quiet near 115, not chop there; a buffer fund *supplies* the wing (09.06); rolling a diagonal's long leg *up* breaks the rally condition, not down; the stock lender *reverses* and the borrower converts (09.19); the chance of a break is at *least* cost ÷ width (24.03).
+    - Magnitudes: margin on the short 90 put is 26 times the premium, not ten, and that sale wins often rather than rarely.
+    - After an early assignment on a jade lizard's put you own the rebound; the seagull's band is ten points plus the credit, not less it.
+    - The sign drill told the reader to follow the leg nearest the stock, which gives the wrong gamma on its own ladder question.
 
-12. Read as prose what has not been read since it was written: the running text of 09.01 to 09.21, then 18.01, 19.01, the case studies, the simulators and the program's templates. Expect about one error in seven pages.
+Still to do:
+
 13. Expiration profit and loss from scratch, the one topic the series still assumes.
 
 ---
