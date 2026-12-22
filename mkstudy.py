@@ -22,9 +22,12 @@ for k in "straddle calendar verticals short-put strangle butterfly protective-pu
     PG[k] = ("st-%s.html" % k, k.replace("-", " ").capitalize())
 
 # answers that did not survive the recomputation: (day or "test.question", printed, right)
-FIX = [("129", "+2.66", "+2.28"), ("222", "only 3.2.", "only 3.3."), ("132", "-0.04 against -2.61", "-0.07 against -2.63"), ("132", "-0.50 against +1.03", "-0.57 against +1.04")]
+FIX = [("129", "+2.66", "+2.28"), ("222", "only 3.2.", "only 3.3."), ("132", "-0.04 against -2.61", "-0.07 against -2.63"), ("132", "-0.50 against +1.03", "-0.57 against +1.04"),
+       ("q79", "Front vol is 35 and back is 30,", "30-day vol is 35 and 90-day vol is 30,")]
+US = dict(p.split(":") for p in "annualised:annualized Maximise:Maximize maximises:maximizes sceptical:skeptical Sceptical:Skeptical centred:centered neighbours:neighbors defence:defense summarises:summarizes subsidised:subsidized judgement:judgment".split())  # the series is in American spelling
 
 def nice(s):
+    for a, b in US.items(): s = s.replace(a, b)
     s = re.sub(r"(?<=\S) x (?=\S)", " × ", s); s = re.sub(r"(^|[\s(])-(?=[$\d])", r"\1−", s)
     s = re.sub(r"(?<=[\d)%A-Za-z]) - (?=[\d(A-Za-z])", " − ", s)
     s = re.sub(r"(?<=\w)'(?=\w)|(?<=s)'(?=\s)", "’", s); return re.sub(r'"([^"]*)"', r"“\1”", s)
@@ -41,7 +44,7 @@ days = []
 for i, d in enumerate(m["days"]):
     n = str(d["day"]); assert d["day"] == i + 1
     e = {"k": KIND[d["kind"]], "t": nice(d["title"])}
-    if d["q"]: e.update(q=nice(d["q"]), c=nice(fixed(n, d["check"])), a=nice(d["ask"]), p=PG[d["chapter"]][0], g=tags(d["tags"]))
+    if d["q"]: e.update(q=nice(fixed("q" + n, d["q"])), c=nice(fixed(n, d["check"])), a=nice(d["ask"]), p=PG[d["chapter"]][0], g=tags(d["tags"]))
     if n in m["quizzes"]: e["z"] = m["quizzes"][n]
     days.append(e)
 blocks = [{"t": b["title"], "s": nice(b["line"]), "r": b["sources"]} for _, b in sorted(m["blocks"].items(), key=lambda x: int(x[0]))]

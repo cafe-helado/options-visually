@@ -13,7 +13,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 
 1. Problem engine and `problems.html`: **done**.
 2. Problem sheets, one per course block: **done**. Twelve sheets of six in `assets/problem-sets.js`, claims in `PROBLEM_CLAIMS` (`verify.js`).
-3. `study.html`, the course page: to do.
+3. `study.html`, the course page: **done**. Days in `assets/study.js`, goals, reading order and chapter links in `assets/course.js`.
 4. Problems inside chapters (`<div data-prob="id">`): to do.
 5. More teaching: worked examples and missing topics: to do.
 6. Finish: index start-here order, `CLAUDE.md`, this file: to do.
@@ -814,6 +814,16 @@ utilization, −24.8% at 30%).
 Built since as chapters: allocation rules (microstructure ch08), dispersion
 sizing (dispersion ch06), variance-swap marking (variance ch08), surface
 fitting (surface ch07).
+
+## YR · The course  ✅ live (study.html)
+252 days in twelve blocks, from `assets/study.js` (built by `mkstudy.py` from a private
+folder; corrections go in its `FIX` and `US` tables and by hand in `study.js`).
+`assets/course.js` is hand-written: goals, reading order, the chapter behind each day, and
+the out-loud part of eight tests. State key `ov-study-v1`: `at` (next new day), `days`
+(last grade, history, note), `rev` (step, due day, run of A grades), `tests`.
+Schedule 1, 3, 7, 21, 60 days; C or F resets; two A grades in a row clear.
+verify.js recomputes every printed answer without the engine (`PAGES["study"]`), runs a
+made-up student through the schedule, and fails if a numeric answer has no claim.
 
 ## PS · Problem sheets  ✅ live (problems.html)
 

@@ -24,7 +24,7 @@ const fs = require("fs"), path = require("path");
 const ROOT = __dirname;
 const ENGINE = fs.readFileSync(path.join(ROOT, "assets/lab.js"), "utf8");
 const STRUCT = fs.readFileSync(path.join(ROOT, "assets/structures.js"), "utf8");
-const STUDY = fs.readFileSync(path.join(ROOT, "assets/study.js"), "utf8");
+const STUDY = ["study.js", "course.js"].map(f => fs.readFileSync(path.join(ROOT, "assets", f), "utf8")).join("\n");
 const PROBS = fs.readFileSync(path.join(ROOT, "assets/problems.js"), "utf8") + "\n" + fs.readFileSync(path.join(ROOT, "assets/problem-sets.js"), "utf8");
 
 function stubDom() {
