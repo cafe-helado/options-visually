@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Smile and vega — reading a vol by strike</title>
+<meta name="description" content="Five shapes of the volatility smile measured in standard deviations, what happens to them when the stock moves, and how vega changes across strikes and expiries.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Smile and vega — reading a vol by strike">
+<meta property="og:description" content="Five shapes of the volatility smile measured in standard deviations, what happens to them when the stock moves, and how vega changes across strikes and expiries.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">No. 18.01 &middot; Smile and vega</span>
+  </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>The shape</span><i></i></a>
+  <a href="#c2"><span>When the stock moves</span><i></i></a>
+  <a href="#c3"><span>Vega by strike</span><i></i></a>
+  <a href="#c4"><span>Key strikes</span><i></i></a>
+  <a href="#c5"><span>Eight rules</span><i></i></a>
+</nav>
+
+<div class="hero">
+  <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="heroInner">
+    <div class="eyebrow">A reading page &middot; No. 18.01</div>
+    <h1>Reading a <em>smile</em></h1>
+    <p class="sub">The vol at a strike means nothing until you know how far away the strike is, what shape is normal for that name, and how many dollars a vol point is worth there.</p>
+  </div>
+  <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient">
+  <h2>Start here</h2>
+  <p class="lede"><a href="surface.html">Page 07</a> explains why there is a smile at all. This page is for reading one. You see an implied vol at a strike and need to know three things: is it far from the money, is the number normal for this kind of name, and how much does a vol point there matter.</p>
+  <ol>
+    <li><b>Distance comes first.</b> A strike 10% away is close in a one-year option and very far in a weekly.</li>
+    <li><b>The five shapes are drawings, not data.</b> They have the slopes that names of each kind tend to show. Their skew steepens as 1/&radic;T when expiry gets closer, which is a common fit and not a law.</li>
+    <li><b>You need two greeks.</b> Vega, from <a href="black-scholes.html">page 01</a>, is dollars per vol point. Vanna is how much delta you gain when vol rises a point.</li>
+  </ol>
+  <details class="drop">
+    <summary>Notation &mdash; every symbol used on this page</summary>
+    <table class="ntab">
+      <tr><td>ATM</td><td>At the money: the strike at the stock price, 100 here. Its vol is 30% unless a slider says otherwise.</td></tr>
+      <tr><td>25&Delta; put, 25&Delta; call</td><td>The put and the call with a delta of 0.25 in size. They sit about two thirds of a standard deviation either side.</td></tr>
+      <tr><td>Risk reversal</td><td>The 25&Delta; call&rsquo;s vol less the 25&Delta; put&rsquo;s, in vol points. Its sign tells you which side people pay up for.</td></tr>
+      <tr><td>Butterfly</td><td>The average of those two vols, less the ATM vol. How much the wings curl up.</td></tr>
+      <tr><td>&sigma; under a strike</td><td>ln(K/S) divided by &sigma;&radic;T: the strike&rsquo;s distance in standard deviations.</td></tr>
+      <tr><td>Volga</td><td>How much vega you gain when vol rises a point.</td></tr>
+    </table>
+  </details>
+</div>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>Five shapes, one ruler</h2>
+<p class="dek">Strikes in standard deviations, and the three dots a trader quotes.</p>
+</div>
+<div class="prose">
+<p class="lead">Read the bottom axis twice: strikes on the first line, and their distance from the stock in standard deviations on the second. Then look at the three dots. Traders quote a smile with those, because the 25-delta strikes mean the same thing in every expiry and on every stock.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Implied vol by strike</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>The smile</span><span><i class="swl" style="background:var(--grey)"></i>ATM level</span></span></div>
+<canvas id="cv_a1" height="330"></canvas>
+</div>
+<div class="rail panel">
+<h4>The smile</h4>
+<div class="seg" id="seg_a1" role="group" aria-label="Shape" style="margin-bottom:16px"></div>
+<div id="ctl_a1"></div>
+<div class="kv" style="margin-top:20px" id="kv_a1"></div>
+</div>
+</div>
+<figcaption>Regular is a typical single stock. Index is steeper. Event has both wings bid. Inverse is a stock people fear will jump up.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Go from 30 days to 7 on the regular shape. <b>Predict</b> what happens to the risk reversal.</p>
+<div class="btnrow"><button class="act ghost" data-preset="a1" data-patch='{"sh":1,"t":0,"atm":0.3}' data-focus="cv_a1">7 days</button><button class="act ghost" data-preset="a1" data-patch='{"sh":1,"t":1,"atm":0.3}' data-focus="cv_a1">30 days</button><button class="act ghost" data-preset="a1" data-patch='{"sh":1,"t":3,"atm":0.3}' data-focus="cv_a1">One year</button><button class="act ghost" data-preset="a1" data-patch='{"sh":2,"t":1,"atm":0.3}' data-focus="cv_a1">Index</button></div>
+</div>
+<div class="prose">
+<p>On the regular shape at 30 days the 25-delta put is the 94.8 strike at <b>31.6</b> vol and the 25-delta call is the 106.3 strike at <b>28.2</b>. The risk reversal is <b>&minus;3.4</b>. On the index shape it is &minus;6.9 and on the inverse one +3.7.</p>
+<p><b>Now change the days and watch two numbers.</b> The slope per 1% of strike falls from 0.62 points at 7 days to 0.09 at a year. The risk reversal hardly moves: &minus;3.5 at 7 days and &minus;3.3 at a year. In strikes the front month looks much steeper. In deltas it is the same smile. That is how this page draws them, and real surfaces only roughly agree.</p>
+<p><b>What each shape is telling you.</b></p>
+<ul>
+<li><b>Regular:</b> people own the stock and buy puts, and falls are faster than rises.</li>
+<li><b>Index:</b> the same, more so. Everybody insures with index puts, and in a sell-off stocks fall together, which raises index vol again.</li>
+<li><b>Event:</b> one big move is coming and nobody knows which way. Earnings week, a court ruling, a drug trial.</li>
+<li><b>Inverse:</b> the feared move is up. Takeover names, squeezes, some commodities. Check the borrow before you call it skew: a stock that is hard to borrow has a lower forward, and reading its options with the wrong forward tilts the smile.</li>
+</ul>
+</div>
+<div class="mline">distance = ln(K/S) / (&sigma;&radic;T)</div>
+<p class="mread">Reads as: <b>how many ordinary moves away the strike is, using this option&rsquo;s own vol and time.</b></p>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">At 30 vol, how far away is the 90 strike in a 7-day option and in a one-year option?</p>
+<div class="opts">
+<button>10% in both, so the same distance</button>
+<button data-ok="1">2.5 standard deviations and 0.4</button>
+<button>1.2 standard deviations in both</button>
+<button>0.4 standard deviations and 2.5</button>
+</div>
+<div class="ans"><b>2.5 and 0.4.</b> An ordinary week moves this stock 4.2% and an ordinary year 30%. A vol that looks wild on the weekly 90 put would be normal at the same distance in any expiry.</div>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>The picture moves too</h2>
+<p class="dek">Three rules for what a smile does after the stock has moved, and a delta that is not on your screen.</p>
+</div>
+<div class="prose">
+<p class="lead">The smile is a picture at one stock price. When the stock moves, does the picture stay where it was, move with the stock, or do something else? You have to pick a rule before you can say what your option is worth tomorrow.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The smile after the stock moves</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>Before</span><span><i class="swl" style="background:var(--blue)"></i>After</span></span></div>
+<canvas id="cv_b2" height="320"></canvas>
+</div>
+<div class="rail panel">
+<h4>The move</h4>
+<div class="seg" id="seg_b2" role="group" aria-label="Rule" style="margin-bottom:16px"></div>
+<div id="ctl_b2"></div>
+<div class="kv" style="margin-top:20px" id="kv_b2"></div>
+</div>
+</div>
+<figcaption>Sticky strike: every strike keeps its vol. Sticky moneyness: the smile slides along with the stock. Local vol: each strike&rsquo;s vol moves by the slope of the skew times the stock&rsquo;s move.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>The stock falls 5% on a regular skew. <b>Predict</b> the new at-the-money vol under each rule.</p>
+<div class="btnrow"><button class="act ghost" data-preset="b2" data-patch='{"rule":0,"S":95,"sh":1}' data-focus="cv_b2">Sticky strike</button><button class="act ghost" data-preset="b2" data-patch='{"rule":1,"S":95,"sh":1}' data-focus="cv_b2">Sticky moneyness</button><button class="act ghost" data-preset="b2" data-patch='{"rule":2,"S":95,"sh":1}' data-focus="cv_b2">Local vol</button><button class="act ghost" data-preset="b2" data-patch='{"rule":2,"S":95,"sh":4}' data-focus="cv_b2">Inverse skew</button></div>
+</div>
+<div class="prose">
+<p>Let the stock fall 5% on the regular 30-day skew. Under <b>sticky strike</b> nothing is repriced, but the money is now at 95, a strike that already had 31.5 vol. Under <b>sticky moneyness</b> ATM vol is still 30, and the 100 strike, now out of the money on the upside, drops to 28.5. Under <b>local vol</b> the 100 strike goes to <b>31.5</b> and ATM vol to <b>33.1</b>, about twice the change you would read off the skew.</p>
+<p>Index smiles usually behave somewhere between the first rule and the third. For a stock on an ordinary day, sticky strike is a fair first guess. <a href="dynamics.html">Page 21</a> tests the rules properly.</p>
+<p><b>This is where a second delta comes from.</b> You own the 100 call and hedge it with the delta on your screen. The stock falls, the option&rsquo;s vol rises by 1.5 points, and you make 0.114 for each of them. That is money from the stock&rsquo;s move that your delta did not include. The structure pages, from <a href="st-long-options.html">09.01</a> on, call it hidden delta.</p>
+</div>
+<div class="mline">local vol: &Delta;&sigma;(K) &asymp; slope of the skew at K &times; ln(S&#8321;/S)</div>
+<p class="mread">Reads as: <b>a fixed strike&rsquo;s vol moves by the skew&rsquo;s slope times the stock&rsquo;s move; the money moves along the skew as well, so ATM vol gets it twice.</b></p>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Regular skew, local-vol rule, and the stock rises 5%. What happens to at-the-money vol?</p>
+<div class="opts">
+<button>It rises about 3 points</button>
+<button>It stays at 30</button>
+<button data-ok="1">It falls about 3 points</button>
+</div>
+<div class="ans"><b>It falls about 3 points,</b> to 27.1. The skew slopes down to the right: every strike&rsquo;s vol drops, and the money moves to a strike that was lower to begin with.</div>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>A hill that grows with time</h2>
+<p class="dek">How tall it is, how wide, and why 25 delta means 80% in every expiry.</p>
+</div>
+<div class="prose">
+<p class="lead">Vega is a hill over the strikes. It is highest near the stock price, and it is taller and wider the longer the option has to run.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Vega per option, per vol point</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>This tenor</span><span><i class="swl" style="background:var(--grey)"></i>The other three</span></span></div>
+<canvas id="cv_v3" height="310"></canvas>
+</div>
+<div class="rail panel">
+<h4>The hill</h4>
+<div id="ctl_v3"></div>
+<div class="kv" style="margin-top:20px" id="kv_v3"></div>
+</div>
+</div>
+<figcaption>A one-year option has more than three times the vega of a one-month option at the money, and it still has plenty at strikes where the short one has almost none.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Move your strike from 100 to 115. <b>Predict</b> which tenor loses the largest share of its vega.</p>
+<div class="btnrow"><button class="act ghost" data-preset="v3" data-patch='{"K":100,"t":1}' data-focus="cv_v3">100</button><button class="act ghost" data-preset="v3" data-patch='{"K":115,"t":1}' data-focus="cv_v3">115, 30 days</button><button class="act ghost" data-preset="v3" data-patch='{"K":115,"t":3}' data-focus="cv_v3">115, one year</button></div>
+</div>
+<div class="prose">
+<p><b>The height goes with the square root of time.</b> At the money it is close to 0.4 &times; S &times; &radic;T for a full point of vol in decimals, or 0.114 a point at 30 days and 0.196 at 90. Three times the days gives 1.72 times the vega, close to &radic;3.</p>
+<p><b>The top is a little above the stock price,</b> at 100.7 for 30 days and 109.4 for a year at 30 vol. That is where d&#8321; is zero.</p>
+<p><b>Measured by delta, the hill is the same in every tenor.</b> A 25-delta option has about <b>80%</b> of the ATM vega and a 10-delta option about <b>44%</b>. At 7 days, 30 and 90 those shares agree within a point, and at a year they are 83% and 46%. The reason is short: at a given delta, d&#8321; is fixed, and vega depends on the strike only through d&#8321;.</p>
+</div>
+<aside class="lens">
+<span class="lab">Trader's lens</span>
+<p>Vega in dollars does not add up across expiries the way it looks. A point on the front month and a point on the one-year are different events, and the front moves far more often. Desks scale each expiry&rsquo;s vega, commonly by &radic;(30/days), before they add. <a href="book.html">Page 23</a> does this for a whole book.</p>
+<p class="rule"><b>Rule of thumb:</b> for a 25-delta option take four fifths of the ATM vega, and for a 10-delta a bit under half, in any expiry.</p>
+</aside>
+<details class="derive"><summary>Derivation &mdash; why the 25-delta share is 80%</summary>
+<div class="body">
+<p>Vega is the stock price times &radic;T times the bell curve at d&#8321;. At the money d&#8321; is close to zero, so the ratio of two vegas in one expiry is the ratio of two heights of the bell curve.</p>
+<div class="mline">vega(K) / vega(ATM) = n(d&#8321;) / n(d&#8321;<sup>ATM</sup>) &asymp; exp( &minus;d&#8321;&sup2; / 2 )</div>
+<p class="mread">Reads as: <b>the share of vega a strike keeps is the height of the bell curve at its own d&#8321;.</b></p>
+<p>A call with delta 0.25 has d&#8321; = &minus;0.674, and exp(&minus;0.674&sup2;/2) is 0.797. With delta 0.10, d&#8321; is &minus;1.282 and the share is 0.440.</p>
+<p><b>Where it breaks.</b> At long expiries the ATM option&rsquo;s own d&#8321; is no longer near zero. At a year it is 0.30, its own height is 0.956 of the peak, and the shares rise to 83% and 46%.</p>
+</div></details>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The 30-day ATM option has a vega of 0.114. Roughly what is the vega of the 90-day ATM option?</p>
+<div class="opts">
+<button>0.114: vega depends on the strike</button>
+<button data-ok="1">0.20: root three times as much</button>
+<button>0.34: three times as much</button>
+<button>0.038</button>
+</div>
+<div class="ans"><b>About 0.20.</b> Vega grows with the square root of time. 0.114 &times; 1.73 is 0.197, and the exact number is 0.196.</div>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>Dollars in the middle, percentages in the wings</h2>
+<p class="dek">The same vol move means very different things to a cheap option and an expensive one.</p>
+</div>
+<div class="prose">
+<p class="lead">A wing option has little vega and a very small price. Compare the two and the wing is the one that reacts. Here is each key strike&rsquo;s price after every vol rises by the same amount.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>How much each option gains when vol rises</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Away from the money</span><span><i class="swl" style="background:var(--grey)"></i>At the money</span></span></div>
+<canvas id="cv_k4" height="250"></canvas>
+</div>
+<div class="rail panel">
+<h4>The vol move</h4>
+<div class="seg" id="seg_k4" role="group" aria-label="Shape" style="margin-bottom:16px"></div>
+<div id="ctl_k4"></div>
+<div class="kv" style="margin-top:20px" id="kv_k4"></div>
+</div>
+</div>
+<figcaption>The dollars go to the middle and the percentages go to the wings. This is why cheap options multiply in a vol spike, and why sellers of them are carried out.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Raise every vol by 10 points. <b>Predict</b> how many times the 10-delta call multiplies.</p>
+<div class="btnrow"><button class="act ghost" data-preset="k4" data-patch='{"sh":1,"t":1,"up":1}' data-focus="cv_k4">1 point</button><button class="act ghost" data-preset="k4" data-patch='{"sh":1,"t":1,"up":5}' data-focus="cv_k4">5 points</button><button class="act ghost" data-preset="k4" data-patch='{"sh":1,"t":1,"up":10}' data-focus="cv_k4">10 points</button></div>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<thead><tr><th>Option</th><th>Strike</th><th>Vol</th><th>Price</th><th>Vega</th><th>Vega over price</th><th>Vanna</th><th>Volga</th></tr></thead>
+<tbody>
+<tr><td>10Δ put</td><td>89.2</td><td>33.4</td><td>0.47</td><td>0.050</td><td>10.6%</td><td>−0.0062</td><td>0.0023</td></tr>
+<tr><td>25Δ put</td><td>94.8</td><td>31.6</td><td>1.42</td><td>0.091</td><td>6.4%</td><td>−0.0059</td><td>0.0011</td></tr>
+<tr><td>At the money</td><td>100.0</td><td>30.0</td><td>3.61</td><td>0.114</td><td>3.2%</td><td>0.0000</td><td>0.0000</td></tr>
+<tr><td>25Δ call</td><td>106.3</td><td>28.2</td><td>1.16</td><td>0.091</td><td>7.9%</td><td>0.0085</td><td>0.0016</td></tr>
+<tr><td>10Δ call</td><td>111.1</td><td>26.8</td><td>0.35</td><td>0.050</td><td>14.3%</td><td>0.0089</td><td>0.0033</td></tr>
+</tbody></table></div>
+<p class="hint">Regular skew, 30 days, stock at 100. Vega, vanna and volga are per vol point. Puts below the money, calls at and above it.</p>
+<div class="prose">
+<p><b>Vega over price</b> is the column to remember. One vol point is 3.2% of the ATM call&rsquo;s price and 14.3% of the 10-delta call&rsquo;s. The first has more than twice the vega in dollars.</p>
+<p><b>Vanna</b> has a sign. Raise vol and a call above the stock gains delta, while a put below it gains negative delta. In both cases the option acts as if it were closer to the money. <b>Volga</b> is near zero at the money and largest in the wings. If you are long wings, your vega grows while vol is rising.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You have $1,000 to spend and expect every vol to rise 5 points tomorrow with the stock unchanged. Which strike makes the most?</p>
+<div class="opts">
+<button>At the money: it has the most vega</button>
+<button data-ok="1">A 10-delta wing: it has the most vega per dollar</button>
+<button>They are the same, or there would be an arbitrage</button>
+</div>
+<div class="ans"><b>A wing.</b> $1,000 buys many more of them. If vol does not move you also lose that money much faster, and the skew is the price other people have already put on this idea.</div>
+</div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>What to remember</h2>
+<p class="dek">Eight sentences that hold up on a desk.</p>
+</div>
+<div class="prose">
+<p class="lead">Everything above, short enough to remember.</p>
+<ol>
+<li><b>Measure distance in standard deviations.</b> At 30 vol and 30 days one of them is 8.6%. The 90 strike is 1.2 of them away. In a 7-day option it is 2.5, and in a year 0.4.</li>
+<li><b>Know the normal shape for the name.</b> Stocks: puts rich, a small dip above the money. Indexes: steeper. Both wings bid: an event. Calls bid: a squeeze, a takeover, or a borrow problem. Quote it by delta, so that expiries compare.</li>
+<li><b>Short-dated skew looks steeper because the strikes are further away.</b> By strike it goes roughly with 1/&radic;T. By delta it hardly changes.</li>
+<li><b>Vega peaks near the money and grows with &radic;T.</b> 0.114 at 30 days, 0.196 at 90. Long options are vega and short ones are gamma.</li>
+<li><b>Vega by delta is about the same in every tenor.</b> 80% of ATM at 25 delta, 44% at 10.</li>
+<li><b>Wings have little vega per contract and a lot per dollar.</b> At 10 delta one vol point is 11% to 14% of the price. At the money it is 3%.</li>
+<li><b>Vega moves too.</b> It rises when the stock moves toward your strike, when vol rises if you own wings, and it shrinks every day, fastest near the end.</li>
+<li><b>When the stock moves, so does the smile.</b> Pick a rule and say which one. With a regular skew and the local-vol rule, ATM vol moves about twice the skew.</li>
+</ol>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">A one-week option&rsquo;s 90 strike shows 36 vol and the one-year 90 strike shows 31. ATM is 30 in both. Is the weekly put expensive?</p>
+<div class="opts">
+<button>Yes: 5 points more for the same strike</button>
+<button data-ok="1">Not by this evidence: it is far more standard deviations away</button>
+<button>No: short-dated options are always cheap</button>
+</div>
+<div class="ans"><b>Not by this evidence.</b> The weekly 90 strike is 2.5 standard deviations out and the one-year strike 0.4. Compare strikes with the same delta, and then ask.</div>
+</div>
+</section>
+
+</main>
+
+<footer>
+  <p class="n">The five smiles are illustrative curves, not market data: a straight skew in log strike that scales with 1/&radic;T, plus a curl that scales with 1/T, held flat beyond three standard deviations. Stock at 100, a 4.5% continuous rate, no dividend, European Black&ndash;Scholes. In the real world the failures are called stale quotes, wrong forwards and wings that nobody trades. Related: <a href="surface.html">where the smile comes from</a>, <a href="dynamics.html">when the surface moves</a>, <a href="screen.html">reading a screen</a>.</p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+
+/* Five illustrative smiles. x is the log strike; the slope scales with 1/sqrt(T)
+   and the curl with 1/T, and beyond three standard deviations the vol is held
+   flat so the curl cannot run away. */
+const SHAPE = [
+  { n: "Flat", s: 0, c: 0 }, { n: "Regular", s: 0.30, c: 0 }, { n: "Index", s: 0.60, c: 0.8 }, { n: "Event", s: 0.05, c: 2.5 }, { n: "Inverse", s: -0.30, c: 0.5 }
+];
+const TENOR = [7, 30, 90, 365], RULE = ["Sticky strike", "Sticky moneyness", "Local vol"];
+const smile = (K, S, d, sh, atm) => { const lim = 3 * atm * Math.sqrt(d / 365), x = Math.max(-lim, Math.min(lim, Math.log(K / S))); return Math.max(0.05, atm - sh.s * Math.sqrt(30 / d) * x + sh.c * 30 / d * x * x); };
+/* the vol of strike K after spot goes from 100 to S1, under each rule */
+const moved = (K, S1, d, sh, atm, rule) => { if (rule === 0) return smile(K, 100, d, sh, atm); if (rule === 1) return smile(K, S1, d, sh, atm);
+  const h = 1e-4, slope = (smile(K * Math.exp(h), 100, d, sh, atm) - smile(K * Math.exp(-h), 100, d, sh, atm)) / (2 * h); return Math.max(0.05, smile(K, 100, d, sh, atm) + slope * Math.log(S1 / 100)); };
+const opt = (K, d, v, call) => { const T = d / 365, sT = v * Math.sqrt(T), d1 = (Math.log(100 / K) + (0.045 + v * v / 2) * T) / sT, d2 = d1 - sT, n = Math.exp(-d1 * d1 / 2) / Math.sqrt(2 * Math.PI), vega = n * Math.sqrt(T); return { price: bs(100, K, T, v, 0.045, 0, call).price, delta: ncdf(d1) - (call ? 0 : 1), vega, vanna: -n * d2 / v / 100, volga: vega * d1 * d2 / v / 100 }; };
+/* the strike whose delta, at its own vol, is dl (negative for a put) */
+const byDelta = (dl, d, sh, atm) => { const w = 2.9 * atm * Math.sqrt(d / 365); let a = 100 * Math.exp(-w), b = 100 * Math.exp(w); for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (opt(m, d, smile(m, 100, d, sh, atm), dl > 0).delta > dl) a = m; else b = m; } return (a + b) / 2; };
+const marks = (d, sh, atm) => { const kp = byDelta(-0.25, d, sh, atm), kc = byDelta(0.25, d, sh, atm), vp = smile(kp, 100, d, sh, atm), vc = smile(kc, 100, d, sh, atm); return { kp, kc, vp, vc, rr: vc - vp, fly: (vc + vp) / 2 - atm }; };
+const WIN = d => d <= 7 ? [85, 115] : d <= 30 ? [75, 125] : d <= 90 ? [65, 135] : [50, 150];
+const shapeName = v => SHAPE[v].n, tenorName = v => TENOR[v] + "d", tag = (o, x, y, t, col, dy, al) => { const g = o.g; g.fillStyle = col; g.beginPath(); g.arc(o.X(x), o.Y(y), 4.5, 0, 6.2832); g.fill(); g.font = "11px 'IBM Plex Mono', monospace"; g.textAlign = al; g.textBaseline = "middle"; g.fillText(t, o.X(x) + (al === "right" ? -9 : 9), o.Y(y) + dy); };
+/* strikes along the bottom, with their distance in standard deviations under them */
+const strikeAxis = (o, d, atm) => { const g = o.g, narrow = o.pw < 360, k = narrow ? 4 : 6; g.font = "10px 'IBM Plex Mono', monospace"; g.fillStyle = C("--grey"); g.textAlign = "center"; g.textBaseline = "top"; for (let i = 0; i <= k; i++) { const K = o.x0 + (o.x1 - o.x0) * i / k, z = Math.log(K / 100) / (atm * Math.sqrt(d / 365)); g.fillText((Math.abs(z) < 0.05 ? "0" : ST.sg(z, 1)) + "σ", o.X(K), o.P.t + o.ph + 24); } return k; };
+const range = f => { let lo = 9, hi = 0; f.forEach(y => { lo = Math.min(lo, y); hi = Math.max(hi, y); }); lo = Math.floor(lo * 20) / 20; hi = Math.ceil(hi * 20) / 20; if (hi - lo < 0.15) { lo = Math.max(0, lo - 0.05); hi += 0.05; } return [lo, hi]; };
+
+window.drawHero = () => { const cv = ST.el("heroCv"), dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr; const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = C("--chalk"); g.fillRect(0, 0, w, h);
+  SHAPE.forEach((sh, i) => { g.strokeStyle = C(i === 1 ? "--blue" : "--grey"); g.globalAlpha = i === 1 ? 0.6 : 0.3; g.lineWidth = i === 1 ? 3 : 1.6; g.beginPath(); for (let j = 0; j <= 80; j++) { const K = 78 + 44 * j / 80, x = w * (0.35 + 0.65 * j / 80), y = h * (0.62 - (smile(K, 100, 30, sh, 0.3) - 0.3) * 2.4); j ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }); g.globalAlpha = 1; };
+
+/* ══ 01 — the shape ══ */
+ST.fig("a1", {
+  state: { sh: 1, t: 1, atm: 0.3 }, seg: SHAPE.map(x => x.n), segKey: "sh",
+  sliders: [
+    { k: "t", name: "Days to expiry", min: 0, max: 3, step: 1, fmt: tenorName },
+    { k: "atm", name: "At-the-money vol", min: 0.1, max: 0.8, step: 0.01, fmt: ST.F.pct }
+  ],
+  draw(s) {
+    const d = TENOR[s.t], sh = SHAPE[s.sh], [a, b] = WIN(d), f = K => smile(K, 100, d, sh, s.atm), ys = []; for (let i = 0; i <= 60; i++) ys.push(f(a + (b - a) * i / 60)); const [lo, hi] = range(ys), m = marks(d, sh, s.atm);
+    const o = Fig(ST.el("cv_a1"), { h: 330, x0: a, x1: b, y0: lo, y1: hi, pad: { l: 48, b: 46 } }); axes(o, v => v.toFixed(0), v => (v * 100).toFixed(0), strikeAxis(o, d, s.atm), 5);
+    clip(o, () => { line(o, [a, b], [s.atm, s.atm], C("--grey"), 1.4, [5, 4]); ST.curve(o, f, C("--blue"), 3, null, 160); }); vline(o, 100, C("--grey"), "");
+    tag(o, m.kp, m.vp, "25Δ put", C("--verm"), -16, "right"); tag(o, 100, s.atm, "ATM", C("--ink"), 18, "right"); tag(o, m.kc, m.vc, "25Δ call", C("--moss"), -16, "left");
+    return [["One standard deviation", (s.atm * Math.sqrt(d / 365) * 100).toFixed(1) + "%"], ["25Δ put, strike " + m.kp.toFixed(1), (m.vp * 100).toFixed(1)], ["At the money", (s.atm * 100).toFixed(1)], ["25Δ call, strike " + m.kc.toFixed(1), (m.vc * 100).toFixed(1)], ["Risk reversal, call less put", ST.sg(m.rr * 100, 1)], ["Butterfly, wings less middle", ST.sg(m.fly * 100, 1)], ["Vol per 1% lower strike", ST.sg((f(99) - f(101)) / 2 * 100, 2)]];
+  }
+},"a1");
+
+/* ══ 02 — spot moves ══ */
+ST.fig("b2", {
+  state: { rule: 2, S: 95, sh: 1, t: 1 }, seg: RULE, segKey: "rule",
+  sliders: [
+    { k: "S", name: "Stock goes from 100 to", min: 90, max: 110, step: 1, fmt: ST.F.usd },
+    { k: "sh", name: "Shape", min: 0, max: 4, step: 1, fmt: shapeName },
+    { k: "t", name: "Days to expiry", min: 0, max: 3, step: 1, fmt: tenorName }
+  ],
+  draw(s) {
+    const d = TENOR[s.t], sh = SHAPE[s.sh], [a, b] = WIN(d), f = K => smile(K, 100, d, sh, 0.3), g = K => moved(K, s.S, d, sh, 0.3, s.rule), ys = []; for (let i = 0; i <= 60; i++) { const K = a + (b - a) * i / 60; ys.push(f(K), g(K)); } const [lo, hi] = range(ys);
+    const o = Fig(ST.el("cv_b2"), { h: 320, x0: a, x1: b, y0: lo, y1: hi, pad: { l: 48, b: 46 } }); axes(o, v => v.toFixed(0), v => (v * 100).toFixed(0), strikeAxis(o, d, 0.3), 5);
+    clip(o, () => { ST.curve(o, f, C("--grey"), 2, [6, 4], 160); ST.curve(o, g, C("--blue"), 3, null, 160); }); vline(o, 100, C("--grey"), "was"); if (s.S !== 100) vline(o, s.S, C("--ochre"), "now");
+    tag(o, s.S, g(s.S), "new ATM", C("--ink"), 18, "right");
+    return [["ATM vol", "30.0 → " + (g(s.S) * 100).toFixed(1)], ["100 strike&rsquo;s vol", "30.0 → " + (g(100) * 100).toFixed(1)], ["Vega of the 100 strike", opt(100, d, 0.3, true).vega.toFixed(3)], ["Vol P&amp;L on that call", ST.sg(opt(100, d, 0.3, true).vega * (g(100) - 0.3) * 100, 2)]];
+  }
+},"b2");
+
+/* ══ 03 — vega by strike ══ */
+ST.fig("v3", {
+  state: { t: 1, sh: 1, K: 100 },
+  sliders: [
+    { k: "t", name: "Tenor in blue", min: 0, max: 3, step: 1, fmt: tenorName },
+    { k: "sh", name: "Shape", min: 0, max: 4, step: 1, fmt: shapeName },
+    { k: "K", name: "Your strike", min: 60, max: 140, step: 1, fmt: ST.F.usd }
+  ],
+  draw(s) {
+    const sh = SHAPE[s.sh], vg = d => K => opt(K, d, smile(K, 100, d, sh, 0.3), true).vega, o = Fig(ST.el("cv_v3"), { h: 310, x0: 60, x1: 140, y0: 0, y1: 0.45, pad: { l: 50 } }); axes(o, ST.F.usd, v => v.toFixed(2), 8, 3);
+    clip(o, () => { TENOR.forEach((d, i) => { if (i !== s.t) ST.curve(o, vg(d), C("--grey"), 1.6, null, 160); }); ST.curve(o, vg(TENOR[s.t]), C("--blue"), 3, null, 160); }); vline(o, s.K, C("--ochre"), "strike");
+    const g = o.g; g.font = "11px 'IBM Plex Mono', monospace"; g.textAlign = "center"; g.textBaseline = "bottom"; TENOR.forEach((d, i) => { g.fillStyle = C(i === s.t ? "--blue" : "--grey"); g.fillText(d + "d", o.X(112), o.Y(vg(d)(112)) - 4); });
+    return TENOR.map((d, i) => ["Vega at " + s.K + ", " + d + " days", vg(d)(s.K).toFixed(3), i === s.t ? "blue" : undefined]).concat([["Blue tenor, share of its ATM vega", (vg(TENOR[s.t])(s.K) / vg(TENOR[s.t])(100) * 100).toFixed(0) + "%"]]);
+  }
+},"v3");
+
+/* ══ 04 — five strikes ══ */
+const KEYS = [["10Δ put", -0.10], ["25Δ put", -0.25], ["At the money", 0], ["25Δ call", 0.25], ["10Δ call", 0.10]];
+const keyRows = (d, sh, atm) => KEYS.map(([n, dl]) => { const K = dl ? byDelta(dl, d, sh, atm) : 100, v = smile(K, 100, d, sh, atm), x = opt(K, d, v, dl >= 0); return Object.assign({ n, K, v }, x); });
+ST.fig("k4", {
+  state: { sh: 1, t: 1, up: 1 }, seg: SHAPE.map(x => x.n), segKey: "sh",
+  sliders: [
+    { k: "t", name: "Days to expiry", min: 0, max: 3, step: 1, fmt: tenorName },
+    { k: "up", name: "Every vol rises by", min: 1, max: 10, step: 1, fmt: v => v + " pt" }
+  ],
+  draw(s) {
+    const d = TENOR[s.t], R = keyRows(d, SHAPE[s.sh], 0.3), pct = R.map((r, i) => (opt(r.K, d, r.v + s.up / 100, KEYS[i][1] >= 0).price / r.price - 1) * 100);
+    const o = Fig(ST.el("cv_k4"), { h: 250, x0: 0, x1: 5, y0: 0, y1: Math.max(...pct) * 1.2, pad: { l: 50 } }); axes(o, () => "", v => v.toFixed(0) + "%", 5, 4);
+    const g = o.g; R.forEach((r, i) => { g.fillStyle = C(i === 2 ? "--grey" : "--blue"); const w = o.pw / 5 * 0.5, x = o.X(i + 0.5); g.fillRect(x - w / 2, o.Y(pct[i]), w, o.Y(0) - o.Y(pct[i])); g.font = "10px 'IBM Plex Mono', monospace"; g.textAlign = "center"; g.fillStyle = C("--ink"); g.textBaseline = "bottom"; g.fillText("+" + pct[i].toFixed(0) + "%", x, o.Y(pct[i]) - 3); g.fillStyle = C("--grey"); g.textBaseline = "top"; g.fillText(["10Δ P", "25Δ P", "ATM", "25Δ C", "10Δ C"][i], x, o.P.t + o.ph + 6); });
+    return R.map((r, i) => [r.n + ", " + r.K.toFixed(1), r.price.toFixed(2) + " · " + r.vega.toFixed(3)]).concat([["", "price · vega"]]);
+  }
+},"k4");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>
