@@ -6,6 +6,25 @@ Twenty-five pages and three companions. Each needs a result that is hard to beli
 obvious once you have watched it — if a page has no such moment, it is an article,
 not a page in this series.
 
+## Work queue (December 2026)
+
+One line per item, updated with each commit, so a new session can resume from here.
+Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`. Nothing merged to `main`.
+
+1. Problem engine and `problems.html`: **done**.
+2. Problem sheets, one per course block: sheets 1–4 done, 5–12 to write in `assets/problem-sets.js`, claims in `PROBLEM_CLAIMS` (`verify.js`).
+3. `study.html`, the course page: to do.
+4. Problems inside chapters (`<div data-prob="id">`): to do.
+5. More teaching: worked examples and missing topics: to do.
+6. Finish: index start-here order, `CLAUDE.md`, this file: to do.
+7. A harder second sheet per block: multi-step cases ending in a decision.
+8. Case studies on documented market events, with sources and problems.
+9. Practice simulators: hedging a straddle, quoting against informed flow, a vol spike, a currency roll.
+10. Specialist gaps: variance and vol swaps, hard-to-borrow American options, index against ETF options, dividend risk, autocallables, 0DTE, wing model error.
+11. Audit of the older numbered pages.
+
+---
+
 Dependencies: 02 gates 03, 04 and 07. Everything else can be written in any order.
 
 ---
@@ -795,3 +814,11 @@ utilization, −24.8% at 30%).
 Built since as chapters: allocation rules (microstructure ch08), dispersion
 sizing (dispersion ch06), variance-swap marking (variance ch08), surface
 fitting (surface ch07).
+
+## PS · Problem sheets  ✅ live (problems.html)
+
+Twelve sheets, one per block of the course, built by `assets/problems.js` from
+the templates in `assets/problem-sets.js`. Every problem draws its numbers from
+a seed. Practice mode marks each part with the likely mistake, a hint and the
+working (1, ½, 0); graded mode marks the whole sheet once it is handed in. From
+sheet 2 on, two problems come back from earlier sheets.

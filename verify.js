@@ -34,7 +34,8 @@ function load(page, exports) {
   const LAB = fs.readFileSync(path.join(ROOT, "assets/lab.js"), "utf8")
     .replace("const kvHTML=", "let kvHTML=") +
     (html.includes('src="assets/structures.js"') ? "\n" + fs.readFileSync(path.join(ROOT, "assets/structures.js"), "utf8") : "") +
-    (html.includes('src="assets/study.js"') ? "\n" + fs.readFileSync(path.join(ROOT, "assets/study.js"), "utf8") : "");
+    (html.includes('src="assets/study.js"') ? "\n" + fs.readFileSync(path.join(ROOT, "assets/study.js"), "utf8") : "") +
+    (html.includes('src="assets/problems.js"') ? "\n" + fs.readFileSync(path.join(ROOT, "assets/problems.js"), "utf8") + "\n" + fs.readFileSync(path.join(ROOT, "assets/problem-sets.js"), "utf8") : "");
   const m = html.match(/<script>\n([\s\S]*?)<\/script>\s*<\/body>/);
   if (!m) throw new Error(page + ": script extraction failed (CRLF line endings?)");
   const ROWS = [];
@@ -42,7 +43,7 @@ function load(page, exports) {
     innerHTML: "", textContent: "", value: "0", disabled: false, style: {},
     classList: { add() {}, remove() {}, contains() { return false; } },
     addEventListener() {}, setAttribute() {}, getAttribute() { return "0"; },
-    querySelectorAll() { return []; },
+    querySelectorAll() { return []; }, querySelector() { return null; },
     getContext() { return new Proxy({}, { get: () => () => {} }); },
     clientWidth: 800, clientHeight: 400, width: 800, height: 400,
     scrollIntoView() {}, focus() {}, appendChild() {}, insertBefore() {},
@@ -3493,6 +3494,120 @@ PAGES["exam"] = () => {
   chk("three-month straddle: closed form, and half the year is inside the band", "n-quarter", (x, q, p) =>
     Math.abs(2 * q.S * (2 * M.ncdf(q.v * 0.5 / 2) - 1) - p[0].ans) < 1e-6 && within(q.X / 2, p[0]));
   yes("every numeric template has a claim here", M.BANK.filter(t => t.kind !== "mc").every(t => CLAIMED.indexOf(t.id) >= 0));
+};
+
+/* ── the problem sheets ──────────────────────────────────────────────────
+   Two layers. The sweep takes every template over many seeds and checks what
+   must hold for any problem. Then PROBLEM_CLAIMS re-derives each typed answer
+   from the numbers the student sees, by a route the page does not use: a sum
+   over outcomes, an integral, a payoff scanned over prices, a bisection, a
+   simulated ledger. Values are listed in the order of the typed parts. */
+const PN = (() => { /* the normal, by integrating the density */
+  const dens = x => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
+  return x => { if (x < -9) return 0; if (x > 9) return 1; const n = 2 * Math.ceil(12 * Math.abs(x) + 4), h = x / n; let s = dens(0) + dens(x); for (let i = 1; i < n; i++) s += dens(i * h) * (i % 2 ? 4 : 2); return 0.5 + s * h / 3; };
+})();
+/* average of f(final price) over a lognormal with forward F and total sd w */
+const PLN = (F, w, f, n) => { n = n || 2400; let s = 0; const h = 18 / n; for (let i = 0; i <= n; i++){ const z = -9 + i * h; s += (i === 0 || i === n ? 1 : i % 2 ? 4 : 2) * f(F * Math.exp(w * z - w * w / 2)) * Math.exp(-z * z / 2); } return s * h / 3 / Math.sqrt(2 * Math.PI); };
+const pp = x => Math.max(x, 0);
+const PROBLEM_RATE = 0.045;
+/* bisection: the x in [a, b] where f crosses zero */
+const PSOLVE = (f, a, b) => { let fa = f(a); for (let i = 0; i < 60; i++){ const m = (a + b) / 2, fm = f(m); if ((fm > 0) === (fa > 0)){ a = m; fa = fm; } else b = m; } return (a + b) / 2; };
+const PROBLEM_CLAIMS = {
+  /* 1 */
+  "ev-noise": g => { const p = g.p / 100, xs = []; for (let i = 0; i < 100; i++) xs.push(i < g.p ? g.W : -g.L); const m = xs.reduce((a, b) => a + b) / 100, v = xs.reduce((a, b) => a + (b - m) ** 2, 0) / 100;
+    return [m, Math.sqrt(v), PSOLVE(n => m * n - 1.65 * Math.sqrt(v * n), 1, 1e9)]; },
+  "straddle-ruler": g => { const sd = Math.sqrt(g.d * Math.pow(g.S * g.v / 100, 2) / 365); let m = 0, h = 0.001; for (let z = h / 2; z < 9; z += h) m += 2 * z * Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) * h; return [sd, m * sd, (PN(-g.X / sd) + 1 - PN(g.X / sd)) * 100]; },
+  "read-density": g => { const fly = (g.a - g.b) - (g.b - g.c); let area = 0; for (let s = g.K - g.w; s < g.K + g.w; s += 0.001) area += (g.w - Math.abs(s + 0.0005 - g.K)) * 0.001; return [fly, fly / area * 100, ((g.a - g.b) / g.w + (g.b - g.c) / g.w) / 2 * 100]; },
+  "two-prices": g => { const p = PSOLVE(p => p * g.up + (1 - p) * g.dn - g.S, 0, 1), ev = f => p * f(g.up) + (1 - p) * f(g.dn); return [p * 100, ev(s => pp(s - g.K)), ev(s => Math.abs(s - g.S))]; },
+  "median-stock": g => { const w = g.v / 100, above = X => PLN(g.S, w, s => s > X ? 1 : 0, 24000); return [PSOLVE(X => above(X) - 0.5, 1, 3 * g.S), above(g.S) * 100, above(2 * g.S) * 100]; },
+  "bounds": g => { let pv = g.K; const n = 20000; for (let i = 0; i < n; i++) pv /= 1 + PROBLEM_RATE * g.d / 365 / n; const lock = g.S - pv - g.q; return [g.S - pv, lock * 100 * g.N, pp(g.Z - g.K) - g.Z + g.K]; },
+  /* 2 */
+  "div-forward": g => { const G = t => Math.exp(PROBLEM_RATE * t / 365), F = g.S * G(g.d) - g.D * G(g.d - g.t1), F2 = g.S * G(g.d) - g.D2 * G(g.d - g.t1); return [F, PLN(F, 0.2, s => pp(s - g.S) - pp(g.S - s)) / G(g.d), (F2 - F) / G(g.d)]; },
+  "conversion": g => { const pay = [0, 50, g.K, 400].map(s => s + pp(g.K - s) - pp(s - g.K)); if (Math.max(...pay) - Math.min(...pay) > 1e-9) return [NaN]; const cost = g.S + g.P - g.C, y = PSOLVE(y => cost * Math.exp(y * g.d / 365) - pay[0], -1, 1); return [cost, y * 100, (pay[0] * Math.exp(-PROBLEM_RATE * g.d / 365) - cost) * 100 * g.N]; },
+  "borrow": g => { const T = g.d / 365, F = PSOLVE(F => (F - g.S) * Math.exp(-PROBLEM_RATE * T) - g.cp, 1, 1000); return [F, g.S * Math.exp(PROBLEM_RATE * T), PSOLVE(b => g.S * Math.exp((PROBLEM_RATE - b) * T) - F, -1, 2) * 100]; },
+  "exercise": g => { const int = g.K - g.K * Math.exp(-PROBLEM_RATE * g.d / 365), now = g.S - g.K, hold = (g.S - g.D) - g.K * Math.exp(-PROBLEM_RATE * g.d / 365) + g.P; return [int, now - hold, pp(now - hold) * 100 * g.N]; },
+  "one-step": g => { const m = [[g.Su, 1, pp(g.Su - g.K)], [g.Sd, 1, pp(g.Sd - g.K)]], det = m[0][0] - m[1][0], h = (m[0][2] - m[1][2]) / det, B = (m[0][0] * m[1][2] - m[1][0] * m[0][2]) / det; return [h, -B, h * g.S + B]; },
+  "box": g => { const K = 100, s = 70, pay = pp(s - K) - pp(s - K - g.w) + pp(K + g.w - s) - pp(K - s), y = PSOLVE(y => g.X * Math.exp(y * g.d / 365) - pay, -0.5, 0.5); return [pay, y * 100, g.X * 100 * g.N, (pay / Math.exp(PROBLEM_RATE * g.d / 365) - g.X) * 100 * g.N]; },
+  "fx-forward": g => { const T = g.d / 365, eur = Math.exp(-g.rf / 100 * T), F = eur * g.S * Math.exp(g.rd / 100 * T); return [F, (F - g.S) * 1e4, F * g.M]; },
+  /* 3 */
+  "bs-hand": g => { const T = g.d / 365, w = g.v / 100 * Math.sqrt(T), F = g.S * Math.exp(PROBLEM_RATE * T), D = Math.exp(-PROBLEM_RATE * T), inv = p => PSOLVE(z => PN(z) - p, -6, 6); const pIn = PN((Math.log(F / g.K) - w * w / 2) / w), shareIn = PLN(F, w, s => s > g.K ? s : 0, 60000) / F;
+    return [inv(shareIn), inv(pIn), D * PLN(F, w, s => pp(s - g.K)), D * PLN(F, w, s => pp(g.K - s))]; },
+  "delta-hedge": g => { let pl = 0; const n = 2000; for (let i = 0; i < n; i++) pl += -(g.G * g.m * (i + 0.5) / n) * g.m / n; return [g.D * 100 * g.N, g.D + g.G * g.m, ((g.D + g.G * g.m) - g.D) * 100 * g.N, pl * 100 * g.N]; },
+  "theta-rent": g => { const day = g.v / 100 / Math.sqrt(365), rent = 0.5 * g.G * Math.pow(g.S * day, 2); return [rent, PSOLVE(m => 0.5 * g.G * m * m - rent, 0, g.S), (0.5 * g.G * g.m * g.m - rent) * 100 * g.N]; },
+  "greek-pain": g => { const S1 = g.S * (1 - g.x / 100), mv = S1 - g.S; let gm = 0; for (let i = 0; i < 1000; i++) gm += g.G * mv * (i + 0.5) / 1000 * mv / 1000; const a = g.D * mv, c = g.V * g.y; return [a, gm, c, a + gm + c]; },
+  "vega-time": g => { const veg = d => { const p = v => PLN(g.S, v * Math.sqrt(d / 365), s => pp(s - g.S)); return (p(0.3005) - p(0.2995)) / 0.1 ; }; const a = veg(g.a), b = veg(g.b), y = g.x / Math.sqrt(g.b / g.a); return [a, (b - a) * 100 * g.N, y, (b * y - a * g.x) * 100 * g.N]; },
+  "distance": g => { const z = (K, v, d) => { const w = v / 100 * Math.sqrt(d / 365); return PSOLVE(z => 100 * Math.exp(z * w) - K, 0, 9); }; return [z(g.K1, g.v1, g.d1), z(g.K2, g.v2, g.d2), Math.sqrt(g.v * g.v / 252)]; },
+  /* 4 */
+  "vertical": g => { const pay = s => pp(s - g.K1) - pp(s - g.K2) - g.d; let mx = -1e9; for (let s = 50; s <= 160; s += 0.25) mx = Math.max(mx, pay(s)); const w = pay(1e3) + g.d; return [mx * 100 * g.N, PSOLVE(pay, g.K1, g.K2), PSOLVE(p => p * w - g.d, 0, 1) * 100, (g.p / 100 * pay(1e3) + (1 - g.p / 100) * pay(0)) * 100 * g.N]; },
+  "condor": g => { const pay = s => g.c - pp(g.a - s) + pp(g.a - g.w - s) - pp(s - g.b) + pp(s - g.b - g.w); let mn = 0; for (let s = 50; s <= 160; s += 0.25) mn = Math.min(mn, pay(s)); let N = 0; while ((N + 1) * -mn * 100 <= g.B + 1e-6) N++; return [-mn * 100, PSOLVE(pay, g.b, g.b + g.w), N, PSOLVE(p => p * g.c + (1 - p) * mn, 0, 1) * 100]; },
+  "ratio": g => { const pay = s => pp(s - g.K1) - 2 * pp(s - g.K2) + g.c; let mx = -1e9; for (let s = 50; s <= 200; s += 0.25) mx = Math.max(mx, pay(s)); return [mx, PSOLVE(pay, g.K2, 400), pay(g.X) * 100]; },
+  "covered-call": g => { const pay = s => pp(g.K - s) * -1 + (g.K - g.S + g.C); return [pay(1e4) * 100 * g.N, PSOLVE(pay, 1, g.K), pay(g.Z) * 100 * g.N, 365 * g.C / (g.d * g.S) * 100]; },
+  "collar": g => { const pay = s => s - g.S + pp(g.Kp - s) - pp(s - g.Kc) - g.P + g.C; let lo = 1e9, hi = -1e9; for (let s = 40; s <= 200; s += 0.5){ lo = Math.min(lo, pay(s)); hi = Math.max(hi, pay(s)); } return [g.P - g.C, lo * 100 * g.N, hi * 100 * g.N, (pay(g.Z) - (g.Z - g.S)) * 100 * g.N]; },
+  "calendar": g => { const c = v => PLN(g.S, v / 100 * Math.sqrt((g.b - g.a) / 365), s => pp(s - g.S)); const k = g.Cb - g.Cf; return [k, c(g.v), c(g.v) - k, c(g.v - g.dv) - k]; }
+};
+PAGES["problems"] = () => {
+  const { PROB: M } = load("problems.html", ["PROB"]), strip = h => h.replace(/<[^>]+>/g, ""), SEEDS = 150;
+  /* the printed sums, read back by a parser that is not the page's own */
+  const js = x => Function("N", "sqrt", "exp", "ln", "return " + x.replace(/(^|\()-([\d.]+)\^([\d.]+)/g, "$1-($2^$3)").replace(/\^/g, "**"))(PN, Math.sqrt, Math.exp, Math.log);
+  const bad = {}, flag = (k, s) => { (bad[k] = bad[k] || []).push(s); }; let nNum = 0, nSum = 0, lost = {}, seen = {};
+  for (const t of M.BANK) for (let s = 1; s <= SEEDS; s++) {
+    let q; try { q = M.make(t.id, s * 977 + 13); } catch (e) { flag("threw", t.id + " " + e.message); break; }
+    const at = t.id + "#" + s, all = q.intro + q.parts.map(p => [p.q, p.h || "", p.model || ""].concat(p.opts || [], p.w || [], p.why || [], p.pts || []).join(" ")).join(" ");
+    if (/undefined|NaN|Infinity|\bnull\b/.test(all)) flag("text", at + " " + (all.match(/.{30}(undefined|NaN|Infinity|null).{10}/) || [""])[0]);
+    if (/\d\.\d{6,}/.test(strip(all))) flag("long", at + " " + strip(all).match(/\d+\.\d{6,}/)[0]);
+    q.parts.forEach((p, j) => {
+      const w = at + "." + j;
+      if (p.t === "num") { nNum++;
+        if (!isFinite(p.ans) || !(p.tol >= 0)) flag("finite", w);
+        if (!M.right(p, M.fmt(p.ans, p.d))) flag("typed", w + " " + p.ans + " ±" + p.tol);
+        const L = M.mistakes(p); L.forEach(m => { if (Math.abs(m.v - p.ans) <= p.tol) flag("mistake", w); });
+        p.m && p.m.forEach((m, i) => { const k = t.id + "." + j + "." + i; seen[k] = (seen[k] || 0) + 1; if (!isFinite(m[0]) || Math.abs(m[0] - p.ans) <= p.tol * 1.6) lost[k] = (lost[k] || 0) + 1; });
+        const sums = [...p.w.join(" ").matchAll(/data-x="([^"]*)" data-d="(\d+)">[\s\S]*?<b>([^<]*)<\/b>/g)];
+        if (!sums.length) flag("nosum", w);
+        sums.forEach((m, i) => { nSum++; const shownV = +m[3].replace(/−/g, "-").replace(/[$,%]| [a-z].*$/g, ""), v = js(m[1]);
+          if (Math.abs(v - shownV) > 0.51 * Math.pow(10, -m[2]) + 1e-6) flag("sum", w + " " + m[1] + " printed " + m[3] + " is " + v);
+          if (i === sums.length - 1 && Math.abs(shownV - p.ans) > p.tol + 1e-9) flag("ends", w + " ends " + shownV + " graded " + p.ans); }); }
+      if (p.t === "mc") { if (new Set(p.opts.map(strip)).size !== p.opts.length || p.opts.length !== 4) flag("options", w);
+        if (p.why.filter(Boolean).length !== 3 || p.why[p.ok] !== "") flag("why", w); if (!p.h || !p.w.length) flag("why", w + " hint"); }
+      if (p.t === "num" && !p.h) flag("why", w + " hint");
+      if (p.t === "say" && !(p.model.length > 60 && p.pts && p.pts.length)) flag("model", w); });
+  }
+  const say = (k, label) => { yes(label + (bad[k] ? ": " + bad[k].length + " cases, e.g. " + bad[k].slice(0, 3).join(" ; ") : ""), !bad[k]); };
+  say("threw", "problems: every template builds"); say("text", "problems: no broken numbers in any text"); say("long", "problems: no unrounded numbers shown");
+  say("finite", "problems: every typed answer is finite, " + nNum + " drawn"); say("typed", "problems: the printed answer is always marked right");
+  say("mistake", "problems: no recognised mistake is inside the tolerance of the right answer"); say("nosum", "problems: every typed part prints a sum");
+  say("sum", "problems: every printed sum comes to the value beside it, " + nSum + " read back"); say("ends", "problems: the working ends at the graded answer");
+  say("options", "problems: four distinct choices"); say("why", "problems: every wrong choice says why, every part has a hint"); say("model", "problems: written parts have a model answer and points");
+  Object.keys(lost).forEach(k => { if (lost[k] > seen[k] * 0.6) yes("problems: named mistake " + k + " is usually the right answer (" + lost[k] + " of " + seen[k] + ")", false); });
+  M.BANK.forEach(t => { if (!PROBLEM_CLAIMS[t.id]) yes("problems: " + t.id + " has no independent claim", false); });
+  /* every problem points at a real chapter */
+  M.BANK.forEach(t => { if (!fs.readFileSync(path.join(ROOT, t.page), "utf8").includes('id="' + t.ch + '"')) yes("problems: " + t.id + " links to " + t.page + "#" + t.ch, false); });
+  /* sheets */
+  const NS = Math.max(...M.BANK.map(t => t.set));
+  for (let k = 1; k <= NS; k++) { const n = M.BANK.filter(t => t.set === k).length; let ok = n >= 5; for (let s = 1; s < 40; s++) { const sh = M.sheet(k, s), rv = sh.filter(x => x.rev); if (rv.length !== (k > 1 ? 2 : 0) || new Set(sh.map(x => x.id)).size !== sh.length || rv.some(x => M.BY[x.id].set >= k)) ok = false; } yes("problems: sheet " + k + " has " + n + " problems" + (k > 1 ? " and two from earlier sheets" : ""), ok); }
+  yes("problems: a sibling always has other numbers", M.BANK.every(t => { const q = M.make(t.id, 5); return JSON.stringify(M.sibling(q).g) !== JSON.stringify(q.g); }));
+  yes("problems: the same seed gives the same problem", M.BANK.every(t => JSON.stringify(M.make(t.id, 77)) === JSON.stringify(M.make(t.id, 77))));
+  /* marking */
+  const P0 = { t: "num", ans: 12.5, tol: 0.1, d: 2, u: "%" };
+  yes("problems: full, half and no credit", M.credit(P0, { ok: true, n: 1 }) === 1 && M.credit(P0, { ok: true, n: 2 }) === 0.5 && M.credit(P0, { shown: true, n: 2 }) === 0);
+  yes("problems: sign and percent slips are named", /sign/.test(M.diagnose(P0, "-12.5")) && /fraction/.test(M.diagnose(P0, "0.125")) && M.diagnose(P0, "77") === "");
+  yes("problems: the 365 for 252 slip is named", /252/.test(M.diagnose({ t: "num", ans: 8.6, tol: 0.05, u: "$/sh", cal: 0.5 }, String(8.6 * Math.sqrt(365 / 252)))) && /365/.test(M.diagnose({ t: "num", ans: 1.89, tol: 0.02, u: "%", trd: 0.5 }, String(30 / Math.sqrt(365)))));
+  yes("problems: per share and per contract slips are named", /multiplier/.test(M.diagnose({ t: "num", ans: 5000, tol: 10, u: "$" }, "50")) && /one contract/.test(M.diagnose({ t: "num", ans: 2.5, tol: 0.02, u: "$/sh" }, "250")));
+  yes("problems: answers may be typed with signs, commas and units", M.parseNum("−$1,250") === -1250 && M.parseNum("4.5%") === 4.5 && isNaN(M.parseNum("abc")) && isNaN(M.parseNum("")));
+  /* the calculator */
+  [["2+3*4", 14], ["-2^2", -4], ["2^3^2", 512], ["(1+2)*(3-5)", -6], ["100*0.3*sqrt(30/365)", 8.600727], ["ln(exp(1.5))", 1.5], ["10/4/5", 0.5], ["1,000*2", 2000], ["2*-3", -6], [".5+1e2", 100.5]].forEach(([x, v]) => eq("calculator: " + x, M.calc(x), v, 1e-5));
+  eq("calculator: N(1.645)", M.calc("N(1.645)"), PN(1.645), 1e-6);
+  yes("calculator: refuses names it does not know, and pricing", ["bs(100,100,30)", "alert(1)", "constructor(1)", "1+", "(2", "2 3", "1/0"].every(x => { try { M.calc(x); return false; } catch (e) { return true; } }));
+};
+
+/* the second route, one entry per set so that they can run side by side */
+for (let k = 1; k <= 12; k++) PAGES["problems-set-" + k] = () => {
+  const { PROB: M } = load("problems.html", ["PROB"]), SEEDS = 80;
+  M.BANK.filter(t => t.set === k && PROBLEM_CLAIMS[t.id]).forEach(t => { const bad = [];
+    for (let s = 1; s <= SEEDS; s++) { const q = M.make(t.id, s * 977 + 13), got = PROBLEM_CLAIMS[t.id](q.g), ns = q.parts.filter(p => p.t === "num");
+      if (got.length !== ns.length) { bad.push("gives " + got.length + " values for " + ns.length + " parts"); break; }
+      ns.forEach((p, i) => { if (!(Math.abs(got[i] - p.ans) <= Math.max(p.tol, 1e-9))) bad.push("seed " + s + " part " + (i + 1) + ": page " + p.ans + ", here " + got[i]); }); }
+    yes("problems: " + t.id + ", answers by a second route over " + SEEDS + " seeds" + (bad.length ? ": " + bad.length + " misses, " + bad.slice(0, 3).join(" ; ") : ""), !bad.length); });
 };
 
 const only = process.argv[2];

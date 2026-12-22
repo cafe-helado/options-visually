@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Problem sheets — practice and graded sheets for Options, visually</title>
+<meta name="description" content="Twelve sheets of multi-part options problems with new numbers every time. Practice with hints and working, or hand a sheet in for a mark.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Problem sheets — practice and graded sheets for Options, visually">
+<meta property="og:description" content="Twelve sheets of multi-part options problems with new numbers every time. Practice with hints and working, or hand a sheet in for a mark.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<style>
+  .quiet{font-size:14.5px;color:var(--ink2)}
+  .setlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:9px}
+  .setlist button{text-align:left;background:var(--card);border:1px solid var(--hair);border-radius:2px;padding:13px 15px;cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:4px}
+  .setlist button:hover{border-color:var(--ink)} .setlist button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+  .setlist button[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
+  .setlist .k{font-family:var(--mono);font-size:11px;color:var(--blue);font-weight:600;letter-spacing:.06em}
+  .setlist .t{font-size:18px;line-height:1.25}
+  .setlist .s{font-family:var(--mono);font-size:11.5px;color:var(--ink2);margin-top:auto;padding-top:5px}
+  .deskgrid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:28px;align-items:start}
+  .deskgrid aside{position:sticky;top:18px}
+  .sheetbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:14px}
+  .sheetbar .seg button{padding:11px 16px;font-size:11.5px;color:var(--ink);cursor:pointer}.sheetbar .seg button[aria-pressed=true]{color:var(--chalk)}
+  #sheetMark{font-family:var(--mono);font-size:13px;color:var(--ink2);min-height:1.3em;margin:0 0 14px}
+  .markbox{border:2px solid var(--moss);background:var(--card);padding:18px 22px;margin:0 0 20px}
+  .markbox .big{font-family:var(--mono);font-weight:600;font-size:34px;letter-spacing:-.02em}
+  #ioMsg{font-family:var(--mono);font-size:12.5px;color:var(--ink2);min-height:1.2em;margin-top:8px}
+  .io{width:100%;height:100px;font-family:var(--mono);font-size:11px;border:1px solid var(--hair);background:var(--card);color:var(--ink);padding:8px;box-sizing:border-box;resize:vertical}
+  #printHost{display:none}
+  @media(max-width:900px){.deskgrid{grid-template-columns:minmax(0,1fr)}.deskgrid aside{position:static;order:-1}}
+  @media print{
+    body[data-print]>*:not(#printHost){display:none !important}
+    body[data-print] #printHost{display:block} #printHost .pq{break-inside:avoid} #printHost .rule{border-bottom:1px solid #999;height:34px}
+    #printHost .popts div{padding:2px 0} #printHost h2{font-size:22px}
+  }
+</style>
+<div id="printHost"></div>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">Companion &middot; Problem sheets</span>
+  </div>
+</header>
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Problem sheets">
+  <a href="#c1"><span>Pick a sheet</span><i></i></a>
+  <a href="#c2"><span>The sheet</span><i></i></a>
+  <a href="#c3"><span>Gradebook</span><i></i></a>
+</nav>
+
+<main>
+<div class="orient">
+  <h2>Problem sheets</h2>
+  <p class="lede">Twelve sheets, one for each block of the course. Every problem builds its own numbers, so you can do the same one until the method sticks and never see the same answer twice.</p>
+  <ol>
+    <li><b>Practice</b> marks each part as you go. A wrong answer gets the likely mistake and a hint, then the full working. First try earns full credit, second try half, and nothing once the working is shown.</li>
+    <li><b>Graded</b> says nothing until you hand the whole sheet in. One mark a part, one try each. The mark goes in the gradebook.</li>
+    <li>Parts you <b>write</b> are marked by you, against a model answer. Be strict: nobody else sees it.</li>
+  </ol>
+  <p class="quiet">Unless a problem says otherwise, the rate is 4.5% compounded continuously, days are calendar days in a 365-day year, and one contract covers 100 shares. Your work is kept in this browser only.</p>
+</div>
+
+<section class="chapter" id="c1">
+  <div class="chead">
+    <div class="cnum">01</div>
+    <h2>Pick a sheet</h2>
+    <p class="dek">They follow the blocks of the 252-day course. From the second sheet on, two problems come back from earlier ones.</p>
+  </div>
+  <div class="setlist" id="setHost"></div>
+</section>
+
+<section class="chapter" id="c2">
+  <div class="chead">
+    <div class="cnum">02</div>
+    <h2 id="sheetTitle">The sheet</h2>
+    <p class="dek" id="sheetDek">Work with paper and the scratch calculator. It will not price an option for you.</p>
+  </div>
+  <div class="sheetbar">
+    <div class="seg" role="group" aria-label="Mode"><button data-act="mode" data-m="p" aria-pressed="true">Practice</button><button data-act="mode" data-m="g" aria-pressed="false">Graded</button></div>
+    <button class="act ghost" data-act="fresh">New numbers for the whole sheet</button>
+    <button class="act ghost" data-act="print" data-what="blank">Print the sheet</button>
+    <button class="act ghost" data-act="print" data-what="key">Print it with working</button>
+  </div>
+  <p id="sheetMark" aria-live="polite"></p>
+  <div class="deskgrid">
+    <div><div id="markHost"></div><div id="sheetHost"></div><div id="handHost"></div></div>
+    <aside id="calcHost" aria-label="Scratch calculator"></aside>
+  </div>
+</section>
+
+<section class="chapter" id="c3">
+  <div class="chead">
+    <div class="cnum">03</div>
+    <h2>Gradebook</h2>
+    <p class="dek">Only graded sheets count here. Latest and best are both kept, because a best mark on its own hides a bad week.</p>
+  </div>
+  <div id="bookHost"></div>
+  <div class="btnrow"><button class="act ghost" data-act="print" data-what="book">Print the gradebook</button></div>
+  <details class="drop">
+    <summary>Export, import and reset</summary>
+    <p class="quiet">Export puts everything on this page into the box as text. Paste it into another browser and import. To clear it all, type RESET in the box and press reset.</p>
+    <textarea class="io" id="jsonBox" aria-label="Exported problem sheets"></textarea>
+    <div class="btnrow"><button class="act ghost" data-act="export">Export</button><button class="act ghost" data-act="import">Import</button><button class="act ghost" data-act="reset">Reset</button></div>
+    <p id="ioMsg" aria-live="polite"></p>
+  </details>
+</section>
+</main>
+<footer>Options, visually &middot; problem sheets. Teaching material, not advice.</footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
+<script>
+"use strict";
+/* The page around the engine: pick a sheet, work it in one of two modes,
+   hand it in, keep the marks. Problems, marking and storage live in
+   assets/problems.js; the problems themselves in assets/problem-sets.js. */
+const $ = id => document.getElementById(id);
+const P = PROB;
+let set = 1, mode = "p", cards = [];
+const newSeed = () => 1 + Math.floor(Math.random() * 1e9);
+/* one sheet per set and mode, kept until the student asks for new numbers */
+function sheetFor(s, m){
+  const k = s + m; let x = P.S.sheets[k];
+  if (!x || !Array.isArray(x.items) || !x.items.length || x.items.some(i => !P.BY[i.id])){
+    const seed = newSeed(); x = P.S.sheets[k] = { seed, items: P.sheet(s, seed).map(i => ({ id: i.id, seed: i.seed, rev: i.rev, st: [] })), handed: false };
+  }
+  return x;
+}
+const when = m => m ? P.fmt(m.got, m.got % 1 ? 1 : 0) + "/" + m.max + " (" + Math.round(100 * m.got / m.max) + "%)" : "";
+function drawSets(){
+  $("setHost").innerHTML = P.SETS.map((s, i) => { const b = P.S.marks[i + 1];
+    return '<button data-act="set" data-s="' + (i + 1) + '" aria-pressed="' + (set === i + 1) + '"><span class="k">Sheet ' + (i + 1) + '</span><span class="t">' + s[0] + '</span><span class="s">' + (b && b.best ? "best " + when(b.best) : "not handed in yet") + "</span></button>"; }).join("");
+}
+function drawBook(){
+  const rows = P.SETS.map((s, i) => { const b = P.S.marks[i + 1]; return "<tr><td>" + (i + 1) + "</td><td>" + s[0] + "</td><td>" + (b && b.last ? when(b.last) + (b.last.open ? ", part unmarked" : "") : "&ndash;") + "</td><td>" + (b && b.last ? b.last.day : "&ndash;") + "</td><td>" + (b && b.best ? when(b.best) : "&ndash;") + "</td><td>" + (b ? b.n : 0) + "</td></tr>"; });
+  const done = P.SETS.map((s, i) => P.S.marks[i + 1]).filter(b => b && b.best);
+  $("bookHost").innerHTML = '<p>' + (done.length ? done.length + " of " + P.SETS.length + " sheets handed in. Average best mark " + Math.round(done.reduce((a, b) => a + 100 * b.best.got / b.best.max, 0) / done.length) + "%." : "No sheets handed in yet. Practice one until most parts are right first try, then take it graded.") + '</p><div class="tblwrap"><table class="wtab"><tr><th>Sheet</th><th>Subject</th><th>Latest</th><th>Date</th><th>Best</th><th>Times</th></tr>' + rows.join("") + "</table></div>";
+}
+function tally(){
+  const x = sheetFor(set, mode); let t = "";
+  if (mode === "p"){ let got = 0, max = 0, done = 0; x.items.forEach(it => { const q = P.make(it.id, it.seed); q.parts.forEach((p, j) => { max++; got += P.credit(p, it.st[j]); if (P.isDone(p, it.st[j])) done++; }); });
+    t = done ? "Practice: " + P.fmt(got, got % 1 ? 1 : 0) + " for the " + done + (done === 1 ? " part" : " parts") + " done, out of " + max + "." : max + " parts. Nothing here counts toward the gradebook."; }
+  else if (!x.handed){ const g = P.gradeSheet(x.items); t = "Graded: " + (g.max - g.blank) + " of " + g.max + " parts answered. No feedback until you hand it in."; }
+  $("sheetMark").textContent = t;
+}
+let sure = false;
+function drawHand(){
+  const x = sheetFor(set, mode); $("handHost").innerHTML = ""; $("markHost").innerHTML = "";
+  if (mode !== "g") return;
+  const g = P.gradeSheet(x.items);
+  if (!x.handed){ $("handHost").innerHTML = '<div class="btnrow"><button class="act" data-act="hand">' + (sure ? "Hand it in anyway" : "Hand in the sheet") + "</button></div>" + (sure ? "<p>" + g.blank + " part" + (g.blank === 1 ? " is" : "s are") + " blank and will score nothing.</p>" : ""); return; }
+  $("markHost").innerHTML = '<div class="markbox"><div class="big">' + P.fmt(g.got, g.got % 1 ? 1 : 0) + " / " + g.max + '</div><p>' + (g.open ? "Not final: " + g.open + " written part" + (g.open === 1 ? "" : "s") + " below still need" + (g.open === 1 ? "s" : "") + " your own mark." : "Final, and in the gradebook.") + '</p><div class="btnrow"><button class="act" data-act="fresh">Take it again with new numbers</button></div></div>';
+}
+function drawSheet(){
+  const x = sheetFor(set, mode); P.store();
+  $("sheetTitle").textContent = "Sheet " + set + ": " + P.SETS[set - 1][0]; $("sheetDek").textContent = P.SETS[set - 1][1];
+  document.querySelectorAll('[data-act="mode"]').forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === mode)));
+  const host = $("sheetHost"); host.innerHTML = ""; cards = [];
+  x.items.forEach((it, i) => { const el = document.createElement("div"); host.appendChild(el);
+    cards.push(P.card(el, it, { ns: "s", i, graded: mode === "g", handed: () => x.handed, tag: (it.rev ? "Review, from sheet " + P.BY[it.id].set : "Problem " + (i + 1)),
+      save(){ if (x.handed){ const g = P.gradeSheet(x.items); P.record(set, g.got, g.max, x.seed, g.open > 0); drawHand(); drawBook(); drawSets(); } P.store(); tally(); } })); });
+  tally(); drawHand(); drawSets();
+}
+function doPrint(html){ $("printHost").innerHTML = html; document.body.setAttribute("data-print", "1"); try { window.print(); } finally { setTimeout(() => document.body.removeAttribute("data-print"), 500); } }
+function printSheet(key){
+  const x = sheetFor(set, mode);
+  return "<h2>Sheet " + set + ": " + P.SETS[set - 1][0] + (key ? ", with working" : "") + "</h2>" + x.items.map((it, i) => { const q = P.make(it.id, it.seed);
+    return "<h3>" + (i + 1) + ". " + q.title + "</h3><p>" + q.intro + "</p>" + q.parts.map((p, j) => '<div class="pq"><span class="pl">' + "abcdefgh"[j] + "</span><div><p>" + p.q + "</p>" + (p.t === "mc" && !key ? '<div class="popts">' + p.opts.map(o => "<div>&#9744; " + o + "</div>").join("") + "</div>" : key ? P.working(p) : '<div class="rule"></div>') + "</div></div>").join(""); }).join("");
+}
+function go(s, m){ set = s; mode = m; sure = false; drawSheet(); }
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
+  if (a === "set"){ go(+b.dataset.s, mode); $("c2").scrollIntoView({ behavior: RM ? "auto" : "smooth" }); }
+  else if (a === "mode") go(set, b.dataset.m);
+  else if (a === "fresh"){ delete P.S.sheets[set + mode]; go(set, mode); $("c2").scrollIntoView({ behavior: RM ? "auto" : "smooth" }); }
+  else if (a === "hand"){ const x = sheetFor(set, mode), g = P.gradeSheet(x.items); if (g.blank && !sure){ sure = true; drawHand(); return; }
+    x.handed = true; P.record(set, g.got, g.max, x.seed, g.open > 0); drawSheet(); drawBook(); $("c2").scrollIntoView({ behavior: RM ? "auto" : "smooth" }); }
+  else if (a === "print") doPrint(b.dataset.what === "book" ? "<h2>Options, visually: gradebook</h2>" + $("bookHost").innerHTML : printSheet(b.dataset.what === "key"));
+  else if (a === "export"){ $("jsonBox").value = JSON.stringify(P.S); $("ioMsg").textContent = "Copy the text above and keep it somewhere safe."; }
+  else if (a === "import"){ try { const o = JSON.parse($("jsonBox").value); if (o && o.sheets && o.marks){ P.S = o; P.store(); drawBook(); drawSheet(); $("ioMsg").textContent = "Loaded."; } else $("ioMsg").textContent = "That is not an export from this page."; } catch (x) { $("ioMsg").textContent = "Could not read that. Paste the exported text exactly."; } }
+  else if (a === "reset"){ if ($("jsonBox").value.trim() === "RESET"){ P.S = null; P.store(); $("jsonBox").value = ""; drawBook(); drawSheet(); $("ioMsg").textContent = "Cleared."; } else $("ioMsg").textContent = "Type RESET in the box first."; }
+});
+P.restore();
+/* problems.html#set-4 or #set-4-graded opens that sheet */
+const HM = typeof location !== "undefined" && /^#set-(\d+)(-graded)?$/.exec(location.hash || "");
+if (HM && +HM[1] >= 1 && +HM[1] <= P.SETS.length){ set = +HM[1]; mode = HM[2] ? "g" : "p"; }
+P.calcPanel($("calcHost")); drawBook(); drawSheet();
+if (HM) setTimeout(() => $("c2").scrollIntoView(), 60);
+LAB.boot(() => cards.forEach(c => c.redraw()));
+</script>
+</body>
+</html>

@@ -25,13 +25,14 @@ const ROOT = __dirname;
 const ENGINE = fs.readFileSync(path.join(ROOT, "assets/lab.js"), "utf8");
 const STRUCT = fs.readFileSync(path.join(ROOT, "assets/structures.js"), "utf8");
 const STUDY = fs.readFileSync(path.join(ROOT, "assets/study.js"), "utf8");
+const PROBS = fs.readFileSync(path.join(ROOT, "assets/problems.js"), "utf8") + "\n" + fs.readFileSync(path.join(ROOT, "assets/problem-sets.js"), "utf8");
 
 function stubDom() {
   const mk = () => ({
     innerHTML: "", textContent: "", value: "0", style: {}, disabled: false,
     classList: { add() {}, remove() {}, contains() { return false; } },
     addEventListener() {}, setAttribute() {},
-    querySelectorAll() { return []; },
+    querySelectorAll() { return []; }, querySelector() { return null; },
     getContext() { return new Proxy({}, { get: () => () => {} }); },
     clientWidth: 800, clientHeight: 400, width: 800, height: 400,
     scrollIntoView() {}, focus() {}, appendChild() {}, insertBefore() {},
@@ -62,7 +63,7 @@ function check(file) {
   const m = h.match(/<script>\n([\s\S]*?)<\/script>\s*<\/body>/);
   const js = m ? m[1] : "";
   /* the 09.xx pages load a second engine after lab.js */
-  const LAB = ENGINE + (h.includes('src="assets/structures.js"') ? "\n" + STRUCT : "") + (h.includes('src="assets/study.js"') ? "\n" + STUDY : "");
+  const LAB = ENGINE + (h.includes('src="assets/structures.js"') ? "\n" + STRUCT : "") + (h.includes('src="assets/study.js"') ? "\n" + STUDY : "") + (h.includes('src="assets/problems.js"') ? "\n" + PROBS : "");
 
   // 1. parses with the engine
   if (js) {
