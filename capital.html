@@ -783,7 +783,7 @@ const s4 = { i: 2, acct: 25000, u: 0.5, k: 1 };
 function drawBars(on){
   const n = TICKET.length, o = Fig(document.getElementById("cvTkBar"), { h: 26 + n * 17, x0: 0, x1: 1, y0: 0, y1: n, pad: { l: 158, r: 52, t: 4, b: 18 } }), g = o.g, mx = Math.sqrt(100 * Math.max(...TICKET.map(tBP)));
   g.font = "10.5px 'IBM Plex Mono', monospace"; g.textBaseline = "middle";
-  TICKET.forEach((t, i) => { const y = o.P.t + (i + 0.5) * o.ph / n, v = 100 * tBP(t), w = Math.max(2, o.pw * Math.sqrt(v) / mx), hot = i === on;
+  TICKET.forEach((t, i) => { const y = o.P.t + (i + 0.5) * o.ph / n, v = 100 * tBP(t), w = Math.max(2, Math.min(o.pw, o.w - o.P.l - 48) * Math.sqrt(v) / mx), hot = i === on;
     g.fillStyle = C(hot ? "--ink" : "--grey"); g.textAlign = "right"; g.fillText(t.s || t.n, o.P.l - 8, y);
     g.globalAlpha = hot ? 1 : 0.45; g.fillStyle = C(t.g && !/width|wing|strike/.test(t.r) ? "--verm" : t.sh ? "--ochre" : "--blue"); g.fillRect(o.P.l, y - 5, w, 10); g.globalAlpha = 1;
     g.fillStyle = C(hot ? "--ink" : "--grey"); g.textAlign = "left"; g.fillText(d0(v), o.P.l + w + 5, y); });

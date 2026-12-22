@@ -191,6 +191,12 @@ hub (`#hub` in `structures.html`) lists all 21. When one goes live, turn its
 come" tag, and mark it live in `ROADMAP.md`; the usual PRECACHE, CACHE and
 tutor steps still apply.
 
+**Other sub-pages.** `smile-vega.html` is 18.01 (after page 18) and
+`greeks-story.html` is 19.01 (after page 19). Both have their own entry on the
+index and in the route. The story page sets only stock, vol, borrow and day per
+step; every other number is computed, and `verify.js` checks each figure the
+story text quotes against that step, so change a path and the text must follow.
+
 The structure pages (all but the straddle, which came first) load a second
 engine, `assets/structures.js`, after `lab.js`. It prices a list of legs and
 mounts the figures they share: value across spot, a greek across spot, skew and

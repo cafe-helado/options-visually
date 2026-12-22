@@ -182,10 +182,29 @@ const PAGE = {
   "atlas": [6, "19", "The Greek atlas"], "real-world": [6, "20", "Where it breaks"],
   "dynamics": [6, "21", "When the surface moves"], "converts": [6, "22", "Vol through a bond"],
   "book": [7, "23", "Risk, P&L, the columns"], "capital": [7, "24", "Capital and margin"],
-  "questions": [8, "25", "Forty questions"]
+  "questions": [8, "25", "Forty questions"],
+  /* sub-pages: only a random paper draws from these */
+  "st-short-put": [3, "09.02", "The short put"],
+  "st-collar": [3, "09.05", "Collar and risk reversal"],
+  "st-verticals": [3, "09.06", "Verticals"],
+  "st-iron-condor": [3, "09.13", "Iron condor"],
+  "st-calendar": [3, "09.14", "The calendar"],
+  "st-ratio": [3, "09.16", "Ratios and backspreads"],
+  "st-conversion": [3, "09.19", "Conversion and reversal"],
+  "st-box": [3, "09.20", "The box"],
+  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"]
 };
 /* chapter titles, for the "where this is taught" link under each answer */
 const CH = {
+  "st-short-put": { c4: "Harmless at 100, dangerous at 95" },
+  "st-collar": { c3: "Stock outside the strikes, almost nothing between them" },
+  "st-verticals": { c5: "Skew prices it through the odds" },
+  "st-iron-condor": { c6: "Held, it likes fat tails. Hedged, it hates them" },
+  "st-calendar": { c5: "Its vega depends on how the curve moves" },
+  "st-ratio": { c2: "A turning point, not a cap" },
+  "st-conversion": { c4: "No option greeks, three other ones" },
+  "st-box": { c2: "The width is a cap only in Europe" },
+  "smile-vega": { c2: "The picture moves too", c3: "A hill that grows with time" }, "greeks-story": { c1: "What moved the price today" },
   "black-scholes": { c1: "What you actually own", c2: "One path, and the two numbers that shape it", c4: "The price is an average, taken carefully",
     c5: "Now the formula", c6: "Six views of one density", c7: "The part that makes it true", c8: "What the gamma costs", c9: "On the desk" },
   "binomial": { c1: "One step, two outcomes, one price", c2: "The probability that is not a probability", c4: "Convergence is a sawtooth",
@@ -216,7 +235,7 @@ const CH = {
   "converts": { c1: "A bond with a call stapled to it", c2: "The trade is volatility arbitrage", c3: "The floor is not a floor" },
   "book": { c1: "Some greeks add", c3: "How far can you trust a greek report?", c4: "One vega number across the term structure", c5: "Gamma across names",
     c6: "Limits", c8: "Where the day's P&L came from" },
-  "capital": { c1: "One trade, three capital numbers", c2: "The requirement moves against you" },
+  "capital": { c1: "One trade, three capital numbers", c2: "The requirement moves against you", c3: "What the order ticket says" },
   "questions": { c2: "A six-wide call spread", c3: "Four quarterly options cost twice the year", c4: "Long gamma and short vega", c7: "You sold at 30", c8: "How to take one you have never seen" }
 };
 
@@ -1083,6 +1102,74 @@ num("n-quarter", "questions", "c3", 2, () => {
   return { stem: "No rates, no dividends. A one-year at-the-money straddle on a <b>" + S + "</b> stock costs <b>" + f2(X) + "</b> at <b>" + pc0(v) + "</b> implied. What does a three-month at-the-money straddle cost at the same vol?",
     ans, tol: 0.03 * ans, unit: "$", q: { S, v, X },
     why: "At the money the price is nearly proportional to √T: √(0.25) = ½, so about " + f2(X / 2) + ". Exactly: <b>" + f2(ans) + "</b>." };
+});
+
+/* ── the handbook pages: a random paper can draw these, the fixed ones do not ── */
+mc("hb-put", "st-short-put", "c4", 2,
+  "You are short a 95 put. The stock falls from 100 to 95 and vol rises. What happens to your delta?",
+  ["You get longer stock, from the stock move and again from the vol move", "It stays about the same until expiry", "You get shorter stock", "Only the stock move matters; vol does not change delta"],
+  "<b>Longer, twice over.</b> Short gamma adds delta as the stock falls. The put is out of the money, so higher vol also raises the size of its delta. You own more stock on the day you want less.");
+mc("hb-collar", "st-collar", "c3", 1,
+  "Long stock, long the 95 put, short the 105 call. At expiry, where do you still hold the full risk of the stock?",
+  ["Between 95 and 105", "Below 95", "Above 105", "Nowhere"],
+  "<b>Between the strikes.</b> Below 95 the put takes over and above 105 the call does. Today, before expiry, the lines are smooth and some delta is left everywhere.");
+mc("hb-vert", "st-verticals", "c5", 3,
+  "On an equity skew, a 95/100 put spread costs less than it would with both strikes at the higher strike's vol. Is it cheap?",
+  ["Not by itself: the skew has also changed the odds the market gives to each finish", "Yes, you are paid for the skew", "Yes, if you hold it to expiry", "No, put spreads are always rich"],
+  "<b>Not by itself.</b> The same skew that makes the lower strike's vol higher also says where the market thinks the stock may finish. The spread's price already is those odds.");
+mc("hb-condor", "st-iron-condor", "c6", 3,
+  "Two stocks have the same realized vol, but one gets there with many quiet days and a few big jumps. You sell an iron condor and delta-hedge it daily. Which stock do you want?",
+  ["The one with steady moves", "The one with jumps", "It makes no difference, since realized vol is the same", "Neither: hedging removes all the risk"],
+  "<b>The steady one.</b> Hedged and short gamma, you pay for each day's move squared at the gamma you have that day, and a jump is a move you cannot hedge through. Unhedged and held to expiry it goes the other way: quiet days leave the stock between the strikes.");
+mc("hb-cal", "st-calendar", "c5", 2,
+  "You are long a calendar and the report says you are long vega. All vols rise, led by the front month. What can happen?",
+  ["You can lose on vega, because the leg you are short moved more", "You must gain, since total vega is positive", "Nothing, since the calendar is vega neutral", "You gain on vega and lose the same on theta"],
+  "<b>You can lose.</b> One vega number assumes every expiry moves by the same amount. Short-dated vol usually moves more. Weight each leg by one over the square root of its time before you add them.");
+mc("hb-ratio", "st-ratio", "c2", 2,
+  "Long one 105 call, short two 115 calls, for a small debit. What is the position above the upper break-even?",
+  ["Short stock with no limit to the loss", "Capped at the debit paid", "Long stock", "Flat"],
+  "<b>Short stock, no limit.</b> One short call is covered by the long one. The other is naked. 115 is where the profit turns, not where the risk stops.");
+mc("hb-revcon", "st-conversion", "c4", 3,
+  "You are long a reversal: short stock, long the call, short the put at the same strike. Borrow jumps from 1% to 25%. What does it do to you?",
+  ["You lose: the synthetic you are long is worth less, and the short stock costs more to carry", "Nothing, since delta, gamma and vega are all near zero", "You gain: the put you are short gets cheaper", "You gain, because calls get richer"],
+  "<b>You lose on both.</b> Higher borrow lowers the forward, so calls get cheaper and puts richer, and you are long the call and short the put. The fee on the short shares also rises. The usual greeks showed no risk.");
+mc("hb-box", "st-box", "c2", 2,
+  "You sell a 95/105 box on a single stock with American options to borrow money. What is the risk that a box on a cash-settled European index does not have?",
+  ["Early assignment on a short leg, which breaks the box up and can cost more than the width", "The strikes can move", "Vega", "The payoff depends on where the stock finishes"],
+  "<b>Early assignment.</b> A European box pays its width and nothing else. With American options a short leg can be exercised against you, and then you have stock and a financing problem in place of a loan.");
+mc("hb-smile", "smile-vega", "c3", 2,
+  "About how much vega does a 25-delta option have compared with the at-the-money option of the same expiry?",
+  ["About 80%, in a one-week or a three-month option alike", "About 25%", "About 50% at one month, and more in longer expiries", "The same amount"],
+  "<b>About 80%.</b> Vega falls off with distance in standard deviations, and delta measures that distance. So the share is nearly the same in every expiry. A 10-delta option keeps about 44%.");
+mc("hb-local", "smile-vega", "c2", 3,
+  "Skew slopes down in strike. The stock falls 5%. Under the local-vol rule, compared with sticky strike, the new at-the-money vol is",
+  ["Higher than sticky strike says, by about as much again", "The same as before the move", "Lower than sticky strike says", "Equal to the old vol of the 100 strike"],
+  "<b>Higher.</b> Sticky strike slides you up the skew: on the page's example 30.0 becomes 31.5. Local vol also lifts every strike by the slope, which gives 33.1.");
+mc("hb-miss", "greeks-story", "c1", 2,
+  "The stock gaps 10% overnight. Yesterday evening's greeks explain a gain of $5,193 on a long straddle and the full repricing says $4,560. Why the difference?",
+  ["Gamma shrinks as the stock leaves the strike, and the estimate kept paying yesterday's gamma", "The repricing is wrong", "Theta was left out", "Delta was hedged"],
+  "<b>Gamma faded.</b> The estimate uses one gamma for the whole move. The P&L is the repricing, $4,560, and the $633 is what the greeks could not see.");
+mc("hb-ticket", "capital", "c3", 1,
+  "Your broker margins an iron condor with 5-wide wings on both sides. It usually holds",
+  ["One side's width less the credit, because only one side can lose", "Both widths added together", "Nothing, since both sides are hedged", "20% of the stock price for each short option"],
+  "<b>One side.</b> The stock cannot finish below the puts and above the calls at once. That is why the condor is cheap in margin while you pay commission and spread on four legs.");
+num("n-hbcal", "st-calendar", "c5", 2, () => {
+  const n = pick([10, 20, 50]), d2 = pick([60, 90, 120]), vf = 0.11, vb = r2(0.11 * Math.sqrt(d2 / 30) * pick([0.95, 1, 1.05])), ans = n * 100 * (vb * Math.sqrt(30 / d2) - vf);
+  return { stem: "Short <b>" + n + "</b> 30-day calls with vega <b>" + f2(vf) + "</b> each, long <b>" + n + "</b> of the <b>" + d2 + "</b>-day with vega <b>" + f2(vb) + "</b> each, per share, 100 shares a contract. Weight each leg by √(30/days). What is the net weighted vega, in dollars per point?",
+    ans, tol: Math.max(1, 0.01 * n * 100 * vf), unit: "$", q: { n, d2, vf, vb },
+    why: "The front counts in full: −" + f2(vf) + ". The back counts " + f2(vb) + " × √(30/" + d2 + ") = " + f3(vb * Math.sqrt(30 / d2)) + ". Net × " + n * 100 + " shares = <b>" + usd2(ans) + "</b>. Unweighted it reads " + usd2(n * 100 * (vb - vf)) + "." };
+});
+num("n-hbday", "greeks-story", "c1", 2, () => {
+  const g = pick([30, 50, 80]), v = pick([-200, 150, 250]), th = -Math.sign(g) * pick([60, 90, 120]), dl = pick([-100, 0, 200]), m = pick([-3, -2, 2, 3]), dv = pick([-2, 1, 3]), ans = dl * m + g * m * m / 2 + v * dv + th;
+  return { stem: "This morning your position has delta <b>" + dl + "</b> shares, gamma <b>" + g + "</b> shares per $1, vega <b>" + usd(v) + "</b> per point and theta <b>" + usd(th) + "</b> a day. One day later the stock is <b>" + (m > 0 ? "up" : "down") + " $" + Math.abs(m) + "</b> and vol is <b>" + (dv > 0 ? "up" : "down") + " " + Math.abs(dv) + "</b>. What P&L do these four greeks explain?",
+    ans, tol: 1, unit: "$", q: { g, v, th, dl, m, dv },
+    why: "Delta " + dl + " × " + m + " = " + dl * m + ". Gamma ½ × " + g + " × " + m + "² = " + g * m * m / 2 + ". Vega " + v + " × " + dv + " = " + v * dv + ". Theta " + th + ". Total <b>" + usd(ans) + "</b>." };
+});
+num("n-hbcondor", "capital", "c3", 2, () => {
+  const wp = pick([5, 10]), wc = pick([5, 10]), cr = pick([1.2, 1.55, 2.1]), ans = 100 * (Math.max(wp, wc) - cr);
+  return { stem: "You sell an iron condor for a credit of <b>" + f2(cr) + "</b>. The put wing is <b>" + wp + "</b> wide and the call wing <b>" + wc + "</b> wide. On a standard retail margin account, how much buying power does one contract take, net of the credit?",
+    ans, tol: 1, unit: "$", q: { wp, wc, cr },
+    why: "Only one side can lose, so the broker holds the wider wing, " + Math.max(wp, wc) + ". Less the credit " + f2(cr) + ", times 100 = <b>" + usd(ans) + "</b>. That is also the most you can lose." };
 });
 
 /* ══ papers ════════════════════════════════════════════════════════════

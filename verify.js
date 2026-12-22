@@ -3268,6 +3268,9 @@ PAGES["exam"] = () => {
       Math.abs(p[2].ans - (100000 + p[1].ans - p[0].ans * q.m1)) < 1e-6 && p[2].ans < 100000 - p[0].ans * q.m0 + p[1].ans; });
 
   /* 8 · the questions page */
+  chk("weighted vega: dollars made when each vol moves by the root-time rule", "n-hbcal", (x, q, p) => { const move = d => Math.sqrt(30 / d); return within(100 * q.n * (q.vb * move(q.d2) - q.vf * move(30)), p[0], 0.01) && q.d2 > 30; });
+  chk("a day's explain: the delta path averaged over the move, plus vega and rent", "n-hbday", (x, q, p) => { let s = 0; for (let i = 0; i < 1000; i++) s += (q.dl + q.g * q.m * (i + 0.5) / 1000) * q.m / 1000; return Math.abs(s + q.v * q.dv + q.th - p[0].ans) < 1e-6; });
+  chk("condor buying power is the worst point of the expiry payoff", "n-hbcondor", (x, q, p) => { let w = 0; for (let s = 60; s <= 140; s += 0.5) w = Math.min(w, q.cr - Math.min(q.wp, Math.max(95 - s, 0)) - Math.min(q.wc, Math.max(s - 105, 0))); return Math.abs(-100 * w - p[0].ans) < 1e-6; });
   chk("call spread cap: deep in the money at no vol it is worth the discounted width", "n-csmax", (x, q, p) =>
     Math.abs(px(1e4, 100, q.T, 1e-4, q.r, 0, true) - px(1e4, 100 + q.w, q.T, 1e-4, q.r, 0, true) - p[0].ans) < 1e-6);
   chk("three-month straddle: closed form, and half the year is inside the band", "n-quarter", (x, q, p) =>
