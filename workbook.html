@@ -129,6 +129,12 @@ const X=ST.legC,P=ST.legP,STR=q=>[X(100,q),P(100,q)],CAL=[X(100,-1,30),X(100,1,9
 const sc=(L,S,v,days,hedged)=>ST.px(L,S,days,{v:v/100})-ST.px(L,100)-(hedged?ST.at(L,100).delta*(S-100):0);
 
 const WB=[
+ {n:"00",href:"expiry.html",t:"The Last Day First",
+  r:[[HULL,"the introductory chapters on option positions and trading strategies"],[NAT,"the opening chapters on contracts and expiration profit and loss"]],
+  p:[{q:"You buy 4 of the 50 puts at $2.25 a share. The stock ends at $44. What did you make?",f:()=>((50-44)-2.25)*100*4,u:"$",d:0,how:"Strike less stock, less premium, × 100 shares × 4 contracts."},
+     {q:"You buy the 70 call for $3.10 and sell the 75 call for $1.35. Where do you break even at expiry?",f:()=>70+3.10-1.35,u:"$",how:"Lower strike plus the net cost."},
+     {q:"You own 100 shares bought at $60 and sell the 65 call for $1.50. What is the most you can make, in dollars?",f:()=>(65-60+1.50)*100,u:"$",d:0,how:"The shares gain up to the strike. Add the premium."}],
+  b:"Pick one stock you know. Write down the price of one call and one put for the next monthly expiry, and draw the profit of all four seats by hand on one sheet. Mark both break-evens. On the last day, mark where the stock ended and work out what each seat made."},
  {n:"01",href:"black-scholes.html",t:"The Price of Uncertainty",
   r:[[NAT,"Theoretical Pricing Models; Volatility; Risk Measurement I"],[HULL,"The Black–Scholes–Merton model; The Greek letters"],[SIN,"the opening chapters on options and the variance risk premium"]],
   p:[{q:"Price a three-month at-the-money call: S = K = 100, σ = 30%, r = 5%, no dividend.",f:()=>bs(100,100,0.25,0.30,0.05,0,true).price,u:"$",how:"d₁ = (r + σ²/2)T / σ√T; price = S·N(d₁) − K·e⁻ʳᵀ·N(d₂). The page's appendix does it line by line."},

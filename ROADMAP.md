@@ -39,15 +39,24 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
     - After an early assignment on a jade lizard's put you own the rebound; the seagull's band is ten points plus the credit, not less it.
     - The sign drill told the reader to follow the leg nearest the stock, which gives the wrong gamma on its own ladder question.
 
-Still to do:
+13. Expiration profit and loss from scratch: **done**. `expiry.html`, No. 00, before page 01.
 
-13. Expiration profit and loss from scratch, the one topic the series still assumes.
+All thirteen items are done. Nothing further is planned; see Candidates.
 
 ---
 
 Dependencies: 02 gates 03, 04 and 07. Everything else can be written in any order.
 
 ---
+
+## 00 · The Last Day First  ✅ live (expiry.html)
+
+For a reader who has never held an option. Six chapters, six live figures, two seeded problems.
+One market: stock 100, 26.2 vol, 30 days, no interest, so the 100 call and put cost $3.00 each,
+the 105 call $1.20 and the 95 put $1.10. The 100 call profits in 33% of months and ends
+worthless in 52%; average win $5.32, average loss $2.66. 33 contracts in a $10,000 account
+survive three months in a row 11% of the time. With 20 days left and the stock at 104 the call
+sells for $4.99 against $4.00 from using it. verify.js adds up slices of the bell curve.
 
 ## 01 · The Price of Uncertainty — Black–Scholes  ✅ live
 
@@ -723,8 +732,6 @@ kills it) and a printable trade memo. Every key is re-derived in verify.js.
 - An event calendar tool: paste earnings dates, get the weighted-day term
   structure from page 03.
 - A position builder that exports a blotter to CSV and reads one back.
-- Expiration P&L from scratch, the one topic the Natenberg mapping still flags.
-  (Hedging from a corporate seat is 24.01, chapter 07.)
 
 ## 16 · The Playbook  ✅ live (playbook.html)
 

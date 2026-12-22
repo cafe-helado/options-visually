@@ -278,9 +278,9 @@ Strike distances converted into standard deviations, delta used as a moneyness r
 what a bid-offer does to the IV column, and a scan procedure. It is the most practical
 page here and it was the most requested thing missing.
 
-Still uncovered from that mapping, if more is ever wanted: hedging with options from
-a corporate or portfolio seat (his ch 17), and expiration P&L taught from scratch
-(ch 4), which this series assumes.
+Expiration P&L from scratch (his ch 4) is `expiry.html`, No. 00: it comes before page 01, assumes
+nothing, uses no interest, and is not one of the twenty-five the exam papers must cover. Hedging
+from a portfolio seat (ch 17) is 24.01.
 
 ## The program page
 

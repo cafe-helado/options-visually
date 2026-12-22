@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>The Last Day First — profit and loss at expiry | Options, visually</title>
+<meta name="description" content="Options from zero: what a call and a put are worth on the last day, who wins how often, how many to buy, and how to add parts into any shape.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Last Day First — profit and loss at expiry | Options, visually">
+<meta property="og:description" content="Options from zero: what a call and a put are worth on the last day, who wins how often, how many to buy, and how to add parts into any shape.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">No. 00 &middot; The Last Day First</span>
+  </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>One call</span><i></i></a>
+  <a href="#c2"><span>Four seats</span><i></i></a>
+  <a href="#c3"><span>How often</span><i></i></a>
+  <a href="#c4"><span>How many</span><i></i></a>
+  <a href="#c5"><span>Adding up</span><i></i></a>
+  <a href="#c6"><span>Before the end</span><i></i></a>
+</nav>
+
+<div class="hero">
+  <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="heroInner">
+    <div class="eyebrow">Before page 01 &middot; No. 00</div>
+    <h1>The last day <em>first</em></h1>
+    <p class="sub">On its last day an option is worth something you can work out with a subtraction. Start there, and the rest of the series has a place to stand.</p>
+  </div>
+  <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient">
+<h2>Start here</h2>
+<p class="lede">You need nothing to read this page. If you can already draw the profit of a call spread at expiry, skip to <a href="black-scholes.html">page 01</a>.</p>
+<p>One market runs through the page. A stock trades at $100. You can buy four options on it, and all of them end in 30 days. Interest is left out, so a dollar then counts the same as a dollar now.</p>
+</div>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>You paid $3 for a choice</h2>
+<p class="dek">On the last day you look at the stock price and do the better of two things.</p>
+</div>
+<div class="prose">
+<p class="lead">You pay $3 today. In return you may buy one share at $100 on the last day, if you want to. That is a <span class="term" data-t="Call" data-def="The right to buy at a fixed price. You use it when the market price is higher than the fixed one.">call</span>. The $100 is the <span class="term" data-t="Strike" data-def="The fixed price written in the option. You compare it with the market price on the last day.">strike</span>, the $3 is the <span class="term" data-t="Premium" data-def="What the buyer pays for the option on the first day. The buyer never gets it back.">premium</span>, and the last day is the <span class="term" data-t="Expiry" data-def="The last day of the option. After it, the right is gone.">expiry</span>.</p>
+<p>It is the last day. Move the stock and watch what a sensible owner does.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>One call on its last day, dollars a share</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>What it is worth</span><span><i class="swl" style="background:var(--blue)"></i>What you made</span></span></div>
+<canvas id="cv_e1" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>The last day</h4>
+<div id="ctl_e1"></div>
+<div class="kv" style="margin-top:16px" id="kv_e1"></div>
+</div>
+</div>
+<figcaption>The two lines have the same shape. The blue one sits lower by what you paid. Both turn at the strike and nowhere else.</figcaption>
+</figure>
+<div class="prose">
+<p>Below $100 the right is useless. You can buy the share cheaper in the market, so you let the option go. Above $100 you use it: you buy at $100 something that sells for more.</p>
+</div>
+<div class="mline">worth = max(stock − strike, 0) &nbsp;&nbsp; profit = worth − premium</div>
+<p class="mread">Reads as: <b>the option is worth the stock less the strike, but never less than nothing. Your profit is that, less what you paid.</b></p>
+<div class="tblwrap"><table class="wtab">
+<tr><th>Stock on the last day</th><th>The call is worth</th><th>You made, a share</th><th>One contract, 100 shares</th></tr>
+<tr><td>$90</td><td>$0</td><td>−$3</td><td>−$300</td></tr>
+<tr><td>$100</td><td>$0</td><td>−$3</td><td>−$300</td></tr>
+<tr><td>$102</td><td>$2</td><td>−$1</td><td>−$100</td></tr>
+<tr><td>$103</td><td>$3</td><td>$0</td><td>$0</td></tr>
+<tr><td>$110</td><td>$10</td><td>$7</td><td>$700</td></tr>
+</table></div>
+<div class="prose">
+<p>Look at the row for $102. You were right that the stock would rise, and you lost money. Between $100 and $103 the option is worth something, but less than it cost. The price where you come out even is the <span class="term" data-t="Break-even" data-def="The stock price on the last day at which your profit is exactly zero. For a call you bought, it is the strike plus the premium.">break-even</span>: strike plus premium, $103.</p>
+<p>Prices are quoted for one share, and one listed contract is for 100 shares. So “$3” costs you $300.</p>
+</div>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Put the stock at $102. Before you look at the panel, say whether you use the option.</p>
+<div class="btnrow"><button class="act ghost" data-preset="e1" data-patch='{"S":102,"c":3}' data-focus="cv_e1">Stock at $102</button><button class="act ghost" data-preset="e1" data-patch='{"S":102,"c":1}' data-focus="cv_e1">Same, but you paid $1</button><button class="act ghost" data-preset="e1" data-patch='{"S":125,"c":3}' data-focus="cv_e1">Stock at $125</button></div>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You paid $3 for the 100 call. On the last day the stock is at $102. What do you do?</p>
+<div class="opts">
+<button>Let it go: using it means a loss</button>
+<button data-ok="1">Use it: you lose $1 instead of $3</button>
+<button>It makes no difference</button>
+</div>
+<div class="ans"><b>Use it.</b> The $3 is gone either way. On the last day the only question is whether the right is worth more than nothing, and $2 is.</div>
+</div>
+<div data-prob="exp-one"></div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>Four seats at the same table</h2>
+<p class="dek">Call or put, buyer or seller. What one side makes, the other side loses.</p>
+</div>
+<div class="prose">
+<p class="lead">A <span class="term" data-t="Put" data-def="The right to sell at a fixed price. You use it when the market price is lower than the fixed one.">put</span> is the same idea turned round: the right to sell at $100. It is worth something when the stock ends lower. Here it costs $3 too.</p>
+<p>Somebody sold you the option. The seller got your $3 and has no choice left: if you use your right, they must trade with you. So there are four positions, and you can sit in each of them.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Profit on the last day, dollars a share</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>You</span><span><i class="swl" style="background:var(--verm)"></i>The other side</span></span></div>
+<canvas id="cv_e2" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>Your seat</h4>
+<div class="seg" id="seg_e2" role="group" aria-label="Which seat" style="margin-bottom:16px"></div>
+<div id="ctl_e2"></div>
+<div class="kv" style="margin-top:16px" id="kv_e2"></div>
+</div>
+</div>
+<figcaption>The red line is the blue one turned upside down. Add them at any price and you get zero.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Seat</th><th>First day</th><th>Break-even</th><th>Best case</th><th>Worst case</th></tr>
+<tr><td>Buy the 100 call</td><td>Pay $3</td><td>$103</td><td>No limit</td><td>−$3</td></tr>
+<tr><td>Sell the 100 call</td><td>Receive $3</td><td>$103</td><td>+$3</td><td>No limit</td></tr>
+<tr><td>Buy the 100 put</td><td>Pay $3</td><td>$97</td><td>+$97, stock at zero</td><td>−$3</td></tr>
+<tr><td>Sell the 100 put</td><td>Receive $3</td><td>$97</td><td>+$3</td><td>−$97, stock at zero</td></tr>
+</table></div>
+<div class="mline">your profit + their profit = 0</div>
+<p class="mread">Reads as: <b>the two sides split nothing. Every dollar one of them makes on the option comes from the other.</b></p>
+<div class="prose">
+<p>The buyer’s worst case is known on the first day. The seller’s is not small, and for a call it has no end, since a stock can rise to any price. Nothing here says that the seller made a mistake. It says what the seller is paid $3 to stand under.</p>
+</div>
+<details class="drop how">
+<summary>The four numbers of a put you sold</summary>
+<ol>
+<li>First day: you receive $3. That is the most you can make, so the best case is <b data-e="3">$3</b>.</li>
+<li>The buyer uses the put below $100. At a stock price of $90 you buy at $100 what is worth $90, so the option costs you <b data-e="100-90">$10</b>. With the $3 you are at <b data-e="3-(100-90)">−$7</b>.</li>
+<li>Break-even: the option costs you exactly the $3. That is a stock price of 100 − 3 = <b data-e="100-3">$97</b>.</li>
+<li>Worst case: the stock goes to zero. You pay $100 for nothing and keep $3, so <b data-e="3-100">−$97</b> a share, or <b data-e="(3-100)*100">−$9,700</b> for one contract.</li>
+</ol>
+</details>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You sold the 100 put for $3. Which view of the stock does that express?</p>
+<div class="opts">
+<button>It will fall, since it is a put</button>
+<button data-ok="1">It will not fall much</button>
+<button>It will rise a lot</button>
+</div>
+<div class="ans"><b>It will not fall much.</b> You keep the full $3 at any price above $100. A large rise pays you no more than no move at all.</div>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>A fair bet that usually loses</h2>
+<p class="dek">How often you win and how much you win are two different questions.</p>
+</div>
+<div class="prose">
+<p class="lead">The picture so far says what happens at each price. It does not say which prices are likely. So let the month happen 2,000 times and count. On average this stock goes nowhere, and a normal month takes it about $7.50 up or down.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>2,000 last days, and what a call made on them</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--moss)"></i>You made money</span><span><i class="swl" style="background:var(--ochre)"></i>Worth something, still a loss</span><span><i class="swl" style="background:var(--grey)"></i>Worth nothing</span></span></div>
+<canvas id="cv_e3" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>The call you buy</h4>
+<div id="ctl_e3"></div>
+<div class="btnrow" style="margin-top:12px"><button class="act ghost" id="new3">Another 2,000 months</button></div>
+<div class="kv" style="margin-top:16px" id="kv_e3"></div>
+</div>
+</div>
+<figcaption>Each bar counts the months that ended in a $2 range. The call is priced so that buyer and seller both come out even on average. Look at how many bars are green.</figcaption>
+</figure>
+<div class="prose">
+<p>With the 100 call you make money in only 33% of months. In 52% of them you lose the whole $3. Yet the price is fair: over all the months, the call is worth $3.00 on average, which is what it costs. The winners are few and large. An average win is $5.32 and an average loss $2.66.</p>
+</div>
+<div class="tblwrap"><table class="wtab">
+<tr><th>Call you buy</th><th>Fair price</th><th>Ends worth something</th><th>Ends with a profit</th><th>Average win</th><th>Average loss</th></tr>
+<tr><td>95</td><td>$6.08</td><td>74%</td><td>43%</td><td>$5.84</td><td>$4.38</td></tr>
+<tr><td>100</td><td>$3.00</td><td>49%</td><td>33%</td><td>$5.32</td><td>$2.66</td></tr>
+<tr><td>105</td><td>$1.20</td><td>25%</td><td>20%</td><td>$4.62</td><td>$1.16</td></tr>
+<tr><td>110</td><td>$0.38</td><td>10%</td><td>9%</td><td>$3.95</td><td>$0.38</td></tr>
+</table></div>
+<div class="mline">chance of a win × average win = chance of a loss × average loss</div>
+<p class="mread">Reads as: <b>that is what a fair price means. A bet that wins one time in three must pay twice as much when it wins.</b></p>
+<div class="prose">
+<p>Now sit on the other side. Whoever sells that call makes money two months in three, and at a fair price earns nothing. So “it wins most of the time” tells you which side of an option someone is on. It does not tell you that they have an edge.</p>
+</div>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Go to the 110 call, which costs only 38 cents. Predict how often it makes money.</p>
+<div class="btnrow"><button class="act ghost" data-preset="e3" data-patch='{"K":95}' data-focus="cv_e3">95 call</button><button class="act ghost" data-preset="e3" data-patch='{"K":100}' data-focus="cv_e3">100 call</button><button class="act ghost" data-preset="e3" data-patch='{"K":110}' data-focus="cv_e3">110 call</button></div>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Someone shows you that options they sold ended in profit 91% of the time. What do you know?</p>
+<div class="opts">
+<button>They have found overpriced options</button>
+<button data-ok="1">They sold options far from the stock price</button>
+<button>Buyers of options are foolish</button>
+</div>
+<div class="ans"><b>They sold options far away.</b> The seller of the 110 call above wins 91% of the time at a perfectly fair price. Ask for the average, and for the worst month.</div>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>The number of contracts is the risk</h2>
+<p class="dek">One call is a small bet and 33 of them are a wild one. The option is the same.</p>
+</div>
+<div class="prose">
+<p class="lead">You have $10,000. You could buy 100 shares. You could also buy calls, at $300 a contract, and keep the rest in cash. People say that options are risky, or that they limit risk. Both are true, and the number of contracts decides which.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Change in a $10,000 account on the last day</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Calls and cash</span><span><i class="swl" style="background:var(--grey)"></i>100 shares</span></span></div>
+<canvas id="cv_e4" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>Your order</h4>
+<div id="ctl_e4"></div>
+<div class="kv" style="margin-top:16px" id="kv_e4"></div>
+</div>
+</div>
+<figcaption>At one contract the blue line follows the shares on the way up, three points lower, and stops falling at −3%. Add contracts and watch the scale on the left.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab">
+<tr><th>Stock on the last day</th><th>100 shares</th><th>1 call, $9,700 cash</th><th>10 calls, $7,000 cash</th><th>33 calls, $100 cash</th></tr>
+<tr><td>$85</td><td>−15%</td><td>−3%</td><td>−30%</td><td>−99%</td></tr>
+<tr><td>$100</td><td>0%</td><td>−3%</td><td>−30%</td><td>−99%</td></tr>
+<tr><td>$102</td><td>2%</td><td>−1%</td><td>−10%</td><td>−33%</td></tr>
+<tr><td>$110</td><td>10%</td><td>7%</td><td>70%</td><td>231%</td></tr>
+</table></div>
+<div class="mline">change in the account = contracts × 100 × profit a share ÷ account</div>
+<p class="mread">Reads as: <b>the profit of one option is fixed by the stock. You choose what it is multiplied by.</b></p>
+<div class="prose">
+<p>One contract controls the same 100 shares. It replaces them, with a floor, and that costs 3%. Thirty-three contracts control 3,300 shares, worth $330,000. That is a different plan, and chapter 03 tells you how it goes: about half the time the account is all but empty after a month. The chance to come through three such months in a row is 11%.</p>
+</div>
+<aside class="lens">
+<span class="lab">Trader&rsquo;s lens</span>
+<p>Ask a trader about a position and the answer has two numbers: how many shares it behaves like, and how much it can lose. The price of one option is not among them.</p>
+<ul>
+<li>To replace 100 shares, buy one contract and leave the other money alone.</li>
+<li>To make a bet, first write down the loss you accept. Divide it by the price of a contract.</li>
+<li>Never let the cash you have decide the number of contracts.</li>
+</ul>
+<p class="rule"><b>Rule of thumb:</b> assume that every option you buy ends at zero. If that would hurt, buy fewer.</p>
+</aside>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You accept a loss of $600 on an idea. The call costs $1.20. How many contracts do you buy?</p>
+<div class="opts">
+<button>500</button>
+<button data-ok="1">5</button>
+<button>As many as the account allows, since the loss is limited</button>
+</div>
+<div class="ans"><b>5.</b> One contract costs $120, and the worst case is to lose all of it. $600 ÷ $120 = 5.</div>
+</div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>Any shape is a sum of these</h2>
+<p class="dek">Add the profits at each price. The line bends at the strikes and is straight in between.</p>
+</div>
+<div class="prose">
+<p class="lead">A trade with several parts looks hard and is not. On the last day each part has its own profit, and you add them. Take four options and the stock, and build something.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Your trade on the last day, dollars a share</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Together</span><span><i class="swl" style="background:var(--grey)"></i>Each part</span></span></div>
+<canvas id="cv_e5" height="420"></canvas>
+</div>
+<div class="rail panel">
+<h4>Buy (+) or sell (−)</h4>
+<div id="ctl_e5"></div>
+<div class="kv" style="margin-top:16px" id="kv_e5"></div>
+</div>
+</div>
+<figcaption>The thin lines are the parts. The panel shows what a $1 rise in the stock does in each of the four stretches between the strikes. That is all you need to draw the blue line by hand.</figcaption>
+</figure>
+<div class="mline">$1 up pays: shares + calls with a strike below the price − puts with a strike above it</div>
+<p class="mread">Reads as: <b>at any price, count what is in use. Each share and each call in use gains a dollar. Each put in use loses one. Things you sold count as minus.</b></p>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Before each button, say where the line is flat and where it slopes.</p>
+<div class="btnrow"><button class="act ghost" data-preset="e5" data-patch='{"n":0,"p95":0,"p100":0,"c100":1,"c105":-1}' data-focus="cv_e5">Call spread</button><button class="act ghost" data-preset="e5" data-patch='{"n":1,"p95":0,"p100":0,"c100":0,"c105":-1}' data-focus="cv_e5">Shares, sell a call</button><button class="act ghost" data-preset="e5" data-patch='{"n":1,"p95":1,"p100":0,"c100":0,"c105":0}' data-focus="cv_e5">Shares with a floor</button><button class="act ghost" data-preset="e5" data-patch='{"n":0,"p95":0,"p100":1,"c100":1,"c105":0}' data-focus="cv_e5">Buy both</button><button class="act ghost" data-preset="e5" data-patch='{"n":0,"p95":0,"p100":-1,"c100":1,"c105":0}' data-focus="cv_e5">Buy the call, sell the put</button></div>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Trade</th><th>Costs</th><th>Best</th><th>Worst</th><th>Break-even</th></tr>
+<tr><td>Buy the 100 call, sell the 105 call</td><td>$1.80</td><td>+$3.20</td><td>−$1.80</td><td>$101.80</td></tr>
+<tr><td>Own the stock, sell the 105 call</td><td>$98.80</td><td>+$6.20</td><td>−$98.80</td><td>$98.80</td></tr>
+<tr><td>Own the stock, buy the 95 put</td><td>$101.10</td><td>No limit</td><td>−$6.10</td><td>$101.10</td></tr>
+<tr><td>Buy the 100 call and the 100 put</td><td>$6.00</td><td>No limit</td><td>−$6.00</td><td>$94 and $106</td></tr>
+<tr><td>Buy the 100 call, sell the 100 put</td><td>$0</td><td>No limit</td><td>−$100</td><td>$100</td></tr>
+</table></div>
+<div class="prose">
+<p>Look at the last one. It has no bend at all. A call you buy and a put you sell, at the same strike, make exactly what the share makes. That is worth remembering, and <a href="parity.html">page 03</a> is built on it.</p>
+</div>
+<details class="drop how">
+<summary>Draw the call spread without a chart</summary>
+<ol>
+<li>You buy the 100 call for $3.00 and sell the 105 call for $1.20. It costs <b data-e="3-1.2">$1.80</b>.</li>
+<li>Start on the left, where nothing is in use. The line is flat at what you paid: <b data-e="1.2-3">−$1.80</b>.</li>
+<li>At $100 your call comes into use. From there each dollar pays a dollar, for five dollars.</li>
+<li>At $105 the call you sold comes into use and takes each further dollar away. The line is flat again, at 5 − 1.80 = <b data-e="5-(3-1.2)">$3.20</b>.</li>
+<li>Break-even is on the slope: 100 + 1.80 = <b data-e="100+3-1.2">$101.80</b>.</li>
+</ol>
+</details>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You own 100 shares, buy one 95 put and sell one 105 call. What does your line do between $95 and $105?</p>
+<div class="opts">
+<button>It is flat: you are hedged</button>
+<button data-ok="1">It moves with the stock, one for one</button>
+<button>It moves half as much as the stock</button>
+</div>
+<div class="ans"><b>One for one.</b> Between the strikes neither option is in use, so only the shares count. It is flat outside them. This trade is called a <a href="st-collar.html">collar</a>.</div>
+</div>
+<div data-prob="exp-corners"></div>
+</section>
+
+<section class="chapter" id="c6">
+<div class="chead">
+<div class="cnum">06</div>
+<h2>Before the last day it is worth more</h2>
+<p class="dek">Every picture so far was for one date. You can leave earlier, and you usually should not “use” the option to do it.</p>
+</div>
+<div class="prose">
+<p class="lead">Ten days have passed and 20 are left. The stock is at $104. If you use the 100 call now you get $4. But somebody will pay you $4.99 for it. They are paying for the 20 days.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The 100 call before the end</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>What it sells for</span><span><i class="swl" style="background:var(--grey)"></i>What it pays if you use it</span></span></div>
+<canvas id="cv_e6" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>Today</h4>
+<div id="ctl_e6"></div>
+<div class="kv" style="margin-top:16px" id="kv_e6"></div>
+</div>
+</div>
+<figcaption>Run the days down and the blue curve sinks onto the bent line. The gap between them is largest at the strike. It is what the remaining days are worth.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab">
+<tr><th>The 100 call, by days left</th><th>Stock at $100</th><th>Stock at $102</th><th>Stock at $104</th><th>Stock at $108</th></tr>
+<tr><td>30</td><td>$3.00</td><td>$4.13</td><td>$5.46</td><td>$8.62</td></tr>
+<tr><td>20</td><td>$2.45</td><td>$3.60</td><td>$4.99</td><td>$8.32</td></tr>
+<tr><td>10</td><td>$1.73</td><td>$2.93</td><td>$4.44</td><td>$8.07</td></tr>
+<tr><td>0</td><td>$0.00</td><td>$2.00</td><td>$4.00</td><td>$8.00</td></tr>
+</table></div>
+<div class="prose">
+<p>Read the column for $102. If the stock gets there with 20 days left, the call sells for $3.60 and you have made 60 cents. If it gets there on the last day, you have lost $1. You had the same view and the stock went to the same price. An option also asks <i>when</i>.</p>
+<p>Read the column for $100. Nothing happened, and the value still went from $3.00 to nothing. That loss is called <span class="term" data-t="Time decay" data-def="The value an option loses as its days run out while the stock stays where it is.">time decay</span>. The seller collects it, and in return stands under the losses of chapter 02.</p>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>If you do hold to the end</th><th>Stock ends at $108</th><th>Stock ends at $92</th></tr>
+<tr><td>You bought the 100 call</td><td>You buy 100 shares for $10,000. They are worth $10,800</td><td>Nothing</td></tr>
+<tr><td>You sold the 100 call</td><td>You deliver 100 shares for $10,000. If you had none, you are now short 100 shares</td><td>Nothing</td></tr>
+<tr><td>You bought the 100 put</td><td>Nothing</td><td>You sell 100 shares for $10,000. They are worth $9,200</td></tr>
+<tr><td>You sold the 100 put</td><td>Nothing</td><td>You buy 100 shares for $10,000. They are worth $9,200</td></tr>
+</table></div>
+<div class="prose">
+<p>Options on single US stocks end in shares, so a $300 bet can turn into a $10,000 position over a weekend. Options on an index end in cash. If you do not want the shares, sell the option before the close. The details are in <a href="last-day.html">the last day</a>.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You own the 100 call with 20 days left. The stock is at $104 and you want your money now. What is the best way out?</p>
+<div class="opts">
+<button>Use the call, then sell the share: $4.00</button>
+<button data-ok="1">Sell the call: $4.99</button>
+<button>Wait, since it can only gain value</button>
+</div>
+<div class="ans"><b>Sell the call.</b> Using it throws away the 99 cents that someone would pay for the remaining days. When it does pay to use an option early is the subject of <a href="early-exercise.html">page 04</a>.</div>
+</div>
+<div class="prose">
+<p>One question is still open. Who says that the call is worth $3.00 on the first day and $4.99 on the tenth? In chapter 03 the answer was an average over many months. <a href="black-scholes.html">Page 01</a> builds the price from there. After it, the <a href="st-verticals.html">spread</a> and the other <a href="structures.html#hub">structures</a> are chapter 05 with real prices.</p>
+</div>
+</section>
+
+</main>
+
+<footer>
+  <p>Next: <a href="black-scholes.html">the price of uncertainty</a>, where the $3.00 comes from.</p>
+  <p class="n">The prices are ours. They come from one model with a stock at 100, 26.2% volatility, 30 days on a 365-day year, no interest and no dividend, which makes the months in chapter 03 fair to both sides. The 95 put and the 105 call are rounded to ten cents. Costs, taxes and the difference between buying and selling prices are left out. All of them are real.</p>
+</footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
+<script>
+"use strict";
+const nf = (x, d) => (x < 0 && Math.abs(x) >= 0.5 * 10 ** -d ? "−" : "") + Math.abs(x).toFixed(d), money = x => (x <= -0.005 ? "−$" : "$") + Math.abs(x).toFixed(2), usd = x => (x <= -0.5 ? "−$" : "$") + Math.abs(Math.round(x)).toLocaleString("en-US"), pc = x => nf(x, 0) + "%", dol = v => (v < 0 ? "−$" : "$") + Math.abs(v).toFixed(0);
+window.drawHero = ST.hero([ST.legC(100, 1, 1)], { lo: 80, hi: 120 });
+const VOL = 0.262, pos = x => Math.max(0, x);
+/* the four options, dollars a share on the first day */
+const PRICE = { p95: 1.1, p100: 3, c100: 3, c105: 1.2 };
+
+/* 1: one call on its last day */
+ST.plot("e1", { state: { S: 108, K: 100, c: 3 }, x: [70, 130], y: [-10, 32], xf: dol, yf: dol, l: 48,
+  sliders: [{ k: "S", name: "Stock on the last day", min: 70, max: 130, step: 1, fmt: dol }, { k: "K", name: "Strike", min: 90, max: 110, step: 5, fmt: dol }, { k: "c", name: "What you paid", min: 0.5, max: 9, step: 0.5, fmt: money }],
+  curves: s => [[() => 0, "--grey", 1], [S => pos(S - s.K), "--grey", 2, [5, 4]], [S => pos(S - s.K) - s.c, "--blue"]], at: s => [s.S, "stock " + dol(s.S)],
+  read: s => { const w = pos(s.S - s.K), p = w - s.c; return [["You", w > 0 ? "use it" : "let it go"], ["The call is worth", money(w)], ["You made, a share", money(p)], ["One contract", usd(100 * p)], ["Break-even", money(s.K + s.c)]]; } },"e1");
+
+/* 2: four seats; the option pays by the stock price, the seller has the other sign */
+const SEATS = [["Buy call", 1, 1], ["Sell call", 1, -1], ["Buy put", -1, 1], ["Sell put", -1, -1]];
+const seat = (i, S) => SEATS[i][2] * (pos(SEATS[i][1] * (S - 100)) - 3);
+ST.plot("e2", { state: { set: 0, S: 110 }, seg: SEATS.map(x => x[0]), x: [70, 130], y: [-30, 30], xf: dol, yf: dol, l: 48,
+  sliders: [{ k: "S", name: "Stock on the last day", min: 70, max: 130, step: 1, fmt: dol }],
+  curves: s => [[() => 0, "--grey", 1], [S => -seat(s.set, S), "--verm", 1.8, [5, 4]], [S => seat(s.set, S), "--blue"]], at: s => [s.S, "stock " + dol(s.S)],
+  read: s => [["You made, a share", money(seat(s.set, s.S))], ["The other side", money(-seat(s.set, s.S))], ["Your contract", usd(100 * seat(s.set, s.S))], ["The option was used", pos(SEATS[s.set][1] * (s.S - 100)) > 0 ? "yes, by the buyer" : "no"]] },"e2");
+
+/* 3: 2,000 last days from one seed. A fair month: the average price stays at 100. */
+const W3 = VOL * Math.sqrt(30 / 365), fair3 = K => bs(100, K, 30 / 365, VOL, 0, 0, true).price;
+let seed3 = 7, days3 = null;
+const draw3 = seed => withSeed(seed, () => Array.from({ length: 2000 }, () => 100 * Math.exp(W3 * gauss() - W3 * W3 / 2)));
+const tally3 = (D, K) => { const c = fair3(K); let win = 0, dead = 0, sum = 0; D.forEach(S => { const w = pos(S - K); sum += w; if (w > c) win++; if (w === 0) dead++; }); return { c, win: 100 * win / D.length, dead: 100 * dead / D.length, avg: sum / D.length }; };
+ST.fig("e3", { state: { K: 100 }, sliders: [{ k: "K", name: "Strike of the call", min: 90, max: 115, step: 5, fmt: dol }],
+  draw(s) {
+    if (!days3) days3 = draw3(seed3);
+    const c = fair3(s.K), lo = 74, n = 28, bins = Array.from({ length: n }, () => [0, 0, 0]);
+    days3.forEach(S => { const i = Math.floor((S - lo) / 2); if (i >= 0 && i < n) bins[i][S > s.K + c ? 2 : S > s.K ? 1 : 0]++; });
+    const top = Math.max(...bins.map(b => b[0] + b[1] + b[2])) * 1.1, o = Fig(document.getElementById("cv_e3"), { h: 290, x0: lo, x1: lo + 2 * n, y0: 0, y1: top, pad: { l: 48 } });
+    axes(o, dol, v => v.toFixed(0), 6, 4);
+    clip(o, () => bins.forEach((b, i) => { let y = 0; b.forEach((k, j) => { if (!k) return; o.g.fillStyle = C(["--grey", "--ochre", "--moss"][j]); o.g.globalAlpha = j ? 0.9 : 0.55; o.g.fillRect(o.X(lo + 2 * i) + 0.5, o.Y(y + k), o.X(lo + 2) - o.X(lo) - 1, o.Y(y) - o.Y(y + k)); y += k; }); o.g.globalAlpha = 1; }));
+    vline(o, s.K, C("--ink"), "strike " + s.K);
+    const t = tally3(days3, s.K);
+    return [["Fair price", money(t.c)], ["Months with a profit", pc(t.win)], ["Months it ended worthless", pc(t.dead)], ["Average worth on the last day", money(t.avg)], ["Average result", money(t.avg - t.c)]];
+  } },"e3");
+document.getElementById("new3").addEventListener("click", () => { seed3 = 1 + Math.floor(Math.random() * 1e6); days3 = null; ST.drawAll(); });
+
+/* 4: n contracts at $300 in a $10,000 account, against 100 shares; percent */
+const acct4 = (n, S) => n * 100 * (pos(S - 100) - 3) / 100;
+ST.plot("e4", { state: { n: 1, S: 110 }, x: [80, 120], y: s => [Math.min(-22, -3.3 * s.n), Math.max(22, 17.5 * s.n)], xf: dol, yf: pc, l: 58,
+  sliders: [{ k: "n", name: "Contracts", min: 0, max: 33, step: 1, fmt: v => v.toFixed(0) }, { k: "S", name: "Stock on the last day", min: 80, max: 120, step: 1, fmt: dol }],
+  curves: s => [[() => 0, "--grey", 1], [S => S - 100, "--grey", 2, [5, 4]], [S => acct4(s.n, S), "--blue"]], at: s => [s.S, "stock " + dol(s.S)],
+  read: s => [["Paid for calls", usd(300 * s.n)], ["Cash left", usd(10000 - 300 * s.n)], ["Your account", pc(acct4(s.n, s.S))], ["With 100 shares", pc(s.S - 100)], ["Worst case", pc(-3 * s.n)], ["Shares you control", (100 * s.n).toLocaleString("en-US")]] },"e4");
+
+/* 5: any mix of the stock and four options, profit a share */
+const PART5 = { n: S => S - 100, p95: S => pos(95 - S) - PRICE.p95, p100: S => pos(100 - S) - PRICE.p100, c100: S => pos(S - 100) - PRICE.c100, c105: S => pos(S - 105) - PRICE.c105 };
+const sum5 = (s, S) => Object.keys(PART5).reduce((t, k) => t + s[k] * PART5[k](S), 0);
+const slope5 = s => [s.n - s.p95 - s.p100, s.n - s.p100, s.n + s.c100, s.n + s.c100 + s.c105];
+const facts5 = s => {
+  const K = [0, 95, 100, 105], v = K.map(k => sum5(s, k)), m = slope5(s), up = m[3], be = [];
+  K.forEach((k, i) => { const end = i < 3 ? K[i + 1] : Infinity; if (Math.abs(v[i]) < 1e-9 && (m[i] || (i && m[i - 1]))) be.push(k); if (m[i]) { const x = k - v[i] / m[i]; if (x > k + 1e-9 && x < end - 1e-9) be.push(x); } });
+  return { cost: 100 * s.n + s.p95 * PRICE.p95 + s.p100 * PRICE.p100 + s.c100 * PRICE.c100 + s.c105 * PRICE.c105, best: up > 0 ? Infinity : Math.max(...v), worst: up < 0 ? -Infinity : Math.min(...v), be, m };
+};
+const qty = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v);
+ST.plot("e5", { state: { n: 0, p95: 0, p100: 0, c100: 1, c105: -1 }, h: 420, x: [80, 120], y: s => { const m = 1.15 * Math.max(6, ...[80, 95, 100, 105, 120].map(S => Math.abs(sum5(s, S)))); return [-m, m]; }, xf: dol, yf: dol, l: 48,
+  sliders: [{ k: "n", name: "Stock, at $100", min: -1, max: 1, step: 1, fmt: qty }, { k: "p95", name: "95 put, $1.10", min: -2, max: 2, step: 1, fmt: qty }, { k: "p100", name: "100 put, $3.00", min: -2, max: 2, step: 1, fmt: qty }, { k: "c100", name: "100 call, $3.00", min: -2, max: 2, step: 1, fmt: qty }, { k: "c105", name: "105 call, $1.20", min: -2, max: 2, step: 1, fmt: qty }],
+  curves: s => [[() => 0, "--grey", 1]].concat(Object.keys(PART5).filter(k => s[k]).map(k => [S => s[k] * PART5[k](S), "--grey", 1.4, [4, 4]]), [[S => sum5(s, S), "--blue"]]),
+  read: s => { const f = facts5(s); return [[f.cost < 0 ? "You receive" : "It costs", money(Math.abs(f.cost))], ["Best case", f.best === Infinity ? "no limit" : money(f.best)], ["Worst case", f.worst === -Infinity ? "no limit" : money(f.worst)], ["Break-even", f.be.length ? f.be.map(money).join(" and ") : "none"], ["$1 up, below 95", qty(f.m[0])], ["95 to 100", qty(f.m[1])], ["100 to 105", qty(f.m[2])], ["above 105", qty(f.m[3])]]; } },"e5");
+
+/* 6: the same call with days left */
+const call6 = (S, d) => d < 0.01 ? pos(S - 100) : bs(S, 100, d / 365, VOL, 0, 0, true).price;
+ST.plot("e6", { state: { d: 20, S: 104 }, x: [85, 115], y: [-0.5, 16], xf: dol, yf: dol, l: 48,
+  sliders: [{ k: "d", name: "Days left", min: 0, max: 30, step: 1, fmt: v => v.toFixed(0) }, { k: "S", name: "Stock now", min: 85, max: 115, step: 1, fmt: dol }],
+  curves: s => [[S => pos(S - 100), "--grey", 2, [5, 4]], [S => call6(S, s.d), "--blue"]], at: s => [s.S, "stock " + dol(s.S)],
+  read: s => { const v = call6(s.S, s.d), u = pos(s.S - 100); return [["Sell it for", money(v)], ["Use it for", money(u)], ["The remaining days", money(v - u)], ["Your profit if you sell", money(v - 3)]]; } },"e6");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

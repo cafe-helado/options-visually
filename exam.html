@@ -171,7 +171,7 @@ const IDEA = ["",
   "Size it, and run the book",
   "The questions they ask you"];
 const PAGE = {
-  "black-scholes": [1, "01", "Price from paths"], "binomial": [1, "02", "One step, two outcomes"],
+  "expiry": [1, "00", "The last day first"], "black-scholes": [1, "01", "Price from paths"], "binomial": [1, "02", "One step, two outcomes"],
   "parity": [2, "03", "The parity machine"], "early-exercise": [2, "04", "When to exercise"],
   "forwards": [2, "05", "Cost of carry"], "carry": [2, "06", "Dividends and borrow"],
   "surface": [3, "07", "Skew and density"], "catalyst": [3, "08", "Events"], "structures": [3, "09", "Structures"],
@@ -205,6 +205,7 @@ const CH = {
   "st-conversion": { c4: "No option greeks, three other ones" },
   "st-box": { c2: "The width is a cap only in Europe" },
   "notes": { c1: "The coupon is a premium", c4: "The bank is long your put" }, "last-day": { c3: "Collecting pennies by the hour", c5: "After the bell" }, "hedging": { c2: "The part an index cannot hedge", c3: "What a year of protection costs" },
+  "expiry": { c1: "You paid $3 for a choice", c2: "Four seats at the same table", c3: "A fair bet that usually loses", c4: "The number of contracts is the risk", c5: "Any shape is a sum of these", c6: "Before the last day it is worth more" },
   "small-print": { c1: "An index option or an ETF option?", c2: "The dividend is not a number", c3: "Exercise tonight, or wait one more night?", c4: "The strikes nobody quotes", c5: "Hedging a vol swap with a variance swap" },
   "simulators": { c1: "How often should you hedge?", c2: "Quote to people who may know more", c3: "Cut a book while vol is rising", c4: "Roll a currency hedge for a year" },
   "case-vol": { c2: "Opposite bets, the same trade" }, "case-franc": { c2: "What is a put worth when a price is pinned?", c4: "A stop is an order, not a price" }, "case-oil": { c4: "The most you can lose was a guess" }, "case-squeeze": { c4: "Do option hedgers push the price up?", c5: "Right about the fall, and still no money" },
@@ -321,6 +322,19 @@ mc("bin-break", "binomial", "c7", 3,
    "Volatility is too high for the step size, which only costs accuracy",
    "Nothing: the option is simply cheap"],
   "<b>Cash beats the up move.</b> q > 1 means R > u: even the best stock outcome earns less than lending. Short the stock and lend, and you win in both states. A valid tree needs d < R < u.");
+
+mc("ex-use", "expiry", "c1", 1,
+  "You paid $4 for the 60 call. It is the last day and the stock is at $61.50. What do you do?",
+  ["Use it and lose $2.50", "Let it go, since using it means a loss", "Use it only if the stock passes $64", "It makes no difference"],
+  "<b>Use it.</b> The $4 is gone either way. The right is worth $1.50, and letting it go turns a loss of $2.50 into one of $4.");
+mc("ex-odds", "expiry", "c3", 2,
+  "At a fair price, a call makes money for its buyer one time in three. What must be true?",
+  ["The average win is twice the average loss", "The seller has an edge", "The option is overpriced", "The average win equals the average loss"],
+  "<b>The average win is twice the average loss.</b> Fair means that chance × size is the same on both sides. How often a side wins says nothing about its edge.");
+num("ex-spread", "expiry", "c5", 1, () => {
+  const K = pick([40, 50, 75, 90, 120]), w = pick([5, 10]), c = pick([1.4, 1.75, 2.2, 2.6]), n = pick([5, 10, 20]);
+  return { stem: `You buy ${n} of the ${K}/${K + w} call spread for $${c.toFixed(2)} a share. What is the most the whole position can make at expiry, in dollars?`, ans: (w - c) * 100 * n, tol: 1, unit: "$", q: { K, w, c, n }, why: `Above ${K + w} the spread is worth its width, ${w}. Less the ${c.toFixed(2)} you paid that is ${(w - c).toFixed(2)} a share, times 100 shares and ${n} contracts.` };
+});
 
 num("n-bs-call", "black-scholes", "c5", 2, () => {
   const S = pick([50, 80, 100, 120, 200]), K = Math.round(S * pick([0.9, 0.95, 1, 1.05, 1.1])), d = pick([30, 60, 91, 182, 365]),
