@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Long calls and long puts — two bets in one ticket</title>
+<meta name="description" content="A long call or put is a bet on direction and on volatility at once: who sells them, their twins and bounds, when a put should be exercised early, theta split into rent and carry, the hidden skew delta, and why a right view on earnings can still lose.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Long calls and long puts — two bets in one ticket">
+<meta property="og:description" content="A long call or put is a bet on direction and on volatility at once: who sells them, their twins and bounds, when a put should be exercised early, theta split into rent and carry, the hidden skew delta, and why a right view on earnings can still lose.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+ <div class="in">
+ <a class="home" href="index.html">&larr; Options, visually</a>
+ <span class="num">No. 09.01 &middot; Long call and long put</span>
+ </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+ <a href="#c0"><span>The other side</span><i></i></a>
+ <a href="#c1"><span>Build</span><i></i></a>
+ <a href="#c2"><span>Bounds</span><i></i></a>
+ <a href="#c3"><span>Spot and time</span><i></i></a>
+ <a href="#c4"><span>Greeks</span><i></i></a>
+ <a href="#c5"><span>Surface</span><i></i></a>
+ <a href="#c6"><span>Hedged</span><i></i></a>
+ <a href="#c7"><span>Desk</span><i></i></a>
+ <a href="#c8"><span>Scenarios</span><i></i></a>
+ <a href="#c9"><span>Traps</span><i></i></a>
+</nav>
+
+<div class="hero">
+ <canvas id="heroCv" aria-hidden="true"></canvas>
+ <div class="heroInner">
+ <div class="eyebrow">A structure page &middot; No. 09.01</div>
+ <h1>One ticket, <em>two</em> bets</h1>
+ <p class="sub">A long call bets the stock rises by more than the premium before time takes it. A long put is the same bet downward. Each is half a straddle plus a directional leg, so each carries a view on volatility too, and most of what goes wrong comes from forgetting that second bet.</p>
+ </div>
+ <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient glance">
+<h2>At a glance</h2>
+<p><b>Base market for every number:</b> S = 100, σ = 30% flat, T = 30 calendar days, r = 4.5%, no dividends, European Black–Scholes. Main strike K = 100; out-of-the-money examples use the 105 call and the 95 put. Theta is per calendar day. Prices are per share; × 100 for one contract.</p>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Quantity</th><th>100 call</th><th>100 put</th><th>105 call</th><th>95 put</th></tr>
+<tr><td>Price</td><td>3.61</td><td>3.24</td><td>1.67</td><td>1.32</td></tr>
+<tr><td>Delta</td><td>+0.534</td><td>−0.466</td><td>+0.315</td><td>−0.247</td></tr>
+<tr><td>Gamma</td><td>0.0462</td><td>0.0462</td><td>0.0413</td><td>0.0368</td></tr>
+<tr><td>Vega per vol point</td><td>0.114</td><td>0.114</td><td>0.102</td><td>0.091</td></tr>
+<tr><td>Theta per day</td><td>−0.063</td><td>−0.051</td><td>−0.055</td><td>−0.042</td></tr>
+<tr><td>Expiry breakeven</td><td>103.62</td><td>96.75</td><td>106.68</td><td>93.67</td></tr></table></div>
+<p>A long call bets the stock rises more than the premium before theta eats it; a long put bets the same downward. Both are also long vol.</p>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th></th><th>Long call</th><th>Long put</th></tr>
+<tr><td>Build</td><td>Long 1 × 100 call (30 days)</td><td>Long 1 × 100 put (30 days)</td></tr>
+<tr><td>Cost / credit</td><td>3.61 debit</td><td>3.24 debit</td></tr>
+<tr><td>Max gain / max loss</td><td>Unlimited / 3.61</td><td>96.76 / 3.24</td></tr>
+<tr><td>Breakevens at expiry</td><td>103.62</td><td>96.75</td></tr>
+<tr><td>Hedged breakeven</td><td>1.57% daily move; long gamma wins on bigger days</td><td>1.57% daily move; long gamma wins on bigger days</td></tr>
+<tr><td>Twin</td><td>Long stock + long put, financed (a conversion with the call left off)</td><td>Long call + short stock + lend PV(K); needs a borrow</td></tr></table></div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Structure</th><th>Delta</th><th>Gamma</th><th>Vega (per vol pt)</th><th>Theta (per day)</th><th>Vanna (Δ per vol pt)</th></tr>
+<tr><td>Long 100 call</td><td>+0.534</td><td>+0.0462</td><td>+0.114</td><td>−0.063</td><td>≈ 0</td></tr>
+<tr><td>Long 100 put</td><td>−0.466</td><td>+0.0462</td><td>+0.114</td><td>−0.051</td><td>≈ 0</td></tr></table></div>
+<p>Long gamma, long vega, pays theta; call delta +0.53, put −0.47 (about ±0.50 under a local-vol-like skew).</p>
+<ul><li><b>Wins when:</b> spot moves past the breakeven in your direction; realized beats 30 implied (hedged); implied rises (+0.114 a point); for the put, a sell-off with vol up pays twice.</li><li><b>Loses when:</b> the stock sits still (−0.063 / −0.051 a day); vol crushes after an event; for the call, a rally with vol falling is taxed.</li><li><b>Who's usually on the other side:</b> call buyers are mostly retail paying for leverage, sold by wholesalers and overwriters; put buyers are hedgers and tail funds, supplied by systematic put writers.</li><li><b>The trap:</b> "I was right on direction, so I should have made money." You were also long vol: the 8C earnings call needs +4.2% overnight, and +3% loses.</li></ul>
+<p>This page assumes <a href="black-scholes.html">page 01</a> for the greeks and <a href="structures.html">page 09</a>, the hub it hangs off. Each "check yourself" asks for a prediction before the figure or text that answers it.</p>
+</div>
+
+<section class="chapter" id="c0">
+<div class="chead">
+<div class="cnum">00</div>
+<h2>Half the buyers want leverage, half want insurance</h2>
+<p class="dek">The two groups behave very differently, and only one of them is reliably the seller's edge.</p>
+</div>
+<div class="prose">
+<p class="lead">Single long options are the most retail-heavy product on the screen, and the buyers split into two very different groups: people paying for leverage and people paying for insurance. The first are usually the seller's edge; the second can be the seller's ruin in one month.</p>
+</div>
+
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Who</th><th>Side</th><th>Why they do it</th><th>What it means if you take the other side</th></tr>
+<tr><td>Retail, short-dated calls</td><td>Long</td><td>Leverage on a view. A <a href="https://www.london.edu/faculty-and-research/academic-research/r/retail-trading-in-options-and-the-rise-of-the-big-three-wholesalers" target="_blank" rel="noopener">Journal of Finance study</a> finds retail prefers cheaper weekly options, pays an average bid-ask spread of 12.6%, and loses money on average.</td><td>The seller's edge is mostly spread and overpriced vol, earned in small pieces. It sits with the wholesalers that internalize the flow.</td></tr>
+<tr><td>Retail before earnings</td><td>Long</td><td>Concentrated buying into announcements, most in names expected to move most. <a href="https://www.gsb.stanford.edu/index%2ephp/node/627486" target="_blank" rel="noopener">Estimated losses</a>: 5–9% on average, 10–14% for high-vol announcements, from overpaying vs realized vol and wide spreads.</td><td>A structural premium for the event seller, paid as many small wins and an occasional gap. Size per name, not per book.</td></tr>
+<tr><td>Concentrated whale call buyers</td><td>Long</td><td>SoftBank spent about <a href="https://fortune.com/2020/09/07/softbank-nasdaq-whale-unmasked-stock/" target="_blank" rel="noopener">$4 billion of premium</a> on tech-stock calls in 2020, also selling higher calls against them.</td><td>Price-insensitive size concentrated in a few names. Call skew and dealer short gamma build together; a dealer short those calls is short the rally.</td></tr>
+<tr><td>Tail-risk funds</td><td>Long far OTM puts</td><td>Universa buys <a href="https://en.wikipedia.org/wiki/Universa_Investments" target="_blank" rel="noopener">cheap far out-of-the-money puts in calm markets</a>; it reported 3,612% on invested capital in March 2020.</td><td>The seller of crash puts collects small premiums for years and pays it back in one month. Price it as a tail, not as a delta.</td></tr>
+<tr><td>Pension hedge programs</td><td>Long puts, until they stop</td><td>CalPERS gave notice on its Universa hedge in October 2019; it would have <a href="https://www.advisorperspectives.com/articles/2020/04/13/calpers-missed-a-1-billion-payday-by-scrapping-market-hedge" target="_blank" rel="noopener">paid more than $1 billion</a> in March 2020. Its two tail hedges (Universa and LongTail Alpha) together cost about $140 million in the year to June 2019.</td><td>Hedge buyers are price-insensitive but not permanent. Their cost-driven exits come after calm stretches, when puts look "expensive".</td></tr>
+<tr><td>Index hedgers</td><td>Long puts, sometimes calls</td><td>Cboe noted in <a href="https://www.cboe.com/insights/posts/hedgers-capitulate-as-bullish-sentiment-rises-in-options" target="_blank" rel="noopener">November 2025</a> that SPX 1-month skew fell from the 99th to the 6th percentile in three weeks as hedgers capitulated and call demand rose; 20% of top-100 S&amp;P stocks had inverted call skew against a 3% average.</td><td>When hedgers leave, put skew cheapens fast and call skew can invert. Selling calls into that bid is getting paid by chasers.</td></tr>
+<tr><td>Systematic put writers</td><td>Short</td><td>The Cboe <a href="https://cdn.cboe.com/resources/indices/governance/Cboe_SP_500_PutWrite_Indices_Methodology.pdf" target="_blank" rel="noopener">PUT index</a> sells one-month at-the-money SPX puts on the third Friday, held to expiry, collateralized in T-bills.</td><td>Supply on a calendar, not a price. A put buyer gets the cheapest fills near the roll window.</td></tr>
+<tr><td>Overwriting funds</td><td>Short calls</td><td>Covered-call ETFs sell calls on top of stock portfolios; <a href="https://www.etf.com/sections/news/jepq-joins-big-leagues-options-income-etfs-surge" target="_blank" rel="noopener">JEPI was near $39 billion and JEPQ over $24 billion</a> in assets (etf.com, 2025).</td><td>Steady supply of index upside vol. Call buyers on the index usually buy from them, cheap.</td></tr></table></div>
+<div class="prose">
+<p><b>The gamma-squeeze story needs checking.</b> The SEC staff report on January 2021 <a href="https://SEC.gov/files/staff-report-equity-options-market-struction-conditions-early-2021.pdf" target="_blank" rel="noopener">did not find evidence of a gamma squeeze in GME</a>: volume growth was mostly put buying, and market makers were buying, not writing, calls. Call buying can move a stock through dealer hedging; check who is short before assuming it does.</p>
+</div>
+<aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+</section>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>A call is a put plus financed stock</h2>
+<p class="dek">Parity ties the two options to each other, to the stock and to the straddle. Each can be built from the rest.</p>
+</div>
+<div class="prose">
+<p class="lead">One leg each: long one call, or long one put. <span class="term" data-t="Parity" data-def="Call minus put equals stock minus the present value of the strike. It ties any option to its twin.">Parity</span> ties them to each other and to the stock, so each can be built from the other three instruments:</p>
+</div>
+
+<div class="mline">C &minus; P = S &minus; PV(K) &minus; PV(div) &nbsp;&rArr;&nbsp; C = P + S &minus; PV(K), &nbsp; P = C &minus; S + PV(K)</div>
+<p class="mread">Reads as: a call is a put plus stock bought with borrowed money; a put is a call plus stock sold short with the proceeds lent. At K = 100 the gap is 3.61 − 3.24 = 0.37, which is 30 days of interest on 100.</p>
+<div class="prose">
+<p>Split either one into a vol part and a direction part:</p>
+</div>
+<div class="mline">C = &frac12;(C + P) + &frac12;(S &minus; PV(K)), &nbsp; P = &frac12;(C + P) &minus; &frac12;(S &minus; PV(K))</div>
+<p class="mread">Reads as: the 100 call is half the straddle (3.43) plus half the forward (0.18); the 100 put is the same half straddle minus it. Gamma, vega, vanna and volga all belong to the half straddle; the forward adds only delta (±0.50) and the carry part of theta.</p>
+<div class="prose">
+<p><b>The twins a desk uses:</b></p>
+<ul><li><b>Long call = long stock + long put, financed.</b> The protective put is a long call with the strike borrowed. A <span class="term" data-t="Conversion" data-def="Long stock, long put, short call at one strike: a loan in disguise.">conversion</span> (long stock, long put, short call) is that equivalence written as a flat book, which is why a conversion quote and a long-call quote must agree once the carry is counted.</li><li><b>Long put = long call + short stock + lend PV(K).</b> The synthetic put needs a borrow. On a <span class="term" data-t="Hard to borrow" data-def="A stock with few shares to lend, so shorting it costs a fee.">hard-to-borrow</span> name the fee comes out of the forward, puts trade rich to calls, and the synthetic is the cheap way to own the put only if you can actually locate the stock (<a href="parity.html">page 03</a>).</li><li><b>Deep in-the-money call = financed stock.</b> The 80 call is 20.31 against S − PV(80) = 20.30; the 0.01 gap is the 80 put. Delta 0.996. It is stock bought on margin at the option's implied rate, plus a free crash floor.</li><li><b>Long call = risk reversal + long put.</b> Long the call, short the put at the same strike is synthetic stock; add the put back and you are long the call. A dealer who buys a customer's call and sells them a put has done nothing but buy a forward.</li><li><b>Long put = the hedge leg of a reversal.</b> A customer buys a put; the market maker sells it, shorts stock against the long delta, and buys a call to lay off the vol. That book is a reversal (short stock, short put, long call), and it is flat only if the borrow holds.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>Only the American put is always worth its intrinsic</h2>
+<p class="dek">The bounds are the same story for calls and puts until interest rates make a deep put worth exercising.</p>
+</div>
+<div class="prose">
+<p class="lead">A call lives between S − PV(K) and S; a European put between PV(K) − S and PV(K). The one place the two contract styles split is the deep put: a European put can trade below intrinsic, an American one never does.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The 30-day 100 put is American and the stock is at 80. What is it worth?</p>
+<div class="opts">
+<button>A little under 20, because of discounting</button>
+<button data-ok="1">Exactly 20.00</button>
+<button>A little over 20, because time value is never negative</button>
+<button>19.64</button>
+</div>
+<div class="ans"><b>Exactly 20.00.</b> Below a stock price of about 85 it should be exercised at once. The European version is 19.64, less than its intrinsic value, because the strike is only paid at expiry.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The 100 put: American against European</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>American</span><span><i class="swl" style="background:var(--verm)"></i>European</span><span><i class="swl" style="background:var(--ink)"></i>Intrinsic, 100 &minus; S</span></span></div>
+<canvas id="cv_c2" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>The put</h4>
+<div id="ctl_c2"></div>
+<div class="kv" style="margin-top:20px" id="kv_c2"></div>
+</div>
+</div>
+<figcaption>Below the marked price the American curve lies on the intrinsic line: holding is worth nothing extra, so exercise. The European curve keeps going underneath it, short by the interest on the strike. Set the rate to zero and the two curves become one.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Take the rate to zero. <b>Predict</b> what happens to the exercise price first.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c2" data-patch='{"r":0}' data-focus="cv_c2">Zero rates</button><button class="act ghost" data-preset="c2" data-patch='{"days":90,"r":0.045}' data-focus="cv_c2">Ninety days</button><button class="act ghost" data-preset="c2" data-patch='{"days":30,"r":0.045}' data-focus="cv_c2">Base case</button></div>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Bound</th><th>Call</th><th>Put, European</th><th>Put, American</th><th>Base market (K = 100)</th></tr>
+<tr><td>Ceiling on value</td><td>S</td><td>PV(K)</td><td>K</td><td>call 100 · put 99.63 / 100</td></tr>
+<tr><td>Floor on value</td><td>max(0, S − PV(K))</td><td>max(0, PV(K) − S)</td><td>max(0, K − S)</td><td>call 0.37 · put 0</td></tr>
+<tr><td>Max loss (held to expiry)</td><td>premium</td><td>premium</td><td>premium</td><td>3.61 · 3.24</td></tr>
+<tr><td>Max gain</td><td>unlimited</td><td>K − premium</td><td>K − premium</td><td>— · 96.76</td></tr>
+<tr><td>Expiry breakeven</td><td>K + premium (future value)</td><td>K − premium (future value)</td><td>same</td><td>103.62 · 96.75</td></tr></table></div>
+<details class="derive"><summary>Derivation &mdash; the four bounds</summary><div class="body">
+<p><b>Call ceiling.</b> The call pays max(S<sub>T</sub> − K, 0) ≤ S<sub>T</sub>. If C &gt; S: sell the call, buy the stock, keep the difference. The stock covers any exercise.</p>
+<p><b>Call floor.</b> Buy the call, short the stock, lend PV(K). At expiry you hold max(S<sub>T</sub> − K, 0) − S<sub>T</sub> + K = max(K − S<sub>T</sub>, 0) ≥ 0, which is a put. So C − S + PV(K) = P ≥ 0. With no dividends the American call obeys the same floor, and since S − PV(K) &gt; S − K, it is always worth more alive: never exercise it early (<a href="early-exercise.html">page 04</a>, chapter 01).</p>
+<p><b>Put ceiling.</b> The put pays at most K, at expiry, so today it is worth at most PV(K) = 99.63. An American put can pay K today, so its ceiling is 100.</p>
+<p><b>Put floor.</b> Parity gives P = C + PV(K) − S ≥ PV(K) − S. That floor sits below intrinsic by K − PV(K) = 0.37. Deep in the money the call is worth almost nothing, so the European put trades under intrinsic: at S = 80 it is 19.64 against 20 intrinsic. The American put can't (exercise and pocket 20), so it pins to 20.00. That gap is the early-exercise premium.</p>
+<p><b>Where it breaks.</b> A dividend lowers the forward, so every S − PV(K) here becomes S − PV(div) − PV(K). The American call can then be worth exercising the day before the stock goes ex, and the never-exercise result is gone.</p>
+</div></details>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Spot</th><th>Days</th><th>American put</th><th>European put</th><th>Early-exercise value</th></tr>
+<tr><td>100</td><td>30</td><td>3.267</td><td>3.242</td><td>0.024</td></tr>
+<tr><td>90</td><td>30</td><td>10.240</td><td>10.105</td><td>0.136</td></tr>
+<tr><td>80</td><td>30</td><td>20.000</td><td>19.644</td><td>0.356</td></tr>
+<tr><td>80</td><td>90</td><td>20.024</td><td>19.357</td><td>0.667</td></tr></table></div>
+<div class="prose">
+<p>The 30-day 100 put should be exercised below about 85.0; the 90-day below about 78.4 (binomial, 2,000 steps, flat 30 vol, 4.5%). At zero rates the boundary disappears: the put's early-exercise value is made of interest.</p>
+<p><b>Why the ceilings never bind:</b> C = S needs σ → ∞. They are sanity checks on a quote, not prices. The floors bind all the time: the deep-in-the-money call at its floor is financed stock, and the deep American put at its floor is cash waiting to be collected.</p>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>At the strike, the whole price is time value</h2>
+<p class="dek">Deep in the money an option is mostly stock. Far out it is nearly nothing. At the strike everything you paid can go.</p>
+</div>
+<div class="prose">
+<p class="lead">At the strike the whole price is time value: 3.61 for the call, 3.24 for the put, both gone by expiry. Ten points in the money the curves sit almost on intrinsic, and ten points out they are nearly worthless. The call minus the put is S − PV(K) at every spot, so the call sits above the put whenever spot is above PV(K), which includes the strike on every date. The steepening drop at the strike as expiry nears is the gamma and theta pile-up in chapter 04.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Stock 100, 30 days, 30 vol, 4.5%. Roughly what are the at-the-money call and put?</p>
+<div class="opts">
+<button>Both about 3.44</button>
+<button data-ok="1">Call about 3.62, put about 3.26</button>
+<button>Call about 6.9, put about 6.5</button>
+<button>Call about 3.26, put about 3.62</button>
+</div>
+<div class="ans"><b>Call 3.62, put 3.26.</b> Take 0.4 &times; 0.30 &times; &radic;(30/365) &times; 100 = 3.44, then add half the carry (0.18) for the call and subtract it for the put. The model says 3.61 and 3.24.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>What the option is worth across the stock price</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Days left (slider)</span><span><i class="swl" style="background:var(--grey)"></i>30, 14, 7 days</span><span><i class="swl" style="background:var(--ink)"></i>At expiry</span></span></div>
+<canvas id="cv_c3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Time</h4>
+<div class="seg" id="seg_c3" role="group" aria-label="Call or put" style="margin-bottom:16px"></div>
+<div id="ctl_c3"></div>
+<div class="kv" style="margin-top:20px" id="kv_c3"></div>
+</div>
+</div>
+<figcaption>The gap between the blue curve and the black one is time value. It is widest at the strike and it is all you own there. Ten points in the money the curves sit almost on intrinsic.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Read the call at 110 with a day left, then with 30. <b>Predict</b> which loses more by waiting: this one, or the one at the strike.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"days":1,"S":110}' data-focus="cv_c3">One day, at 110</button><button class="act ghost" data-preset="c3" data-patch='{"days":30,"S":110}' data-focus="cv_c3">Thirty days, at 110</button><button class="act ghost" data-preset="c3" data-patch='{"days":1,"S":100}' data-focus="cv_c3">One day, at 100</button></div>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>Same gamma, same vega, different carry</h2>
+<p class="dek">A call and a put at one strike differ by exactly one share. Everything curved about them is identical.</p>
+</div>
+<div class="prose">
+<p class="lead">Call and put at the same strike have the same gamma and the same vega; they differ only in delta, by exactly one share, and in theta, by the carry on the strike. Short-dated they are gamma, long-dated they are vega, same as the straddle at half the size.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Which has more gamma, the 100 call or the 100 put?</p>
+<div class="opts">
+<button>The call, because its delta is larger</button>
+<button>The put, because of skew</button>
+<button data-ok="1">Neither</button>
+<button>It depends on whether the stock is above the strike</button>
+</div>
+<div class="ans"><b>Neither.</b> Both are 0.0462. They differ by stock, and stock has no gamma.</div>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Vol rises 5 points. Which delta moves away from zero: the 95 put's or the 105 call's?</p>
+<div class="opts">
+<button>Only the put's</button>
+<button>Only the call's</button>
+<button data-ok="1">Both</button>
+<button>Neither; delta depends on the stock, not on vol</button>
+</div>
+<div class="ans"><b>Both.</b> Vanna is negative at 95, so the put's delta gets more negative, and positive at 105, so the call's gets larger. Out-of-the-money options act closer to the money when vol rises.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>A day's theta, split into rent and carry</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--verm)"></i>Gamma rent</span><span><i class="swl" style="background:var(--ochre)"></i>Interest on the strike</span></span></div>
+<canvas id="cv_c4" height="250"></canvas>
+</div>
+<div class="rail panel">
+<h4>The option</h4>
+<div id="ctl_c4"></div>
+<div class="kv" style="margin-top:20px" id="kv_c4"></div>
+</div>
+</div>
+<figcaption>The red bars are always the same height, because the call and the put have the same gamma. The ochre bars point opposite ways: the call pays interest on a strike it has not yet paid, the put earns it.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Days left</th><th>Call</th><th>Put</th><th>Call delta</th><th>Put delta</th><th>Gamma</th><th>Vega / pt</th><th>Call theta / day</th><th>Put theta / day</th></tr>
+<tr><td>90</td><td>6.47</td><td>5.37</td><td>+0.559</td><td>−0.441</td><td>0.0265</td><td>0.196</td><td>−0.0387</td><td>−0.0266</td></tr>
+<tr><td>30</td><td>3.61</td><td>3.24</td><td>+0.534</td><td>−0.466</td><td>0.0462</td><td>0.114</td><td>−0.0631</td><td>−0.0508</td></tr>
+<tr><td>7</td><td>1.70</td><td>1.61</td><td>+0.517</td><td>−0.483</td><td>0.0959</td><td>0.055</td><td>−0.1244</td><td>−0.1121</td></tr>
+<tr><td>1</td><td>0.63</td><td>0.62</td><td>+0.506</td><td>−0.494</td><td>0.2540</td><td>0.021</td><td>−0.3193</td><td>−0.3070</td></tr></table></div>
+<div class="prose">
+<p><b>Delta.</b> Parity gives Δc − Δp = 1 at every spot and time.</p>
+<ul><li>The ATM call is +0.534, not +0.50: d₁ = 0.086 &gt; 0 from rates and the +σ²/2 term. The put is −0.466. Both drift toward ±0.50 as expiry nears.</li><li><span class="term" data-t="Charm" data-def="How delta drifts as a day passes with the stock still.">Charm</span>, per day: 100 call and put −0.0006; 105 call −0.0039; 95 put +0.0027. Out-of-the-money deltas bleed toward zero every day the stock sits still. A book hedged Friday is under-hedged on its OTM longs by Monday.</li></ul>
+<p><b>Theta splits into rent and carry.</b></p>
+</div>
+<div class="mline">&Theta;<sub>c</sub> = &minus;&frac12;&Gamma;S&sup2;&sigma;&sup2; &minus; rKe<sup>&minus;rT</sup>N(d&#8322;), &nbsp; &Theta;<sub>p</sub> = &minus;&frac12;&Gamma;S&sup2;&sigma;&sup2; + rKe<sup>&minus;rT</sup>N(&minus;d&#8322;)</div>
+<p class="mread">Reads as: both pay the same gamma rent, −0.0570 a day. The call also pays 0.0061 of interest on the strike it hasn't paid yet; the put earns 0.0061 on the strike it will receive. So the call's −0.0631 and the put's −0.0508 are one rent and two opposite carries. Their difference, −rKe<sup>−rT</sup>/365 = −0.0123, is the daily carry of the forward.</p>
+<div class="prose">
+<p><b>Gamma and vega</b> are identical across call and put because stock has neither. Vega scales with √T: the 90-day has 1.72× the vega and 0.57× the gamma of the 30-day.</p>
+<p><b><span class="term" data-t="Vanna" data-def="How delta changes when implied vol moves.">Vanna</span> and <span class="term" data-t="Volga" data-def="How vega changes when implied vol moves: exposure to the vol of vol.">volga</span></b> are about zero at the money and come back on the <span class="term" data-t="Wing" data-def="The far out-of-the-money strikes on either side.">wings</span>. The call and the put at one strike share them, so the sign depends on the strike, not on call or put:</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Strike (S = 100)</th><th>Call delta</th><th>Put delta</th><th>Vega / pt</th><th>Vanna (Δ per vol pt)</th><th>Volga (vega per vol pt)</th></tr>
+<tr><td>90</td><td>+0.905</td><td>−0.095</td><td>0.048</td><td>−0.0069</td><td>+0.0026</td></tr>
+<tr><td>95</td><td>+0.753</td><td>−0.247</td><td>0.091</td><td>−0.0063</td><td>+0.0012</td></tr>
+<tr><td>100</td><td>+0.534</td><td>−0.466</td><td>0.114</td><td>≈ 0</td><td>≈ 0</td></tr>
+<tr><td>105</td><td>+0.315</td><td>−0.685</td><td>0.102</td><td>+0.0067</td><td>+0.0009</td></tr>
+<tr><td>110</td><td>+0.153</td><td>−0.847</td><td>0.068</td><td>+0.0087</td><td>+0.0026</td></tr></table></div>
+<div class="prose">
+<p>Reads as: a vol rally pushes the 95 put's delta further from zero (−0.247 → −0.254 per point) and the 105 call's delta higher (+0.315 → +0.322). Out-of-the-money options act closer to the money when vol rises. Long OTM wings are long volga: their vega grows as vol rises, so they gain more in a vol spike than their vega alone says.</p>
+</div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>The surface makes every long option shorter than it looks</h2>
+<p class="dek">Skew sets what each strike costs, and the way it moves with the stock puts a second delta under the one on your screen.</p>
+</div>
+<div class="prose">
+<p class="lead">A long option is long vol level and, off the money, long a specific point on the <span class="term" data-t="Skew" data-def="The way implied vol differs by strike. On most stocks low strikes carry more vol than high ones.">skew</span>. On an equity surface that point is expensive for puts and cheap for calls, and the way the surface moves with spot shifts both deltas.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">A fixed strike's vol falls 0.3 points for each 1% rise in the stock. What delta does the 100 put really carry?</p>
+<div class="opts">
+<button>&minus;0.466, as on the screen</button>
+<button data-ok="1">About &minus;0.500</button>
+<button>About &minus;0.432</button>
+<button>&minus;1</button>
+</div>
+<div class="ans"><b>About &minus;0.500.</b> Vega of 11.40 times &minus;0.003 adds &minus;0.034 to the screen's &minus;0.466.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Hedged with the screen delta, then the stock moves</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>Sticky strike</span><span><i class="swl" style="background:var(--blue)"></i>Your spot&ndash;vol rule</span></span></div>
+<canvas id="cv_c5" height="280"></canvas>
+</div>
+<div class="rail panel">
+<h4>Skew and stickiness</h4>
+<div class="seg" id="seg_c5" role="group" aria-label="Option" style="margin-bottom:16px"></div>
+<div id="ctl_c5"></div>
+<div class="kv" style="margin-top:20px" id="kv_c5"></div>
+</div>
+</div>
+<figcaption>Hedge with the screen delta and the grey curve is what gamma alone earns. Let vol fall as the stock rises and the blue curve tilts, because every long option loses vol on the way up. The tilt is the hidden delta in the readout.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Switch to inverse skew. <b>Predict</b> whether the call now reads longer or shorter than the screen.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c5" data-patch='{"skew":0.3,"rule":1}' data-focus="cv_c5">Regular skew</button><button class="act ghost" data-preset="c5" data-patch='{"skew":-0.3,"rule":1}' data-focus="cv_c5">Inverse skew</button><button class="act ghost" data-preset="c5" data-patch='{"skew":0.3,"rule":0}' data-focus="cv_c5">Sticky strike</button></div>
+</div>
+<div class="prose">
+<ul><li><b>Level.</b> +0.114 per vol point at the money. Five points up is +0.57 a share, $57 a contract.</li><li><b>Term.</b> The 7-day ATM call has 0.055 of vega and 0.096 of gamma; the 90-day has 0.196 and 0.026. A short-dated long option is a realized-vol bet with a direction attached; a long-dated one is an implied-vol bet with a direction attached.</li><li><b>Skew prices the wings.</b> Use the standard regular skew, σ(K) = 30% − 0.30·ln(K/100), about 0.3 vol points per 1% of strike (check your name). Then:</li></ul>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Option</th><th>Vol on the skew</th><th>Price on the skew</th><th>Price at flat 30</th><th>Difference</th></tr>
+<tr><td>90 put</td><td>33.2</td><td>0.56</td><td>0.40</td><td>+42%</td></tr>
+<tr><td>95 put</td><td>31.5</td><td>1.46</td><td>1.32</td><td>+11%</td></tr>
+<tr><td>105 call</td><td>28.5</td><td>1.53</td><td>1.67</td><td>−9%</td></tr>
+<tr><td>110 call</td><td>27.1</td><td>0.48</td><td>0.66</td><td>−28%</td></tr></table></div>
+<div class="prose">
+<p>The OTM put buyer pays the skew premium; the OTM call buyer gets a discount. That discount disappears in names with inverted call skew, where the chase is in the calls (chapter 00).</p>
+<ul><li><b>Hidden delta.</b> Under a <span class="term" data-t="Local vol" data-def="A model where vol depends on where the stock is. Under it a fixed strike&#x27;s implied vol falls as the stock rises.">local-vol</span>-like surface, the vol at a fixed strike falls about 0.3 points for each 1% rally, so dσ/dS = −0.003 per dollar. The true delta is the screen delta plus vega × dσ/dS (later: <a href="dynamics.html">page 21</a>, chapter 01):</li></ul>
+</div>
+<div class="mline">&Delta;<sub>true</sub> = &Delta;<sub>BS</sub> + vega &middot; &part;&sigma;<sub>K</sub>/&part;S</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Option</th><th>BS delta on the skew</th><th>Vega × dσ/dS</th><th>Local-vol-like delta</th></tr>
+<tr><td>100 call</td><td>+0.534</td><td>−0.034</td><td>+0.500</td></tr>
+<tr><td>100 put</td><td>−0.466</td><td>−0.034</td><td>−0.500</td></tr>
+<tr><td>105 call</td><td>+0.305</td><td>−0.030</td><td>+0.275</td></tr>
+<tr><td>95 put</td><td>−0.257</td><td>−0.028</td><td>−0.284</td></tr></table></div>
+<p class="mread">Reads as: the long call is less long than the screen says, the long put more short. On 100 lots of 95 puts the difference is about 280 shares of hedge. Under sticky strike the BS delta is right; under local vol it overhedges the call and underhedges the put.</p>
+<div class="prose">
+<ul><li><b>Spot–vol correlation does the same thing in P&amp;L.</b> A 5% drop with vol up 3 points: the 100 put makes 3.20 instead of 2.91. A 5% rally with vol down 2 points: the 100 call makes 3.02 instead of 3.22. On equities the long put is paid twice in a sell-off and the long call is taxed in a rally.</li><li><b>Vol-of-vol.</b> About zero at the money. The 90 put and 110 call each carry +0.0026 of volga: wing buyers are long the vol of vol, which is why tail funds buy far OTM rather than ATM.</li><li><b>Crush.</b> A long option bought before an event loses the event variance the morning after. Worked numbers in chapter 08, part C.</li></ul>
+<h3>Skew regimes and moneyness</h3>
+<p>Spot 100, 30 days. Placement by strike: the call is OTM at 110, ATM at 100, ITM at 90; the put is OTM at 90, ATM at 100, ITM at 110. Standard skew σ(K) = 30% − s·ln(K/100), s = 0 / 0.30 / −0.30. Delta is <span class="term" data-t="Sticky strike" data-def="The assumption that each strike keeps its implied vol when the stock moves.">sticky strike</span>; the last column is the local-vol-like delta (a fixed strike's vol moves by the skew slope as spot moves). Breakeven uses FV(premium).</p>
+<p>Long call:</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Strike</th><th>Skew</th><th>Vol</th><th>Price</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Theta / day</th><th>Expiry breakeven</th><th>Local-vol delta</th></tr>
+<tr><td>110 OTM</td><td>flat</td><td>30.0</td><td>0.66</td><td>+0.153</td><td>0.0275</td><td>0.068</td><td>−0.036</td><td>110.66</td><td>+0.153</td></tr>
+<tr><td>110 OTM</td><td>regular</td><td>27.1</td><td>0.48</td><td>+0.127</td><td>0.0268</td><td>0.060</td><td>−0.029</td><td>110.48</td><td>+0.110</td></tr>
+<tr><td>110 OTM</td><td>inverse</td><td>32.9</td><td>0.87</td><td>+0.177</td><td>0.0276</td><td>0.075</td><td>−0.043</td><td>110.87</td><td>+0.200</td></tr>
+<tr><td>100 ATM</td><td>flat</td><td>30.0</td><td>3.61</td><td>+0.534</td><td>0.0462</td><td>0.114</td><td>−0.063</td><td>103.62</td><td>+0.534</td></tr>
+<tr><td>100 ATM</td><td>regular</td><td>30.0</td><td>3.61</td><td>+0.534</td><td>0.0462</td><td>0.114</td><td>−0.063</td><td>103.62</td><td>+0.500</td></tr>
+<tr><td>100 ATM</td><td>inverse</td><td>30.0</td><td>3.61</td><td>+0.534</td><td>0.0462</td><td>0.114</td><td>−0.063</td><td>103.62</td><td>+0.568</td></tr>
+<tr><td>90 ITM</td><td>flat</td><td>30.0</td><td>10.73</td><td>+0.905</td><td>0.0196</td><td>0.048</td><td>−0.034</td><td>100.77</td><td>+0.905</td></tr>
+<tr><td>90 ITM</td><td>regular</td><td>33.2</td><td>10.89</td><td>+0.884</td><td>0.0206</td><td>0.056</td><td>−0.041</td><td>100.93</td><td>+0.867</td></tr>
+<tr><td>90 ITM</td><td>inverse</td><td>26.8</td><td>10.59</td><td>+0.927</td><td>0.0180</td><td>0.040</td><td>−0.028</td><td>100.63</td><td>+0.939</td></tr></table></div>
+<div class="prose">
+<p>Long put:</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Strike</th><th>Skew</th><th>Vol</th><th>Price</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Theta / day</th><th>Expiry breakeven</th><th>Local-vol delta</th></tr>
+<tr><td>90 OTM</td><td>flat</td><td>30.0</td><td>0.40</td><td>−0.095</td><td>0.0196</td><td>0.048</td><td>−0.023</td><td>89.60</td><td>−0.095</td></tr>
+<tr><td>90 OTM</td><td>regular</td><td>33.2</td><td>0.56</td><td>−0.116</td><td>0.0206</td><td>0.056</td><td>−0.029</td><td>89.44</td><td>−0.133</td></tr>
+<tr><td>90 OTM</td><td>inverse</td><td>26.8</td><td>0.26</td><td>−0.073</td><td>0.0180</td><td>0.040</td><td>−0.017</td><td>89.74</td><td>−0.061</td></tr>
+<tr><td>100 ATM</td><td>flat</td><td>30.0</td><td>3.24</td><td>−0.466</td><td>0.0462</td><td>0.114</td><td>−0.051</td><td>96.75</td><td>−0.466</td></tr>
+<tr><td>100 ATM</td><td>regular</td><td>30.0</td><td>3.24</td><td>−0.466</td><td>0.0462</td><td>0.114</td><td>−0.051</td><td>96.75</td><td>−0.500</td></tr>
+<tr><td>100 ATM</td><td>inverse</td><td>30.0</td><td>3.24</td><td>−0.466</td><td>0.0462</td><td>0.114</td><td>−0.051</td><td>96.75</td><td>−0.432</td></tr>
+<tr><td>110 ITM</td><td>flat</td><td>30.0</td><td>10.26</td><td>−0.847</td><td>0.0275</td><td>0.068</td><td>−0.022</td><td>99.71</td><td>−0.847</td></tr>
+<tr><td>110 ITM</td><td>regular</td><td>27.1</td><td>10.07</td><td>−0.873</td><td>0.0268</td><td>0.060</td><td>−0.015</td><td>99.89</td><td>−0.890</td></tr>
+<tr><td>110 ITM</td><td>inverse</td><td>32.9</td><td>10.46</td><td>−0.823</td><td>0.0276</td><td>0.075</td><td>−0.029</td><td>99.50</td><td>−0.800</td></tr></table></div>
+<div class="prose">
+<ul><li>Regular skew: low strikes are rich. The OTM 90 put costs 0.56 instead of 0.40 (+42%), the OTM 110 call 0.48 instead of 0.66 (−28%). The 90 strike is the same vol whether you own the call or the put, so the ITM 90 call carries the same 0.16 of skew premium.</li><li>Inverse skew flips it: the 110 call is the rich wing (0.87, +32%) and the 90 put is cheap (0.26). On a meme or takeover name, the cheap-looking OTM call is the expensive one in vol terms.</li><li>Hidden delta flips sign with the regime. Regular skew: the ATM call is really +0.500 and the put −0.500; every long option is 2–4 deltas shorter than the screen says. Inverse skew: the call is +0.568, the put −0.432, every long option reads longer.</li><li>Breakevens move with the premium: an OTM put under regular skew needs 89.44, not 89.60; an OTM call under inverse skew needs 110.87. Skew decides who pays for the tail more than the strike does.</li><li>OTM placement is a cheap tail bet with a low hit rate: 0.07–0.18 delta, 35–65% of the ATM vega for a fifth of the price or less, and it pays only on a large move. ATM is the balanced vol-plus-direction trade. ITM (0.85–0.93 delta) is mostly stock with a floor; vega and gamma are 35–65% of the ATM's, so it barely cares about vol.</li><li>Desk takeaway: price OTM legs off the skew, not the ATM vol, and state the dynamics rule with every hedge ratio; on 100 lots of the OTM 90 put the gap between sticky strike and local-vol-like is about 170 shares under regular skew.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c6">
+<div class="chead">
+<div class="cnum">06</div>
+<h2>Hedged, the call and the put are the same trade</h2>
+<p class="dek">Take the direction out and what is left is half a hedged straddle, whichever one you bought.</p>
+</div>
+<div class="prose">
+<p class="lead"><span class="term" data-t="Delta-hedge" data-def="Trade stock against the option so a small move in the stock no longer matters.">Delta-hedge</span> a long call or a long put and the direction is gone; what's left is half a hedged straddle. It makes money on any day the stock moves more than 1.57% (calendar-day theta, 30 vol) and loses on any day it moves less.</p>
+</div>
+<p class="simmsg" id="msg_c6" aria-live="polite"></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>A hedged month, one day at a time</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Hedged P&amp;L</span><span><i class="swl" style="background:var(--moss)"></i>Gamma</span><span><i class="swl" style="background:var(--verm)"></i>Theta</span></span></div>
+<canvas id="cv_c6" height="250"></canvas>
+<div class="figtop" style="margin:22px 0 6px"><h3>Each day's move against the 1.57% bar</h3></div>
+<canvas id="cv_c6b" height="150"></canvas>
+</div>
+<div class="rail panel">
+<h4>The month</h4>
+<div id="ctl_c6"></div>
+<div class="btnrow simbtns"><button class="act" id="next_c6">Next day</button><button class="act ghost" id="rest_c6">Rest of month</button><button class="act ghost" id="new_c6">New path</button></div>
+<div class="kv" style="margin-top:20px" id="kv_c6"></div>
+</div>
+</div>
+<figcaption>This is the 100 put, hedged with stock at every close. Swap in the 100 call and the picture is the same to the cent, because the two hedged positions differ by nothing. Green bars are days that made money: nearly always the ones that cleared the 1.57% bar.</figcaption>
+</figure>
+<div class="mline">daily P&amp;L &asymp; &frac12;&Gamma;S&sup2; [ (&Delta;S/S)&sup2; &minus; &sigma;&sup2;&Delta;t ]</div>
+<p class="mread">Reads as: half the dollar gamma times the gap between today's squared move and the squared move implied vol charged for. The carry part of theta (chapter 04) drops out: the stock hedge's financing pays it.</p>
+<div class="prose">
+<ul><li><b>Hedged call = hedged put.</b> Same strike, same gamma, same vega. The hedges differ by exactly 100 shares a contract, which is parity. A desk long calls and long puts at one strike, each hedged, holds one position.</li><li><b>Breakeven move:</b> σ/√365 = 1.57% on calendar-day theta, σ/√252 = 1.89% on trading-day theta. Same number for every strike at flat vol (later: <a href="atlas.html">page 19</a>, chapter 05).</li><li><b>Skew moves the breakeven.</b> Marked on the skew of chapter 05, the hedged 95 put breaks even at 31.5/√365 = 1.65% a day and the 105 call at 1.49%. The OTM put holder needs more movement to get paid.</li><li><b>A 3% day:</b> +0.208 gamma gain, −0.057 rent, +0.151 net. A flat day: −0.057. Per contract, +$15.10 and −$5.70.</li><li><b>Over the month:</b> realized 40 against 30 implied gives about vega × (σr² − σi²) / (2σi) = +1.33 a share, $133 a contract.</li><li><b>Path matters, more than for the straddle.</b> An OTM option has its gamma at its strike, not at spot. Bought at 105 and hedged, it collects little until the stock gets near 105. Realized vol that happens at 95 pays the 95 put, not the 105 call.</li></ul>
+<p>Whether an option is judged on the size of the move or on its variance matters here too. For one leg it is the straddle's story at half size: see the <a href="st-straddle.html">straddle page</a>, chapter 06.</p>
+</div>
+</section>
+
+<section class="chapter" id="c7">
+<div class="chead">
+<div class="cnum">07</div>
+<h2>The forward, the dividend and the borrow are inside the price</h2>
+<p class="dek">The simplest ticket on the desk is also the one most often mispriced by its buyer.</p>
+</div>
+<div class="prose">
+<p class="lead">A single option is the simplest ticket on the desk and the one most often mispriced by the person buying it, because the forward, the dividend and the borrow all sit inside it.</p>
+</div>
+
+<div class="prose">
+<ul><li><b>Price in your head.</b> ATM call ≈ 0.4 × σ√T × S + ½(S − PV(K)) = 3.44 + 0.18 = 3.62 (model 3.61). ATM put ≈ 3.44 − 0.18 = 3.26 (model 3.24). Backwards: IV ≈ 2.5 × (average of call and put) / (S√T).</li><li><b>Quote tied to stock.</b> Customers and brokers quote single options "tied" to a stock price with a delta: 3.61 ref 100.00, 53 delta. If the stock is 100.40 when you trade, the fair call is about 3.61 + 0.534 × 0.40 = 3.83. The stock leg usually prints with it, so you trade vol, not direction.</li><li><b>Center on the forward.</b> Dividends and borrow lower the forward; calls cheapen and puts richen by the same amount. A put that looks rich on a hard-to-borrow name is usually just borrow. Read it through parity before calling it edge (<a href="parity.html">page 03</a>, <a href="carry.html">page 06</a>).</li><li><b>Early exercise, calls.</b> No dividend: never. With a dividend: exercise the day before the ex-date only when the dividend beats the interest on K plus the put at that strike. Deep calls trading at or under parity are the tell (<a href="early-exercise.html">page 04</a>).</li><li><b>Early exercise, puts.</b> Here it's rates: the 30-day 100 put should go below about 85.0, the 90-day below 78.4. Check daily, and especially the day after an ex-date. On a hard-to-borrow name, hold: the stock you are long against the put earns the fee.</li><li><b>Expiry.</b> OCC exercises anything a cent or more in the money unless you file contrary instructions. Long a call 5 cents out of the money at the close with news after the bell: you can still exercise up to the cutoff. Know your clearing firm's deadline; it is earlier than the rule's.</li><li><b>Corporate actions.</b> Ordinary dividends don't adjust the contract; specials, splits, spinoffs and mergers do, and the deliverable changes. Price the adjusted contract from the memo, never from the root symbol.</li><li><b>Margin.</b> Under the standard strategy-based rule, a listed long option with 9 months or less to run is paid in full. Longer-dated listed options can be margined at 75% of cost, and lose their loan value when they reach 9 months (<a href="https://www.cboe.com/us/options/strategy_based_margin" target="_blank" rel="noopener">Cboe</a>). Max loss = margin = premium.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c8">
+<div class="chead">
+<div class="cnum">08</div>
+<h2>Held, hedged, and right about earnings but still down</h2>
+<p class="dek">Three ways the same premium is won or lost.</p>
+</div>
+<div class="prose">
+<p class="lead"><b>A. Bought at the money, held to expiry.</b> Call at 3.61, put at 3.24. P&amp;L per share, ignoring the carry on the premium:</p>
+</div>
+
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Stock at expiry</th><th>100 call</th><th>100 put</th></tr>
+<tr><td>80</td><td>−3.61</td><td>+16.76</td></tr>
+<tr><td>90</td><td>−3.61</td><td>+6.76</td></tr>
+<tr><td>100</td><td>−3.61</td><td>−3.24</td></tr>
+<tr><td>105</td><td>+1.39</td><td>−3.24</td></tr>
+<tr><td>110</td><td>+6.39</td><td>−3.24</td></tr>
+<tr><td>120</td><td>+16.39</td><td>−3.24</td></tr></table></div>
+<div class="prose">
+<p>The call needs +3.6% to break even, the put −3.2%. The 0.37 gap is the forward: the call buyer pays for the stock's drift at 4.5%, the put buyer is paid for it.</p>
+<p><b>B. Long the 100 put at 30 vol, delta-hedged for the month.</b> You own 47 shares per contract against it and rebalance daily. Realized comes in at 40: expected +$133 a contract. Day by day, a 3% move is worth +$15.10 and a flat day costs −$5.70. Direction never enters. Had you bought the call and shorted 53 shares instead, the P&amp;L would be the same to the cent of rounding.</p>
+<p><b>C. OTM call into earnings.</b> The 30-day 105 call trades at 40 vol with earnings inside: 2.73, against 1.67 at 30 vol. Delta 0.37, vega 0.108. The morning after, the 29-day reprices at 25 vol.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You bought the 105 call at 40 vol into earnings. The stock gaps up 3%. Do you make or lose money?</p>
+<div class="opts">
+<button>Make: the direction was right</button>
+<button data-ok="1">Lose about 0.55 a share</button>
+<button>Break even: the crush and the move cancel</button>
+<button>Lose the whole premium</button>
+</div>
+<div class="ans"><b>Lose about 0.55.</b> The breakeven is a 4.2% rise, because the drop to 25 vol takes most of the premium before the move is counted.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The 105 call, the morning after</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>P&amp;L per share</span><span><i class="swl" style="background:var(--grey)"></i>Event move, if normal (scaled)</span></span></div>
+<canvas id="cv_c8" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The event</h4>
+<div id="ctl_c8"></div>
+<div class="kv" style="margin-top:20px" id="kv_c8"></div>
+</div>
+</div>
+<figcaption>The breakeven sits well to the right of zero. Everything left of it, including a modest rise, loses. Raise the vol after the event and the breakeven slides back toward zero.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Suppose vol does not fall at all. <b>Predict</b> how big a rise you then need.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c8" data-patch='{"post":0.4}' data-focus="cv_c8">No crush</button><button class="act ghost" data-preset="c8" data-patch='{"pre":0.4,"post":0.25}' data-focus="cv_c8">The base case</button></div>
+</div>
+<div class="prose">
+<ul><li>The event variance is 0.40² × 30/365 − 0.25² × 29/365: a 9.0% standard deviation, or a 7.2% expected absolute move.</li><li>Breakeven on the overnight move: +4.2%. Below it the crush wins.</li></ul>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Overnight move</th><th>Call next day</th><th>P&amp;L / share</th></tr>
+<tr><td>−5%</td><td>0.28</td><td>−2.45</td></tr>
+<tr><td>0%</td><td>1.14</td><td>−1.59</td></tr>
+<tr><td>+3%</td><td>2.18</td><td>−0.55</td></tr>
+<tr><td>+5%</td><td>3.14</td><td>+0.41</td></tr>
+<tr><td>+8%</td><td>4.97</td><td>+2.25</td></tr>
+<tr><td>+10%</td><td>6.43</td><td>+3.71</td></tr></table></div>
+<div class="prose">
+<ul><li>If the event move is lognormal with that 9% sd, the call wins about 31% of the time and its expected P&amp;L is about zero. Fairly priced, a right-direction view still loses unless the move is bigger than half the implied event sd. A no-move morning costs 58% of the premium.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c9">
+<div class="chead">
+<div class="cnum">09</div>
+<h2>What people say, and what is true</h2>
+<p class="dek">Nine sentences you will hear about single options, each with the correction.</p>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>What people say</th><th>What's true</th></tr>
+<tr><td>"The ATM call is 50 delta."</td><td>+0.534 under Black–Scholes (rates and σ²/2). Under a local-vol-like skew it's about +0.50 again (chapter 05).</td></tr>
+<tr><td>"Calls and puts at the same strike have different gamma."</td><td>Identical gamma and vega. Stock has neither, and parity says they differ by stock.</td></tr>
+<tr><td>"Puts are expensive because they cost more."</td><td>At K = 100 the put is cheaper (3.24 vs 3.61) because of carry. OTM puts are expensive in vol terms because of skew, not in dollars.</td></tr>
+<tr><td>"I was right on direction, so I should have made money."</td><td>You were also long vol. The earnings call in 8C needs +4.2% overnight; a +3% move loses.</td></tr>
+<tr><td>"Never exercise early."</td><td>True for calls without a dividend. Deep puts should be exercised below about 85 at 30 days (rates), and calls before an ex-date when the dividend wins.</td></tr>
+<tr><td>"A European put is worth at least intrinsic."</td><td>Deep in the money it trades below: 19.64 at S = 80 against 20 intrinsic. Only the American is floored at K − S.</td></tr>
+<tr><td>"Cheap OTM options have more leverage, so better odds."</td><td>More leverage, worse odds. Far OTM puts carry the most skew premium (+42% on the 90 put here).</td></tr>
+<tr><td>"Call buying always causes a gamma squeeze."</td><td>Only if dealers are short the calls. The SEC found no gamma squeeze in GME in January 2021 (chapter 00).</td></tr>
+<tr><td>"Theta is the cost of the call."</td><td>Theta is gamma rent plus carry. The put earns carry, the call pays it; the rent is the same.</td></tr></table></div>
+</section>
+
+</main>
+
+<footer>
+ <p class="n">Every number is European Black&ndash;Scholes at stock 100, 30% vol, 30 calendar days, a 4.5% continuous rate and no dividend unless the text says otherwise, with theta per calendar day. The skew tables use &sigma;(K) = 0.30 &minus; s&middot;ln(K/100) with s = 0, 0.30 or &minus;0.30, and the hidden delta assumes a fixed strike&rsquo;s vol moves by the skew slope when the stock moves. The hedged month assumes daily hedging at the close with no costs. Margin is the generic strategy-based rule, not any firm&rsquo;s. American puts are priced on a binomial tree. The earnings case assumes 40 vol before, 25 after, and a lognormal event move for the 31%. The fund sizes and the Cboe skew percentiles in chapter 00 are dated 2025.</p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+
+const C100 = [ST.legC(100, 1)], P100 = [ST.legP(100, 1)], C105 = [ST.legC(105, 1)], P95 = [ST.legP(95, 1)];
+window.drawHero = ST.hero(C100, { lo: 80, hi: 122, offset: 1 });
+
+/* ══ 02 — American against European put ══ */
+ST.fig("c2", {
+  state: { days: 30, r: 0.045 },
+  sliders: [
+    { k: "days", name: "Days left", min: 5, max: 180, step: 5, fmt: ST.F.days },
+    { k: "r", name: "Interest rate", min: 0, max: 0.12, step: 0.005, fmt: pct }
+  ],
+  draw(s) {
+    const T = s.days / 365, eu = x => bs(x, 100, T, 0.3, s.r, 0, false).price;
+    const xs = [], am = []; for (let x = 74; x <= 112; x += 1) { xs.push(x); am.push(ST.crr(x, 100, T, 0.3, s.r, false, 120)); }
+    const o = Fig(ST.el("cv_c2"), { h: 290, x0: 74, x1: 112, y0: 0, y1: 27, pad: { l: 50 } });
+    axes(o, ST.F.usd, ST.F.usd, 6, 5);
+    clip(o, () => {
+      ST.curve(o, x => Math.max(0, 100 - x), C("--ink"), 1.4);
+      ST.curve(o, eu, C("--verm"), 2.2); line(o, xs, am, C("--blue"), 2.6);
+    });
+    const b = s.r > 0 ? ST.putBoundary(100, T, 0.3, s.r, 200) : NaN;
+    if (isFinite(b) && b > 74) vline(o, b, C("--ochre"), "exercise below " + b.toFixed(0));
+    const a80 = ST.crr(80, 100, T, 0.3, s.r, false, 400);
+    return [["At a stock price of 80", ""], ["  American", a80.toFixed(2)], ["  European", eu(80).toFixed(2)], ["  early-exercise value", (a80 - eu(80)).toFixed(2)],
+      ["Exercise below about", isFinite(b) ? b.toFixed(0) : "never"], ["Interest on the strike", (100 - 100 * Math.exp(-s.r * T)).toFixed(2)]];
+  }
+},"c2");
+
+/* ══ 03 — value ══ */
+ST.value("c3", { sets: [{ n: "100 call", legs: C100 }, { n: "100 put", legs: P100 }], pnl: false, open: 30 },"c3");
+
+/* ══ 04 — theta split into rent and carry ══ */
+function thetaSplit(K, days, cp) {
+  const x = ST.leg({ k: cp ? "C" : "P", K, d: days }, 100, 0), rent = -0.5 * x.gamma * 1e4 * 0.09 / 365;
+  return { rent, carry: x.theta - rent, theta: x.theta };
+}
+ST.fig("c4", {
+  state: { K: 100, days: 30 },
+  sliders: [
+    { k: "K", name: "Strike", min: 85, max: 115, step: 1, fmt: ST.F.usd },
+    { k: "days", name: "Days left", min: 2, max: 180, step: 1, fmt: ST.F.days }
+  ],
+  draw(s) {
+    const c = thetaSplit(s.K, s.days, true), p = thetaSplit(s.K, s.days, false), lo = Math.min(c.theta, c.rent, -0.02) * 1.25, hi = Math.max(p.carry, 0.004) * 1.6;
+    const o = Fig(ST.el("cv_c4"), { h: 250, x0: 0, x1: 6, y0: lo, y1: hi, pad: { l: 60 } });
+    axes(o, () => "", v => ST.num(v, 3), 1, 5);
+    const g = o.g, bar = (x, v, col) => { g.fillStyle = C(col); g.fillRect(o.X(x), Math.min(o.Y(0), o.Y(v)), o.X(0.8) - o.X(0), Math.abs(o.Y(v) - o.Y(0))); };
+    bar(0.6, c.rent, "--verm"); bar(1.5, c.carry, "--ochre"); bar(3.6, p.rent, "--verm"); bar(4.5, p.carry, "--ochre");
+    g.fillStyle = C("--ink"); g.textAlign = "center"; g.fillText("CALL", o.X(1.45), o.h - 14); g.fillText("PUT", o.X(4.45), o.h - 14);
+    return [["Gamma rent, each", ST.sg(c.rent, 4)], ["Call: interest", ST.sg(c.carry, 4)], ["Call theta / day", ST.sg(c.theta, 4)],
+      ["Put: interest", ST.sg(p.carry, 4)], ["Put theta / day", ST.sg(p.theta, 4)], ["Call less put", ST.sg(c.theta - p.theta, 4)]];
+  }
+},"c4");
+
+/* ══ 05, 06, 08 ══ */
+ST.skew("c5", { sets: [{ n: "100 call", legs: C100 }, { n: "100 put", legs: P100 }, { n: "105 call", legs: C105 }, { n: "95 put", legs: P95 }] },"c5");
+ST.hedge("c6", { legs: P100, intro: "Day 0: long the 3.24 put with 47 shares per contract bought against it. Press Next day." },"c6");
+ST.crush("c8", { legs: C105, x: 0.03 },"c8");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

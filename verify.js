@@ -30,9 +30,10 @@ const ROOT = __dirname;
 
 /* ── run a page's script under a stub DOM, capturing every kv row ────── */
 function load(page, exports) {
-  const LAB = fs.readFileSync(path.join(ROOT, "assets/lab.js"), "utf8")
-    .replace("const kvHTML=", "let kvHTML=");
   const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+  const LAB = fs.readFileSync(path.join(ROOT, "assets/lab.js"), "utf8")
+    .replace("const kvHTML=", "let kvHTML=") +
+    (html.includes('src="assets/structures.js"') ? "\n" + fs.readFileSync(path.join(ROOT, "assets/structures.js"), "utf8") : "");
   const m = html.match(/<script>\n([\s\S]*?)<\/script>\s*<\/body>/);
   if (!m) throw new Error(page + ": script extraction failed (CRLF line endings?)");
   const ROWS = [];
@@ -88,6 +89,54 @@ const yes = (label, cond) => {
   if (!cond) fails++;
   console.log("    " + (cond ? "ok   " : "FAIL ") + label);
 };
+
+/* ── claims read straight from the page ──────────────────────────────────
+   The structure pages carry hundreds of table cells. Retyping each into a
+   claim would only check the retyping, so these read the published number out
+   of the HTML and compare it with a computed one, to the digits shown. */
+const plain = h => h.replace(/<sup>/g, "^").replace(/<[^>]+>/g, "").replace(/&minus;/g, "−").replace(/&mdash;/g, "—")
+  .replace(/&middot;/g, "·").replace(/&asymp;/g, "≈").replace(/&times;/g, "×").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+const proseOf = page => plain(fs.readFileSync(path.join(ROOT, page), "utf8").split("<main>")[1].split("</main>")[0]);
+const tablesOf = page => [...fs.readFileSync(path.join(ROOT, page), "utf8").matchAll(/<table[^>]*>([\s\S]*?)<\/table>/g)]
+  .map(t => [...t[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(r => [...r[1].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map(c => plain(c[1]))));
+/* the table whose header row starts with these cells (nth, if several do) */
+const tableAt = (T, head, nth) => {
+  const f = T.filter(t => head.every((h, i) => t[0][i] === h));
+  if (f.length <= (nth || 0)) throw new Error("no table headed " + head.join(" | "));
+  return f[nth || 0];
+};
+const NUM = "[+−-]?\\$?\\d[\\d,]*(?:\\.\\d+)?";
+/* a number as printed, against a computed one, to the printed precision */
+const shown = (label, txt, got) => {
+  checks++;
+  const m = String(txt).match(new RegExp(NUM)), t = m && m[0].replace(/[$,]/g, "").replace("−", "-"), d = t && (t.split(".")[1] || "").length;
+  const ok = !!m && Math.abs(+t - got) <= 0.5 * Math.pow(10, -d) * 1.02 + 1e-9;
+  if (!ok) fails++;
+  console.log("    " + (ok ? "ok   " : "FAIL ") + (label + ": " + txt).padEnd(60) + " computed " + got.toPrecision(7));
+};
+/* a sentence with {} where numbers stand: find it on the page, check each */
+const says = (P, tpl, vals) => {
+  const rx = tpl.split("{}").map(s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("(" + NUM + ")"), m = P.match(new RegExp(rx));
+  if (!m) { checks++; fails++; console.log("    FAIL not on the page: " + tpl); return; }
+  [].concat(vals).forEach((v, i) => shown(tpl.length > 70 ? tpl.slice(0, 67) + "…" : tpl, m[i + 1], v));
+};
+
+/* check a whole table: rowFn(cells, i) returns one value per column after the
+   first (null for a cell that is text, an array for a cell holding several) */
+const grid = (label, t, rowFn, from) => t.slice(1).forEach((row, i) => {
+  const want = rowFn(row, i), k0 = from || 1;
+  if (want === null) return;
+  row.slice(k0).forEach((c, j) => {
+    const v = want[j], L = label + " / " + row.slice(0, k0).join(" ") + " / " + t[0][j + k0];
+    if (v === undefined) { if (new RegExp(NUM).test(c)) yes(L + ": no claim covers \"" + c + "\"", false); return; }
+    if (v === null) return;
+    if (Array.isArray(v)) { const ns = c.match(new RegExp(NUM, "g")) || []; v.forEach((x, n) => shown(L, ns[n], x)); return; }
+    shown(L, c, v);
+  });
+});
+const REG = { flat: 0, regular: 0.3, inverse: -0.3 };
+/* zero of a monotone f on [a, b] */
+const solve = (f, a, b) => { const s0 = f(a) > 0; for (let i = 0; i < 90; i++) { const m = (a + b) / 2; if (f(m) > 0 === s0) a = m; else b = m; } return (a + b) / 2; };
 
 /* ── the claims, page by page ────────────────────────────────────────── */
 const PAGES = {};
@@ -1467,6 +1516,64 @@ PAGES["st-straddle"] = () => {
     yes("no crush brings both breakevens in", M.eventCase(0.40, 0.40).up < e.up && M.eventCase(0.40, 0.40).dn > e.dn); }
 };
 
+PAGES["st-long-options"] = () => {
+  /* 09.01. Tables are read off the page and recomputed cell by cell. */
+  const pg = "st-long-options.html", M = load(pg, ["ST", "thetaSplit", "C100", "P100", "C105", "P95", "bs", "ncdf"]), { ST } = M;
+  const T = tablesOf(pg), P = proseOf(pg), FV = Math.exp(0.045 * 30 / 365), at = (k, K, d, o) => ST.leg({ k, K, d: d || 30 }, 100, 0, o);
+  const c = at("C", 100), p = at("P", 100), H4 = [["C", 100], ["P", 100], ["C", 105], ["P", 95]], be = (k, K, x) => k === "C" ? K + x * FV : K - x * FV;
+  const X = H4.map(([k, K]) => [k, K, at(k, K)]);
+  grid("base", tableAt(T, ["Quantity"]), (r, i) => X.map(([k, K, x]) => [x.price, x.delta, x.gamma, x.vega, x.theta, be(k, K, x.price)][i]));
+  grid("glance greeks", tableAt(T, ["Structure", "Delta"]), (r, i) => { const x = i ? p : c; return [x.delta, x.gamma, x.vega, x.theta, x.vanna]; });
+  says(P, "{} debit | 3.24".split(" |")[0], c.price);
+  says(P, "At K = 100 the gap is {} − {} = {}", [c.price, p.price, c.price - p.price]);
+  says(P, "half the straddle ({}) plus half the forward ({})", [(c.price + p.price) / 2, (c.price - p.price) / 2]);
+  says(P, "The 80 call is {} against S − PV(80) = {}", [at("C", 80).price, 100 - 80 / FV]); says(P, "the {} gap is the 80 put. Delta {}", [at("P", 80).price, at("C", 80).delta]);
+  says(P, "it is worth at most PV(K) = {}", 100 / FV); says(P, "below intrinsic by K − PV(K) = {}", 100 - 100 / FV);
+  says(P, "at S = 80 it is {} against 20 intrinsic", ST.leg({ k: "P", K: 100 }, 80, 0).price);
+  { const t = tableAt(T, ["Bound", "Call"]);
+    shown("bounds: put ceiling", t[1][4].split("put ")[1], 100 / FV); shown("bounds: call floor", t[2][4], 100 - 100 / FV);
+    shown("bounds: max loss, call", t[3][4], c.price); shown("bounds: max gain, put", t[4][4].split("· ")[1], 100 - p.price);
+    shown("bounds: breakevens", t[5][4], be("C", 100, c.price)); shown("bounds: breakevens", t[5][4].split("· ")[1], be("P", 100, p.price)); }
+  grid("early exercise", tableAt(T, ["Spot", "Days", "American put"]), r => { const S = +r[0], d = +r[1], A = ST.crr(S, 100, d / 365, 0.3, 0.045, false, 2000), E = ST.leg({ k: "P", K: 100, d }, S, 0).price; return [d, A, E, A - E]; });
+  /* converged on 4,000 steps: 84.95 and 78.39; a 500-step tree sits within 0.2 */
+  says(P, "should be exercised below about {}; the 90-day below about {}", [85.0, 78.4]);
+  eq("30-day exercise boundary near 85.0", ST.putBoundary(100, 30 / 365, 0.3, 0.045, 500), 85.0, 0.2); eq("90-day near 78.4", ST.putBoundary(100, 90 / 365, 0.3, 0.045, 500), 78.4, 0.2);
+  eq("at zero rates the early-exercise value is gone", ST.crr(90, 100, 90 / 365, 0.3, 0, false, 800) - ST.leg({ k: "P", K: 100, d: 90 }, 90, 0, { r: 0 }).price, 0, 0.01);
+  grid("tenor", tableAt(T, ["Days left", "Call", "Put"]), r => { const d = +r[0], a = at("C", 100, d), b = at("P", 100, d); return [a.price, b.price, a.delta, b.delta, a.gamma, a.vega, a.theta, b.theta]; });
+  says(P, "100 call and put {}; 105 call {}; 95 put {}", [c.charm, at("C", 105).charm, at("P", 95).charm]); eq("  the put's charm is the call's", p.charm, c.charm, 1e-12);
+  { const s = M.thetaSplit(100, 30, true), q = M.thetaSplit(100, 30, false);
+    says(P, "both pay the same gamma rent, {} a day", s.rent); eq("  put's rent equals the call's", q.rent, s.rent, 1e-12);
+    says(P, "The call also pays {} of interest", -s.carry); says(P, "the put earns {} on the strike", q.carry);
+    says(P, "is the daily carry of the forward".replace(/^/, "= {}, "), c.theta - p.theta); }
+  says(P, "the 90-day has {}× the vega and {}× the gamma", [at("C", 100, 90).vega / c.vega, at("C", 100, 90).gamma / c.gamma]);
+  grid("by strike", tableAt(T, ["Strike (S = 100)"]), r => { const K = +r[0], a = at("C", K), b = at("P", K); return [a.delta, b.delta, a.vega, a.vanna, a.volga]; });
+  says(P, "({} → {} per point)", [at("P", 95).delta, at("P", 95, 30, { v: 0.31 }).delta]); says(P, "the 105 call’s delta higher".replace("’", "'") + " ({} → {})", [at("C", 105).delta, at("C", 105, 30, { v: 0.31 }).delta]);
+  says(P, "{} per vol point at the money. Five points up is {} a share", [c.vega, 5 * c.vega]);
+  says(P, "The 7-day ATM call has {} of vega and {} of gamma; the 90-day has {} and {}", [at("C", 100, 7).vega, at("C", 100, 7).gamma, at("C", 100, 90).vega, at("C", 100, 90).gamma]);
+  grid("skew prices", tableAt(T, ["Option", "Vol on the skew"]), r => { const [K, w] = r[0].split(" "), k = w === "call" ? "C" : "P", s = at(k, +K, 30, { skew: 0.3 }).price, f = at(k, +K).price; return [ST.vol(+K, 100, { skew: 0.3 }) * 100, s, f, (s / f - 1) * 100]; });
+  grid("hidden delta", tableAt(T, ["Option", "BS delta on the skew"]), r => { const [K, w] = r[0].split(" "), x = ST.at([{ k: w === "call" ? "C" : "P", K: +K, q: 1 }], 100, 0, { skew: 0.3, rule: 1 }); return [x.delta, x.skewD, x.carried]; });
+  eq("100 lots of 95 puts: about 280 shares", -ST.at(M.P95, 100, 0, { skew: 0.3, rule: 1 }).skewD * 1e4, 280, 5);
+  const mv = (L, S, v) => ST.px(L, S, 0, { v }) - ST.px(L, 100, 0);
+  says(P, "the 100 put makes {} instead of {}", [mv(M.P100, 95, 0.33), mv(M.P100, 95, 0.30)]); says(P, "the 100 call makes {} instead of {}", [mv(M.C100, 105, 0.28), mv(M.C100, 105, 0.30)]);
+  [["Long call", "C"], ["Long put", "P"]].forEach(([n, k], j) => grid(n + " regimes", tableAt(T, ["Strike", "Skew", "Vol", "Price"], j), r => {
+    const K = parseFloat(r[0]), s = REG[r[1]], x = ST.at([{ k, K, q: 1 }], 100, 0, { skew: s, rule: 1 });
+    return [ST.vol(K, 100, { skew: s }) * 100, x.price, x.delta, x.gamma, x.vega, x.theta, be(k, K, x.price), x.carried]; }, 2));
+  says(P, "breaks even at 31.5/√365 = {}% a day and the 105 call at {}%", [95, 105].map(K => ST.vol(K, 100, { skew: 0.3 }) * 100 / Math.sqrt(365)));
+  { const g = m => 0.5 * c.gamma * 1e4 * m * m, R = g(0.3 / Math.sqrt(365)); says(P, "A 3% day: {} gamma gain, {} rent, {} net", [g(0.03), -R, g(0.03) - R]); says(P, "Per contract, {} and {}", [(g(0.03) - R) * 100, -R * 100]); }
+  says(P, "= {} a share, {} a contract", [ST.vegaEst(M.P100, 0.4), ST.vegaEst(M.P100, 0.4) * 100]);
+  { const a = ST.hedgeRun(M.P100, 1, 0.4), b = ST.hedgeRun(M.C100, 1, 0.4); eq("hedged call and hedged put: the same month to the cent", a[29].cum, b[29].cum, 0.005); }
+  { const base = 0.4 * 0.3 * Math.sqrt(30 / 365) * 100; says(P, "= {} + 0.18 = {} (model {}). ATM put", [base, base + (c.price - p.price) / 2, c.price]); says(P, "3.44 − 0.18 = {} (model {})", [base - (c.price - p.price) / 2, p.price]); }
+  says(P, "the fair call is about 3.61 + {} × 0.40 = {}", [c.delta, c.price + 0.4 * c.delta]);
+  grid("held", tableAt(T, ["Stock at expiry", "100 call"]), r => [Math.max(0, +r[0] - 100) - c.price, Math.max(0, 100 - r[0]) - p.price]);
+  { const L = M.C105, e = ST.crushCase(L, 0.40, 0.25), x = ST.at(L, 100, 0, { v: 0.4 });
+    says(P, "trades at 40 vol with earnings inside: {}, against {} at 30 vol. Delta {}, vega {}", [x.price, at("C", 105).price, x.delta, x.vega]);
+    says(P, "a {}% standard deviation, or a {}% expected absolute move", [e.J * 100, e.mad * 100]); says(P, "Breakeven on the overnight move: {}%", e.be[0] * 100);
+    grid("earnings", tableAt(T, ["Overnight move", "Call next day"]), r => { const m = parseFloat(r[0].replace("−", "-")) / 100; return [e.pnl(m) + e.p0, e.pnl(m)]; });
+    const z = (Math.log(1 + e.be[0]) + e.J * e.J / 2) / e.J; says(P, "the call wins about {}% of the time", (1 - M.ncdf(z)) * 100);
+    let ev = 0; for (let i = -600; i < 600; i++) { const u = (i + 0.5) / 100; ev += Math.exp(-u * u / 2) / Math.sqrt(2 * Math.PI) / 100 * e.pnl(Math.exp(e.J * u - e.J * e.J / 2) - 1); } eq("  and its expected P&L is about zero", ev, 0, 0.05);
+    says(P, "A no-move morning costs {}% of the premium", -e.flat / e.p0 * 100); }
+};
+
 PAGES["workbook"] = () => {
   /* every numeric answer is a function; evaluate them all, and pin a sample
      to values that are independently checked elsewhere in this file */
@@ -1478,6 +1585,12 @@ PAGES["workbook"] = () => {
     TOP.length === 25 && W.every(e => e.r.length >= 1 && e.p.length >= 3));
   yes("every sub-page section sits right after its parent or a sibling",
     W.every((e, i) => !e.n.includes(".") || W[i - 1].n.split(".")[0] === e.n.split(".")[0]));
+  /* answers to the numeric problems of page 09's sub-pages, by section */
+  const SUB = {
+    "09.01": [[106.68, 0.005], [0.0061, 0.00005], [0.356, 0.001]],
+  };
+  Object.keys(SUB).forEach(n => { const p = W.find(e => e.n === n).p.filter(x => x.f); yes(n + ": every numeric problem has a claim", p.length === SUB[n].length);
+    p.forEach((x, i) => eq(n + " problem " + (i + 1), x.f(), SUB[n][i][0], SUB[n][i][1])); });
   eq("09.09.1 straddle 6.85", W.find(e => e.n === "09.09").p[0].f(), 6.854, 0.001);
   eq("09.09.3 event sd 9.0%", W.find(e => e.n === "09.09").p[2].f(), 0.0905, 0.0005);
   yes("every page link points at a file that exists",

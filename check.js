@@ -22,7 +22,8 @@
  */
 const fs = require("fs"), path = require("path");
 const ROOT = __dirname;
-const LAB = fs.readFileSync(path.join(ROOT, "assets/lab.js"), "utf8");
+const ENGINE = fs.readFileSync(path.join(ROOT, "assets/lab.js"), "utf8");
+const STRUCT = fs.readFileSync(path.join(ROOT, "assets/structures.js"), "utf8");
 
 function stubDom() {
   const mk = () => ({
@@ -59,6 +60,8 @@ function check(file) {
   const h = fs.readFileSync(path.join(ROOT, file), "utf8");
   const m = h.match(/<script>\n([\s\S]*?)<\/script>\s*<\/body>/);
   const js = m ? m[1] : "";
+  /* the 09.xx pages load a second engine after lab.js */
+  const LAB = h.includes('src="assets/structures.js"') ? ENGINE + "\n" + STRUCT : ENGINE;
 
   // 1. parses with the engine
   if (js) {

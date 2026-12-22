@@ -414,6 +414,20 @@ details.drop>summary:focus-visible{outline:2px solid var(--blue);outline-offset:
 .wtab td:nth-child(2){color:var(--ink2);font-family:var(--body);font-size:15px;font-weight:300;padding-left:16px}
 .wtab tr:last-child td{border-bottom:0;font-weight:600}
 .wtab tr:last-child td:first-child{color:var(--blue)}
+/* .num: a grid of figures. .txt: rows of prose. Neither singles out its last row. */
+.wtab.num th,.wtab.num td{text-align:right;padding-left:14px}
+.wtab.num td:nth-child(2){font-family:var(--mono);font-size:13px;color:var(--ink);font-weight:400}
+.wtab.num th:first-child,.wtab.num td:first-child{text-align:left;padding-left:0}
+.wtab.txt th,.wtab.txt td{text-align:left;vertical-align:top;padding-right:16px}
+.wtab.txt td{font-family:var(--body);font-size:15px;line-height:1.5;color:var(--ink2)}
+.wtab.txt td:first-child{color:var(--ink);font-weight:500}
+.wtab.txt td:nth-child(2){color:var(--ink2);font-weight:400;padding-left:0}
+section .tblwrap:has(> .num),section .tblwrap:has(> .txt){margin:20px 0 28px}
+.wtab.num tr:last-child td,.wtab.txt tr:last-child td{font-weight:400}
+.wtab.txt tr:last-child td:first-child{font-weight:500}
+.wtab.num tr:last-child td:first-child,.wtab.txt tr:last-child td:first-child{color:var(--ink)}
+.wtab.txt a,.glance a{color:var(--blue)}
+.glance .tblwrap{margin:14px 0 18px}
 
 .score{
   display:flex;align-items:baseline;gap:14px;padding:18px 22px;background:var(--card);

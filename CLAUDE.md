@@ -82,6 +82,7 @@ assets/lab.css        design system: tokens, typography, every component
 assets/mobile.css     phone corrections and touch targets
 assets/lab.js         engine: Black–Scholes + greeks, plotting, sliders,
                       teaching layer, tooltips, scroll chrome, LAB.boot
+assets/structures.js  second engine, for the 09.xx structure pages only
 assets/pwa.js         service-worker registration and its one toast
 sw.js                 precaches the whole series; must list every page
 manifest.webmanifest  install metadata
@@ -189,6 +190,15 @@ hub (`#hub` in `structures.html`) lists all 21. When one goes live, turn its
 `<span class="t">` into `<a class="t" href="st-….html">`, drop its "page to
 come" tag, and mark it live in `ROADMAP.md`; the usual PRECACHE, CACHE and
 tutor steps still apply.
+
+The structure pages (all but the straddle, which came first) load a second
+engine, `assets/structures.js`, after `lab.js`. It prices a list of legs and
+mounts the figures they share: value across spot, a greek across spot, skew and
+the hidden delta, the hedged month, the event crush. `ST.fig()` is the general
+form for a figure that belongs to one page. Their claims read the numbers out of
+the published tables and sentences (`grid`, `says`, `shown` in `verify.js`), so
+a cell edited by hand is checked without touching the claim, and a numeric
+column no claim covers is itself a failure.
 
 ## Offline, and installing to a phone
 

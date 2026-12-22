@@ -109,7 +109,7 @@
     <h3>Directional and income</h3>
     <p class="hubDek">A view on where the stock goes, or a premium for agreeing where it won't.</p>
     <ul class="hubGrid">
-      <li class="hubE" data-page="st-long-options.html"><span class="n">09.01</span><span class="st">page to come</span><span class="t">Long call &amp; long put</span><p>Bets on a move bigger than the premium before theta takes it. Both are long vol too.</p></li>
+      <li class="hubE" data-page="st-long-options.html"><span class="n">09.01</span><a class="t" href="st-long-options.html">Long call &amp; long put</a><p>Bets on a move bigger than the premium before theta takes it. Both are long vol too.</p></li>
       <li class="hubE" data-page="st-short-put.html"><span class="n">09.02</span><span class="st">page to come</span><span class="t">Short put</span><p>Sells crash insurance: the stock stays above the strike less the premium, and implied was too high.</p></li>
       <li class="hubE" data-page="st-covered-call.html"><span class="n">09.03</span><span class="st">page to come</span><span class="t">Covered call</span><p>A short put in disguise: the stock rises less than strike plus premium, and the call was rich.</p></li>
       <li class="hubE" data-page="st-protective-put.html"><span class="n">09.04</span><span class="st">page to come</span><span class="t">Protective put</span><p>Long the stock with a floor bought under it, at a premium you pay again every month.</p></li>
@@ -1192,12 +1192,12 @@ const FG=[
   why:"The simplest way to own upside with a known worst case. Retail favors it for leverage; funds use it to add upside without selling stock, or as a cheap way to stay invested after taking profits.",
   win:"You need the move to arrive before theta takes the premium, and you want to have bought volatility that was cheap — a call is long vega, so buying it at an implied vol above what the stock then realizes is a loss even if you are right about direction.",
   pit:"Paying for volatility at the wrong time, especially into earnings where implied collapses after the print; far out-of-the-money calls in hot names, where call skew makes the lottery tickets expensive; holding through the last weeks where theta is steepest.",
-  how:"Check implied against the vol cone before buying. Pick the strike from the expected move, not from how cheap it looks. When implied is high, buy a call spread instead and give back the upside you were unlikely to get. Size as a premium you can lose entirely.",pg:["black-scholes.html","Page 01"]},
+  how:"Check implied against the vol cone before buying. Pick the strike from the expected move, not from how cheap it looks. When implied is high, buy a call spread instead and give back the upside you were unlikely to get. Size as a premium you can lose entirely.",pg:["st-long-options.html","Page 09.01"]},
  {n:"Long put",c:"hedge",l:[["p",0.95,1]],v:"Down, or insurance against it.",
   why:"Portfolio insurance and bearish speculation with a capped loss. Pensions and insurers buy index puts as mandated hedges; that demand is one reason downside implied vols sit above realized.",
   win:"Puts carry the skew premium, so on average they lose money relative to their payoff — they win when the drop is larger or faster than the price assumed. They are worth most when bought while the market is calm and skew is flat.",
   pit:"The bleed: a permanent put programme can cost more than the drawdowns it prevents. Buying after a sell-off, when implied and skew are already high. Choosing a strike so far out that it pays only in a crash you will not get.",
-  how:"Finance with a put spread or a collar if you only need protection over a range. Roll on a schedule rather than on fear. Measure the programme by the drawdown it caps per dollar spent, not by whether this month's put paid.",pg:["surface.html","Page 07"]},
+  how:"Finance with a put spread or a collar if you only need protection over a range. Roll on a schedule rather than on fear. Measure the programme by the drawdown it caps per dollar spent, not by whether this month's put paid.",pg:["st-long-options.html","Page 09.01"]},
  {n:"Short put (cash-secured)",c:"income",l:[["p",0.95,-1]],v:"Flat to up; happy to own the stock lower.",
   why:"Paid to place a limit order to buy. It harvests both the variance risk premium and the put-skew premium, which is why systematic put-writing indices have historically earned equity-like returns with lower volatility — until the drawdowns.",
   win:"Implied must exceed what is realized often enough to pay for the occasional gap. The edge is real on average and concentrated in calm periods following a spike, when implied is still elevated and realized has come down.",
