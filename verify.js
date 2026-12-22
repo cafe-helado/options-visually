@@ -33,7 +33,8 @@ function load(page, exports) {
   const html = fs.readFileSync(path.join(ROOT, page), "utf8");
   const LAB = fs.readFileSync(path.join(ROOT, "assets/lab.js"), "utf8")
     .replace("const kvHTML=", "let kvHTML=") +
-    (html.includes('src="assets/structures.js"') ? "\n" + fs.readFileSync(path.join(ROOT, "assets/structures.js"), "utf8") : "");
+    (html.includes('src="assets/structures.js"') ? "\n" + fs.readFileSync(path.join(ROOT, "assets/structures.js"), "utf8") : "") +
+    (html.includes('src="assets/study.js"') ? "\n" + fs.readFileSync(path.join(ROOT, "assets/study.js"), "utf8") : "");
   const m = html.match(/<script>\n([\s\S]*?)<\/script>\s*<\/body>/);
   if (!m) throw new Error(page + ": script extraction failed (CRLF line endings?)");
   const ROWS = [];
@@ -2319,6 +2320,7 @@ PAGES["workbook"] = () => {
     W.every((e, i) => !e.n.includes(".") || W[i - 1].n.split(".")[0] === e.n.split(".")[0]));
   /* answers to the numeric problems of page 09's sub-pages, by section */
   const SUB = {
+    "21.02": [[81.4647, 0.001], [26.1061, 0.0001], [0.36, 1e-9], [104, 1e-9]],
     "21.01": [[0.15, 1e-9], [-2000, 1e-9], [50.80600, 0.0001], [-90, 1e-9]],
     "19.S": [[-1.27, 0.0055], [0.29, 0.0055], [-0.27, 0.0055], [0.04, 0.0055], [3.18, 0.0055], [-4.38, 0.0055], [-0.23, 0.0055], [-0.1, 0.0055], [1.21, 0.0055], [1.78, 0.0055], [0.129, 0.0006], [-3.02, 0.0055], [2.94, 0.0055], [3.66, 0.0055], [-75, 0.6]],
     "19.01": [[145, 1e-9], [3.09839, 0.00001], [-20, 1e-9], [-71.2329, 0.0001]],
@@ -3092,6 +3094,50 @@ PAGES["vol-desk"] = () => {
   says(P, "marking the halted stock down {}%", 1.2 / .08); says(P, "= {}. Send correlation to 0.60 with stock vols unchanged and the index goes to {}.", [(20 / 35) ** 2, 35 * Math.sqrt(.6)]);
   { const c = bs(100, 100, 30 / 365, .3, .045, 0, true).price - bs(100, 110, 30 / 365, .3, .045, 0, true).price, o = (10 - c) / c, k = .35 - .65 / o, g = f => 100 * (.35 * Math.log(1 + f * o) + .65 * Math.log(1 - f)); says(P, "costs {} to make {}, which is odds of {} to 1. Treat it as all or nothing, and it needs to win {}% of the time", [c, 10 - c, o, 10 * c]);
     grid("growth", tableAt(T, ["Share of bankroll"]), (r, i) => [g(k * [.5, 1, 2][i])]); T.find(t => t[0][0] === "Share of bankroll").slice(1).forEach((r, i) => shown("share", r[0], 100 * k * [.5, 1, 2][i])); eq("page's Kelly", M.kelly(.35), 100 * k, 1e-9); yes("half Kelly keeps about three quarters", Math.abs(g(k / 2) / g(k) - .75) < .02); yes("at 29% every size loses", [1, 3, 8].every(f => M.grow(f, .29) < 0)); }
+};
+PAGES["corners"] = () => {
+  const M = load("corners.html", ["bs", "ST", "levEnd", "reach", "vixCall", "touch", "finish", "asian", "asIn", "gamA", "gamV", "spv", "win", "intr", "p15", "r12", "rollPL", "vr"]), { bs } = M;
+  const P = proseOf("corners.html"), T = tablesOf("corners.html").filter(t => t.length), px = (S, K, d, v, c) => bs(S, K, d / 365, v, .045, 0, c), num = s => parseFloat(s.replace("−", "-")), iv = K => 30 - 30 * Math.log(K / 100), E = d => Math.exp(-.045 * d / 365);
+  /* 01: the closed form against a daily-reset simulation of the fund itself */
+  says(P, "ends near {} if the index realized 30 vol, and near {} if it realized 45", [100 * Math.exp(-(.045 + .09)), 100 * Math.exp(-(.045 + .2025))]);
+  { [[2, .3], [3, .45], [-1, .3]].forEach(([L, v]) => { const n = 252 * 40, dt = 1 / n; let F = 1, S = 1; for (let i = 0; i < n; i++) { const r = (i % 2 ? 1 : -1) * v * Math.sqrt(dt); S *= 1 + r; F *= 1 + L * r + (1 - L) * .045 * dt; } eq("daily-reset fund, " + L + "x at " + v, M.levEnd(L, 100 * S, v, 1), 100 * F, .05); }); }
+  grid("2x surface", tableAt(T, ["2× strike"]), r => { const K = 100 * Math.sqrt(+r[0] / 100); return [K, iv(K), 2 * iv(K)]; }); says(P, "so its 120 strike should trade near {} when", iv(1e4 / 120));
+  says(P, "the fund falls to {}, and in a slow drift it ends nearer {}", [80, 81]); eq("gap: 2 x -10%", 100 * (1 - .2), 80, 1e-9); eq("drift: 0.9 squared", 100 * .9 * .9, 81, 1e-9);
+  /* 02 */
+  says(P, "At 90 vol the 20 call is worth about {}", M.vixCall(21, 20, 30, .9)); { let s = 0, n = 4000, w = .9 * Math.sqrt(30 / 365); for (let i = 0; i < n; i++) { const z = -8 + 16 * (i + .5) / n; s += Math.max(21 * Math.exp(w * z - w * w / 2) - 20, 0) * Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) * 16 / n; } eq("the same, by integration", E(30) * s, M.vixCall(21, 20, 30, .9), 1e-3); }
+  says(P, "with 60 days left imply a future at {}", 20 + 1.25 / E(60)); says(P, "a 60-day future is fair near {}", 22 * Math.exp(-.64 * 60 / 365 / 2)); eq("30-day reach", M.reach(30, 30), .5, 1e-9); eq("90-day reach", M.reach(90, 30), 1 / 8, 1e-9);
+  /* 03: reflection formula against a fine walk solved backwards */
+  { const tch = (d, v) => { const n = 2000, T0 = d / 365, dx = Math.log(1.1) / Math.max(4, Math.round(Math.log(1.1) / (v * Math.sqrt(3 * T0 / n)))), k = Math.round(Math.log(1.1) / dx), dt = T0 / n, m = .045 - v * v / 2, a = v * v * dt / dx / dx, b = m * dt / dx, pu = (a + b) / 2, pd = (a - b) / 2, W = 900; let V = new Float64Array(W + 1); V[W] = 1; for (let t = 0; t < n; t++) { const U = new Float64Array(W + 1); U[W] = 1; for (let i = 1; i < W; i++) U[i] = pu * V[i + 1] + pd * V[i - 1] + (1 - pu - pd) * V[i]; V = U; } return V[W - k]; };
+    const D = [[30, .3], [90, .3], [365, .8]]; D.forEach(([d, v]) => eq("touch, by lattice, " + d + "d", M.touch(110, d, v), tch(d, v), .003));
+    grid("touch", tableAt(T, ["Barrier 110"]), (r, i) => { const [d, v] = D[i], g = px(100, 110, d, v, true); return [M.touch(110, d, v), g.N2, 2 * g.N2, 2 * g.delta].map(x => 100 * x); }); }
+  /* 04: moment match against simulation */
+  { grid("asian", tableAt(T, ["At-the-money call", "Averaged"]), (r, i) => { const d = i ? 330 : 30; return [M.asian(100, 100, .3, d, 30), px(100, 100, d, .3, true).price]; });
+    let q = 12345, u = () => (q = (q * 16807) % 2147483647) / 2147483647, t = 0, N = 60000; for (let j = 0; j < N; j++) { const z = []; for (let i = 0; i < 15; i++) { const r = Math.sqrt(-2 * Math.log(u())), a = 2 * Math.PI * u(); z.push(r * Math.cos(a), r * Math.sin(a)); } for (const s of [1, -1]) { let x = 0, A = 0; z.forEach(e => { x += s * .3 / Math.sqrt(365) * e; A += Math.exp(x); }); t += Math.max(100 * A / 30 - 100, 0); } } eq("30-day Asian by simulation", E(30) * t / 2 / N, M.asian(100, 100, .3, 30, 30), .03); }
+  says(P, "would have to be below {} to put", 3000 - 29 * 102); eq("in-window Asian with nothing fixed is the Asian", M.asIn(100, 0, 100), M.asian(100, 100, .3, 30, 30), 1e-9); eq("last fixing: a thirtieth of a one-day call", M.asIn(100, 29, 100), px(100, 100, 1, .3, true).price / 30, 1e-4);
+  yes("more gamma early, almost none late", M.gamA(0, 100) > M.gamV(0) && M.gamA(29, 100) < .1 * M.gamV(29) && M.gamV(29) > 3 * M.gamV(0));
+  /* 05 */
+  says(P, "the 30-day 100 call is worth {}. With the second at 92 and 30 vol, the 60-day 100 call is worth {}", [[100, 30, .45], [92, 60, .3]].map(([F, d, v]) => bs(F, 100, d / 365, v, .045, .045, true).price)); yes("negative forward variance", (.09 * 60 - .2025 * 30) < 0);
+  { const s = c => Math.hypot(45 - c * 33.6, 33.6 * Math.sqrt(1 - c * c)); says(P, "spread&rsquo;s vol is {}. At 0.85 it is {}. A drop of 0.10 raises the risk by {}%", [s(.95), s(.85), 100 * (s(.85) / s(.95) - 1)]); eq("page's spread", M.spv(.9), s(.9), 1e-9); }
+  /* 06 */
+  { const r = [...Array(19).fill(25 / Math.sqrt(252)), 8], w = Math.sqrt(r.reduce((a, x) => a + x * x, 0) / 20 * 252); says(P, "lifts the reading to {} for 20 trading days", w); eq("page's window", M.win(25, 8), w, 1e-9); }
+  says(P, "a 60/40 gain is taxed at {}%", .6 * 20 + .4 * 37);
+  /* 08 */
+  { const f = 100 - 80 * E(30) + px(100, 80, 30, .3, false).price; says(P, "plus the put: {}. Bidding the middle means paying {} too much", [f, 20.6 - f]); says(P, "80 put, which is worth {}", px(100, 80, 30, .3, false).price); }
+  /* 09 */
+  { const I = K => K * (1 - E(30)); grid("early put", tableAt(T, ["Stock", "Interest to expiry"]), r => { const c = px(+r[0], 120, 30, .3, true).price; yes("decision at " + r[0], (r[3] === "Exercise") === I(120) > c); return [I(120), c, null]; });
+    grid("early call", tableAt(T, ["Call strike"]), r => { const p = px(99, +r[0], 30, .3, false).price; yes("decision " + r[0], (r[4] === "Exercise") === p + I(+r[0]) < 1); return [p, I(+r[0]), p + I(+r[0]), null]; });
+    says(P, "one day of interest, {}, with one day of the call&rsquo;s decay: about {} with the stock at 100 and {} at 110", [120 * .045 / 365, ...[100, 110].map(S => -px(S, 120, 30, .3, true).theta / 365)]); eq("page's interest", M.intr(120, 30), I(120), 1e-9); }
+  /* 10 */
+  grid("squeeze", tableAt(T, ["Stock", "Strike vol"]), r => { const g = px(+r[0], 15, 30, r[1] / 100, false); return [null, g.price, 100 * (1 - g.N2)]; }); says(P, "At 300 vol it is only {}, while the model says {}%", [px(50, 15, 30, 3, false).delta, 100 * (1 - px(50, 15, 30, 3, false).N2)]);
+  /* 11 */
+  { const V = v => px(100, 105, 90, v, true).price - 2 * px(100, 115, 90, v, true).price, G = v => (V(v + .0005) - V(v - .0005)) / .1; grid("1x2", tableAt(T, ["Vol", "Package value"]), r => [V(r[0] / 100), G(r[0] / 100)]); says(P, "you are short {}, and you have lost {} on a position", [-G(.45), V(.2) - V(.45)]); eq("page's vega", M.r12(45).vega, G(.45), 1e-4); }
+  /* 12 */
+  { const c = (d, v) => px(100, 100, d, v, true).price, pay = c(90, .32) - c(30, .3); says(P, "call at 32 vol for {} and sell the 30-day at 30 vol for {}. You paid {}", [c(90, .32), c(30, .3), pay]); says(P, "trades at 32, it is worth {}, and you made {}", [c(60, .32), c(60, .32) - pay]); says(P, "It is worth {}, and you made {}", [c(60, .3), c(60, .3) - pay]); says(P, "The slide cost {} without", c(60, .32) - c(60, .3)); says(P, "imply {} between day 30 and day 90", Math.sqrt((1024 * 90 - 900 * 30) / 60)); eq("page's roll", M.rollPL(30), c(60, .3) - pay, 1e-9); }
+  /* 13: brute-force covariance sum */
+  { const R = (c, n) => { let t = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) t += Math.pow(c, Math.abs(i - j)); return Math.sqrt(t / n); }; says(P, "20-day moves are {}% larger", 100 * (R(.1, 20) - 1)); says(P, "At −0.10 they are {}% smaller", 100 * (1 - R(-.1, 20))); eq("page's ratio", M.vr(.1, 20), R(.1, 20), 1e-9);
+    const D = [30, 90, 365], g = d => px(100, 100, d, .3, true).vega; grid("tenor vega", tableAt(T, ["At-the-money call", "30 days"]), (r, i) => D.map(d => g(d) / 100 * (i ? Math.sqrt(90 / d) : 1))); yes("over three times", g(365) / g(30) > 3); yes("about 12 windows", Math.abs(252 / 20 - 12) < 1); }
+  /* 14 */
+  { const h = 10 / 30, c = h * 10; says(P, "The hedge prices the call at {}", c); says(P, "Tomorrow it has made {} or lost {}.", [20 * h, 10 * h]); says(P, "locks in {} either way", 5 - c); eq("same if it falls", 5 - 10 * h, 5 - c, 1e-9); eq("contract is worth", (60 + 30) / 2, 45, 1e-9); }
 };
 PAGES["capital"] = () => {
   /* Page 25. Two simplified margin rules, return on capital, and the stress. */

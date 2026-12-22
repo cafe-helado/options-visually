@@ -734,6 +734,13 @@ The handbook's companion chapter, kept as one page rather than split across 13,
 chapters, thirteen live figures. Hedge-vol results are exact averages over
 Brownian bridges (shared with st-straddle.html), checked by simulation.
 
+## 21.02 · Awkward corners  ✅ live (corners.html)
+
+The handbook's special-products chapter. Fourteen chapters, eleven live figures.
+The levered-fund formula is checked against a fund that resets step by step, the
+touch probabilities against a lattice, and the Asian moment match by simulation.
+The tax chapter is an outline of US rules for reading flow, not advice.
+
 ## 22 · Convertibles  ✅ live (converts.html)
 
 Convertible arbitrage as a volatility trade. $1,000 face, 5 years, 2% coupon,
