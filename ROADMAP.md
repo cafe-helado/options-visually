@@ -15,7 +15,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 2. Problem sheets, one per course block: **done**. Twelve sheets of six in `assets/problem-sets.js`, claims in `PROBLEM_CLAIMS` (`verify.js`).
 3. `study.html`, the course page: **done**. Days in `assets/study.js`, goals, reading order and chapter links in `assets/course.js`.
 4. Problems inside chapters: **done**. 46 pages carry `<div data-prob="id">` and call `PROB.embed()`; templates in set 0 live only inside chapters.
-5. More teaching: worked examples and missing topics: to do.
+5. More teaching: **done**. Worked steps in chapters (`details.how`, checked by `workedSteps`), and three new pages: 21.04 Notes the public buys, 21.05 The last day, 24.01 Hedging a portfolio.
 6. Finish: index start-here order, `CLAUDE.md`, this file: to do.
 7. A harder second sheet per block: multi-step cases ending in a decision.
 8. Case studies on documented market events, with sources and problems.
@@ -574,6 +574,14 @@ Variance and shape are separate facts. Pricing a skewed chain at the ATM vol err
 -73.9% at K=75 and +213.3% at K=125 while being only -2.0% at the money, which is
 why the practice survives: the model is right where it gets checked.
 
+## 24.01 · Hedging a portfolio  ✅ live (hedging.html)
+
+Eight chapters, seven live figures: the count of contracts (12 for $5m at a beta of
+1.2), the risk an index hedge cannot remove, puts against owning less, put spread
+and collar under skew, the value of a put in a fast fall, a tail budget and
+long-run growth, and a company's fuel. Skew: 16 at the money, +0.5 a strike below,
+−0.35 above, 90 days.
+
 ## 25 · The Questions They Ask You  ✅ live (questions.html)
 
 Not from Natenberg's contents — from the gap between his contents and a desk. The
@@ -767,6 +775,22 @@ Four on currency options, then hedging a stock options book when the stock, the
 payoff or the profit is foreign. Prices are checked against a second pricer that
 integrates the payoff, the foreign book by marking every line at the new rate,
 and the quanto forward by a two-factor integral under the dollar measure.
+
+## 21.04 · Notes the public buys  ✅ live (notes.html)
+
+Seven chapters, six live figures. A reverse convertible (85 strike, 30 vol) has a
+fair coupon of 9.39%. The autocallable: two years, quarterly calls at 100 with 2% a
+quarter, loss line 70 at the end, index vol 20, dividend 1.5%. It is worth 97.6,
+lives nine months on average, ends in a loss 6% of the time and then pays 61. The
+bank's vega per $100 is 0.35 at 100, 0.50 at 85 and about zero at 55. The page
+works backward on a grid; verify.js carries the density forward, and also simulates.
+
+## 21.05 · The last day  ✅ live (last-day.html)
+
+Seven chapters, five live figures. One-day standard deviation 1%. The intraday
+shares (30% first hour, 20% last), the cost of a stop and the one-sided share of
+open interest are assumptions on sliders. A one-sd strangle is worth 0.167; a 10%
+edge on it takes about seven years to tell from luck.
 
 ## 22 · Convertibles  ✅ live (converts.html)
 

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Hedging a Portfolio — how many puts, what they cost, and when they pay</title>
+<meta name="description" content="Protecting a portfolio with index options: beta, basis risk, the yearly bill, cheaper structures, tail hedges, and the same problem from a company’s seat.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Hedging a Portfolio — how many puts, what they cost, and when they pay">
+<meta property="og:description" content="Protecting a portfolio with index options: beta, basis risk, the yearly bill, cheaper structures, tail hedges, and the same problem from a company’s seat.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">No. 24.01 &middot; Hedging a Portfolio</span>
+  </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>How many</span><i></i></a>
+  <a href="#c2"><span>What is left</span><i></i></a>
+  <a href="#c3"><span>The bill</span><i></i></a>
+  <a href="#c4"><span>Cheaper</span><i></i></a>
+  <a href="#c5"><span>Before expiry</span><i></i></a>
+  <a href="#c6"><span>How much</span><i></i></a>
+  <a href="#c7"><span>A company</span><i></i></a>
+  <a href="#c8"><span>Routine</span><i></i></a>
+</nav>
+
+<div class="hero">
+  <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="heroInner">
+    <div class="eyebrow">An interactive companion &middot; No. 24.01</div>
+    <h1>Hedging a <em>portfolio</em></h1>
+    <p class="sub">You own the stocks and want to keep them. How much protection, in what, at what price?</p>
+  </div>
+  <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient">
+<h2>Start here</h2>
+<p class="lede">Most of this site sits in the seat of someone who trades options. This page sits next to the person who buys them for protection.</p>
+<p>The portfolio is $5,000,000 of stocks. The index is at 5,000 and one index option covers $100 a point. Index vol is 16 at the money, and each 1% lower strike adds half a point of vol. The rate is 4.5% and dividends are left out. These are made-up round numbers, not quotes.</p>
+</div>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>Count the contracts</h2>
+<p class="dek">Convert the portfolio into index first. Then divide.</p>
+</div>
+<div class="prose">
+<p class="lead">One index option covers 5,000 × $100 = <b data-e="5000*100">$500,000</b> of index. A $5,000,000 portfolio looks like ten contracts. It is not.</p>
+<p>Your stocks do not move one for one with the index. This portfolio has a beta of 1.2: when the index falls 10%, it tends to fall 12%. So it behaves like <b data-e="5000000*1.2">$6,000,000</b> of index, and needs <b data-e="5000000*1.2/500000">12</b> contracts.</p>
+</div>
+<div class="mline">contracts = portfolio × beta &divide; (index level × multiplier)</div>
+<p class="mread">Reads as: <b>how much index the portfolio behaves like, divided by how much index one option covers.</b></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Portfolio after 90 days, against the index</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>No hedge</span><span><i class="swl" style="background:var(--blue)"></i>With puts</span></span></div>
+<canvas id="cv_h1" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The hedge</h4>
+<div id="ctl_h1"></div>
+<div class="kv" style="margin-top:20px" id="kv_h1"></div>
+</div>
+</div>
+<figcaption>Change the number of contracts and watch the slope of the blue line on the left. Too few and it still falls. Too many and it rises again.</figcaption>
+</figure>
+<div class="prose">
+<p>Buy twelve of the 90% puts, the 4,500 strike. If the index falls 20%, the portfolio should lose <span data-e="5000000*0.24">$1,200,000</span>. The puts pay 500 points each: <span data-e="12*500*100">$600,000</span>. They cost about <b data-e="hund(put(100,90,90,21)/100*6000000)">$39,100</b>. What you keep losing is the first 10%, and that is the deductible.</p>
+</div>
+<details class="drop how">
+<summary>Follow the 20% fall</summary>
+<ol>
+<li>The index goes from 5,000 to <b data-e="5000*0.8">4,000</b>. The portfolio falls 1.2 × 20% = <b data-e="1.2*20">24%</b>, or <b data-e="5000000*0.24">$1,200,000</b>.</li>
+<li>Each put pays 4,500 − 4,000 = <b data-e="500">500</b> points, times $100, times 12: <b data-e="500*100*12">$600,000</b>.</li>
+<li>The 90% put costs <b data-e="put(100,90,90,21)">0.652%</b> of the index it covers. On $6,000,000 that is about <b data-e="hund(put(100,90,90,21)/100*6000000)">$39,100</b>.</li>
+<li>Net loss: 1,200,000 − 600,000 + <b data-e="hund(put(100,90,90,21)/100*6000000)">39,100</b> = <b data-e="1200000-600000+hund(put(100,90,90,21)/100*6000000)">$639,100</b>, or <b data-e="(1200000-600000+put(100,90,90,21)/100*6000000)/50000">12.8%</b> of the portfolio.</li>
+</ol>
+</details>
+<div data-prob="hedge-count"></div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The portfolio doubles in value and you keep the same twelve puts. What do you have?</p>
+<div class="opts">
+<button>The same protection</button>
+<button data-ok="1">Half the protection per dollar</button>
+<button>Twice the protection</button>
+</div>
+<div class="ans"><b>Half.</b> The contracts cover $6,000,000 of index whatever you own. Recount when the portfolio changes.</div>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>The part an index cannot hedge</h2>
+<p class="dek">Your stocks are not the index. The gap is still yours.</p>
+</div>
+<div class="prose">
+<p class="lead">Say your portfolio has 22 vol, the index has 16, and their correlation is 0.87. That is where the beta of 1.2 comes from: 0.87 × 22 ÷ 16 = <b data-e="0.87*22/16">1.20</b>.</p>
+<p>Short exactly that much index and the market part of your risk is gone. The rest stays.</p>
+</div>
+<div class="mline">risk left = portfolio vol × √(1 − correlation²)</div>
+<p class="mread">Reads as: <b>the part of your moves the index does not explain.</b></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Portfolio vol, by how much index you short</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Vol after the hedge</span><span><i class="swl" style="background:var(--grey)"></i>No hedge</span></span></div>
+<canvas id="cv_h2" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>You and the index</h4>
+<div id="ctl_h2"></div>
+<div class="kv" style="margin-top:20px" id="kv_h2"></div>
+</div>
+</div>
+<figcaption>The curve has a bottom, at the contracts from chapter 1. It never reaches zero unless the correlation is 1.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Correlation</th><th>Share of risk left</th><th>A 22-vol portfolio becomes</th></tr>
+<tr><td>0.95</td><td><span data-e="sqrt(1-0.95^2)*100">31%</span></td><td><span data-e="22*sqrt(1-0.95^2)">6.9</span></td></tr>
+<tr><td>0.87</td><td><span data-e="sqrt(1-0.87^2)*100">49%</span></td><td><span data-e="22*sqrt(1-0.87^2)">10.8</span></td></tr>
+<tr><td>0.70</td><td><span data-e="sqrt(1-0.7^2)*100">71%</span></td><td><span data-e="22*sqrt(1-0.7^2)">15.7</span></td></tr>
+<tr><td>0.50</td><td><span data-e="sqrt(1-0.5^2)*100">87%</span></td><td><span data-e="22*sqrt(1-0.5^2)">19.1</span></td></tr>
+</table></div>
+<div class="prose">
+<p>A correlation of 0.87 sounds high. Half the risk is still there. That is the usual surprise, and it is why a fund can lose money on its stocks and on its hedge in the same quarter: the index rose and the stocks did not.</p>
+<p>There is some comfort. In a crash, correlations tend to rise, and then the hedge fits better than your estimate said. In a slow grind it fits worse.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You own twenty software stocks and buy index puts. The sector falls 25% and the index falls 4%. Your 90% puts?</p>
+<div class="opts">
+<button>Pay for most of it</button>
+<button data-ok="1">Pay nothing</button>
+<button>Pay about 4%</button>
+</div>
+<div class="ans"><b>Nothing.</b> The index never reached the strike. You insured the market, not the sector.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;What is our correlation to the thing we hedge with, and what was it in the last bad month?&rdquo;</i></p>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>What a year of protection costs</h2>
+<p class="dek">A put is priced for ninety days. The worry lasts longer.</p>
+</div>
+<div class="prose">
+<p class="lead">Quote every hedge as a cost per year and as a deductible. Then compare it with the simple choice of owning fewer stocks.</p>
+
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>90-day put</th><th>Vol</th><th>Price</th><th>A year of them</th><th>You bear the first</th></tr>
+<tr><td>95%</td><td>18.5</td><td><span data-e="put(100,95,90,18.5)">1.32%</span></td><td><span data-e="put(100,95,90,18.5)*365/90">5.3%</span></td><td>5%</td></tr>
+<tr><td>90%</td><td>21.0</td><td><span data-e="put(100,90,90,21)">0.65%</span></td><td><span data-e="put(100,90,90,21)*365/90">2.6%</span></td><td>10%</td></tr>
+<tr><td>80%</td><td>26.0</td><td><span data-e="put(100,80,90,26)">0.16%</span></td><td><span data-e="put(100,80,90,26)*365/90">0.6%</span></td><td>20%</td></tr>
+</table></div>
+<div class="prose">
+<p>Four of the 95% puts a year cost <b data-e="put(100,95,90,18.5)*365/90">5.3%</b> of the index they cover. If you expect stocks to earn five points more than bills, the hedge spends more than the whole reward for owning them.</p>
+<b>The other hedge is to sell some.</b> Move 20% of the portfolio to bills. It costs a fifth of that five-point reward, <b data-e="0.2*5">1%</b> a year, and removes a fifth of every loss, from the first dollar.
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Result after 90 days: puts, or fewer stocks</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>All stocks</span><span><i class="swl" style="background:var(--blue)"></i>All stocks, with the put</span><span><i class="swl" style="background:var(--moss)"></i>Some stocks sold</span></span></div>
+<canvas id="cv_h3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Two ways to be safer</h4>
+<div id="ctl_h3"></div>
+<div class="kv" style="margin-top:20px" id="kv_h3"></div>
+</div>
+</div>
+<figcaption>Per 100 of index exposure. The put wins in a crash and in a strong rally. Owning less wins in between, where most quarters end.</figcaption>
+</figure>
+<div class="prose">
+<p>So puts are worth their price for someone who has a reason to need the crash case: a loan with a covenant, a payment due, a rule about the largest loss allowed. For someone who is only nervous, selling some stock is usually the cheaper answer.</p>
+</div>
+<aside class="lens">
+<span class="lab">Trader&rsquo;s lens</span>
+<p>A desk that sells these puts asks who must have them. A pension with a funding rule or a fund near its loss limit will pay for a floor whatever the vol. That steady buying is one reason index skew is steep.</p>
+<ul>
+<li>The buyer with a constraint sets the price. The buyer with a feeling pays it.</li>
+<li>Compare the yearly cost with the return you expect, not with zero.</li>
+<li>A strike you can live without is money saved. Raise the deductible first.</li>
+</ul>
+<p class="rule"><b>Rule of thumb:</b> if you roll it four times, multiply the price by four before you say it is cheap.</p>
+</aside>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;What does this hedge cost per year, and what would we have to believe for that to be fair?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://www.aqr.com/insights/research/white-papers/tail-risk-hedging-contrasting-put-and-trend-strategies" rel="noopener">AQR on puts against trend following as a tail hedge</a></p>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>Three ways to make it cheaper</h2>
+<p class="dek">Each one hands something back. Know which part.</p>
+</div>
+<div class="prose">
+<p class="lead">You can sell a lower put, sell a call, or raise the deductible. The first gives back the crash. The second gives back the rally. The third gives back the ordinary bad quarter.</p>
+
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The hedged index at expiry</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>No hedge</span><span><i class="swl" style="background:var(--blue)"></i>With the hedge</span></span></div>
+<canvas id="cv_h4" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The structure</h4>
+<div class="seg" id="seg_h4" role="group" aria-label="Structure" style="margin-bottom:16px"></div>
+<div id="ctl_h4"></div>
+<div class="kv" style="margin-top:20px" id="kv_h4"></div>
+</div>
+</div>
+<figcaption>All per 100 of index, 90 days. Slide the finish and read each one at the same place.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Structure</th><th>Cost</th><th>Index −8%</th><th>Index −20%</th><th>Index −35%</th><th>Index +15%</th></tr>
+<tr><td>90% put</td><td><span data-e="put(100,90,90,21)">0.65</span></td><td><span data-e="92-100+max(90-92,0)-(put(100,90,90,21))">−8.7</span></td><td><span data-e="80-100+max(90-80,0)-(put(100,90,90,21))">−10.7</span></td><td><span data-e="65-100+max(90-65,0)-(put(100,90,90,21))">−10.7</span></td><td><span data-e="115-100+max(90-115,0)-(put(100,90,90,21))">+14.3</span></td></tr>
+<tr><td>90/75 put spread</td><td><span data-e="put(100,90,90,21)-put(100,75,90,28.5)">0.58</span></td><td><span data-e="92-100+max(90-92,0)+0-max(75-92,0)-(put(100,90,90,21)-put(100,75,90,28.5))">−8.6</span></td><td><span data-e="80-100+max(90-80,0)+0-max(75-80,0)-(put(100,90,90,21)-put(100,75,90,28.5))">−10.6</span></td><td><span data-e="65-100+max(90-65,0)+0-max(75-65,0)-(put(100,90,90,21)-put(100,75,90,28.5))">−20.6</span></td><td><span data-e="115-100+max(90-115,0)+0-max(75-115,0)-(put(100,90,90,21)-put(100,75,90,28.5))">+14.4</span></td></tr>
+<tr><td>90/110 collar</td><td><span data-e="put(100,90,90,21)-call(100,110,90,12.5)">0.39</span></td><td><span data-e="92-100+max(90-92,0)+0-max(92-110,0)-(put(100,90,90,21)-call(100,110,90,12.5))">−8.4</span></td><td><span data-e="80-100+max(90-80,0)+0-max(80-110,0)-(put(100,90,90,21)-call(100,110,90,12.5))">−10.4</span></td><td><span data-e="65-100+max(90-65,0)+0-max(65-110,0)-(put(100,90,90,21)-call(100,110,90,12.5))">−10.4</span></td><td><span data-e="115-100+max(90-115,0)+0-max(115-110,0)-(put(100,90,90,21)-call(100,110,90,12.5))">+9.6</span></td></tr>
+</table></div>
+<div class="prose">
+<p>The put spread saves <b data-e="put(100,75,90,28.5)/(put(100,90,90,21))*100">12%</b> of the price. Past 25% down you are falling again. The collar costs less than either of them and stops you at 10% up.</p>
+<b>Skew matters here.</b> The put you buy sits at 21 vol. The lower put you sell sits at <span data-e="16+0.5*25">28.5</span>, which makes the spread look good. The call you sell sits at 12.5, which makes the collar look bad. You buy dear and sell cheap.
+</div>
+<details class="drop how">
+<summary>Price the collar with and without skew</summary>
+<ol>
+<li>With skew the put costs <b data-e="put(100,90,90,21)">0.65</b> at 21 vol and the call brings in <b data-e="call(100,110,90,12.5)">0.26</b> at 12.5. You pay <b data-e="put(100,90,90,21)-call(100,110,90,12.5)">0.39</b>.</li>
+<li>Put both at 16 vol. The put costs <b data-e="put(100,90,90,16)">0.24</b> and the call brings <b data-e="call(100,110,90,16)">0.61</b>. You would be paid <b data-e="call(100,110,90,16)-put(100,90,90,16)">0.38</b>.</li>
+<li>The difference is <b data-e="put(100,90,90,21)-call(100,110,90,12.5)-put(100,90,90,16)+call(100,110,90,16)">0.77</b> per 100. That is what steep skew charges someone who wants a collar.</li>
+</ol>
+</details>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">A client says a collar is free insurance. What did they pay?</p>
+<div class="opts">
+<button>Nothing, if the premium is zero</button>
+<button data-ok="1">The gains above the call strike</button>
+<button>Only commissions</button>
+</div>
+<div class="ans"><b>The upside.</b> It costs nothing today and may cost a lot in a strong year.</div>
+</div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>A hedge pays before it expires</h2>
+<p class="dek">Most crashes are over before the put is. The mark is what you can use.</p>
+</div>
+<div class="prose">
+<p class="lead">Expiry diagrams hide the best moment to own a put. If the index drops 15% in ten days, vol jumps as well, and a put that is still out of the money can be worth many times its price.</p>
+
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>What the put is worth after a fast fall, as a multiple of its price</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>80% put</span><span><i class="swl" style="background:var(--verm)"></i>90% put</span></span></div>
+<canvas id="cv_h5" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The fall</h4>
+<div id="ctl_h5"></div>
+<div class="kv" style="margin-top:20px" id="kv_h5"></div>
+</div>
+</div>
+<figcaption>Ten days in unless you change it. Each strike’s own vol rises by the points you choose for each 1% the index falls.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Put</th><th>Paid</th><th>After −15% in ten days, vol +15 points</th><th>Times</th><th>If the fall takes the full 90 days</th></tr>
+<tr><td>90%</td><td><span data-e="put(100,90,90,21)">0.65</span></td><td><span data-e="put(85,90,80,36)">8.13</span></td><td><span data-e="put(85,90,80,36)/put(100,90,90,21)">12</span>×</td><td><span data-e="max(90-85,0)">5</span></td></tr>
+<tr><td>80%</td><td><span data-e="put(100,80,90,26)">0.16</span></td><td><span data-e="put(85,80,80,41)">3.80</span></td><td><span data-e="put(85,80,80,41)/put(100,80,90,26)">24</span>×</td><td><span data-e="max(80-85,0)">0</span></td></tr>
+</table></div>
+<div class="prose">
+<p>Same fall, two speeds. In ten days the 80% put multiplies <b data-e="put(85,80,80,41)/put(100,80,90,26)">24</b> times. Over the full ninety it pays nothing, because the index never got to 80.</p>
+<p>So a far put is a bet on speed. It needs a plan for selling, made before the fall. The common ones are: sell half when it reaches some multiple, or roll it down to a lower strike and take money out.</p>
+</div>
+<div data-prob="hedge-mark"></div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The market is down 15% in a week and your far puts are up ten times. You do nothing and it recovers in a month. What did the hedge earn?</p>
+<div class="opts">
+<button>Ten times its cost</button>
+<button data-ok="1">Close to nothing, less what you paid</button>
+<button>Half of the peak</button>
+</div>
+<div class="ans"><b>Close to nothing.</b> A tail hedge without a rule for selling is a number you once saw on a screen.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;At what multiple do we sell the hedge, and who is allowed to press the button?&rdquo;</i></p>
+</div>
+</section>
+
+<section class="chapter" id="c6">
+<div class="chead">
+<div class="cnum">06</div>
+<h2>How much to spend on a tail hedge</h2>
+<p class="dek">A hedge can lose money on average and still leave you richer.</p>
+</div>
+<div class="prose">
+<p class="lead">Money compounds. Lose 35% and you need <span data-e="(1/0.65-1)*100">54%</span> to get back. So avoiding the worst year is worth more than its average cost suggests.</p>
+<p>Take a simple world. Nine years in ten stocks earn 11%. One year in ten they lose 35%. Each year you spend 1% on puts that pay ten times their cost in the bad year and nothing otherwise. Ten to one, one year in ten: that is exactly a fair price, with no profit in it.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Long-run growth, by how much you spend on the hedge</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>With the hedge</span><span><i class="swl" style="background:var(--grey)"></i>No hedge</span></span></div>
+<canvas id="cv_h6" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The bargain</h4>
+<div id="ctl_h6"></div>
+<div class="kv" style="margin-top:20px" id="kv_h6"></div>
+</div>
+</div>
+<figcaption>The curve rises, turns over and comes down. Where it turns depends on the payout far more than on how worried you are.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>You spend</th><th>Good year</th><th>Bad year</th><th>Growth a year</th></tr>
+<tr><td>0%</td><td><span data-e="11">+11%</span></td><td><span data-e="-35">−35%</span></td><td><span data-e="(exp(0.9*ln(1.11)+0.1*ln(0.65))-1)*100">5.22%</span></td></tr>
+<tr><td>1%</td><td><span data-e="10">+10%</span></td><td><span data-e="-26">−26%</span></td><td><span data-e="(exp(0.9*ln(1.1)+0.1*ln(0.74))-1)*100">5.72%</span></td></tr>
+<tr><td>2%</td><td><span data-e="9">+9%</span></td><td><span data-e="-17">−17%</span></td><td><span data-e="(exp(0.9*ln(1.09)+0.1*ln(0.83))-1)*100">6.07%</span></td></tr>
+<tr><td>4%</td><td><span data-e="7">+7%</span></td><td><span data-e="1">1%</span></td><td><span data-e="(exp(0.9*ln(1.07)+0.1*ln(1.01))-1)*100">6.38%</span></td></tr>
+</table></div>
+<div class="prose">
+<p>Growth goes from <span data-e="(exp(0.9*ln(1.11)+0.1*ln(0.65))-1)*100">5.22%</span> to <b data-e="(exp(0.9*ln(1.10)+0.1*ln(0.74))-1)*100">5.72%</b> on a hedge with no edge at all. The average return did not improve. The bad year got smaller, and that is what compounding cares about.</p>
+<p>Now make the puts dear. If they pay only five times their cost, 1% of spending takes growth to <span data-e="(exp(0.9*ln(1.10)+0.1*ln(0.69))-1)*100">4.99%</span>, below doing nothing. Real index puts have usually been priced on the dear side of fair, so the honest question is how dear.</p>
+<p>At a fair ten times, the best amount is <span data-e="(0.1*9*1.11-0.9*0.65)/9*100">4.6%</span>, which makes the good and bad years equal. At seven times it is already down to <span data-e="(0.1*6*1.11-0.9*0.65)/6*100">1.4%</span>. Small changes in price make large changes in how much you should buy.</p>
+</div>
+<details class="drop how">
+<summary>Where the hedge stops helping</summary>
+<ol>
+<li>Without a hedge, average log growth is 0.9 × ln(1.11) + 0.1 × ln(0.65) = <b data-e="0.9*ln(1.11)+0.1*ln(0.65)">0.0508</b>.</li>
+<li>With 1% spent, good years give ln(1.10). Nine tenths of that is <b data-e="0.9*ln(1.1)">0.0858</b>.</li>
+<li>To match, the bad year must contribute <b data-e="0.9*ln(1.11)+0.1*ln(0.65)-0.9*ln(1.1)">−0.0349</b>. So the bad year’s result must be e to the power <b data-e="10*(0.9*ln(1.11)+0.1*ln(0.65)-0.9*ln(1.1))">−0.349</b>, which is <b data-e="exp(10*(0.9*ln(1.11)+0.1*ln(0.65)-0.9*ln(1.1)))">0.705</b>.</li>
+<li>You start the bad year at 0.65 − 0.01. The payout must supply <b data-e="exp(10*(0.9*ln(1.11)+0.1*ln(0.65)-0.9*ln(1.1)))-0.64">0.065</b>, which is <b data-e="(exp(10*(0.9*ln(1.11)+0.1*ln(0.65)-0.9*ln(1.1)))-0.64)/0.01">6.5</b> times the 1%.</li>
+<li>Fair was ten times. So the payout can be about a third below fair and you still come out even.</li>
+</ol>
+</details>
+<div data-prob="tail-budget"></div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Someone shows that rolling puts lost money for ten years, so hedging does not work. What is missing?</p>
+<div class="opts">
+<button>Commissions</button>
+<button data-ok="1">What the hedge let the rest of the portfolio do, and how the bad years compounded</button>
+<button>The dividend yield</button>
+</div>
+<div class="ans"><b>The whole portfolio.</b> Judge the two together. A hedge that made money every year would not be a hedge.</div>
+</div>
+</section>
+
+<section class="chapter" id="c7">
+<div class="chead">
+<div class="cnum">07</div>
+<h2>The same choice from a company’s seat</h2>
+<p class="dek">An airline does not want a view on oil. It wants a budget it can keep.</p>
+</div>
+<div class="prose">
+<p class="lead">A company burns 100,000 barrels of fuel in six months’ time. The forward is $90 and vol is 35. The budget breaks above $106.</p>
+
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Cost per barrel, after the hedge</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>No hedge</span><span><i class="swl" style="background:var(--blue)"></i>With the hedge</span></span></div>
+<canvas id="cv_h7" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The hedge</h4>
+<div class="seg" id="seg_h7" role="group" aria-label="Hedge" style="margin-bottom:16px"></div>
+<div id="ctl_h7"></div>
+<div class="kv" style="margin-top:20px" id="kv_h7"></div>
+</div>
+</div>
+<figcaption>Read the right side for safety and the left side for regret.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Hedge</th><th>Up front</th><th>Oil at $60</th><th>Oil at $90</th><th>Oil at $130</th></tr>
+<tr><td>None</td><td>0</td><td><span data-e="60">$60.00</span></td><td><span data-e="90">$90.00</span></td><td><span data-e="130">$130.00</span></td></tr>
+<tr><td>Forward at 90</td><td>0</td><td><span data-e="90">$90.00</span></td><td><span data-e="90">$90.00</span></td><td><span data-e="90">$90.00</span></td></tr>
+<tr><td>100 call</td><td><span data-e="black(90,100,182,35)">$5.06</span></td><td><span data-e="60-max(60-100,0)+black(90,100,182,35)">$65.06</span></td><td><span data-e="90-max(90-100,0)+black(90,100,182,35)">$95.06</span></td><td><span data-e="130-max(130-100,0)+black(90,100,182,35)">$105.06</span></td></tr>
+<tr><td>100/80 collar</td><td><span data-e="black(90,100,182,35)-(black(90,80,182,35)-(90-80)*exp(0-0.045*182/365))">$0.87</span></td><td><span data-e="60-max(60-100,0)+max(80-60,0)+black(90,100,182,35)-(black(90,80,182,35)-(90-80)*exp(0-0.045*182/365))">$80.87</span></td><td><span data-e="90-max(90-100,0)+max(80-90,0)+black(90,100,182,35)-(black(90,80,182,35)-(90-80)*exp(0-0.045*182/365))">$90.87</span></td><td><span data-e="130-max(130-100,0)+max(80-130,0)+black(90,100,182,35)-(black(90,80,182,35)-(90-80)*exp(0-0.045*182/365))">$100.87</span></td></tr>
+</table></div>
+<div class="prose">
+<p>The forward is free and exact, and it hurts if oil falls and a rival did not hedge. The call keeps the good case and costs a known amount. The collar costs little, and turns into a $80 purchase if oil collapses.</p>
+<b>Two traps.</b> First, hedge the barrels you are sure of. If flights are cancelled, the forward is a bet on oil. Chapter 9 of <a href="fx.html#c9">the currency page</a> has the same trap with a takeover. Second, a collar can call for cash long before the fuel is bought. A company that is right about its costs can still run out of money on its margin.
+</div>
+<div data-prob="fuel"></div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Oil falls to $60 and the treasurer who bought forwards at 90 is blamed for a loss. What did the hedge do?</p>
+<div class="opts">
+<button>It failed</button>
+<button data-ok="1">Its job: the cost was 90, as budgeted</button>
+<button>It should have been closed at 75</button>
+</div>
+<div class="ans"><b>Its job.</b> The budget was kept. Decide beforehand whether you are judged against the budget or against the market. Those are different hedges.</div>
+</div>
+</section>
+
+<section class="chapter" id="c8">
+<div class="chead">
+<div class="cnum">08</div>
+<h2>Six questions before you buy protection</h2>
+<p class="dek">Answer them in order. Most bad hedges fail at the first.</p>
+</div>
+<div class="prose">
+<ol><li><b>What loss am I not able to take?</b> A number and a date. If there is none, own less.</li><li><b>What moves my portfolio?</b> Beta, correlation, and what is left over.</li><li><b>What deductible can I bear?</b> Each step lower in strike saves more than it feels like.</li><li><b>Which part will I hand back to pay for it?</b> The crash, the rally, or the first ten percent.</li><li><b>When do I sell it?</b> A multiple, a date or a level, written down now.</li><li><b>Can I pay the bill for five quiet years?</b> People drop their hedge just before they need it, because it has “never worked”.</li></ol>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Which hedge is best?</p>
+<div class="opts">
+<button>The one that paid most last time</button>
+<button data-ok="1">The one you can hold through years when it pays nothing</button>
+<button>The one with zero premium</button>
+</div>
+<div class="ans"><b>The one you can keep.</b> Protection that is dropped in year three does not help in year four.</div>
+</div>
+<div class="prose">
+<p>Next: <a href="st-protective-put.html">the protective put</a> and <a href="st-collar.html">the collar</a> take single structures apart. <a href="capital.html">Capital and margin</a> shows the same crash from the side of the person who sold you the puts.</p>
+</div>
+</section>
+
+</main>
+
+<footer>
+  <p class="n">Put and call values are Black–Scholes on a dividend-free index at the vol shown for each strike. The skew, the vol jump, the crash odds and the payouts are assumptions you can change, not estimates. Nothing here is advice about a real portfolio.</p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
+<script>
+"use strict";
+const nf = (x, d) => x.toFixed(d), usd = x => (x < -0.5 ? "−$" : "$") + Math.abs(Math.round(x)).toLocaleString("en-US"), pc = (x, d) => ST.sg(x, d === undefined ? 1 : d) + "%", mx = Math.max;
+window.drawHero = ST.hero([ST.stock(1), ST.legP(90, 1, 30)], { lo: 75, hi: 120 });
+/* index at 100, 90 days; half a point of vol for each 1% below the money, 0.35 less for each 1% above */
+const ivAt = K => (K <= 100 ? 16 + 0.5 * (100 - K) : 16 - 0.35 * (K - 100)) / 100;
+const opt = (S, K, d, v, cp) => bs(S, K, mx(d, 0.001) / 365, v, 0.045, 0, cp).price, P0 = K => opt(100, K, 90, ivAt(K), false), C0 = K => opt(100, K, 90, ivAt(K), true);
+
+const hedged = (n, K, m, on) => 5e6 * 1.2 * m / 100 + (on ? n * 500000 * (mx(K - 100 - m, 0) - P0(K)) / 100 : 0);
+ST.plot("h1", { state: { n: 12, K: 90, m: -20 }, x: [-40, 20], y: [-2.6e6, 1.4e6], xf: v => ST.num(v, 0) + "%", yf: v => ST.num(v / 1e6, 1) + "m", l: 54,
+  sliders: [{ k: "n", name: "Contracts", min: 0, max: 30, step: 1, fmt: v => nf(v, 0) }, { k: "K", name: "Strike, % of index", min: 75, max: 100, step: 5, fmt: v => nf(v, 0) + "%" }, { k: "m", name: "Index move", min: -40, max: 20, step: 1, fmt: v => pc(v, 0) }],
+  curves: s => [[m => hedged(0, 90, m, false), "--grey", 2, [5, 4]], [m => hedged(s.n, s.K, m, true), "--blue"]], at: s => [s.m, "index"],
+  read: s => [["Index covered", usd(s.n * 5e5)], ["Cost of the puts", usd(s.n * 5000 * P0(s.K))], ["No hedge", usd(hedged(0, 90, s.m, false))], ["With puts", usd(hedged(s.n, s.K, s.m, true))]] },"h1");
+
+/* portfolio vol after shorting n contracts of index */
+const volAfter = (n, vp, vi, c) => { const h = n / 10; return Math.sqrt(mx(0, vp * vp + h * h * vi * vi - 2 * h * c * vp * vi)); };
+ST.plot("h2", { state: { n: 12, vp: 22, c: 0.87 }, x: [0, 25], xf: v => nf(v, 0), yf: v => nf(v, 0), y: s => [0, s.vp * 1.5], l: 44,
+  sliders: [{ k: "n", name: "Contracts short", min: 0, max: 25, step: 1, fmt: v => nf(v, 0) }, { k: "c", name: "Correlation", min: 0, max: 1, step: 0.01, fmt: v => nf(v, 2) }, { k: "vp", name: "Portfolio vol", min: 12, max: 40, step: 1, fmt: v => nf(v, 0) }],
+  curves: s => [[() => s.vp, "--grey", 1.6, [5, 4]], [n => volAfter(n, s.vp, 16, s.c), "--blue"]], at: s => [s.n, s.n + " contracts"],
+  read: s => [["Beta", nf(s.c * s.vp / 16, 2)], ["Best number of contracts", nf(10 * s.c * s.vp / 16, 1)], ["Vol with yours", nf(volAfter(s.n, s.vp, 16, s.c), 1)], ["Lowest it can go", nf(s.vp * Math.sqrt(1 - s.c * s.c), 1)]] },"h2");
+
+const withPut = (K, m) => m + mx(K - 100 - m, 0) - P0(K), sold = (q, m) => (1 - q / 100) * m + q / 100 * 100 * (Math.exp(0.045 * 90 / 365) - 1);
+ST.plot("h3", { state: { K: 95, q: 20, m: -5 }, x: [-30, 20], y: [-30, 20], xf: v => ST.num(v, 0) + "%", yf: v => ST.num(v, 0), l: 44,
+  sliders: [{ k: "K", name: "Put strike", min: 80, max: 100, step: 5, fmt: v => nf(v, 0) + "%" }, { k: "q", name: "Stock sold, held in bills", min: 0, max: 60, step: 5, fmt: v => nf(v, 0) + "%" }, { k: "m", name: "Index move", min: -30, max: 20, step: 1, fmt: v => pc(v, 0) }],
+  curves: s => [[m => m, "--grey", 1.8, [5, 4]], [m => sold(s.q, m), "--moss", 2.4], [m => withPut(s.K, m), "--blue"]], at: s => [s.m, pc(s.m, 0)],
+  read: s => [["All stocks", pc(s.m)], ["With the put", pc(withPut(s.K, s.m))], ["Some sold", pc(sold(s.q, s.m))], ["Better here", withPut(s.K, s.m) > sold(s.q, s.m) ? "The put" : "Fewer stocks"]] },"h3");
+
+const STR = [["Put", P0(90), x => mx(90 - x, 0)], ["Put spread", P0(90) - P0(75), x => mx(90 - x, 0) - mx(75 - x, 0)], ["Collar", P0(90) - C0(110), x => mx(90 - x, 0) - mx(x - 110, 0)]], res4 = (i, x) => x - 100 + STR[i][2](x) - STR[i][1];
+ST.plot("h4", { state: { seg: 0, x: 80 }, seg: STR.map(z => z[0]), segKey: "seg", x: [55, 125], y: [-45, 25], xf: v => nf(v, 0), yf: v => ST.num(v, 0), l: 44,
+  sliders: [{ k: "x", name: "Index finishes at", min: 55, max: 125, step: 1, fmt: v => nf(v, 0) }],
+  curves: s => [[x => x - 100, "--grey", 1.8, [5, 4]], [x => res4(s.seg, x), "--blue"]], at: s => [s.x, nf(s.x, 0)],
+  read: s => [["Cost", nf(STR[s.seg][1], 2)], ["No hedge", pc(s.x - 100)], ["Hedged", pc(res4(s.seg, s.x))], ["You gave back", ["the premium", "the crash below 75", "gains above 110"][s.seg]]] },"h4");
+
+const mult = (K, m, d, k) => opt(100 + m, K, 90 - d, ivAt(K) + mx(0, -m) * k / 100, false) / P0(K);
+ST.plot("h5", { state: { m: -15, d: 10, k: 1 }, x: [-30, 5], xf: v => ST.num(v, 0) + "%", yf: v => nf(v, 0) + "×", l: 50,
+  sliders: [{ k: "m", name: "Index move", min: -30, max: 5, step: 1, fmt: v => pc(v, 0) }, { k: "d", name: "Days it took", min: 0, max: 90, step: 5, fmt: ST.F.days }, { k: "k", name: "Vol points per 1% fall", min: 0, max: 2, step: 0.1, fmt: v => nf(v, 1) }],
+  curves: s => [[m => mult(80, m, s.d, s.k), "--blue"], [m => mult(90, m, s.d, s.k), "--verm", 2.4]], at: s => [s.m, pc(s.m, 0)],
+  read: s => [["80% put", nf(mult(80, s.m, s.d, s.k), 1) + "× its price"], ["90% put", nf(mult(90, s.m, s.d, s.k), 1) + "× its price"]] },"h5");
+
+const grow = (b, x, odds, L) => { const p = 1 / odds, bad = 1 - L / 100 + b / 100 * (x - 1); return bad <= 0 ? -100 : 100 * (Math.exp((1 - p) * Math.log(1.11 - b / 100) + p * Math.log(bad)) - 1); };
+const best = (x, o, L) => { let B = 0; for (let b = 0; b <= 10.001; b += 0.1) if (grow(b, x, o, L) > grow(B, x, o, L)) B = b; return B; };
+ST.plot("h6", { state: { b: 1, x: 10, o: 10, L: 35 }, x: [0, 10], xf: v => nf(v, 0) + "%", yf: v => nf(v, 1) + "%", l: 54,
+  sliders: [{ k: "b", name: "Spent on puts each year", min: 0, max: 10, step: 0.1, fmt: v => nf(v, 1) + "%" }, { k: "x", name: "Payout in a bad year", min: 3, max: 25, step: 1, fmt: v => nf(v, 0) + "×" }, { k: "o", name: "One bad year in", min: 5, max: 20, step: 1, fmt: v => nf(v, 0) }, { k: "L", name: "Loss in it", min: 15, max: 60, step: 1, fmt: v => nf(v, 0) + "%" }],
+  curves: s => [[() => grow(0, s.x, s.o, s.L), "--grey", 1.6, [5, 4]], [b => grow(b, s.x, s.o, s.L), "--blue"]], at: s => [s.b, "you"],
+  read: s => [["Growth, no hedge", nf(grow(0, s.x, s.o, s.L), 2) + "%"], ["Growth with it", nf(grow(s.b, s.x, s.o, s.L), 2) + "%"], ["Best amount", nf(best(s.x, s.o, s.L), 1) + "%"], ["Fair payout would be", s.o + "×"]] },"h6");
+
+/* fuel: options on the 90 forward, Black's formula */
+const blk = (K, cp) => bs(90, K, 182 / 365, 0.35, 0.045, 0.045, cp).price, FC = blk(100, true), FP = blk(80, false);
+const FU = [["Forward", x => 90], ["Call", x => x - mx(x - 100, 0) + FC], ["Collar", x => x - mx(x - 100, 0) + mx(80 - x, 0) + FC - FP]];
+ST.plot("h7", { state: { seg: 1, x: 130 }, seg: FU.map(z => z[0]), segKey: "seg", x: [40, 160], y: [40, 160], xf: v => "$" + nf(v, 0), yf: v => "$" + nf(v, 0), l: 50,
+  sliders: [{ k: "x", name: "Oil in six months", min: 40, max: 160, step: 1, fmt: v => "$" + nf(v, 0) }],
+  curves: s => [[() => 106, "--ochre", 1.4, [2, 3]], [x => x, "--grey", 1.8, [5, 4]], [FU[s.seg][1], "--blue"]], at: s => [s.x, "$" + nf(s.x, 0)],
+  read: s => [["Cost with no hedge", "$" + nf(s.x, 2)], ["Cost with it", "$" + nf(FU[s.seg][1](s.x), 2)], ["On 100,000 barrels", usd(1e5 * (s.x - FU[s.seg][1](s.x))) + " saved"], ["Budget of $106", FU[s.seg][1](s.x) <= 106 ? "Kept" : "Broken"]] },"h7");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

@@ -2322,6 +2322,9 @@ PAGES["workbook"] = () => {
     W.every((e, i) => !e.n.includes(".") || W[i - 1].n.split(".")[0] === e.n.split(".")[0]));
   /* answers to the numeric problems of page 09's sub-pages, by section */
   const SUB = {
+    "24.01": [[18, 1e-9], [0.6, 1e-9], [6.4, 1e-9]],
+    "21.05": [[23.93654, 1e-4], [0.815239, 1e-5], [2844.444, 0.01]],
+    "21.04": [[9.863356, 1e-4], [70, 1e-9], [94.45327, 1e-4]],
     "21.03": [[1.090854, 0.00001], [8.9, 1e-9], [70000, 1e-9], [33.4216, 0.001]],
     "21.02": [[81.4647, 0.001], [26.1061, 0.0001], [0.36, 1e-9], [104, 1e-9]],
     "21.01": [[0.15, 1e-9], [-2000, 1e-9], [50.80600, 0.0001], [-90, 1e-9]],
@@ -3523,6 +3526,28 @@ const WK = (() => {
     call: (S, K, d, v) => px(S, K, d, v, 4.5, 0, 1), put: (S, K, d, v) => px(S, K, d, v, 4.5, 0, 0),
     black: (f, K, d, v) => px(f, K, d, v, 4.5, 4.5, 1), fxcall: (S, K, d, v, a, b) => px(S, K, d, v, a, b, 1),
     fxdelta: (S, K, d, v, a, b) => (px(S * 1.001, K, d, v, a, b, 1) - px(S * .999, K, d, v, a, b, 1)) / (.002 * S) };
+  /* the last-day page: a normal move of total size w times the price at the start */
+  o.callw = (S, K, w) => { const n = 4000, a = (K - S) / (S * w), b = Math.max(a, 0) + 9, h = (b - a) / n; let t = 0; for (let i = 0; i <= n; i++) { const z = a + i * h; t += (i === 0 || i === n ? 1 : i % 2 ? 4 : 2) * (S + S * w * z - K) * Math.exp(-z * z / 2); } return t * h / 3 / Math.sqrt(2 * Math.PI); };
+  o.dw = (S, K, w) => { const s = S * w, u = s / 50, c = x => o.callw(x, K, s / x); return (c(S + u) - c(S - u)) / 2 / u; };
+  o.gamw = (S, K, w) => { const s = S * w, u = s / 50, c = x => o.callw(x, K, s / x); return (c(S + u) - 2 * c(S) + c(S - u)) / u / u; };
+  /* the autocallable, forward: carry the density of the notes still alive from date to date and
+     add up what is paid. The page works backward from the last date. */
+  const memo = {}, run = (S, v, ki, n) => memo[[S, v, ki, n]] || (memo[[S, v, ki, n]] = (() => {
+    const s = v / 200, m = (0.03 - v * v / 2e4) / 4, lo = Math.log(ki / 100), J = Math.round(-lo / .006), h = -lo / J, M = Math.ceil((7 * s * Math.sqrt(n) - Math.min(lo, Math.log(S / 100))) / h), L = -M * h, x = Array.from({ length: M }, (_, i) => L + (i + .5) * h), nd = z => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) / s;
+    const x0 = Math.log(S / 100); let g = x.map(y => nd((y - x0 - m) / s) * h); const call = [PN((x0 + m) / s)];
+    for (let k = 2; k <= n; k++) { call.push(x.reduce((t, a, i) => t + g[i] * PN((a + m) / s), 0)); g = x.map(y => { let t = 0; for (let i = 0; i < M; i++) { const z = (y - x[i] - m) / s; if (z * z < 64) t += g[i] * nd(z); } return t * h; }); }
+    /* the barrier is an edge between two cells */
+    let loss = 0, st = 0, al = 0; g.forEach((q, i) => { al += q; if (x[i] < lo) { loss += q; st += q * Math.exp(x[i]); } });
+    return { call, loss, st: 100 * st, par: al - loss, al }; })());
+  o.notepv = (S, v, c, ki, n) => { const a = run(S, v, ki, n); return a.call.reduce((t, q, i) => t + q * (100 + c * (i + 1)) * Math.exp(-.045 * (i + 1) / 4), 0) + (a.st + 100 * a.par) * Math.exp(-.045 * n / 4); };
+  o.notecall = (k, v, ki, n) => run(100, v, ki, n).call[k - 1]; o.noteloss = (v, ki, n) => run(100, v, ki, n).loss; o.noteavg = (v, ki, n) => run(100, v, ki, n).st / run(100, v, ki, n).loss; o.notepar = (v, ki, n) => run(100, v, ki, n).par;
+  o.notelife = (v, ki, n) => run(100, v, ki, n).call.reduce((t, q, i) => t + q * (i + 1) / 4, 0) + run(100, v, ki, n).al * n / 4;
+  o.notevega = (S, v, c, ki, n) => (o.notepv(S, v + 1, c, ki, n) - o.notepv(S, v - 1, c, ki, n)) / 2;
+  /* the value is a straight line in the coupon */
+  o.fairc = (v, ki, n, t) => { const a = o.notepv(100, v, 0, ki, n), b = o.notepv(100, v, 1, ki, n); return (t - a) / (b - a); };
+  /* a put on the worse of two: sum both normals over a square */
+  o.wput = (K, v, r) => { const s = v / 100, m = .045 - s * s / 2, n = 700, h = 14 / n, q = Math.sqrt(1 - r * r); let t = 0; for (let i = 0; i < n; i++) { const a = -7 + (i + .5) * h, A = 100 * Math.exp(m + s * a); for (let j = 0; j < n; j++) { const b = -7 + (j + .5) * h, X = Math.min(A, 100 * Math.exp(m + s * (r * a + q * b))); if (X < K) t += (K - X) * Math.exp(-(a * a + b * b) / 2); } } return Math.exp(-.045) * t * h * h / 2 / Math.PI; };
+  Object.assign(o, { hund: x => Math.round(x / 100) * 100, max: Math.max, min: Math.min, abs: Math.abs });
   const st = (S, d, v) => o.call(S, 100, d, v) + o.put(S, 100, d, v);
   o.delta = (S, K, d, v) => (o.call(S + .01, K, d, v) - o.call(S - .01, K, d, v)) / .02;
   o.str = (d, v) => st(100, d, v); o.svega = (d, v) => (st(100, d, v + .05) - st(100, d, v - .05)) / .1;
@@ -3532,11 +3557,66 @@ const WK = (() => {
 const wkEval = e => new Function(...Object.keys(WK), "return " + e.replace(/\^/g, "**"))(...Object.values(WK));
 function workedSteps(name) {
   const f = path.join(__dirname, name + ".html"); if (!fs.existsSync(f)) return;
-  const h = fs.readFileSync(f, "utf8"), all = [...h.matchAll(/<b data-e="([^"]+)">([^<]*)<\/b>/g)];
+  const h = fs.readFileSync(f, "utf8"), all = [...h.matchAll(/<(?:b|span) data-e="([^"]+)">([^<]*)<\/(?:b|span)>/g)];
   all.forEach(([, e, t]) => { const u = t.replace(/−/g, "-").replace(/,/g, ""), m = u.match(/(-?)[^\d-]*(\d+(?:\.(\d+))?)/);
     eq("step: " + e + " prints " + t, (m[1] ? -1 : 1) * m[2], wkEval(e), 0.5 * 10 ** -(m[3] || "").length * 1.02); });
   [...h.matchAll(/<details class="drop how">([\s\S]*?)<\/details>/g)].forEach(m => yes("steps end in computed numbers: " + (m[1].match(/<summary>(.*?)</) || [])[1], (m[1].match(/data-e=/g) || []).length > 2));
 }
+
+/* ═══ hedging.html · notes.html · last-day.html ═══
+   Every number in their prose and tables sits in a data-e span, which workedSteps() recomputes with
+   the WK pricers. The claims here check the figures' own functions against those pricers, and the
+   few numbers that are typed. */
+PAGES["hedging"] = () => {
+  const M = load("hedging.html", ["ivAt", "hedged", "volAfter", "withPut", "sold", "STR", "res4", "mult", "grow", "best", "FU"]), P = proseOf("hedging.html"), T = tablesOf("hedging.html").filter(t => t.length);
+  const iv = K => K <= 100 ? 16 + (100 - K) / 2 : 16 - .35 * (K - 100), p = (K, d = 90) => WK.put(100, K, d, iv(K)), c = K => WK.call(100, K, 90, iv(K));
+  for (const [K, v] of [[95, 18.5], [90, 21], [80, 26]]) { eq("skew at " + K, iv(K), v, 1e-9); eq("page skew at " + K, 100 * M.ivAt(K), v, 1e-9); }
+  eq("skew at 75", iv(75), 28.5, 1e-9); eq("skew at 110", iv(110), 12.5, 1e-9); says(P, "sits at {}, which makes the collar look bad", iv(110));
+  says(P, "is where the beta of {} comes from", .87 * 22 / 16); eq("twelve contracts", 5e6 * 1.2 / 5e5, 12, 1e-9);
+  for (const [n, K, m] of [[12, 90, -20], [10, 95, -8], [15, 80, -35], [12, 90, 10]]) eq(`hedged portfolio, ${n} of ${K}, ${m}%`, M.hedged(n, K, m, true), 6e6 * m / 100 + n * 100 * (Math.max(50 * K - 50 * (100 + m), 0) - 50 * p(K)), 1);
+  /* what is left after n contracts: simulate the two moves by their covariance matrix */
+  for (const [n, vp, vi, r] of [[12, 22, 16, .87], [6, 22, 16, .87], [10, 30, 16, .5]]) { const b = r * vp / vi, e2 = vp * vp * (1 - r * r), x = b - n / 10; eq(`vol left, ${n} contracts, corr ${r}`, M.volAfter(n, vp, vi, r), Math.sqrt(x * x * vi * vi + e2), 1e-6); }
+  yes("the bottom of the curve is at twelve", [...Array(26).keys()].every(n => M.volAfter(n, 22, 16, .87) >= M.volAfter(12, 22, 16, .87)));
+  for (const m of [-30, -8, 0, 12]) { eq("with the 95 put at " + m, M.withPut(95, m), Math.max(100 + m, 95) - 100 - p(95), 1e-3); eq("20% sold at " + m, M.sold(20, m), 80 * (1 + m / 100) + 20 * Math.exp(.045 * 90 / 365) - 100, 1e-9); }
+  { const q = [p(90), p(90) - p(75), p(90) - c(110)]; for (const x of [65, 80, 92, 115]) [Math.max(x, 90), x < 75 ? x + 15 : Math.max(x, 90), Math.min(110, Math.max(x, 90))].forEach((w, i) => eq(M.STR[i][0] + " finishing at " + x, M.res4(i, x), w - 100 - q[i], 1e-3)); }
+  for (const K of [80, 90]) eq("fast fall, " + K + " put", M.mult(K, -15, 10, 1), WK.put(85, K, 80, iv(K) + 15) / p(K), 2e-3);
+  { const g = (b, x) => 100 * (Math.pow(Math.pow(1.11 - b / 100, 9) * (.65 + b / 100 * (x - 1)), .1) - 1); for (const [b, x] of [[0, 10], [1, 10], [1, 5], [3, 10]]) eq(`growth, ${b}% at ${x} to one`, M.grow(b, x, 10, 35), g(b, x), 1e-9);
+    let w = 0; for (let b = 0; b <= 10; b += .001) if (g(b, 10) > g(w, 10)) w = b; eq("best budget", M.best(10, 10, 35), w, .06); }
+  { const C = WK.black(90, 100, 182, 35), Q = WK.black(90, 80, 182, 35) - (90 - 80) * Math.exp(-.045 * 182 / 365), paid = [x => 90, x => Math.min(x, 100) + C, x => Math.min(100, Math.max(80, x)) + C - Q]; for (const x of [60, 90, 130]) paid.forEach((f, i) => eq(M.FU[i][0] + ", oil at " + x, M.FU[i][1](x), f(x), 1e-3)); }
+  { const t = tableAt(T, ["90-day put"]); t.slice(1).forEach(r => { const K = parseFloat(r[0]); shown("skew in the table " + K, r[1], iv(K)); shown("you bear the first, " + K, r[4], 100 - K); }); }
+};
+PAGES["notes"] = () => {
+  const M = load("notes.html", ["noteAt", "noteOdds", "fairC", "worstPut", "rcFair", "rcPay", "NOTE", "notePath", "noteEnd", "lineC", "V8", "V4", "flow", "TALLY"]), T = tablesOf("notes.html").filter(t => t.length);
+  const N = (o = {}) => Object.assign({}, M.NOTE, o);
+  yes("the page's note is the one in the text", JSON.stringify(M.NOTE) === '{"v":20,"q":1.5,"n":8,"c":2,"ki":70}');
+  for (const [S, o] of [[100, {}], [85, {}], [115, {}], [55, {}], [100, { v: 32, ki: 80 }], [90, { n: 4 }], [100, { n: 12, c: 4 }]]) { const p = N(o); eq(`note at ${S} ${JSON.stringify(o)}`, M.noteAt(S, p), WK.notepv(S, p.v, p.c, p.ki, p.n), .02); }
+  { const a = M.noteOdds(N()); a.call.forEach((x, i) => eq("called at date " + (i + 1), x, WK.notecall(i + 1, 20, 70, 8), 2e-4)); eq("loss", a.loss, WK.noteloss(20, 70, 8), 2e-4); eq("endings add to one", a.call.reduce((x, y) => x + y, 0) + a.loss + a.par, 1, 1e-9); }
+  /* and once more by simulation, which shares nothing with either grid */
+  { let t = 0, l = 0, y = 0; const n = 120000, m = (.03 - .02) / 4, G = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()); for (let i = 0; i < n; i++) { let x = 0, k = 1; for (; k <= 8; k++) { x += m + .1 * G(); if (x >= 0) break; } if (k <= 8) { t += (100 + 2 * k) * Math.exp(-.01125 * k); y += k / 4; } else { y += 2; const S = 100 * Math.exp(x); if (S < 70) l++; t += (S < 70 ? S : 100) * Math.exp(-.09); } }
+    eq("simulated value", t / n, WK.notepv(100, 20, 2, 70, 8), .12); eq("simulated loss chance", l / n, WK.noteloss(20, 70, 8), .004); eq("simulated life", y / n, WK.notelife(20, 70, 8), .012); }
+  for (const o of [{}, { v: 26 }, { n: 4 }, { ki: 60 }]) { const p = N(o), f = M.lineC(p), a = f(0), b = f(1), w = WK.fairc(p.v, p.ki, p.n, 100); eq("fair coupon, by the figure " + JSON.stringify(o), (100 - a) / (b - a), w, .02); eq("at that coupon it is worth 100", M.noteAt(100, Object.assign({}, p, { c: w })), 100, .03); }
+  for (const S of [50, 70, 85, 100, 115]) { eq("bank vega, two years, at " + S, M.V8(S), -WK.notevega(S, 20, 2, 70, 8), .012); eq("bank vega, one year, at " + S, M.V4(S), -WK.notevega(S, 20, 2, 70, 4), .012); }
+  eq("vega to sell at 85, $10bn", M.flow(85, 10), 100 * (WK.notevega(100, 20, 2, 70, 8) - WK.notevega(85, 20, 2, 70, 8)), 1.5);
+  for (const r of [0, .3, .5, .9]) eq("worst of two at " + r, M.worstPut(85, 30, r), WK.wput(85, 30, r), .01); eq("one stock", M.worstPut(85, 30, 1), WK.put(100, 85, 365, 30), .003);
+  for (const [K, v] of [[85, 30], [90, 60], [70, 20]]) { const f = M.rcFair(K, v); eq(`fair coupon ${K} ${v}: bond less puts is 100`, (100 + f) * Math.exp(-.045) - 100 / K * WK.put(100, K, 365, v), 100, .003); }
+  eq("paid in shares at 70", M.rcPay(70, 85, 7.5), 70 / .85 + 7.5, 1e-9);
+  /* the paths on the chart end the way the rule says, and as often as the density says */
+  { let c = 0, b = 0; for (let i = 1; i <= 4000; i++) { const y = M.notePath(i)[1], e = M.noteEnd(y, M.NOTE), k = [1, 2, 3, 4, 5, 6, 7, 8].find(k => y[24 * k] >= 100); if (e.k !== (k || 8) || Math.abs(e.pay - (k ? 100 + 2 * k : y[192] >= 70 ? 100 : y[192])) > 1e-9) yes("path " + i, false); if (k === 1) c++; if (!k && y[192] < 70) b++; } eq("called first, of 4,000", M.TALLY.c1, c, 0); eq("lost, of 4,000", M.TALLY.bad, b, 0); eq("in line with the odds", c / 4000, WK.notecall(1, 20, 70, 8), .03); eq("losses in line", b / 4000, WK.noteloss(20, 70, 8), .012); }
+  { const t = tableAt(T, ["How it ends"]); shown("first call pays", t[1][2], 100 + 2); shown("second call pays", t[2][2], 100 + 4); const z = t[3][2].match(/\d+/g); eq("later calls from", +z[0], 106, 0); eq("to", +z[1], 100 + 2 * 8, 0); }
+};
+PAGES["last-day"] = () => {
+  const M = load("last-day.html", ["left", "strad", "dN", "gN", "callN", "DAYS", "dayPL", "sumUp", "P4", "flow6", "sg3"]), P = proseOf("last-day.html"), T = tablesOf("last-day.html").filter(t => t.length);
+  /* the busy clock, by adding up small slices of the day */
+  for (const h of [0, .5, 1, 2.5, 4, 5.5, 6]) { let t = 0; const d = 1e-3; for (let x = h + d / 2; x < 6.5; x += d) t += d * (x < 1 ? .3 : x < 5.5 ? .5 / 4.5 : .2); eq("variance left after " + h + " hours", M.left(h, .3, .2), t, 1e-3); }
+  for (const [S, w] of [[100, 1], [100.3, .5], [99, .2]]) { eq(`straddle ${S}, ${w}`, M.strad(S, 100, w), 2 * WK.callw(S, 100, w / S) - (S - 100), 2e-5); eq(`delta ${S}, ${w}`, M.dN(S, 100, w), WK.dw(S, 100, w / S), 1e-3); eq(`gamma ${S}, ${w}`, M.gN(S, 100, w), WK.gamw(S, 100, w / S), 2e-3 / w); }
+  eq("16 vol over 252 days is about 1%", 16 / Math.sqrt(252), 1, .02); says(P, "Straddle: {} ×", Math.sqrt(2 / Math.PI)); eq("a cent on 0.08", .01 / .08, 1 / 8, 1e-9);
+  eq("the strangle", M.sg3(1, 1), 2 * WK.callw(100, 101, .01), 1e-5);
+  /* the thousand days, replayed: a stop seen from outside the page's function */
+  { const t = tableAt(T, ["1,000 days, no trading cost"]), run = (k, c) => M.DAYS.map(p => { const i = p.findIndex((x, i) => i > 0 && i < 78 && Math.abs(x) >= k), P0 = Math.sqrt(2 / Math.PI); if (i < 0) return P0 - Math.abs(p[78]); const w = Math.sqrt((78 - i) / 78), S = 100 + p[i]; return P0 - 2 * WK.callw(S, 100, w / S) + p[i] - c; });
+    const q = a => { const s = [...a].sort((x, y) => x - y); return [s.reduce((x, y) => x + y, 0) / 1000, s.filter(x => x > 0).length / 10, s[0]]; }; grid("a thousand days", t, (r, i) => q(run(i ? .8 : 9, 0)));
+    const paid = q(run(.8, .05))[0]; yes("with a cost of 0.05 the average is negative", paid < -.03); eq("the page's own average", M.sumUp(M.DAYS.map(p => M.dayPL(p, .8, .05))).avg, paid, 1e-4); yes("both averages are within two standard errors of zero", Math.abs(q(run(9, 0))[0]) < 2 * .603 / Math.sqrt(1000) && Math.abs(q(run(.8, 0))[0]) < .04); }
+  for (const [m, x, n, t] of [[.3, 5, 300, 120], [-.5, 10, 200, 30], [.3, 100, 300, 120]]) eq(`hedge flow ${m}% ${x}%`, M.flow6(m, { x, n, t }), (WK.dw(100 + m, 100, Math.sqrt(t / 390) / (100 + m)) - .5) * n * 1000 * x / 100 * 5e5 / 1e9, .01);
+};
 
 /* ═══ study.html ═══
    Every number the curriculum prints, computed again. D(n, "text", value) says: day n (or test
@@ -3780,7 +3860,18 @@ const PROBLEM_CLAIMS = {
   "lev-path": g => { const I = 1 + g.m / 100, f = 100 * (1 + g.L * (I - 1)) * (1 + g.L * (1 / I - 1)), n = 20000, s = g.v / 100 / Math.sqrt(n); let y = 0; y = n / 2 * (Math.log(1 + g.L * (Math.exp(s) - 1)) + Math.log(1 + g.L * (Math.exp(-s) - 1))); return [100 * (1 - 1 / I), f, 100 * Math.exp(y)]; },
   "touch": g => { const w = g.v / 100 * Math.sqrt(g.d / 365), z = Math.log(g.B / 100) / w; /* a walk with an absorbing wall, solved forward on a fine grid */ const m = 40, n = Math.round((m / z) * (m / z)), z2 = m / Math.sqrt(n); let q = new Map([[0, 1]]), hit = 0; let a = new Float64Array(2 * n + 3); a[n + 1] = 1; for (let i = 0; i < n; i++) { const b = new Float64Array(2 * n + 3); for (let j = 1; j < n + 1 + m; j++) if (a[j]) { b[j + 1] += a[j] / 2; b[j - 1] += a[j] / 2; } hit += b[n + 1 + m]; b[n + 1 + m] = 0; a = b; } return [z, 100 * (1 - PN(z)), 100 * hit, hit * g.pay]; },
   "asian": g => { const av = x => { let s = 0; for (let i = 0; i < g.nF; i++) s += i < g.nF - g.k ? g.avg : x; return s / g.nF; }; return [PSOLVE(x => av(x) - 100, -500, 900), pp(av(g.S) - 100), av(g.S + 1) - av(g.S)]; },
-  "spread-vol": g => { const sv = c => { /* split the second future into the part that follows the first and the rest */ const x = g.a - c * g.b, y = g.b * Math.sqrt(1 - c * c); return Math.sqrt(x * x + y * y); }, s = sv(g.c1) * Math.sqrt(g.d / 365); let m = 0; for (let z = -8; z < 8; z += 0.002) m += Math.abs(z + 0.001) * s * Math.exp(-((z + 0.001) ** 2) / 2) / Math.sqrt(2 * Math.PI) * 0.002; return [sv(g.c0), sv(g.c1), 100 * (sv(g.c1) / sv(g.c0) - 1), m]; }
+  "spread-vol": g => { const sv = c => { /* split the second future into the part that follows the first and the rest */ const x = g.a - c * g.b, y = g.b * Math.sqrt(1 - c * c); return Math.sqrt(x * x + y * y); }, s = sv(g.c1) * Math.sqrt(g.d / 365); let m = 0; for (let z = -8; z < 8; z += 0.002) m += Math.abs(z + 0.001) * s * Math.exp(-((z + 0.001) ** 2) / 2) / Math.sqrt(2 * Math.PI) * 0.002; return [sv(g.c0), sv(g.c1), 100 * (sv(g.c1) / sv(g.c0) - 1), m]; },
+  "hedge-count": g => { const K = g.I * .9, port = i => g.V * (1 + g.b * (i / g.I - 1)), puts = i => 100 * Math.max(K - i, 0); return [PSOLVE(n => n * g.I * 100 - g.b * g.V, 0, 1e4), g.n0 * g.p * 100, g.n0 * puts(g.X), g.V - port(g.X) - g.n0 * (puts(g.X) - 100 * g.p)]; },
+  "hedge-mark": g => { const u = 5e5 / 100; let cash = -g.N * u * g.a; const cost = -cash; const half = g.N / 2; cash += half * u * g.b; cash += half * u * Math.max(g.K - g.fin, 0); return [cost, g.b / g.a, half * u * g.b, cash]; },
+  "tail-budget": g => { let w0 = 1, w1 = 1, s = 0; for (let y = 1; y <= g.o; y++) { const bad = y === g.o, m = bad ? 1 - g.L / 100 : 1 + g.g / 100, h = (bad ? g.x * g.b : 0) - g.b; w0 *= m; w1 *= m + h / 100; s += h / g.o; } return [s, -g.L - g.b + g.b * g.x, 100 * (w0 ** (1 / g.o) - 1), 100 * (w1 ** (1 / g.o) - 1)]; },
+  "fuel": g => { const call = x => x - pp(x - g.Kc) + g.C, col = x => call(x) + pp(g.Kp - x) - g.P; return [call(g.hi), call(g.lo), col(g.F0) - g.F0, col(g.lo), g.Q * pp(g.Kp - g.lo)]; },
+  "rev-conv": g => { const G = Math.exp(.045), q = 100 / g.K, pay = (s, c) => 100 - q * pp(g.K - s) + c; /* value of the note at a coupon: the bond less the puts */ const val = c => (100 + c) / G - q * g.P, fair = PSOLVE(c => val(c) - 100, 0, 90); return [pay(g.X, g.off), 100 / G - val(0), fair, 100 - val(g.off)]; },
+  "note-value": g => { const pv = c => { const E = [[g.a, 1, 100 + c], [g.b, 2, 100 + 2 * c], [100 - g.a - g.b - g.l, 2, 100], [g.l, 2, g.av]]; return E.reduce((t, [w, y, x]) => t + w / 100 * x / Math.exp(.045 * y), 0); }, life = 2 - g.a / 100; return [life, pv(g.c), (100 - pv(g.c)) / life, PSOLVE(c => pv(c) - 100, 0, 90)]; },
+  "bank-vega": g => { const lots = g.N * 1e9 / 100, sold = lots * g.v0 / 1e6; return [sold, lots * g.v1 / 1e6 - sold, sold * 2]; },
+  "worst-of": g => { let ok = 0; for (let i = 0; i < 1 << g.k; i++) { let q = 1; for (let j = 0; j < g.k; j++) q *= i >> j & 1 ? g.p / 100 : 1 - g.p / 100; if (i) ok += q; } return [100 * ok, g.p, ok * g.L - g.p * g.L / 100]; },
+  "day-clock": g => { const s = g.sd * Math.sqrt(g.h / 6.5), st = w => 100 * PLN(1, 1e-9, () => 0, 4) + (() => { let t = 0; for (let z = -9; z < 9; z += .002) t += Math.abs(z + .001) * Math.exp(-((z + .001) ** 2) / 2) * .002; return t * w / Math.sqrt(2 * Math.PI); })(); return [s, st(s), PSOLVE(x => st(x * Math.sqrt(g.h / 6.5)) - g.q, .01, 9), st(Math.sqrt(s * s + g.J * g.J))]; },
+  "day-gamma": g => { const D = x => PN(x / g.sd), c = g.N * 100, H = D(0) * c, H2 = D(g.x) * c; let cash = -(H2 - H) * (100 + g.x); cash += (H2 - H) * 100; return [H, D(g.x), H2 - H, -cash]; },
+  "day-edge": g => { const v = n => n * g.sd * g.sd, need = e => PSOLVE(n => n * e - 2 * Math.sqrt(v(n)), 1, 1e7); return [g.n * g.p - g.n * (g.p - g.e), Math.sqrt(v(g.n)), 100 * PN(-g.n * g.e / Math.sqrt(v(g.n))), need(g.e), need(g.e - g.c)]; }
 };
 PAGES["problems"] = () => {
   const { PROB: M } = load("problems.html", ["PROB"]), strip = h => h.replace(/<[^>]+>/g, ""), SEEDS = 150;

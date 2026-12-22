@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Notes the Public Buys — reverse convertibles, autocallables and the bank that hedges them</title>
+<meta name="description" content="What is inside a high-coupon structured note, what it is worth, how it ends, and what the bank’s hedge does to everyone else’s vol.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Notes the Public Buys — reverse convertibles, autocallables and the bank that hedges them">
+<meta property="og:description" content="What is inside a high-coupon structured note, what it is worth, how it ends, and what the bank’s hedge does to everyone else’s vol.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">No. 21.04 &middot; Notes the Public Buys</span>
+  </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>The coupon</span><i></i></a>
+  <a href="#c2"><span>Ending early</span><i></i></a>
+  <a href="#c3"><span>The price</span><i></i></a>
+  <a href="#c4"><span>The bank</span><i></i></a>
+  <a href="#c5"><span>Worst of</span><i></i></a>
+  <a href="#c6"><span>The flow</span><i></i></a>
+  <a href="#c7"><span>Term sheet</span><i></i></a>
+</nav>
+
+<div class="hero">
+  <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="heroInner">
+    <div class="eyebrow">An interactive companion &middot; No. 21.04</div>
+    <h1>Notes the public <em>buys</em></h1>
+    <p class="sub">A high coupon, an early ending and a line in small print. Take the note apart, price it, then sit on the other side.</p>
+  </div>
+  <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient">
+<h2>Start here</h2>
+<p class="lede">Structured notes are options sold by people who often do not know they are selling options. Banks buy those options and hedge them, and that hedging shows up in prices all over the vol market.</p>
+<p>Every note here is made up and pays on a $100 face. The rate is 4.5%, the bank’s own credit risk is left out, and vol is one flat number. Chapter 6 says what those choices hide.</p>
+</div>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>The coupon is a premium</h2>
+<p class="dek">Nobody pays 9% on a safe bond. Find what you sold.</p>
+</div>
+<div class="prose">
+<p class="lead">A one-year note pays a fat coupon. If the stock finishes at 85 or higher, you get your $100 back. Below 85 you get 100 ÷ 85 = <span data-e="100/85">1.176</span> shares, worth less than $100.</p>
+<p>Read that again as a trader. You lent money, and you sold 1.176 puts struck at 85.</p>
+</div>
+<div class="mline">note = bond &minus; (100 &divide; 85) &times; put at 85</div>
+<p class="mread">Reads as: <b>a loan to the bank, with the bank holding the right to pay you back in stock.</b></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>What you get back after a year, coupon included</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>A plain deposit</span><span><i class="swl" style="background:var(--blue)"></i>The note</span></span></div>
+<canvas id="cv_n1" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The note</h4>
+<div id="ctl_n1"></div>
+<div class="kv" style="margin-top:20px" id="kv_n1"></div>
+</div>
+</div>
+<figcaption>The vol of the stock sets the coupon. Double the vol and see what a “generous” rate is made of.</figcaption>
+</figure>
+<details class="drop how">
+<summary>Work out the fair coupon at 30 vol</summary>
+<ol>
+<li>A plain one-year loan of $100 at 4.5% pays back 100 × e<sup>0.045</sup> = <b data-e="100*exp(0.045)">104.60</b>. That is <b data-e="100*exp(0.045)-100">4.60</b> of interest.</li>
+<li>The 85 put on a 30-vol stock is worth <b data-e="put(100,85,365,30)">3.89</b> today. You sold <b data-e="100/85">1.176</b> of them: <b data-e="put(100,85,365,30)*100/85">4.58</b>.</li>
+<li>You receive that at the end, with interest: <b data-e="put(100,85,365,30)*100/85*exp(0.045)">4.79</b>.</li>
+<li>Fair coupon: <b data-e="100*exp(0.045)-100">4.60</b> + <b data-e="put(100,85,365,30)*100/85*exp(0.045)">4.79</b> = <b data-e="100*exp(0.045)-100+put(100,85,365,30)*100/85*exp(0.045)">9.39</b>.</li>
+</ol>
+</details>
+<div class="prose">
+<p>If the bank offers 7.5%, the missing <span data-e="100*exp(0.045)-100+put(100,85,365,30)*100/85*exp(0.045)-7.5">1.89</span> is its margin, about <span data-e="(100*exp(0.045)-100+put(100,85,365,30)*100/85*exp(0.045)-7.5)*exp(0-0.045)">1.81</span> per $100 in today’s money.</p>
+<p>A higher coupon is not a better deal. It is a riskier stock, or a strike closer to the money, or both.</p>
+</div>
+<div data-prob="rev-conv"></div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Two notes on two stocks. One pays 8%, the other 15%. Same strike, same bank. What does the second tell you?</p>
+<div class="opts">
+<button>The bank is more generous</button>
+<button data-ok="1">The second stock has much higher implied vol</button>
+<button>The second stock is expected to rise</button>
+</div>
+<div class="ans"><b>Higher vol.</b> The coupon is the price of the put you sold.</div>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>A note that ends when things go well</h2>
+<p class="dek">You are paid back early in the good case. In the bad case you stay.</p>
+</div>
+<div class="prose">
+<p class="lead">Now the popular one. It lasts up to two years on an index at 100 with 20 vol. Every quarter someone looks at the index.</p>
+<p>At 100 or above, the note is called: you get $100 plus 2% for each quarter that has passed, and it is over. If it is never called, you get $100 back as long as the index finishes at 70 or higher. Below 70 you take the full loss of the index.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>One note, one path</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--ink)"></i>The index</span><span><i class="swl" style="background:var(--moss)"></i>Called at or above</span><span><i class="swl" style="background:var(--verm)"></i>Loss line, checked at the end</span></span></div>
+<canvas id="cv_n2" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The path</h4>
+<div id="ctl_n2"></div>
+<div class="kv" style="margin-top:20px" id="kv_n2"></div>
+</div>
+</div>
+<figcaption>The dots are the quarterly looks. Step through a few paths. Most end at the first or second dot, and a few never do.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>How it ends</th><th>Chance</th><th>You receive</th></tr>
+<tr><td>Called after 3 months</td><td><span data-e="notecall(1,20,70,8)*100">51%</span></td><td>102</td></tr>
+<tr><td>Called after 6 months</td><td><span data-e="notecall(2,20,70,8)*100">13%</span></td><td>104</td></tr>
+<tr><td>Called later</td><td><span data-e="(1-notecall(1,20,70,8)-notecall(2,20,70,8)-noteloss(20,70,8)-notepar(20,70,8))*100">18%</span></td><td>106 to 116</td></tr>
+<tr><td>Never called, finishes 70 to 100</td><td><span data-e="notepar(20,70,8)*100">12%</span></td><td>100, and no coupon</td></tr>
+<tr><td>Finishes below 70</td><td><span data-e="noteloss(20,70,8)*100">6%</span></td><td><span data-e="noteavg(20,70,8)">61</span> on average</td></tr>
+</table></div>
+<div class="prose">
+<p>These are the pricing chances, where the index drifts at the interest rate less a 1.5% dividend. The real chance of a good ending is a little higher if stocks earn more than bills.</p>
+<p>A “two-year note” lasts <b data-e="notelife(20,70,8)*12">9</b> months on average. And look at the last line. When the loss comes it is not 30%, it is nearer <span data-e="100-noteavg(20,70,8)">39</span>%, because the index has to be well down to get there at all.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">An index is at 98 on the first date. What has happened to your note?</p>
+<div class="opts">
+<button>It is called</button>
+<button data-ok="1">Nothing, and you still have seven more chances</button>
+<button>You lost 2%</button>
+</div>
+<div class="ans"><b>Nothing yet.</b> Two points higher and you would have had your money back with 2%. That edge matters a lot to the person hedging it.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;What is the average life of this note, and what happens to the loss line when it is not called?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/structured" rel="noopener">SEC investor bulletin on structured notes</a> &middot; <a href="https://www.finra.org/investors/insights/structured-notes-principal-protection" rel="noopener">FINRA on notes with principal protection</a></p>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>What it is worth on day one</h2>
+<p class="dek">You pay 100. The parts add up to less.</p>
+</div>
+<div class="prose">
+<p class="lead">Price every ending, discount it, and weigh it by its chance. The note above is worth <b data-e="notepv(100,20,2,70,8)">97.6</b> on the day you pay 100 for it.</p>
+
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Value of the note, by its coupon</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Fair value</span><span><i class="swl" style="background:var(--grey)"></i>What you pay</span></span></div>
+<canvas id="cv_n3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The terms</h4>
+<div id="ctl_n3"></div>
+<div class="kv" style="margin-top:20px" id="kv_n3"></div>
+</div>
+</div>
+<figcaption>Where the blue line crosses 100 is the fair coupon. Everything to the left of it is margin for the bank.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Change one thing</th><th>Fair coupon, % a quarter</th></tr>
+<tr><td>As described</td><td><span data-e="fairc(20,70,8,100)">3.55</span></td></tr>
+<tr><td>Index vol 26, not 20</td><td><span data-e="fairc(26,70,8,100)">4.99</span></td></tr>
+<tr><td>Loss line at 80, not 70</td><td><span data-e="fairc(20,80,8,100)">4.28</span></td></tr>
+<tr><td>Loss line at 60, not 70</td><td><span data-e="fairc(20,60,8,100)">2.78</span></td></tr>
+<tr><td>One year, not two</td><td><span data-e="fairc(20,70,4,100)">3.10</span></td></tr>
+</table></div>
+<div class="prose">
+<p>The fair coupon was <span data-e="fairc(20,70,8,100)">3.55</span> a quarter and the offer was 2.00. That gap sounds enormous. In value it is <span data-e="100-notepv(100,20,2,70,8)">2.4</span> per 100, because coupons are only paid for as long as the note lives, and it usually dies young.</p>
+<p>For notes registered in the US, the front of the offer document shows the bank’s own estimate of the value. Read that line before the coupon.</p>
+</div>
+<details class="drop how">
+<summary>Turn the shortfall into a yearly cost</summary>
+<ol>
+<li>You pay 100 for something worth <b data-e="notepv(100,20,2,70,8)">97.62</b>. The margin is <b data-e="100-notepv(100,20,2,70,8)">2.38</b>.</li>
+<li>The note lives <b data-e="notelife(20,70,8)">0.76</b> years on average.</li>
+<li>So the margin costs about <b data-e="(100-notepv(100,20,2,70,8))/notelife(20,70,8)">3.1%</b> for each year your money is at work.</li>
+<li>And when it is called, you are offered another one, with another margin. Three in a row, over a little more than two years, cost about <b data-e="3*(100-notepv(100,20,2,70,8))">7.1</b>.</li>
+</ol>
+</details>
+<div data-prob="note-value"></div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The note has never lost money for anyone at your broker in five years. What does that prove?</p>
+<div class="opts">
+<button>The loss line is safe</button>
+<button data-ok="1">Little: the loss needs a deep fall that lasts to the end</button>
+<button>The value was above 100</button>
+</div>
+<div class="ans"><b>Little.</b> Selling puts looks like income until the year it does not.</div>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>The bank is long your put</h2>
+<p class="dek">It bought an option from you below fair value. Now it has to live with it.</p>
+</div>
+<div class="prose">
+<p class="lead">The bank does not want a view. It owns your put and it hedges. Because you sold optionality, the bank is long it. Long vega, most of the time.</p>
+<p>How long depends on where the index is, and it changes in an awkward way.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The bank’s vega on $100 of notes, per vol point</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Bank’s vega</span><span><i class="swl" style="background:var(--grey)"></i>With one year left</span></span></div>
+<canvas id="cv_n4" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Where the index is</h4>
+<div id="ctl_n4"></div>
+<div class="kv" style="margin-top:20px" id="kv_n4"></div>
+</div>
+</div>
+<figcaption>Read it from right to left. Fall from 100 and the bank gets longer vol. Fall past the loss line and it all disappears.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Index</th><th>Note is worth</th><th>Bank’s vega per $100</th></tr>
+<tr><td>115</td><td><span data-e="notepv(115,20,2,70,8)">100.5</span></td><td><span data-e="0-notevega(115,20,2,70,8)">+0.10</span></td></tr>
+<tr><td>100</td><td><span data-e="notepv(100,20,2,70,8)">97.6</span></td><td><span data-e="0-notevega(100,20,2,70,8)">+0.35</span></td></tr>
+<tr><td>85</td><td><span data-e="notepv(85,20,2,70,8)">89.0</span></td><td><span data-e="0-notevega(85,20,2,70,8)">+0.50</span></td></tr>
+<tr><td>70</td><td><span data-e="notepv(70,20,2,70,8)">75.0</span></td><td><span data-e="0-notevega(70,20,2,70,8)">+0.36</span></td></tr>
+<tr><td>55</td><td><span data-e="notepv(55,20,2,70,8)">57.1</span></td><td><span data-e="0-notevega(55,20,2,70,8)">−0.02</span></td></tr>
+</table></div>
+<div class="prose">
+<p>At 115 the note is about to be called, so there is little to be long. At 85 it will probably live the whole two years, and its loss line is close. The bank’s vega has gone up by <b data-e="notevega(85,20,2,70,8)/notevega(100,20,2,70,8)">1.5</b> times without a trade. At 55 the note is just the index, and there is no option left in it.</p>
+<p>So a bank that sold vol to be flat at 100 is too long at 85 and has to sell more, and at 55 it is short what it sold and has to buy it back. Remember those two directions for chapter 6.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The index falls from 100 to 85 and vol rises. How does the bank’s hedged book feel?</p>
+<div class="opts">
+<button data-ok="1">Fine: it is longer vol while vol goes up</button>
+<button>Terrible: it is short vol</button>
+<button>The same as before</button>
+</div>
+<div class="ans"><b>Fine, for now.</b> It got longer as vol rose. The pain comes lower down, when the vega vanishes and the vol it sold against it does not.</div>
+</div>
+<div data-prob="bank-vega"></div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>Add a second stock and the coupon jumps</h2>
+<p class="dek">You are paid on the worst one. You sold correlation without being told.</p>
+</div>
+<div class="prose">
+<p class="lead">Many notes pay on the <i>worst</i> of two or three stocks. The coupon looks much better. Nothing about any one stock changed.</p>
+<p>Take chapter 1’s put, struck at 85 on a 30-vol stock. Now let it pay on the worse of two such stocks.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>A put on the worse of two stocks, by how they move together</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Worst of two</span><span><i class="swl" style="background:var(--grey)"></i>One stock</span></span></div>
+<canvas id="cv_n5" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The pair</h4>
+<div id="ctl_n5"></div>
+<div class="kv" style="margin-top:20px" id="kv_n5"></div>
+</div>
+</div>
+<figcaption>At a correlation of 1 there is only one stock. The further they come apart, the more likely one of them is in trouble.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Correlation</th><th>Put on the worse one</th><th>Against one stock</th></tr>
+<tr><td>1.0</td><td><span data-e="put(100,85,365,30)">3.89</span></td><td>1.0×</td></tr>
+<tr><td>0.8</td><td><span data-e="wput(85,30,0.8)">5.40</span></td><td><span data-e="wput(85,30,0.8)/put(100,85,365,30)">1.4</span>×</td></tr>
+<tr><td>0.5</td><td><span data-e="wput(85,30,0.5)">6.24</span></td><td><span data-e="wput(85,30,0.5)/put(100,85,365,30)">1.6</span>×</td></tr>
+<tr><td>0.2</td><td><span data-e="wput(85,30,0.2)">6.81</span></td><td><span data-e="wput(85,30,0.2)/put(100,85,365,30)">1.7</span>×</td></tr>
+</table></div>
+<div class="prose">
+<p>You are short an option that gains when the two stocks separate. So you are long correlation: you want them to move together. The bank has the other side. It is short correlation, note after note, and it looks for places to buy some back. The <a href="dispersion.html">dispersion page</a> is about that trade.</p>
+<p>For a buyer the rule is short. Each extra name in the basket is another thing that can go wrong, and the coupon is what they pay you for not counting them.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">A note on the worst of three banks pays 9%. A note on the worst of a bank, a drug maker and an oil company pays 13%. All three have the same vol. Why?</p>
+<div class="opts">
+<button>The second group is riskier one by one</button>
+<button data-ok="1">The second group is less correlated, so one bad ending is more likely</button>
+<button>Banks pay lower dividends</button>
+</div>
+<div class="ans"><b>Correlation.</b> Three similar stocks are nearly one stock. Three different ones are three chances to lose.</div>
+</div>
+<div data-prob="worst-of"></div>
+</section>
+
+<section class="chapter" id="c6">
+<div class="chead">
+<div class="cnum">06</div>
+<h2>What the hedge does to everyone else</h2>
+<p class="dek">When many notes share an index, their hedges move its vol.</p>
+</div>
+<div class="prose">
+<p class="lead">One note is nothing. In some markets there have been tens of billions outstanding on the same few indexes, with loss lines at similar levels. Then the numbers in chapter 4 become orders.</p>
+
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Vega the banks have to trade, as the index falls</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>To sell (above zero) or buy back</span></span></div>
+<canvas id="cv_n6" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Your assumption</h4>
+<div id="ctl_n6"></div>
+<div class="kv" style="margin-top:20px" id="kv_n6"></div>
+</div>
+</div>
+<figcaption>The size outstanding is a guess on a slider. No one outside the banks knows it exactly, and new notes at lower levels change the picture every month.</figcaption>
+</figure>
+<div class="prose">
+<p>With $10bn of these notes at 100, the banks own about <b data-e="0-notevega(100,20,2,70,8)*100">$35m</b> of vega per point and have presumably sold that much. If the index falls to 85, they are <span data-e="0-notevega(85,20,2,70,8)*100+notevega(100,20,2,70,8)*100">$16m</span> longer and have more to sell, just when others want to buy. If it falls to 55 they own almost none, and must buy back what they sold, when vol is already high.</p>
+<b>What you may see.</b> Long-dated index vol that stays low because someone sells it every month. A sell-off where one- and two-year vol rises less than you expected. And, much deeper, a sudden scramble in the same expiries.
+<b>What this page leaves out.</b> One flat vol understates the put, since the loss line sits where skew is steep. The bank’s credit makes the note worth less to you. Banks also hedge dividends and rates in the notes, and those can hurt more than the vega: in the spring of 2020 many companies cut dividends at once, and several French banks with large note businesses <a href="https://www.rte.ie/news/business/2020/0505/1136479-bnp-paribas-results" rel="noopener">reported losses from it</a>.
+</div>
+<aside class="lens">
+<span class="lab">Trader&rsquo;s lens</span>
+<p>An index vol trader keeps a rough map of where notes were sold and where their lines sit. The map is never exact. It tells them which way the big hedgers lean, and at which level that changes.</p>
+<ul>
+<li>Supply from notes is steady and does not care about price. It cares about investor appetite for coupons.</li>
+<li>Ask which level flips the hedger from seller to buyer.</li>
+<li>Never trade the map alone. Everyone has a copy.</li>
+</ul>
+<p class="rule"><b>Rule of thumb:</b> near the money the note desks sell vol; far below the loss lines they buy it back.</p>
+</aside>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Two-year index vol looks cheap to you. Why might it stay cheap for a long time?</p>
+<div class="opts">
+<button>Because it must equal realized vol</button>
+<button data-ok="1">Because a steady seller is hedging, and is not asking what it is worth</button>
+<button>Because two-year options have no gamma</button>
+</div>
+<div class="ans"><b>A steady seller.</b> You may be right about value and early by years. Size it as if nothing will make it converge.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Which issuance is large in this index, and where are its lines?&rdquo;</i></p>
+</div>
+</section>
+
+<section class="chapter" id="c7">
+<div class="chead">
+<div class="cnum">07</div>
+<h2>Read the term sheet in five minutes</h2>
+<p class="dek">The same seven lines every time.</p>
+</div>
+<div class="prose">
+<ol><li><b>Estimated value.</b> The first number to find. The gap to 100 is the price of the wrapper.</li><li><b>What did I sell?</b> A put. At which strike, how many, on what?</li><li><b>One name or the worst of several?</b> If several, how alike are they?</li><li><b>Loss line: checked when?</b> Only at the end is kinder than every day. Chapter 3 of <a href="corners.html#c3">Awkward corners</a> shows that touching is about twice as likely as finishing.</li><li><b>When can it end?</b> If it ends in good times, you keep only the bad ones.</li><li><b>Who owes me?</b> The note is a loan to the bank. If the bank fails, the index does not matter.</li><li><b>Can I get out?</b> Usually only by selling it back to the bank, at the bank’s price.</li></ol>
+</div>
+<div class="prose">
+<p>Then do the honest comparison. Build it yourself with a bond and a listed put sale, and see what you would be paid. If that is close, the note may be worth its convenience. If it is not, you know what the convenience costs.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Your friend says “worst case I just own the index at a 30% discount.” What is wrong?</p>
+<div class="opts">
+<button>Nothing</button>
+<button data-ok="1">They get the index at today’s price, not at a discount: the loss counts from 100</button>
+<button>They get cash, not shares</button>
+</div>
+<div class="ans"><b>The loss counts from 100.</b> At 69 the note pays 69. The loss line is where protection stops, not where the loss starts counting.</div>
+</div>
+</section>
+
+</main>
+
+<footer>
+  <p class="n">The notes are invented and simplified. Prices use one flat vol, a 1.5% dividend yield on the index, none on the stocks, and no credit risk. Sizes outstanding are assumptions. This page is about how the parts work and is not advice on any product.</p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
+<script>
+"use strict";
+const nf = (x, d) => x.toFixed(d), usd = x => (x < -0.5 ? "−$" : "$") + Math.abs(Math.round(x)).toLocaleString("en-US");
+window.drawHero = ST.hero([ST.bond(100, 1, 30), ST.legP(90, -2, 30)], { lo: 70, hi: 115 });
+
+/* the note: quarterly dates; called at 100 or above with every coupon so far; at the end par if at or above ki, else the stock */
+const NG = 160, YL = -2.4;
+function noteVals(p) {                       /* value after date k for the alive note, on a grid below 100 */
+  const dt = 0.25, s = p.v / 100 * Math.sqrt(dt), m = (0.045 - p.q / 100 - p.v * p.v / 2e4) * dt, D = Math.exp(-0.045 * dt), ki = Math.log(p.ki / 100), h = -YL / NG, ys = Array.from({ length: NG + 1 }, (_, i) => YL + i * h), pay = k => 100 + p.c * k;
+  const last = x => { const a = (ki - x - m) / s, b = (0 - x - m) / s; return D * (100 * Math.exp(x + m + s * s / 2) * ncdf(a - s) + 100 * (ncdf(b) - ncdf(a)) + pay(p.n) * ncdf(-b)); };
+  let f = last, n = p.n - 1;
+  for (; n >= 1; n--) { const g = ys.map(f), k = n; f = x => { let t = 0; const c = 1 / s / Math.sqrt(2 * Math.PI); for (let i = 0; i <= NG; i++) { const z = (ys[i] - x - m) / s; if (z > -7 && z < 7) t += g[i] * Math.exp(-z * z / 2) * (i === 0 || i === NG ? 1 : i % 2 ? 4 : 2); } return D * (t * c * h / 3 + pay(k) * ncdf((x + m) / s)); }; }
+  return f;
+}
+const noteAt = (S, p) => noteVals(p)(Math.log(S / 100));
+/* chance of being called at each date, and of the three endings, under the same drift */
+function noteOdds(p) {
+  const dt = 0.25, s = p.v / 100 * Math.sqrt(dt), m = (0.045 - p.q / 100 - p.v * p.v / 2e4) * dt, h = -YL / NG, ys = Array.from({ length: NG + 1 }, (_, i) => YL + i * h), w = ys.map((_, i) => (i === 0 || i === NG ? 1 : i % 2 ? 4 : 2) * h / 3), den = z => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) / s;
+  let g = ys.map(y => den((y - m) / s)); const call = [ncdf(m / s)];
+  for (let k = 2; k <= p.n; k++) { call.push(ys.reduce((t, x, i) => t + g[i] * w[i] * ncdf((x + m) / s), 0)); if (k === p.n) break; g = ys.map(y => ys.reduce((t, x, i) => { const z = (y - x - m) / s; return Math.abs(z) < 7 ? t + g[i] * w[i] * den(z) : t; }, 0)); }
+  const ki = Math.log(p.ki / 100); let loss = 0, avg = 0; ys.forEach((x, i) => { const z = (ki - x - m) / s; loss += g[i] * w[i] * ncdf(z); avg += g[i] * w[i] * Math.exp(x + m + s * s / 2) * ncdf(z - s); });
+  const alive = 1 - call.reduce((a, b) => a + b, 0); return { call, loss, par: alive - loss, avg: 100 * avg / loss, life: call.reduce((a, x, i) => a + x * (i + 1) / 4, 0) + alive * p.n / 4 };
+}
+const fairC = (p, target) => { let a = 0, b = 20; for (let i = 0; i < 40; i++) { const c = (a + b) / 2; noteAt(100, Object.assign({}, p, { c })) < target ? a = c : b = c; } return (a + b) / 2; };
+const noteVega = (S, p) => noteAt(S, Object.assign({}, p, { v: p.v + 0.5 })) - noteAt(S, Object.assign({}, p, { v: p.v - 0.5 }));
+/* a put on the worse of two stocks, one year, both at 100: average over the first, close the second */
+function worstPut(K, v, rho) { const s = v / 100, m = 0.045 - s * s / 2, r2 = Math.sqrt(1 - rho * rho), n = 400; let t = 0; for (let i = 0; i <= n; i++) { const z = -8 + 16 * i / n, a = 100 * Math.exp(m + s * z), M = Math.min(a, K); let v2 = 0; const mu = m + s * rho * z, sd = s * r2; if (sd < 1e-9) v2 = Math.max(0, M - 100 * Math.exp(mu)); else { const d = (Math.log(M / 100) - mu) / sd; v2 = M * ncdf(d) - 100 * Math.exp(mu + sd * sd / 2) * ncdf(d - sd); } t += (K - M + v2) * Math.exp(-z * z / 2) * (i === 0 || i === n ? 1 : i % 2 ? 4 : 2); } return Math.exp(-0.045) * t * 16 / n / 3 / Math.sqrt(2 * Math.PI); }
+
+/* 1: the reverse convertible */
+const rcFair = (K, v) => 100 * (Math.exp(0.045) - 1) + 100 / K * bs(100, K, 1, v / 100, 0.045, 0, false).price * Math.exp(0.045), rcPay = (S, K, c) => (S >= K ? 100 : 100 * S / K) + c;
+ST.plot("n1", { state: { v: 30, K: 85, c: 7.5, S: 70 }, x: [40, 130], y: [40, 125], xf: v => nf(v, 0), yf: v => nf(v, 0), l: 46,
+  sliders: [{ k: "v", name: "Stock vol", min: 10, max: 70, step: 1, fmt: v => nf(v, 0) }, { k: "K", name: "Strike", min: 70, max: 100, step: 5, fmt: v => nf(v, 0) }, { k: "c", name: "Coupon offered", min: 4, max: 25, step: 0.5, fmt: v => nf(v, 1) + "%" }, { k: "S", name: "Stock finishes at", min: 40, max: 130, step: 1, fmt: v => nf(v, 0) }],
+  curves: s => [[() => 100 * Math.exp(0.045), "--grey", 1.8, [5, 4]], [S => rcPay(S, s.K, s.c), "--blue"]], at: s => [s.S, nf(s.S, 0)],
+  read: s => { const f = rcFair(s.K, s.v); return [["Fair coupon", nf(f, 2) + "%"], ["The bank keeps", nf((f - s.c) * Math.exp(-0.045), 2)], ["You get back", nf(rcPay(s.S, s.K, s.c), 2)], ["A deposit pays", nf(100 * Math.exp(0.045), 2)]]; } },"n1");
+
+/* 2: one path at a time, 24 steps a quarter */
+const NOTE = { v: 20, q: 1.5, n: 8, c: 2, ki: 70 };
+const notePath = seed => withSeed(seed, () => { const xs = [0], ys = [100]; let x = 0; for (let i = 1; i <= 192; i++) { x += (0.03 - 0.02) / 96 + 0.2 * Math.sqrt(1 / 96) * gauss(); xs.push(i / 32); ys.push(100 * Math.exp(x)); } return [xs.map(a => a * 1), ys]; });
+const noteEnd = (ys, p) => { for (let k = 1; k <= p.n; k++) if (ys[24 * k] >= 100) return { k, pay: 100 + p.c * k, how: "Called" }; const S = ys[24 * p.n]; return { k: p.n, pay: S >= p.ki ? 100 : S, how: S >= p.ki ? "Money back, no coupon" : "Loss" }; };
+const TALLY = (() => { let c1 = 0, bad = 0; for (let i = 1; i <= 4000; i++) { const e = noteEnd(notePath(i)[1], NOTE); if (e.how === "Called" && e.k === 1) c1++; if (e.how === "Loss") bad++; } return { c1, bad }; })();
+ST.fig("n2", { state: { p: 9, ki: 70 }, sliders: [{ k: "p", name: "Path number", min: 1, max: 400, step: 1, fmt: v => nf(v, 0) }, { k: "ki", name: "Loss line", min: 50, max: 90, step: 5, fmt: v => nf(v, 0) }],
+  draw(s) {
+    const [, ys] = notePath(s.p), e = noteEnd(ys, Object.assign({}, NOTE, { ki: s.ki })), xs = ys.map((_, i) => i / 96), stop = 24 * e.k + 1;
+    const o = Fig(document.getElementById("cv_n2"), { h: 290, x0: 0, x1: 2, y0: 40, y1: 160, pad: { l: 46 } }); axes(o, v => nf(v * 12, 0) + "m", v => nf(v, 0), 4, 5);
+    clip(o, () => { line(o, [0, 2], [100, 100], C("--moss"), 1.8, [5, 4]); line(o, [0, 2], [s.ki, s.ki], C("--verm"), 1.8, [5, 4]); line(o, xs, ys, C("--grey"), 1.2, [2, 3]); line(o, xs.slice(0, stop), ys.slice(0, stop), C("--ink"), 2.4); });
+    for (let k = 1; k <= e.k; k++) { o.g.beginPath(); o.g.arc(o.X(k / 4), o.Y(Math.max(41, Math.min(159, ys[24 * k]))), 5, 0, 7); o.g.fillStyle = C(ys[24 * k] >= 100 ? "--moss" : k === 8 && ys[192] < s.ki ? "--verm" : "--ochre"); o.g.fill(); }
+    return [["Ending", e.how], ["After", e.k * 3 + " months"], ["You receive", nf(e.pay, 2)], ["Of 4,000 paths, called first time", nf(TALLY.c1 / 40, 0) + "%"], ["Lost money, line at 70", nf(TALLY.bad / 40, 0) + "%"]];
+  } },"n2");
+
+/* 3: the value is a straight line in the coupon, so two prices give all of it */
+const lineC = p => { const a = noteAt(100, Object.assign({}, p, { c: 0 })), b = noteAt(100, Object.assign({}, p, { c: 1 })); return c => a + (b - a) * c; };
+ST.plot("n3", { state: { c: 2, v: 20, ki: 70, n: 8 }, x: [0, 8], y: s => { const f = lineC({ v: s.v, q: 1.5, n: s.n, ki: s.ki }); return [Math.min(f(0) - 1, 98), Math.max(f(8) + 1, 102)]; }, xf: v => nf(v, 0) + "%", yf: v => nf(v, 0), l: 50,
+  sliders: [{ k: "c", name: "Coupon a quarter", min: 0, max: 8, step: 0.1, fmt: v => nf(v, 1) + "%" }, { k: "v", name: "Index vol", min: 10, max: 40, step: 1, fmt: v => nf(v, 0) }, { k: "ki", name: "Loss line", min: 50, max: 90, step: 5, fmt: v => nf(v, 0) }, { k: "n", name: "Quarters", min: 2, max: 12, step: 1, fmt: v => nf(v, 0) }],
+  curves: s => { const f = lineC({ v: s.v, q: 1.5, n: s.n, ki: s.ki }); return [[() => 100, "--grey", 1.8, [5, 4]], [f, "--blue"]]; }, at: s => [s.c, "offered"],
+  read: s => { const f = lineC({ v: s.v, q: 1.5, n: s.n, ki: s.ki }), fair = (100 - f(0)) / (f(1) - f(0)); return [["Worth today", nf(f(s.c), 2)], ["Margin", nf(100 - f(s.c), 2)], ["Fair coupon a quarter", nf(fair, 2) + "%"], ["As a yearly rate", nf(4 * fair, 1) + "%"]]; } },"n3");
+
+/* 4: two backward passes give the vega at every index level */
+const vegaCurve = p => { const a = noteVals(Object.assign({}, p, { v: p.v + 0.5 })), b = noteVals(Object.assign({}, p, { v: p.v - 0.5 })); return S => b(Math.log(S / 100)) - a(Math.log(S / 100)); };
+const V8 = vegaCurve(NOTE), V4 = vegaCurve(Object.assign({}, NOTE, { n: 4 })), VAL8 = noteVals(NOTE);
+ST.plot("n4", { state: { S: 100 }, x: [40, 135], xf: v => nf(v, 0), yf: v => ST.num(v, 1), l: 50,
+  sliders: [{ k: "S", name: "Index", min: 40, max: 135, step: 1, fmt: v => nf(v, 0) }],
+  curves: s => [[() => 0, "--grey", 1], [V4, "--grey", 1.8, [5, 4]], [V8, "--blue"]], at: s => [s.S, nf(s.S, 0)],
+  read: s => [["Note is worth", nf(VAL8(Math.log(s.S / 100)), 1)], ["Bank’s vega, two years left", ST.sg(V8(s.S), 2)], ["One year left", ST.sg(V4(s.S), 2)], ["If it was flat at 100, it must", V8(s.S) > V8(100) + 0.01 ? "sell more vol" : V8(s.S) < V8(100) - 0.01 ? "buy vol back" : "do nothing"]] },"n4");
+
+/* 5 */
+ST.plot("n5", { state: { r: 0.5, K: 85, v: 30 }, x: [0, 1], y: s => [0, 1.15 * worstPut(s.K, s.v, 0)], xf: v => nf(v, 1), yf: v => nf(v, 0), l: 46,
+  sliders: [{ k: "r", name: "Correlation", min: 0, max: 1, step: 0.05, fmt: v => nf(v, 2) }, { k: "K", name: "Strike", min: 70, max: 100, step: 5, fmt: v => nf(v, 0) }, { k: "v", name: "Vol of each stock", min: 15, max: 60, step: 1, fmt: v => nf(v, 0) }],
+  curves: s => [[() => worstPut(s.K, s.v, 1), "--grey", 1.8, [5, 4]], [r => worstPut(s.K, s.v, r), "--blue"]], at: s => [s.r, nf(s.r, 2)],
+  read: s => { const a = worstPut(s.K, s.v, 1), b = worstPut(s.K, s.v, s.r); return [["One stock", nf(a, 2)], ["Worse of two", nf(b, 2)], ["Extra coupon it buys", nf((b - a) * 100 / s.K * Math.exp(0.045), 1) + "%"]]; } },"n5");
+
+/* 6: vega in $m per point for a size in $bn; what a desk flat at 100 has to trade */
+const flow = (S, b) => (V8(S) - V8(100)) * b * 10;
+ST.plot("n6", { state: { S: 85, b: 10 }, x: [40, 110], xf: v => nf(v, 0), yf: v => ST.num(v, 0) + "m", l: 54,
+  sliders: [{ k: "S", name: "Index", min: 40, max: 110, step: 1, fmt: v => nf(v, 0) }, { k: "b", name: "Notes outstanding", min: 1, max: 50, step: 1, fmt: v => "$" + nf(v, 0) + "bn" }],
+  curves: s => [[() => 0, "--grey", 1], [S => flow(S, s.b), "--blue"]], at: s => [s.S, nf(s.S, 0)],
+  read: s => [["Vega at 100, per point", "$" + nf(V8(100) * s.b * 10, 0) + "m"], [flow(s.S, s.b) >= 0 ? "More to sell" : "To buy back", "$" + nf(Math.abs(flow(s.S, s.b)), 0) + "m"]] },"n6");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

@@ -192,7 +192,7 @@ const PAGE = {
   "st-ratio": [3, "09.16", "Ratios and backspreads"],
   "st-conversion": [3, "09.19", "Conversion and reversal"],
   "st-box": [3, "09.20", "The box"],
-  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"]
+  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"], "notes": [6, "21.04", "Notes the public buys"], "last-day": [6, "21.05", "The last day"], "hedging": [7, "24.01", "Hedging a portfolio"]
 };
 /* chapter titles, for the "where this is taught" link under each answer */
 const CH = {
@@ -204,6 +204,7 @@ const CH = {
   "st-ratio": { c2: "A turning point, not a cap" },
   "st-conversion": { c4: "No option greeks, three other ones" },
   "st-box": { c2: "The width is a cap only in Europe" },
+  "notes": { c1: "The coupon is a premium", c4: "The bank is long your put" }, "last-day": { c3: "Collecting pennies by the hour", c5: "After the bell" }, "hedging": { c2: "The part an index cannot hedge", c3: "What a year of protection costs" },
   "smile-vega": { c2: "The picture moves too", c3: "A hill that grows with time" }, "greeks-story": { c1: "What moved the price today" }, "fx": { c5: "A stock option book in another currency", c8: "Quantos: when the exchange rate is fixed", c9: "Hedging money you may not receive" }, "corners": { c2: "VIX: the option is not on the number you see", c3: "Touching is easier than finishing", c14: "Right about the odds, wrong about the price" }, "vol-desk": { c4: "Your hedge vol is a view on the path", c7: "Clocks: weekends and the last day", c8: "Events: the glide and the maybe" },
   "black-scholes": { c1: "What you actually own", c2: "One path, and the two numbers that shape it", c4: "The price is an average, taken carefully",
     c5: "Now the formula", c6: "Six views of one density", c7: "The part that makes it true", c8: "What the gamma costs", c9: "On the desk" },
@@ -1181,6 +1182,30 @@ mc("hb-dealfx", "fx", "c9", 2,
   "You are owed €5.0m if a deal closes and hold €3.5m of stock if it breaks. You sell €5.0m forward. The deal breaks. What is your currency position?",
   ["Short €1.5m", "Flat", "Long €3.5m", "Short €5.0m"],
   "<b>Short €1.5m.</b> You promised to deliver more euros than you have. You learn this on the day the deal is already costing you money.");
+mc("nt-coupon", "notes", "c1", 1,
+  "Two one-year notes repay your money unless the stock falls more than 15%. One pays 8%, the other 15%. What explains most of the gap?",
+  ["The second stock has higher implied vol, so the put you sold is worth more", "The second bank is more generous", "The second stock is expected to rise more", "The second note is safer"],
+  "<b>The put.</b> The coupon is interest plus the premium on a put you sold. Compare notes by the part the bank keeps, not by the coupon.");
+mc("nt-vega", "notes", "c4", 3,
+  "A bank has sold two-year autocallable notes and sold index vol against them, to be flat with the index at 100. The index falls to 55, far below the loss line of 70. What must it do?",
+  ["Buy back vol, since the notes have lost their vega and the hedge has not", "Sell more vol, since the notes are longer vega now", "Nothing, since the vega was hedged", "Sell the index, since the notes now have no delta"],
+  "<b>Buy vol back.</b> Far below the line the note is simply the index. The option in it is gone, and the vol sold against it is an open short.");
+mc("ld-edge", "last-day", "c3", 2,
+  "Selling same-day strangles has won on 72% of 200 days. What does that show?",
+  ["Mostly where the strikes are, since far strikes win often even at a fair price", "That there is an edge", "That the options were too expensive", "That the risk is small"],
+  "<b>Mostly the strikes.</b> At a fair price the average is zero whatever the win rate. A small edge against daily noise takes years to show.");
+mc("ld-bell", "last-day", "c5", 2,
+  "The close leaves four positions 0.10 out of the money. Which can still change overnight?",
+  ["A short put on an ETF, settled in shares", "A long call on a cash-settled index", "A short put on a cash-settled index", "A long put on an ETF that you choose not to exercise"],
+  "<b>The short ETF put.</b> Its holder can still exercise after the close if there is news. Cash-settled index options are finished, and your own long put is your own choice.");
+mc("hd-basis", "hedging", "c2", 3,
+  "A portfolio has 20 vol and a correlation of 0.8 with the index. You short the best amount of index. What is the vol of what is left?",
+  ["12", "4", "0", "16"],
+  "<b>12.</b> The share of risk left is √(1 − 0.8²) = 0.6. A high correlation still leaves a lot.");
+mc("hd-less", "hedging", "c3", 2,
+  "An investor is nervous, has no loan and no rule about losses, and expects an ordinary year. Puts or fewer stocks?",
+  ["Fewer stocks: it costs less in the ordinary cases, which are most of them", "Puts, since they cap the loss", "Puts, since they cost nothing if the market falls", "Neither can reduce a loss"],
+  "<b>Fewer stocks.</b> Puts are worth their price to someone who needs the crash case covered. For a general unease, owning less is usually cheaper.");
 mc("hb-miss", "greeks-story", "c1", 2,
   "The stock gaps 10% overnight. Yesterday evening's greeks explain a gain of $5,193 on a long straddle and the full repricing says $4,560. Why the difference?",
   ["Gamma shrinks as the stock leaves the strike, and the estimate kept paying yesterday's gamma", "The repricing is wrong", "Theta was left out", "Delta was hedged"],

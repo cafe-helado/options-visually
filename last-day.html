@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>The Last Day — same-day options, hour by hour</title>
+<meta name="description" content="What an option is worth in its final session: the intraday clock, exploding gamma, stops that change shape and not value, settlement traps and dealer flow.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Last Day — same-day options, hour by hour">
+<meta property="og:description" content="What an option is worth in its final session: the intraday clock, exploding gamma, stops that change shape and not value, settlement traps and dealer flow.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">No. 21.05 &middot; The Last Day</span>
+  </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>The clock</span><i></i></a>
+  <a href="#c2"><span>Gamma</span><i></i></a>
+  <a href="#c3"><span>Selling it</span><i></i></a>
+  <a href="#c4"><span>Stops</span><i></i></a>
+  <a href="#c5"><span>The bell</span><i></i></a>
+  <a href="#c6"><span>The flow</span><i></i></a>
+  <a href="#c7"><span>Routine</span><i></i></a>
+</nav>
+
+<div class="hero">
+  <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="heroInner">
+    <div class="eyebrow">An interactive companion &middot; No. 21.05</div>
+    <h1>The last <em>day</em></h1>
+    <p class="sub">Everything you know about options still holds. It just happens in six and a half hours.</p>
+  </div>
+  <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient">
+<h2>Start here</h2>
+<p class="lede">Same-day options are now a large part of index option trading. They need no new theory. They need the old theory with the clock turned up.</p>
+<p>The index is at 100 and an ordinary session has a standard deviation of 1%, which is about 16 vol over 252 days. Interest for one day is ignored. The session runs from 9:30 to 16:00.</p>
+</div>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>How much movement is left?</h2>
+<p class="dek">With hours to go, the price of an option is one number: the movement still to come.</p>
+</div>
+<div class="prose">
+<p class="lead">A year of vol means little at two in the afternoon. Ask instead how far the index usually moves between now and the close. At the open that is 1%. The straddle costs about 0.8 of it: <b data-e="2*callw(100,100,0.01)">0.80</b>.</p>
+
+</div>
+<div class="mline">straddle &asymp; 0.8 × index × movement left</div>
+<p class="mread">Reads as: <b>the average move is four fifths of a standard deviation, on the last day as on any other.</b></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>What the at-the-money straddle is worth through the day</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>Even clock</span><span><i class="swl" style="background:var(--blue)"></i>Your clock</span></span></div>
+<canvas id="cv_d1" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The clock</h4>
+<div id="ctl_d1"></div>
+<div class="kv" style="margin-top:20px" id="kv_d1"></div>
+</div>
+</div>
+<figcaption>Markets move most near the open and the close. The sliders set how much of the day’s variance falls in the first and in the last hour.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Time</th><th>Even clock</th><th>Busy open and close</th></tr>
+<tr><td>9:30</td><td><span data-e="2*callw(100,100,0.01*sqrt(6.5/6.5))">0.80</span></td><td><span data-e="2*callw(100,100,0.01*sqrt(1))">0.80</span></td></tr>
+<tr><td>10:30</td><td><span data-e="2*callw(100,100,0.01*sqrt(5.5/6.5))">0.73</span></td><td><span data-e="2*callw(100,100,0.01*sqrt(0.70000))">0.67</span></td></tr>
+<tr><td>12:00</td><td><span data-e="2*callw(100,100,0.01*sqrt(4/6.5))">0.63</span></td><td><span data-e="2*callw(100,100,0.01*sqrt(0.53333))">0.58</span></td></tr>
+<tr><td>13:30</td><td><span data-e="2*callw(100,100,0.01*sqrt(2.5/6.5))">0.49</span></td><td><span data-e="2*callw(100,100,0.01*sqrt(0.36667))">0.48</span></td></tr>
+<tr><td>15:00</td><td><span data-e="2*callw(100,100,0.01*sqrt(1/6.5))">0.31</span></td><td><span data-e="2*callw(100,100,0.01*sqrt(0.20000))">0.36</span></td></tr>
+<tr><td>15:30</td><td><span data-e="2*callw(100,100,0.01*sqrt(0.5/6.5))">0.22</span></td><td><span data-e="2*callw(100,100,0.01*sqrt(0.10000))">0.25</span></td></tr>
+</table></div>
+<div class="prose">
+<p>The second column gives the first hour 30% of the day’s variance and the last hour 20%. Those shares are an assumption, though a common shape.</p>
+<p>At 10:30 the two clocks disagree by almost a tenth of the price. A trader on the even clock sees options quoted lower than the model, thinks they are cheap, and buys. They are not cheap. The busiest hour is over.</p>
+</div>
+<details class="drop how">
+<summary>Price the straddle at noon</summary>
+<ol>
+<li>Even clock. Four of 6.5 hours are left, so <b data-e="4/6.5*100">62%</b> of the variance. The movement left is 1% × √<b data-e="4/6.5">0.615</b> = <b data-e="sqrt(4/6.5)">0.784%</b>.</li>
+<li>Straddle: 0.798 × <b data-e="sqrt(4/6.5)">0.784</b> = <b data-e="2*callw(100,100,0.01*sqrt(4/6.5))">0.63</b>.</li>
+<li>Busy clock. The last hour holds 20%, and three of the 4.5 middle hours are left: <b data-e="0.5*3/4.5*100">33%</b>. Together <b data-e="(0.2+0.5*3/4.5)*100">53%</b>.</li>
+<li>Straddle: 0.798 × √<b data-e="0.2+0.5*3/4.5">0.533</b> = <b data-e="2*callw(100,100,0.01*sqrt(0.2+0.5*3/4.5))">0.58</b>.</li>
+</ol>
+</details>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">A number is due at 14:00 that usually moves the index by 0.7%. At noon the straddle looks expensive against yesterday’s noon. Is it?</p>
+<div class="opts">
+<button>Yes, sell it</button>
+<button data-ok="1">Probably not: the clock has a lump in it</button>
+<button>It depends on the open interest</button>
+</div>
+<div class="ans"><b>Probably not.</b> Add the variances: the quiet part and the lump. The <a href="catalyst.html">event page</a> does this for earnings.</div>
+</div>
+<div data-prob="day-clock"></div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>Delta becomes a switch</h2>
+<p class="dek">With an hour left, a small move turns nothing into everything.</p>
+</div>
+<div class="prose">
+<p class="lead">Near the end an at-the-money option is a coin about to land. Its delta runs from 0 to 1 over a shorter and shorter distance.</p>
+
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Delta of the 100 call, by where the index is</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>At the open</span><span><i class="swl" style="background:var(--blue)"></i>At your time</span></span></div>
+<canvas id="cv_d2" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Time left</h4>
+<div id="ctl_d2"></div>
+<div class="kv" style="margin-top:20px" id="kv_d2"></div>
+</div>
+</div>
+<figcaption>Slide toward the close. The curve turns into a step.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Time left</th><th>Gamma at 100</th><th>Delta after +0.3%</th></tr>
+<tr><td>A month, 16 vol</td><td><span data-e="gamw(100,100,0.16*sqrt(30/365))">0.09</span></td><td><span data-e="dw(100.3,100,0.16*sqrt(30/365))">0.53</span></td></tr>
+<tr><td>The open</td><td><span data-e="gamw(100,100,0.01)">0.40</span></td><td><span data-e="dw(100.3,100,0.01)">0.62</span></td></tr>
+<tr><td>Two hours</td><td><span data-e="gamw(100,100,0.01*sqrt(2/6.5))">0.72</span></td><td><span data-e="dw(100.3,100,0.01*sqrt(2/6.5))">0.71</span></td></tr>
+<tr><td>Half an hour</td><td><span data-e="gamw(100,100,0.01*sqrt(0.5/6.5))">1.44</span></td><td><span data-e="dw(100.3,100,0.01*sqrt(0.5/6.5))">0.86</span></td></tr>
+<tr><td>Five minutes</td><td><span data-e="gamw(100,100,0.01*sqrt((5/60)/6.5))">3.52</span></td><td><span data-e="dw(100.3,100,0.01*sqrt((5/60)/6.5))">1.00</span></td></tr>
+</table></div>
+<div class="prose">
+<p>A 0.3% move is nothing. With a month left it takes delta from 0.50 to <span data-e="dw(100.3,100,0.16*sqrt(30/365))">0.53</span>. With half an hour left it takes it to <b data-e="dw(100.3,100,0.01*sqrt(0.5/6.5))">0.86</b>.</p>
+<p>So a book that was flat a minute ago can be long or short the whole notional now. If you hedge every move you trade back and forth across the strike and pay the spread each time. If you do not hedge, you own the coin. Most desks do something in between, and decide which before 15:00.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You are short one 100 straddle with five minutes left and the index at 100.02. What is your delta telling you?</p>
+<div class="opts">
+<button>You are hedged</button>
+<button data-ok="1">Very little: it will be near +1 or −1 at the close</button>
+<button>You are short one full unit</button>
+</div>
+<div class="ans"><b>Very little.</b> Your real position is a bet that the index stays within the straddle’s price of 100.</div>
+</div>
+<div data-prob="day-gamma"></div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>Collecting pennies by the hour</h2>
+<p class="dek">You can win on most days, have a real edge, and still not know for years.</p>
+</div>
+<div class="prose">
+<p class="lead">The popular trade is to sell options one standard deviation out, both sides, at the open: the 99 put and the 101 call. At a fair price the pair is worth <b data-e="2*callw(100,101,0.01)">0.167</b>.</p>
+
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>One day’s result for the seller</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>P&amp;L at the close</span><span><i class="swl" style="background:var(--grey)"></i>How likely each finish is</span></span></div>
+<canvas id="cv_d3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The trade</h4>
+<div id="ctl_d3"></div>
+<div class="kv" style="margin-top:20px" id="kv_d3"></div>
+</div>
+</div>
+<figcaption>The hill is where the index usually ends. Most of it sits under the profit. The rest is why the profit is small.</figcaption>
+</figure>
+<div class="prose">
+<p>You keep the whole premium <span data-e="(2*N(1)-1)*100">68%</span> of the time. The result is positive a little more often than that. And at a fair price you make nothing on average.</p>
+<p>Suppose you do have an edge and get paid 10% more than fair. That is <b data-e="0.1*2*callw(100,101,0.01)">0.0167</b> a day. The daily result has a standard deviation of <span data-e="sqrt(2*(2*(1-N(1))-exp(0-0.5)/sqrt(2*pi))-(2*callw(100,101,0.01))^2)">0.35</span>, about <span data-e="sqrt(2*(2*(1-N(1))-exp(0-0.5)/sqrt(2*pi))-(2*callw(100,101,0.01))^2)/(0.1*2*callw(100,101,0.01))">21</span> times the edge.</p>
+</div>
+<details class="drop how">
+<summary>How long until you can tell skill from luck?</summary>
+<ol>
+<li>To see an edge clearly, its total should be about twice the noise in the total.</li>
+<li>After n days the edge has added n × <b data-e="0.1*2*callw(100,101,0.01)">0.0167</b>. The noise has added √n × <b data-e="sqrt(2*(2*(1-N(1))-exp(0-0.5)/sqrt(2*pi))-(2*callw(100,101,0.01))^2)">0.351</b>.</li>
+<li>Set one to twice the other: √n = 2 × <b data-e="sqrt(2*(2*(1-N(1))-exp(0-0.5)/sqrt(2*pi))-(2*callw(100,101,0.01))^2)">0.351</b> ÷ <b data-e="0.1*2*callw(100,101,0.01)">0.0167</b> = <b data-e="2*sqrt(2*(2*(1-N(1))-exp(0-0.5)/sqrt(2*pi))-(2*callw(100,101,0.01))^2)/(0.1*2*callw(100,101,0.01))">42</b>.</li>
+<li>So n is about <b data-e="(2*sqrt(2*(2*(1-N(1))-exp(0-0.5)/sqrt(2*pi))-(2*callw(100,101,0.01))^2)/(0.1*2*callw(100,101,0.01)))^2">1,771</b> days, or <b data-e="(2*sqrt(2*(2*(1-N(1))-exp(0-0.5)/sqrt(2*pi))-(2*callw(100,101,0.01))^2)/(0.1*2*callw(100,101,0.01)))^2/252">7</b> years of trading every single day.</li>
+</ol>
+</details>
+<div class="prose">
+<p>That sum used calm, normal days. Real days have fatter tails, which makes the wait longer and the bad day worse. A 4% day costs <span data-e="4-1-2*callw(100,101,0.01)">2.83</span>, or <span data-e="(4-1-2*callw(100,101,0.01))/(2*callw(100,101,0.01))">17</span> days of full premium.</p>
+</div>
+<aside class="lens">
+<span class="lab">Trader&rsquo;s lens</span>
+<p>A professional who sells same-day options judges the price, not the win rate. They compare what the market charges for the hours left with their own estimate of the movement in those hours, and pass on most days.</p>
+<ul>
+<li>A high win rate is part of the payoff’s shape. It arrives with no skill at all.</li>
+<li>Buy the wings. The cost shows you what the tail is worth.</li>
+<li>Costs count: a spread of one cent a side on a 0.08 option is an eighth of the price.</li>
+</ul>
+<p class="rule"><b>Rule of thumb:</b> if your record is shorter than five years, your edge has to come from an argument, not from the record.</p>
+</aside>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">A strategy won on 70% of 200 days. What have you learned?</p>
+<div class="opts">
+<button>It has an edge</button>
+<button data-ok="1">That it sells options</button>
+<button>That the market is calm</button>
+</div>
+<div class="ans"><b>That it sells options.</b> The win rate follows from the strikes.</div>
+</div>
+<div data-prob="day-edge"></div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>A stop changes the shape, not the value</h2>
+<p class="dek">It cuts the worst days. It pays for that with days that would have come back.</p>
+</div>
+<div class="prose">
+<p class="lead">Sell the straddle at the open for a fair 0.80. Add a rule: buy it back if the index moves 0.8% away from the strike. Does the rule make money?</p>
+
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>A thousand days, with and without the stop</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>Hold to the close</span><span><i class="swl" style="background:var(--blue)"></i>With the stop</span></span></div>
+<canvas id="cv_d4" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The rule</h4>
+<div id="ctl_d4"></div>
+<div class="kv" style="margin-top:20px" id="kv_d4"></div>
+</div>
+</div>
+<figcaption>Each day is the same path for both sellers. The stop buys back at the fair price for the time left, plus the cost you set.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>1,000 days, no trading cost</th><th>Average</th><th>Days that won</th><th>Worst day</th></tr>
+<tr><td>Hold to the close</td><td>−0.002</td><td>59%</td><td>−2.94</td></tr>
+<tr><td>Stop at 0.8%</td><td>−0.004</td><td>24%</td><td>−0.36</td></tr>
+</table></div>
+<div class="prose">
+<p>The two averages are both close to zero. That is not luck. If each price is fair, then buying back at any moment, by any rule, is a trade with no expected gain or loss. A string of fair trades is fair.</p>
+<p>What changed is the shape. The big losses are gone, and there are more small ones. That can be worth having, because it lets you size the trade sensibly. But every stop crosses a spread at the worst time of the day. Put a cost of 0.05 on the slider and watch the average turn negative.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Your backtest says a tight stop turns a losing short-straddle strategy into a winning one. What do you check first?</p>
+<div class="opts">
+<button>The stop level</button>
+<button data-ok="1">The price you assumed when the stop was hit</button>
+<button>The number of days</button>
+</div>
+<div class="ans"><b>The fill.</b> Backtests often stop out at a middle price that nobody could trade.</div>
+</div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>After the bell</h2>
+<p class="dek">Some options stop at the close. Others only seem to.</p>
+</div>
+<div class="prose">
+<p class="lead">Two options can have the same strike, the same day and the same underlying market, and end in different ways.</p>
+
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th></th><th>Cash-settled index option</th><th>ETF or stock option</th></tr>
+<tr><td>What you get</td><td>Cash: index less strike</td><td>Shares, at the strike</td></tr>
+<tr><td>Early exercise</td><td>No, in the usual case</td><td>Yes, any day</td></tr>
+<tr><td>Decided by</td><td>The settlement price</td><td>The holder, who can still choose after the close</td></tr>
+<tr><td>Next morning you hold</td><td>Nothing</td><td>Possibly a stock position</td></tr>
+</table></div>
+<div class="prose">
+<p>Here is how the right-hand column hurts. You are short 10 puts struck at 500 on an ETF. It closes at 500.10. The puts are out of the money and you go home.</p>
+<p>At 16:20 there is news, and the ETF trades at 494. The holders can still exercise until their broker’s cutoff, and they do. You buy <span data-e="10*100">1,000</span> shares at 500 and learn about it later. You are down <b data-e="10*100*(500-494)">$6,000</b> on options you thought had expired.</p>
+<p>The other side of this is a risk too. Suppose you own the 495/500 put spread and the ETF closes at 497. Your 500 put becomes short shares. The short 495 put is out of the money, but its holder decides. Close such spreads, or know your plan for both cases.</p>
+<p>Check the settlement rule of each product. Some monthly index options settle on prices from the <i>opening</i> of the last day, so they stop trading the evening before and still carry the overnight move.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Which position can surprise you after the close?</p>
+<div class="opts">
+<button>Long a cash-settled index call</button>
+<button data-ok="1">Short an ETF put that closed 0.10 out of the money</button>
+<button>Long an ETF call that closed far out of the money</button>
+</div>
+<div class="ans"><b>The short ETF put.</b> The choice belongs to someone else, and they still have time.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;What is our cutoff for closing short options that finish near the strike?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://www.cboe.com/tradable_products/index-options-benefits-cash-settlement" rel="noopener">Cboe on cash settlement</a> &middot; <a href="https://www.cboe.com/tradable_products/index-options-benefits-european-style" rel="noopener">Cboe on European exercise</a></p>
+</div>
+</section>
+
+<section class="chapter" id="c6">
+<div class="chead">
+<div class="cnum">06</div>
+<h2>Do same-day options move the index?</h2>
+<p class="dek">You can compute the hedge. You cannot see who is on which side.</p>
+</div>
+<div class="prose">
+<p class="lead">A headline says 300,000 same-day contracts are open at the 5,000 strike. How much index would dealers have to trade if it moves?</p>
+
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Index the hedgers must trade on a move</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Dollars, for the share that is one-sided</span></span></div>
+<canvas id="cv_d6" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>What you do not know</h4>
+<div id="ctl_d6"></div>
+<div class="kv" style="margin-top:20px" id="kv_d6"></div>
+</div>
+</div>
+<figcaption>The slider that matters most is the one nobody can observe: how much of the volume leaves dealers on one side.</figcaption>
+</figure>
+<div class="prose">
+<p>Each contract covers 5,000 × $100 = <span data-e="5000*100">$500,000</span>. If every one left a dealer short, a 0.3% move with two hours to go would mean <span data-e="(dw(100.3,100,0.01*sqrt(2/6.5))-0.5)*300000*500000/1e9">$31bn</span> of hedging. That is the kind of number a headline uses.</p>
+<p>But for each buyer there is a seller, and many traders sell one strike and buy the next. If 5% of the total is truly one-sided, it is <b data-e="(dw(100.3,100,0.01*sqrt(2/6.5))-0.5)*300000*0.05*100*5000/1e9">$1.5bn</b>. With half an hour left it is <span data-e="(dw(100.3,100,0.01*sqrt(0.5/6.5))-0.5)*300000*0.05*100*5000/1e9">$2.7bn</span>.</p>
+<p>The <b>sign</b> matters as much. If dealers are short gamma, they buy when the index rises and push it further. If they are long gamma, they sell into the rise and calm it. The exchange that lists the index options has looked at its own data and called the net position small. It also earns fees on them, so read the method as well as the conclusion.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Someone posts a chart of “dealer gamma” that uses open interest and assumes dealers sold every call and bought every put. What is the weak part?</p>
+<div class="opts">
+<button>The Black–Scholes gamma</button>
+<button data-ok="1">The assumption about who did what</button>
+<button>The index level</button>
+</div>
+<div class="ans"><b>Who did what.</b> The size can be computed. The sign was assumed, and it is the whole story.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;What do we actually know about customer direction in these, and what are we guessing?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://www.cboe.com/insights/posts/volatility-insights-evaluating-the-market-impact-of-spx-0-dte-options" rel="noopener">Cboe on the market impact of same-day SPX options</a> &middot; <a href="https://www.cboe.com/insights/posts/0-dt-es-decoded-positioning-trends-and-market-impact" rel="noopener">Cboe’s later update</a></p>
+</div>
+</section>
+
+<section class="chapter" id="c7">
+<div class="chead">
+<div class="cnum">07</div>
+<h2>A plan for the day</h2>
+<p class="dek">Write it before the open. There is no time to think after it.</p>
+</div>
+<div class="prose">
+<ol><li><b>What is on the calendar?</b> A number or a speech is a lump in the clock.</li><li><b>What movement do I expect, hour by hour?</b> Turn it into a straddle and compare.</li><li><b>What do I lose on a 3% and a 5% day?</b> Size from that. There is no overnight to save you and none to hurt you.</li><li><b>When do I stop hedging?</b> Pick a time and a distance from the strike.</li><li><b>What happens to each leg at the close?</b> Cash, shares, or somebody else’s decision.</li><li><b>What did I pay in spreads?</b> On options worth a few cents, write it down every day.</li></ol>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">What is the main risk that a same-day option removes?</p>
+<div class="opts">
+<button>Gamma</button>
+<button data-ok="1">The overnight gap</button>
+<button>The need for a stop</button>
+</div>
+<div class="ans"><b>The overnight gap.</b> That is a real benefit, and one good reason people use them. In exchange you get the most gamma there is.</div>
+</div>
+<div class="prose">
+<p>Next: <a href="st-iron-condor.html">the iron condor</a> and <a href="st-iron-butterfly.html">the iron butterfly</a> are the usual structures here, and <a href="corners.html#c3">touch against finish</a> explains how often your strike is tested.</p>
+</div>
+</section>
+
+</main>
+
+<footer>
+  <p class="n">Moves within the day are normal with a fixed standard deviation, and one day’s interest is ignored. The intraday shares, the cost of a stop, the open interest and the one-sided share are assumptions. Settlement rules are described in outline: check the exchange’s specification and your broker’s cutoff.</p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
+<script>
+"use strict";
+const nf = (x, d) => x.toFixed(d), usd = x => (x < -0.5 ? "−$" : "$") + Math.abs(Math.round(x)).toLocaleString("en-US");
+window.drawHero = ST.hero([ST.legC(100, 1, 2), ST.legP(100, 1, 2)], { lo: 96, hi: 104 });
+/* a normal move with standard deviation sd in index points */
+const nd = z => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI), callN = (S, K, sd) => sd < 1e-9 ? Math.max(0, S - K) : (S - K) * ncdf((S - K) / sd) + sd * nd((S - K) / sd), strad = (S, K, sd) => 2 * callN(S, K, sd) - (S - K), dN = (S, K, sd) => ncdf((S - K) / Math.max(sd, 1e-6)), gN = (S, K, sd) => nd((S - K) / sd) / sd;
+const clock = h => { const t = 9.5 + h, H = Math.floor(t + 1e-9), m = Math.round((t - H) * 60); return H + ":" + String(m).padStart(2, "0"); };
+/* share of the day's variance still to come, h hours after the open */
+const left = (h, a, b) => h <= 1 ? 1 - a * h : h <= 5.5 ? b + (1 - a - b) * (5.5 - h) / 4.5 : b * (6.5 - h);
+ST.plot("d1", { state: { h: 1, a: 30, b: 20, sd: 1 }, x: [0, 6.5], y: s => [0, 0.9 * s.sd], xf: v => clock(v), yf: v => nf(v, 1), l: 46,
+  sliders: [{ k: "h", name: "Time", min: 0, max: 6.5, step: 0.25, fmt: v => clock(v) }, { k: "sd", name: "Size of an ordinary day", min: 0.4, max: 3, step: 0.1, fmt: v => nf(v, 1) + "%" }, { k: "a", name: "Variance in the first hour", min: 5, max: 50, step: 1, fmt: v => nf(v, 0) + "%" }, { k: "b", name: "Variance in the last hour", min: 5, max: 40, step: 1, fmt: v => nf(v, 0) + "%" }],
+  curves: s => [[h => strad(100, 100, s.sd * Math.sqrt(Math.max(0, 1 - h / 6.5))), "--grey", 1.8, [5, 4]], [h => strad(100, 100, s.sd * Math.sqrt(Math.max(0, left(h, s.a / 100, s.b / 100)))), "--blue"]], at: s => [s.h, clock(s.h)],
+  read: s => { const u = Math.max(0, left(s.h, s.a / 100, s.b / 100)); return [["Variance left", nf(100 * u, 0) + "%"], ["Movement left", nf(s.sd * Math.sqrt(u), 2) + "%"], ["Straddle, your clock", nf(strad(100, 100, s.sd * Math.sqrt(u)), 2)], ["Straddle, even clock", nf(strad(100, 100, s.sd * Math.sqrt(1 - s.h / 6.5)), 2)]]; } },"d1");
+
+const sdAt = m => Math.sqrt(m / 390);
+ST.plot("d2", { state: { m: 60, S: 100.3 }, x: [98, 102], y: [0, 1], xf: v => nf(v, 0), yf: v => nf(v, 1), l: 46,
+  sliders: [{ k: "m", name: "Minutes left", min: 1, max: 390, step: 1, fmt: v => nf(v, 0) }, { k: "S", name: "Index", min: 98, max: 102, step: 0.1, fmt: v => nf(v, 1) }],
+  curves: s => [[S => dN(S, 100, 1), "--grey", 1.8, [5, 4]], [S => dN(S, 100, sdAt(s.m)), "--blue"]], at: s => [s.S, nf(s.S, 1)],
+  read: s => [["Delta here", nf(dN(s.S, 100, sdAt(s.m)), 2)], ["Gamma at the strike", nf(gN(100, 100, sdAt(s.m)), 2)], ["Straddle at 100", nf(strad(100, 100, sdAt(s.m)), 2)]] },"d2");
+
+const sg3 = (w, sd) => 2 * callN(100, 100 + w, sd), pay3 = (S, w) => Math.max(0, Math.abs(S - 100) - w);
+ST.plot("d3", { state: { w: 1, e: 0, S: 100.5 }, x: [96, 104], y: [-3.2, 1], xf: v => nf(v, 0), yf: v => ST.num(v, 0), l: 46,
+  sliders: [{ k: "w", name: "Strikes, % away", min: 0.25, max: 2.5, step: 0.25, fmt: v => nf(v, 2) }, { k: "e", name: "Paid above fair", min: -20, max: 50, step: 5, fmt: v => nf(v, 0) + "%" }, { k: "S", name: "Index at the close", min: 96, max: 104, step: 0.1, fmt: v => nf(v, 1) }],
+  curves: s => { const p = sg3(s.w, 1) * (1 + s.e / 100); return [[() => 0, "--grey", 1], [S => 0.9 * nd(S - 100) / nd(0), "--grey", 1.8, [5, 4]], [S => p - pay3(S, s.w), "--blue"]]; }, at: s => [s.S, "close"],
+  read: s => { const f = sg3(s.w, 1), p = f * (1 + s.e / 100), b = s.w + p, m2 = 2 * ((1 + s.w * s.w) * ncdf(-s.w) - s.w * nd(s.w)), sd = Math.sqrt(m2 - f * f), ed = p - f; return [["Premium", nf(p, 3)], ["Result here", ST.sg(p - pay3(s.S, s.w), 2)], ["Days that win", nf(100 * (2 * ncdf(b) - 1), 0) + "%"], ["Average a day", ST.sg(ed, 4) || "0"], ["Days to be sure", ed > 1e-9 ? Math.round(4 * sd * sd / ed / ed).toLocaleString("en-US") : "never"]]; } },"d3");
+
+/* 4: a thousand days of five-minute steps, the same for both sellers */
+const DAYS = withSeed(41, () => Array.from({ length: 1000 }, () => { let x = 0; const p = [0]; for (let i = 0; i < 78; i++) { x += gauss() / Math.sqrt(78); p.push(x); } return p; }));
+const P4 = strad(100, 100, 1), dayPL = (p, stop, cost) => { if (stop) for (let i = 1; i < 78; i++) if (Math.abs(p[i]) >= stop) return P4 - strad(100 + p[i], 100, Math.sqrt(1 - i / 78)) - cost; return P4 - Math.abs(p[78]); };
+const sumUp = a => ({ avg: a.reduce((x, y) => x + y, 0) / a.length, win: a.filter(x => x > 0).length / a.length, worst: Math.min(...a) });
+ST.fig("d4", { state: { k: 0.8, c: 0 }, sliders: [{ k: "k", name: "Stop, % from the strike", min: 0.3, max: 2.5, step: 0.1, fmt: v => nf(v, 1) }, { k: "c", name: "Cost of each stop", min: 0, max: 0.2, step: 0.01, fmt: v => nf(v, 2) }],
+  draw(s) {
+    const A = DAYS.map(p => dayPL(p, 0, 0)), B = DAYS.map(p => dayPL(p, s.k, s.c)), a = sumUp(A), b = sumUp(B), W = 0.2, n = 17, bin = v => { const h = new Array(n).fill(0); v.forEach(x => h[Math.max(0, Math.min(n - 1, Math.floor((x + 2.4) / W)))]++); return h; }, ha = bin(A), hb = bin(B), top = Math.max(...ha, ...hb);
+    const o = Fig(document.getElementById("cv_d4"), { h: 290, x0: -2.4, x1: 1, y0: 0, y1: top * 1.08, pad: { l: 50 } }); axes(o, v => ST.num(v, 1), v => nf(v, 0), 6, 4);
+    const bar = (h, col, a0, a1) => { o.g.fillStyle = C(col); o.g.globalAlpha = 0.75; h.forEach((c, i) => { const x = o.X(-2.4 + (i + a0) * W), y = o.Y(c); o.g.fillRect(x, y, o.X(-2.4 + (i + a1) * W) - x, o.Y(0) - y); }); o.g.globalAlpha = 1; };
+    bar(ha, "--grey", 0.08, 0.48); bar(hb, "--blue", 0.52, 0.92); vline(o, 0, C("--ochre"), "zero");
+    return [["Average, holding", ST.sg(a.avg, 3)], ["Average, with the stop", ST.sg(b.avg, 3)], ["Winning days", nf(100 * a.win, 0) + "% / " + nf(100 * b.win, 0) + "%"], ["Worst day", ST.sg(a.worst, 2) + " / " + ST.sg(b.worst, 2)], ["Days stopped", nf(100 * DAYS.filter(p => p.some((x, i) => i > 0 && i < 78 && Math.abs(x) >= s.k)).length / 1000, 0) + "%"]];
+  } },"d4");
+
+/* 6: dollars in billions for a move of m percent */
+const flow6 = (m, s) => (dN(100 + m, 100, sdAt(s.t)) - 0.5) * s.n * 1000 * s.x / 100 * 5e5 / 1e9;
+ST.plot("d6", { state: { m: 0.3, x: 5, n: 300, t: 120 }, x: [-1, 1], xf: v => ST.num(v, 1) + "%", yf: v => ST.num(v, 1) + "bn", l: 60,
+  sliders: [{ k: "m", name: "Index move", min: -1, max: 1, step: 0.1, fmt: v => ST.sg(v, 1) || "0" }, { k: "x", name: "Share that is one-sided", min: -30, max: 30, step: 1, fmt: v => ST.num(v, 0) + "%" }, { k: "n", name: "Contracts, thousands", min: 50, max: 1000, step: 50, fmt: v => nf(v, 0) }, { k: "t", name: "Minutes left", min: 5, max: 390, step: 5, fmt: v => nf(v, 0) }],
+  curves: s => [[() => 0, "--grey", 1], [m => flow6(m, s), "--blue"]], at: s => [s.m, ST.sg(s.m, 1) || "0"],
+  read: s => { const f = flow6(s.m, s); return [["If all were one-sided", "$" + nf(Math.abs(flow6(s.m, Object.assign({}, s, { x: 100 }))), 0) + "bn"], ["With your share", "$" + nf(Math.abs(f), 1) + "bn"], ["Hedgers", f * s.m > 0 ? "chase the move" : f * s.m < 0 ? "lean against it" : "do nothing"]]; } },"d6");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>
