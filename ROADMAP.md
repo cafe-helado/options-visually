@@ -31,7 +31,12 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
     - **23**: a defensive beta rising toward one helps that book. **25**: a long-gamma hedge buys low and sells high. **18**: a binary event moves the two rulers the other way from fat tails. **15**: made-up deals no longer carry real company names.
     Pages 09, 16, 21, 22 and 24 were read and needed nothing.
 
-    Then 21.01 to 21.06, 24.01, the workbook and every multiple-choice question in the exam were read the same way. Two exam questions marked a wrong answer as right: 25-delta strikes are *not* the same number of standard deviations away in every expiry, and gamma across names needs beta squared, not each stock's own 1%. Also: a protective put is long dividends (21.06), and a sold box's short put is the one that gets exercised (workbook). Not read again: the structure pages 09.01 to 09.21, 18.01, 19.01, the case studies, the simulators' prose, the program's templates.
+    Then 21.01 to 21.06, 24.01, the workbook and every multiple-choice question in the exam were read the same way. Two exam questions marked a wrong answer as right: 25-delta strikes are *not* the same number of standard deviations away in every expiry, and gamma across names needs beta squared, not each stock's own 1%. Also: a protective put is long dividends (21.06), and a sold box's short put is the one that gets exercised (workbook). The self-checks and "what people say" tables of 09.01 to 09.21 were read too and needed nothing.
+
+All eleven items are done. If more is wanted, in this order:
+
+12. Read as prose what has not been read since it was written: the running text of 09.01 to 09.21, then 18.01, 19.01, the case studies, the simulators and the program's templates. Expect about one error in seven pages.
+13. Expiration profit and loss from scratch, the one topic the series still assumes.
 
 ---
 
@@ -713,8 +718,8 @@ kills it) and a printable trade memo. Every key is re-derived in verify.js.
 - An event calendar tool: paste earnings dates, get the weighted-day term
   structure from page 03.
 - A position builder that exports a blotter to CSV and reads one back.
-- Hedging from a corporate seat (Natenberg's hedging chapter) and expiration
-  P&L from scratch — the two topics the Natenberg mapping still flags.
+- Expiration P&L from scratch, the one topic the Natenberg mapping still flags.
+  (Hedging from a corporate seat is 24.01, chapter 07.)
 
 ## 16 · The Playbook  ✅ live (playbook.html)
 
