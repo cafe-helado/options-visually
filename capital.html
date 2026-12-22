@@ -36,6 +36,7 @@
 <nav class="chapnav" id="chapnav" aria-label="Chapters">
   <a href="#c1"><span>Three capital numbers</span><i></i></a>
   <a href="#c2"><span>The requirement moves</span><i></i></a>
+  <a href="#c3"><span>The order ticket</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -56,7 +57,8 @@
   <ol>
     <li><b>Chapter 01</b> margins one short put three ways and computes the return on each.</li>
     <li><b>Chapter 02</b> sizes a book against today's requirement, then moves the market.</li>
-    <li><b>The two rules here are skeletons.</b> Real requirements add minimums, concentration charges and whatever your clearing firm decides. Ask for the actual schedule before sizing anything.</li>
+    <li><b>Chapter 03</b> is for a retail account: what each structure on page 09 does to your buying power, and what brings the margin call.</li>
+    <li><b>The rules here are skeletons.</b> Real requirements add minimums, concentration charges and whatever your clearing firm decides. Ask for the actual schedule before sizing anything.</li>
   </ol>
   <details class="drop">
     <summary>Notation &mdash; every symbol used on this page</summary>
@@ -65,6 +67,8 @@
       <tr><td>Strategy-based</td><td>A formula per position type. For a short put: the premium, plus the larger of 20% of the stock price less the out-of-the-money amount, and 10% of the strike.</td></tr>
       <tr><td>Risk-based</td><td>The worst loss when the stock is moved across a range, here 15% either way in ten steps, and the whole position is repriced. Portfolio margin works this way.</td></tr>
       <tr><td>Excess</td><td>Equity minus requirement. When it reaches zero you get a margin call.</td></tr>
+      <tr><td>Buying power</td><td>What you can still use to open positions. The buying-power effect of a trade is the requirement less any premium you received.</td></tr>
+      <tr><td>Initial, maintenance</td><td>What you must have to open a position, and what you must keep to hold it.</td></tr>
       <tr><td>u</td><td>Utilization: the share of your capital that today's requirement uses.</td></tr>
     </table>
   </details>
@@ -276,10 +280,164 @@
   </details>
 </section>
 
+<!-- ══════════ 03 ══════════ -->
+<section class="chapter" id="c3">
+  <div class="chead">
+    <div class="cnum">03</div>
+    <h2>What the order ticket says</h2>
+    <p class="dek">Every structure from page 09, the way a retail margin account shows it: what leaves your buying power, how many you can hold, and what brings the call.</p>
+  </div>
+
+  <div class="prose">
+    <p class="lead">Before you send an options order, the ticket shows one number: the <b>buying-power effect</b>. It is the cash or credit the broker stops you from using for anything else. For a trade you pay for, it is the price. For a trade that pays you, it is what the rule holds, less the premium you just received. The 95 put from chapter 01 is held at $1,632, and $132 of that is the buyer's money, so your buying power falls by <b>$1,500</b>.</p>
+    <p>Pick a structure. The blue line is what your account is worth as the stock moves. The red line is what the broker needs you to keep. Where red rises above blue, you get the call.</p>
+  </div>
+
+  <figure class="bleed">
+    <div class="split wide">
+      <div>
+        <div class="figtop">
+          <h3>Your account, one structure at a time</h3>
+          <span class="legend" style="margin:0">
+            <span><i class="swl" style="background:var(--blue)"></i>Account value</span>
+            <span><i class="swl" style="background:var(--verm)"></i>Held by the broker</span>
+          </span>
+        </div>
+        <canvas id="cvTk" height="300"></canvas>
+        <div class="figtop" style="margin:18px 0 6px"><h3>Buying-power effect of one contract</h3></div>
+        <canvas id="cvTkBar" height="430"></canvas>
+      </div>
+      <div class="rail panel">
+        <h4>The ticket</h4>
+        <label for="tkSel" style="display:block;font-family:var(--mono);font-size:12px;margin-bottom:6px">Structure</label>
+        <select id="tkSel" style="width:100%;min-height:44px;margin-bottom:16px;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--grey)"></select>
+        <div id="ctlTk"></div>
+        <div class="kv" style="margin-top:20px" id="kvTk"></div>
+      </div>
+    </div>
+    <figcaption>The stock moves at once, and implied vol rises one point for each 1% it falls. Trades with a capped loss never cross: the whole loss was set aside on the first day. The others are held by a formula, and the formula grows.</figcaption>
+  </figure>
+
+  <div class="prose">
+    <p><b>There are three kinds of number in the table below.</b> When the loss is capped and you paid for the trade, the buying-power effect is the price. When the loss is capped and you were paid, it is the width less the credit. In both cases it equals the most you can lose. For everything else it is a formula, and the formula is not a loss. The naked put holds $1,500 against a worst case of $9,368, and the short strangle holds the same $1,500 against no limit at all.</p>
+  </div>
+
+  <div class="tblwrap"><table class="wtab num">
+  <thead><tr><th>Structure</th><th>What is held</th><th>Cash in or out</th><th>Buying power used</th><th>Most it can lose</th><th>Most it can make</th><th>Return on buying power</th><th>Fit in $25,000</th></tr></thead>
+  <tbody>
+<tr><td><a href="st-long-options.html">Long call</a></td><td>paid in full</td><td>−$361</td><td><b>$361</b></td><td>−$361</td><td>no limit</td><td>&mdash;</td><td>69</td></tr>
+<tr><td><a href="st-short-put.html">Short put, cash-secured</a></td><td>the whole strike</td><td>+$132</td><td><b>$9,368</b></td><td>−$9,368</td><td>$132</td><td>1.4%</td><td>2</td></tr>
+<tr><td><a href="st-short-put.html">Short put, naked</a></td><td>20% formula</td><td>+$132</td><td><b>$1,500</b></td><td>−$9,368</td><td>$132</td><td>8.8%</td><td>16</td></tr>
+<tr><td><a href="st-covered-call.html">Covered call</a></td><td>half the stock</td><td>−$9,833</td><td><b>$4,833</b></td><td>−$9,833</td><td>$667</td><td>13.8%</td><td>5</td></tr>
+<tr><td><a href="st-protective-put.html">Protective put</a></td><td>half the stock</td><td>−$10,132</td><td><b>$5,132</b></td><td>−$632</td><td>no limit</td><td>&mdash;</td><td>4</td></tr>
+<tr><td><a href="st-collar.html">Collar</a></td><td>half the stock</td><td>−$9,965</td><td><b>$4,965</b></td><td>−$465</td><td>$535</td><td>10.8%</td><td>5</td></tr>
+<tr><td><a href="st-collar.html">Risk reversal</a></td><td>20% formula</td><td>−$35</td><td><b>$1,667</b></td><td>−$9,535</td><td>no limit</td><td>&mdash;</td><td>14</td></tr>
+<tr><td><a href="st-verticals.html">Debit call spread</a></td><td>paid in full</td><td>−$295</td><td><b>$295</b></td><td>−$295</td><td>$705</td><td>239%</td><td>84</td></tr>
+<tr><td><a href="st-verticals.html">Credit put spread</a></td><td>the width</td><td>+$93</td><td><b>$407</b></td><td>−$407</td><td>$93</td><td>22.7%</td><td>61</td></tr>
+<tr><td><a href="st-synthetic.html">Synthetic long</a></td><td>20% formula</td><td>−$37</td><td><b>$2,361</b></td><td>−$10,037</td><td>no limit</td><td>&mdash;</td><td>10</td></tr>
+<tr><td><a href="st-seagull.html">Seagull on stock</a></td><td>half the stock</td><td>−$9,957</td><td><b>$4,957</b></td><td>−$8,957</td><td>$543</td><td>11.0%</td><td>5</td></tr>
+<tr><td><a href="st-straddle.html">Short straddle</a></td><td>20%, larger side</td><td>+$685</td><td><b>$2,000</b></td><td>no limit</td><td>$685</td><td>34.3%</td><td>12</td></tr>
+<tr><td><a href="st-strangle.html">Short strangle</a></td><td>20%, larger side</td><td>+$300</td><td><b>$1,500</b></td><td>no limit</td><td>$300</td><td>20.0%</td><td>16</td></tr>
+<tr><td><a href="st-butterfly.html">Call butterfly</a></td><td>paid in full</td><td>−$112</td><td><b>$112</b></td><td>−$112</td><td>$388</td><td>345%</td><td>222</td></tr>
+<tr><td><a href="st-iron-butterfly.html">Iron butterfly</a></td><td>one wing</td><td>+$386</td><td><b>$114</b></td><td>−$114</td><td>$386</td><td>338%</td><td>218</td></tr>
+<tr><td><a href="st-iron-condor.html">Iron condor</a></td><td>one wing</td><td>+$269</td><td><b>$731</b></td><td>−$731</td><td>$269</td><td>36.9%</td><td>34</td></tr>
+<tr><td><a href="st-calendar.html">Calendar</a></td><td>paid in full</td><td>−$286</td><td><b>$286</b></td><td>−$286</td><td>&mdash;</td><td>&mdash;</td><td>87</td></tr>
+<tr><td><a href="st-diagonal.html">Diagonal</a></td><td>paid in full</td><td>−$1,508</td><td><b>$1,508</b></td><td>−$1,508</td><td>&mdash;</td><td>&mdash;</td><td>16</td></tr>
+<tr><td><a href="st-ratio.html">Call ratio, 1 by 2</a></td><td>20% on the extra call</td><td>−$123</td><td><b>$1,145</b></td><td>no limit</td><td>$877</td><td>76.6%</td><td>21</td></tr>
+<tr><td><a href="st-ladder.html">Call ladder</a></td><td>20% on the extra call</td><td>−$128</td><td><b>$1,194</b></td><td>no limit</td><td>$372</td><td>31.2%</td><td>20</td></tr>
+<tr><td><a href="st-ladder.html">Christmas tree</a></td><td>paid in full</td><td>−$297</td><td><b>$297</b></td><td>−$297</td><td>$703</td><td>236%</td><td>84</td></tr>
+<tr><td><a href="st-lizards.html">Jade lizard</a></td><td>20% on the put</td><td>+$307</td><td><b>$1,800</b></td><td>−$9,493</td><td>$307</td><td>17.0%</td><td>13</td></tr>
+<tr><td><a href="st-conversion.html">Conversion</a></td><td>half the stock</td><td>−$9,963</td><td><b>$4,963</b></td><td>none</td><td>$37</td><td>0.7%</td><td>5</td></tr>
+<tr><td><a href="st-box.html">Short box, index</a></td><td>the width</td><td>+$996</td><td><b>$4</b></td><td>−$4</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+<tr><td><a href="st-jelly-roll.html">Jelly roll</a></td><td>20% on the far put</td><td>−$73</td><td><b>$2,610</b></td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>9</td></tr>
+  </tbody></table></div>
+  <p class="hint">One contract each, stock at $100, 30 vol, 30 days, the strikes each page uses, no dividend. The credit put spread is 95/90. &ldquo;Return&rdquo; is the best case divided by buying power, not the expected one. The box row is the rule&rsquo;s number, and most brokers hold more against one.</p>
+
+  <div class="prose">
+    <p><b>Read the return column with the win rate beside it.</b> The call butterfly can make 345% on its buying power and the naked put 8.8%. The butterfly needs the stock to finish on one price, and the put needs it only to stay above 93.68. A high return on buying power mostly tells you that the best case is unlikely.</p>
+    <p><b>Read the last column as a warning.</b> A $25,000 account may hold 16 naked puts. That is an obligation to buy $152,000 of stock. The broker will let you do it, and at 16 the first bad day is a margin call. Use half of the buying power, 8 contracts, and the call comes with the stock at <b>$78.36</b>. Use three quarters, 12 contracts, and it comes at <b>$95.34</b>. Half again as many contracts took away four fifths of the room.</p>
+    <p><b>The short side of the market has a second edge.</b> Eight short strangles, half the account, are called at $76.22 on the way down and at $115.17 on the way up. Nothing on the ticket shows either price.</p>
+  </div>
+
+  <div class="prose">
+    <p><b>Initial and maintenance.</b> Stock has two requirements. To buy it on margin you put up half, under a Federal Reserve rule called Regulation T. After that you must keep equity of at least a quarter of its value, and brokers often ask for 30% or more. The other half of the price is a loan and you pay interest on it. Short options have no such step: the same formula applies on the first day and every day after, with that day&rsquo;s prices. That is why a short put can bring a call within a week and a covered call almost never does.</p>
+    <p><b>When the call comes</b> you add cash, close something, or the broker closes it for you. Brokers may sell without calling first, and they choose what to sell. Options cannot be bought on credit, so stock buying power on the screen is usually twice the option buying power. Use the smaller one.</p>
+  </div>
+
+  <aside class="lens">
+    <span class="lab">Trader's lens</span>
+    <p>The ticket answers "am I allowed to?" Three other numbers answer "should I?" Write them next to it: the most you can lose, the stock price that brings the call, and what the account is worth there.</p>
+    <ul>
+      <li>If the loss is capped, buying power used and money at risk are the same number. Size by it directly.</li>
+      <li>If it is a formula, size by the loss in a bad move and ignore how many the ticket allows.</li>
+      <li>Buying the far option on a naked trade turns the formula into a cap. On the 95 put, the 90 put costs $40 of the premium and takes the hold from $1,500 to $407.</li>
+    </ul>
+    <p class="rule"><b>Rule of thumb:</b> keep at least half of your option buying power unused when any position is held by formula.</p>
+  </aside>
+
+  <div class="mline">buying power used = requirement &minus; premium received &nbsp;&nbsp;&nbsp; naked option: requirement = premium + max( 20% &times; S &minus; out-of-the-money amount , 10% floor )</div>
+  <p class="mread">Reads as: <b>what the rule holds, less the cash the trade brought in; and for a naked option the rule holds its price plus about a fifth of the stock.</b></p>
+
+  <div class="try">
+    <span class="lab">Try this</span>
+    <p>Put half the account into naked puts, then three quarters. <b>Predict</b> the stock price that brings the call each time.</p>
+    <div class="btnrow">
+      <button class="act ghost" data-preset="c4" data-patch='{"i":2,"u":0.5}' data-focus="cvTk">Naked put, half</button>
+      <button class="act ghost" data-preset="c4" data-patch='{"i":2,"u":0.75}' data-focus="cvTk">Three quarters</button>
+      <button class="act ghost" data-preset="c4" data-patch='{"i":8,"u":0.75}' data-focus="cvTk">The same as a spread</button>
+      <button class="act ghost" data-preset="c4" data-patch='{"i":12,"u":0.75}' data-focus="cvTk">Short strangle</button>
+      <button class="act ghost" data-preset="c4" data-patch='{"i":3,"u":0.75}' data-focus="cvTk">Covered call</button>
+    </div>
+  </div>
+
+  <div class="check">
+    <span class="lab">Check yourself</span>
+    <p class="q">You sell the 85/95/105/115 iron condor for $269. Both wings are $1,000 wide. How much buying power does it use?</p>
+    <div class="opts">
+      <button>$2,000: both wings</button>
+      <button>$1,731: both wings, less the credit</button>
+      <button data-ok="1">$731: one wing, less the credit</button>
+      <button>$269: the credit</button>
+    </div>
+    <div class="ans"><b>$731.</b> The stock can finish past one wing but not both, so the rule holds one, and your credit pays for part of it. It is also the most you can lose.</div>
+  </div>
+
+  <div class="check">
+    <span class="lab">Check yourself</span>
+    <p class="q">A short strangle and a naked put each use $1,500 of buying power. Which is the bigger risk?</p>
+    <div class="opts">
+      <button>Neither: the broker says they are the same</button>
+      <button data-ok="1">The strangle, which can be hurt in both directions</button>
+      <button>The put, because stocks fall faster than they rise</button>
+    </div>
+    <div class="ans"><b>The strangle.</b> The rule charges only the larger side, since only one can finish in the money. The $300 it takes in is paid for by the second way to be wrong, and the ticket does not show it.</div>
+  </div>
+
+  <details class="derive">
+    <summary>Derivation &mdash; the rule behind each row</summary>
+    <div class="body">
+      <p>These are the exchange minimums from the <a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf">Cboe Margin Manual</a>, for equity options in a margin account.</p>
+      <ul>
+        <li><b>Long options:</b> paid in full. They add nothing to what you can borrow.</li>
+        <li><b>Spreads:</b> the most the spread can lose at expiry, if the long option lasts at least as long as the short one. An iron butterfly or condor holds its wider side only.</li>
+        <li><b>Naked call:</b> its price, plus the larger of 20% of the stock less the out-of-the-money amount and 10% of the stock. <b>Naked put:</b> the same, with the floor at 10% of the strike.</li>
+        <li><b>Short straddle or strangle:</b> the larger of the two naked requirements, plus the price of the other option.</li>
+        <li><b>Ratios and ladders:</b> pair each short with a long as a spread. Whatever is left over is naked.</li>
+        <li><b>Covered call and collar:</b> nothing for the short call. The stock needs half to open. To hold, a covered call needs a quarter of the stock price, or of the strike if that is lower. A collar needs the smaller of 10% of the put strike plus its out-of-the-money amount, and 25% of the call strike.</li>
+        <li><b>Conversion:</b> half the stock to open, 10% of the strike to hold.</li>
+      </ul>
+      <p>One line of arithmetic covers them all. Start with the cash after the trade, add what the stock lends you, and take away what the rule holds against the short options. What is left is excess, and a margin call is excess below zero.</p>
+      <div class="mline">excess = cash + (stock value &minus; stock requirement) &minus; requirement on short options</div>
+      <p class="mread">Reads as: <b>the money you have, plus the part of your stock you can borrow against, minus what is locked up.</b></p>
+      <p><b>Where it breaks.</b> These are minimums, and your broker can ask for more on any name on any day. Common reasons are earnings, a stock that is hard to borrow, a low price, or one position that is too much of the account. Broad index options use 15% in place of 20%. Pairing rules differ too, and some brokers charge a lizard or a Christmas tree as separate pieces. Assignment changes everything overnight, because a short put that becomes 100 shares needs half of the stock price. Portfolio margin, chapter 01&rsquo;s risk-based rule, needs a much larger account. Check the number on your own ticket before you rely on one here.</p>
+    </div>
+  </details>
+</section>
+
 </main>
 
 <footer>
-  <p class="n">Assumptions: one stock, European puts, two simplified margin rules, implied vol that rises in a straight line as the stock falls, and no time passing during the move. In the real world the failures are called house margin, concentration add-ons, intraday calls and liquidation at the worst price. Related: <a href="playbook.html">the strategies people run</a>, <a href="book.html">running a book</a>, <a href="tools.html">Kelly sizing</a>.</p>
+  <p class="n">Assumptions: one stock, European options, simplified margin rules, no interest charged on margin loans, implied vol that rises in a straight line as the stock falls, and no time passing during the move. In the real world the failures are called house margin, concentration add-ons, intraday calls and liquidation at the worst price. Related: <a href="playbook.html">the strategies people run</a>, <a href="book.html">running a book</a>, <a href="tools.html">Kelly sizing</a>.</p>
 </footer>
 
 <script src="assets/lab.js"></script>
@@ -533,7 +691,106 @@ function simRun(u, seed, cuts){
   }
 })();
 
-function drawAll(){ window.draw1(); window.draw2(); window.draw3(); }
+/* ══════════ 03 — the order ticket ══════════
+   The same strategy-based rules a retail margin account uses, one entry per
+   structure (s is a short name for the chart). Per share, S = 100, 30 days unless a leg says otherwise.
+     g(S, px)  what the rule holds against the short options (premium included)
+     m(S, st)  what it holds against 100 shares; st is "init" or "maint"
+   Longs are paid in full and lend nothing. */
+const OL = (K, call, n, d) => ({ K, call, n, d: d || 30 });
+const nk = (S, K, call) => Math.max(0.20 * S - Math.max(0, call ? K - S : S - K), 0.10 * (call ? S : K));
+const half = (S, st) => st === "init" ? 0.5 * S : 0.25 * S;
+const TICKET = [
+  { n: "Long call", u: "st-long-options.html", r: "paid in full", l: [OL(100, true, 1)] },
+  { n: "Short put, cash-secured", s: "Cash-secured", u: "st-short-put.html", r: "the whole strike", l: [OL(95, false, -1)], g: () => 95 },
+  { n: "Short put, naked", s: "Naked put", u: "st-short-put.html", r: "20% formula", l: [OL(95, false, -1)], g: (S, x) => x(0) + nk(S, 95, false) },
+  { n: "Covered call", u: "st-covered-call.html", r: "half the stock", sh: 1, l: [OL(105, true, -1)], m: (S, st) => half(Math.min(S, 105), st) },
+  { n: "Protective put", u: "st-protective-put.html", r: "half the stock", sh: 1, l: [OL(95, false, 1)], m: (S, st) => st === "init" ? 0.5 * S : Math.min(9.5 + Math.max(0, S - 95), 0.25 * S) },
+  { n: "Collar", u: "st-collar.html", r: "half the stock", sh: 1, l: [OL(95, false, 1), OL(105, true, -1)], m: (S, st) => st === "init" ? 0.5 * S : Math.min(9.5 + Math.max(0, S - 95), 26.25) },
+  { n: "Risk reversal", u: "st-collar.html", r: "20% formula", l: [OL(105, true, 1), OL(95, false, -1)], g: (S, x) => x(1) + nk(S, 95, false) },
+  { n: "Debit call spread", s: "Debit spread", u: "st-verticals.html", r: "paid in full", l: [OL(100, true, 1), OL(110, true, -1)] },
+  { n: "Credit put spread", s: "Credit spread", u: "st-verticals.html", r: "the width", l: [OL(90, false, 1), OL(95, false, -1)], g: () => 5 },
+  { n: "Synthetic long", u: "st-synthetic.html", r: "20% formula", l: [OL(100, true, 1), OL(100, false, -1)], g: (S, x) => x(1) + nk(S, 100, false) },
+  { n: "Seagull on stock", s: "Stock seagull", u: "st-seagull.html", r: "half the stock", sh: 1, l: [OL(95, false, 1), OL(85, false, -1), OL(105, true, -1)], m: (S, st) => half(Math.min(S, 105), st) },
+  { n: "Short straddle", u: "st-straddle.html", r: "20%, larger side", l: [OL(100, true, -1), OL(100, false, -1)], g: (S, x) => two(x(0), nk(S, 100, true), x(1), nk(S, 100, false)) },
+  { n: "Short strangle", u: "st-strangle.html", r: "20%, larger side", l: [OL(105, true, -1), OL(95, false, -1)], g: (S, x) => two(x(0), nk(S, 105, true), x(1), nk(S, 95, false)) },
+  { n: "Call butterfly", u: "st-butterfly.html", r: "paid in full", l: [OL(95, true, 1), OL(100, true, -2), OL(105, true, 1)] },
+  { n: "Iron butterfly", u: "st-iron-butterfly.html", r: "one wing", l: [OL(95, false, 1), OL(100, false, -1), OL(100, true, -1), OL(105, true, 1)], g: () => 5 },
+  { n: "Iron condor", u: "st-iron-condor.html", r: "one wing", l: [OL(85, false, 1), OL(95, false, -1), OL(105, true, -1), OL(115, true, 1)], g: () => 10 },
+  { n: "Calendar", u: "st-calendar.html", r: "paid in full", l: [OL(100, true, -1), OL(100, true, 1, 90)] },
+  { n: "Diagonal", u: "st-diagonal.html", r: "paid in full", l: [OL(85, true, 1, 90), OL(105, true, -1)] },
+  { n: "Call ratio, 1 by 2", s: "Call ratio", u: "st-ratio.html", r: "20% on the extra call", l: [OL(105, true, 1), OL(115, true, -2)], g: (S, x) => x(1) + nk(S, 115, true) },
+  { n: "Call ladder", u: "st-ladder.html", r: "20% on the extra call", l: [OL(100, true, 1), OL(105, true, -1), OL(110, true, -1)], g: (S, x) => x(2) + nk(S, 110, true) },
+  { n: "Christmas tree", u: "st-ladder.html", r: "paid in full", l: [OL(95, true, 1), OL(105, true, -3), OL(110, true, 2)] },
+  { n: "Jade lizard", u: "st-lizards.html", r: "20% on the put", l: [OL(98, false, -1), OL(102, true, -1), OL(104, true, 1)], g: (S, x) => Math.max(x(0) + nk(S, 98, false), 2) + x(1) - x(2) },
+  { n: "Conversion", u: "st-conversion.html", r: "half the stock", sh: 1, l: [OL(100, false, 1), OL(100, true, -1)], m: (S, st) => st === "init" ? 0.5 * S : 10 },
+  { n: "Short box, index", s: "Short box", u: "st-box.html", r: "the width", l: [OL(95, true, -1), OL(105, true, 1), OL(105, false, -1), OL(95, false, 1)], g: () => 10 },
+  { n: "Jelly roll", u: "st-jelly-roll.html", r: "20% on the far put", l: [OL(100, true, 1, 90), OL(100, false, -1, 90), OL(100, true, -1), OL(100, false, 1)], g: (S, x) => x(1) + nk(S, 100, false) }
+];
+/* two naked sides: the larger requirement, plus the other side's premium */
+function two(pa, a, pb, b){ return pa + a >= pb + b ? pa + a + pb : pb + b + pa; }
+const legV = (t, S, v) => i => legPx(S, t.l[i].d / 365, v, t.l[i]);
+const tCost = t => 100 * (t.sh || 0) + t.l.reduce((a, l, i) => a + l.n * legV(t, 100, 0.30)(i), 0);
+const tVal = (t, S, v) => S * (t.sh || 0) + t.l.reduce((a, l, i) => a + l.n * legV(t, S, v)(i), 0);
+/* cash left over after one contract's worth: what you paid, less what the stock lends you, plus what the rule holds */
+const tFree = (t, S, v, st) => -tCost(t) + (t.sh ? S - t.m(S, st) : 0) - (t.g ? t.g(S, legV(t, S, v)) : 0);
+const tBP = t => -tFree(t, 100, 0.30, "init");
+/* best and worst at expiry, from the corners of the payoff; two-expiry trades have no single expiry
+   to read, but one paid for in full can lose no more than was paid */
+function tEnds(t){ if (t.l.some(l => l.d !== t.l[0].d)) return { best: NaN, worst: t.g ? NaN : -tCost(t) };
+  const f = S => S * (t.sh || 0) + t.l.reduce((a, l) => a + l.n * Math.max(0, l.call ? S - l.K : l.K - S), 0) - tCost(t);
+  const at = [0].concat(t.l.map(l => l.K), 1000), v = at.map(f), up = f(2000) - f(1000);
+  return { best: up > 1 ? Infinity : Math.max(...v), worst: up < -1 ? -Infinity : Math.min(...v) }; }
+/* an account of size acct holding N contracts, after the stock goes to S and vol rises k points per 1% fall */
+function ticket(p, S){ const t = TICKET[p.i], bp = tBP(t), N = Math.floor(p.u * p.acct / (100 * bp) + 1e-9), v = 0.30 + Math.max(0, 100 - S) * p.k / 100;
+  const equity = p.acct + 100 * N * (tVal(t, S, v) - tCost(t)), free = p.acct + 100 * N * tFree(t, S, v, "maint"); return { t, bp, N, equity, held: equity - free, free }; }
+function ticketCalls(p){ const f = S => ticket(p, S).free, out = { dn: NaN, up: NaN };
+  [["dn", -1], ["up", 1]].forEach(([k, s]) => { let a = 100; for (let j = 1; j <= 100; j++) { const b = 100 + s * j * 0.9; if (f(b) < 0) { let lo = a, hi = b; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (f(m) < 0) hi = m; else lo = m; } out[k] = hi; return; } a = b; } }); return out; }
+
+const s4 = { i: 2, acct: 25000, u: 0.5, k: 1 };
+(function(){
+  const sel = document.getElementById("tkSel");
+  sel.innerHTML = TICKET.map((t, i) => '<option value="' + i + '">' + t.n + '</option>').join("");
+  sel.addEventListener("change", () => { s4.i = parseInt(sel.value, 10); draw(); });
+  sliders(document.getElementById("ctlTk"), [
+    { id: "a4", k: "acct", lbl: "A", name: "Account", min: 5000, max: 200000, step: 5000, fmt: d0 },
+    { id: "u4", k: "u", lbl: "u", name: "Share of buying power used", min: 0.1, max: 1, step: 0.05, fmt: v => (v * 100).toFixed(0) + "%" },
+    { id: "k4", k: "k", lbl: "k", name: "Vol points gained per 1% fall", min: 0, max: 3, step: 0.1, fmt: v => v.toFixed(1) }
+  ], s4, () => draw(),"c4");
+  window.draw4 = draw;
+  function draw(){
+    const p = s4, a = ticket(p, 100), t = a.t, e = tEnds(t), c = ticketCalls(p), one = 100 * a.bp; sel.value = String(p.i);
+    let lo = 0, hi = p.acct * 1.3; for (let S = 70; S <= 130; S += 2) { const x = ticket(p, S); lo = Math.min(lo, x.equity); hi = Math.max(hi, Math.min(x.equity, 2.5 * p.acct)); } lo = Math.max(lo, -1.5 * p.acct);
+    const o = Fig(document.getElementById("cvTk"), { h: 300, x0: 70, x1: 130, y0: lo * 1.05, y1: hi * 1.05, pad: { l: 64, r: 14, t: 14 } });
+    axes(o, v => "$" + v.toFixed(0), v => (v < 0 ? "−$" : "$") + Math.abs(v / 1000).toFixed(0) + "k", 6, 5);
+    clip(o, () => { line(o, [70, 130], [0, 0], C("--grey"), 1); curve(o, S => ticket(p, S).held, C("--verm"), 2.6); curve(o, S => ticket(p, S).equity, C("--blue"), 2.6); });
+    vline(o, 100, C("--ochre"), "today", [2, 4]); [c.dn, c.up].forEach(x => { if (x > 70 && x < 130) vline(o, x, C("--verm"), "call " + x.toFixed(2), [2, 4]); });
+    drawBars(p.i);
+    const cap = e.worst > -Infinity && Math.abs(100 * e.worst + one) < 1, calls = [c.dn, c.up].filter(x => !isNaN(x)).map(x => "$" + x.toFixed(2)).join(" or ");
+    document.getElementById("kvTk").innerHTML = kvHTML([
+      [tCost(t) < 0 ? "You receive" : "You pay", d0(Math.abs(100 * tCost(t)))],
+      ["Buying-power effect", d0(-one)],
+      ["What is held", t.r],
+      ["Most it can lose", isNaN(e.worst) ? "see its page" : e.worst === -Infinity ? "no limit" : e.worst > 0 ? "nothing" : d0(-100 * e.worst)],
+      ["Contracts", a.N ? a.N.toLocaleString("en-US") : "none fit"],
+      ["  held at the start", d0(a.held)],
+      ["Account after a 10% fall", d0(ticket(p, 90).equity)],
+      ["Margin call at", !a.N ? "—" : calls || (cap ? "never: loss is prepaid" : "not in a 90% move"), calls ? "verm" : "moss"]
+    ]);
+  }
+})();
+/* one bar per structure, on a square-root scale so the small ones can be seen */
+function drawBars(on){
+  const n = TICKET.length, o = Fig(document.getElementById("cvTkBar"), { h: 26 + n * 17, x0: 0, x1: 1, y0: 0, y1: n, pad: { l: 158, r: 52, t: 4, b: 18 } }), g = o.g, mx = Math.sqrt(100 * Math.max(...TICKET.map(tBP)));
+  g.font = "10.5px 'IBM Plex Mono', monospace"; g.textBaseline = "middle";
+  TICKET.forEach((t, i) => { const y = o.P.t + (i + 0.5) * o.ph / n, v = 100 * tBP(t), w = Math.max(2, o.pw * Math.sqrt(v) / mx), hot = i === on;
+    g.fillStyle = C(hot ? "--ink" : "--grey"); g.textAlign = "right"; g.fillText(t.s || t.n, o.P.l - 8, y);
+    g.globalAlpha = hot ? 1 : 0.45; g.fillStyle = C(t.g && !/width|wing|strike/.test(t.r) ? "--verm" : t.sh ? "--ochre" : "--blue"); g.fillRect(o.P.l, y - 5, w, 10); g.globalAlpha = 1;
+    g.fillStyle = C(hot ? "--ink" : "--grey"); g.textAlign = "left"; g.fillText(d0(v), o.P.l + w + 5, y); });
+  g.fillStyle = C("--grey"); g.textAlign = "left"; g.textBaseline = "bottom"; g.fillText("blue: loss cap · ochre: stock · red: formula", 8, o.h - 1);
+}
+
+function drawAll(){ window.draw1(); window.draw2(); window.draw3(); window.draw4(); }
 LAB.boot(drawAll);
 
 </script>

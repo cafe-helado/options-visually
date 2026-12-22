@@ -2225,14 +2225,14 @@ PAGES["workbook"] = () => {
     "09.18": [[2.18698, 0.0005], [0.18698, 0.0005], [0.05, 1e-9]],
     "09.16": [[2.28915, 0.0001], [117.71085, 0.0001], [0, 1e-9]],
     "09.15": [[20.5495, 0.0005], [30.59, 0.005], [0.518, 0.002]],
-    "09.14": [[29.35, 0.05], [0.8374, 0.001], [0.734, 0.001]],
-    "09.13": [[1.939, 0.001], [306, 0.6], [85, 0.01]],
+    "09.14": [[0.2935, 0.0005], [0.8374, 0.001], [0.734, 0.001]],
+    "09.13": [[1.939, 0.001], [306, 0.6], [0.85, 0.0001]],
     "09.12": [[5.796, 0.001], [4.167, 0.0015], [290, 0.01]],
-    "09.11": [[0.9244, 0.0005], [18.556, 0.002], [1.25, 0.0005]],
+    "09.11": [[0.9244, 0.0005], [0.18556, 0.00002], [1.25, 0.0005]],
     "09.10": [[1.0577, 0.0015], [1.960, 0.001], [1106, 1.5]],
     "09.08": [[0.749, 0.0015], [14.25, 0.005]],
-    "09.07": [[0.590, 0.0005], [-0.973, 0.002], [4.45, 0.005]],
-    "09.06": [[3.06, 0.005], [61.2, 0.1], [1.92, 0.005]],
+    "09.07": [[0.590, 0.0005], [-0.973, 0.002], [0.0445, 0.00005]],
+    "09.06": [[3.06, 0.005], [0.612, 0.001], [1.92, 0.005]],
     "09.05": [[0.264, 0.0015], [-0.088, 0.0005], [109.59, 0.005]],
     "09.04": [[10.40, 0.005], [0.095, 0.0005], [7.36, 0.005]],
     "09.03": [[10.66, 0.005], [10.26, 0.005], [0.607, 0.0005]],
@@ -2283,7 +2283,7 @@ PAGES["workbook"] = () => {
     eq("21.3 edge about $16.20", P("22")[2].f(), 16.2, 0.06);
     eq("21.4 break-even 32.6%", P("22")[3].f() * 100, 32.6, 0.06);
     eq("22.1 return on capital 8.1%", P("24")[0].f() * 100, 8.1, 0.06);
-    eq("22.2 contracts at 50% utilization", P("24")[1].f(), 57, 0); }
+    eq("22.2 contracts at 50% utilization", P("24")[1].f(), 57, 0); eq("  condor buying power $780", P("24")[4].f(), 780, 1e-9); eq("  45 put on a $50 stock $500", P("24")[5].f(), 500, 1e-9); }
 };
 
 PAGES["tools"] = () => {
@@ -2969,6 +2969,18 @@ PAGES["capital"] = () => {
   eq("50%: first called on day 9", r5.firstCall, 9, 0); eq("  ends down $6,168", r5.equity - 100000, -6168, 1);
   eq("80%: first called on day 4", r8.firstCall, 4, 0); eq("  six calls", r8.calls, 6, 0); eq("  ends down $25,365", r8.equity - 100000, -25365, 1);
   eq("50%, a quarter bought back on days 5 and 6: never called", c5.calls, 0, 0); eq("  ends down $1,874", c5.equity - 100000, -1874, 1);
+  /* chapter 03: the retail ticket, every structure */
+  { const K = load("capital.html", ["TICKET", "tBP", "tCost", "tEnds", "ticket", "ticketCalls", "bs", "nk"]), T = tableAt(tablesOf("capital.html"), ["Structure", "What is held"]), P2 = proseOf("capital.html"), px = (k, c, d) => K.bs(100, k, (d || 30) / 365, 0.30, 0.045, 0, c).price, C = k => px(k, true), Q = k => px(k, false), by = n => K.TICKET.findIndex(t => t.n === n);
+    /* the requirement of each row written out by hand, not through the page's table */
+    const hand = { "Long call": C(100), "Short put, cash-secured": 95 - Q(95), "Short put, naked": 15, "Covered call": 50 - C(105), "Protective put": 50 + Q(95), "Collar": 50 + Q(95) - C(105), "Risk reversal": C(105) + 15, "Debit call spread": C(100) - C(110), "Credit put spread": 5 - Q(95) + Q(90), "Synthetic long": C(100) + 20, "Seagull on stock": 50 + Q(95) - Q(85) - C(105), "Short straddle": 20, "Short strangle": 15, "Call butterfly": C(95) - 2 * C(100) + C(105), "Iron butterfly": 5 - Q(100) - C(100) + Q(95) + C(105), "Iron condor": 10 - Q(95) - C(105) + Q(85) + C(115), "Calendar": px(100, true, 90) - C(100), "Diagonal": px(85, true, 90) - C(105), "Call ratio, 1 by 2": C(105) - C(115) + 10, "Call ladder": C(100) - C(105) + 10, "Christmas tree": C(95) - 3 * C(105) + 2 * C(110), "Jade lizard": 18, "Conversion": 50 + Q(100) - C(100), "Short box, index": 10 - 10 * Math.exp(-0.045 * 30 / 365), "Jelly roll": px(100, true, 90) - C(100) + Q(100) + 20 };
+    yes("25 structures, each with a rule worked by hand", K.TICKET.length === 25 && K.TICKET.every(t => t.n in hand));
+    T.slice(1).forEach((r, i) => { const t = K.TICKET[i], b = 100 * K.tBP(t), e = K.tEnds(t); eq("ticket / " + r[0] + " / by hand", 100 * hand[r[0]], b, 1e-6); shown("  buying power", r[3], b); shown("  cash", r[2], -100 * K.tCost(t));
+      if (/^−/.test(r[4])) shown("  worst", r[4], 100 * e.worst); else yes("  worst: " + r[4], r[4] === "no limit" ? e.worst === -Infinity : r[4] === "none" ? e.worst > 0 : isNaN(e.worst));
+      if (/^\$/.test(r[5])) { shown("  best", r[5], 100 * e.best); shown("  return", r[6], 100 * 100 * e.best / b); } if (/^\d/.test(r[7])) eq("  fit", Math.floor(25000 / b), +r[7], 0); });
+    eq("BP equals the worst loss wherever it is capped and paid or held in full", ["Long call", "Debit call spread", "Credit put spread", "Call butterfly", "Iron butterfly", "Iron condor", "Christmas tree", "Short put, cash-secured"].reduce((a, n) => a + Math.abs(K.tBP(K.TICKET[by(n)]) + K.tEnds(K.TICKET[by(n)]).worst), 0), 0, 1e-6);
+    const at = (n, u) => ({ i: by(n), acct: 25000, u, k: 1 }), np = "Short put, naked", ss = "Short strangle"; says(P2, "Use half of the buying power, {} contracts, and the call comes with the stock at {}. Use three quarters, {} contracts, and it comes at {}.", [K.ticket(at(np, 0.5), 100).N, K.ticketCalls(at(np, 0.5)).dn, K.ticket(at(np, 0.75), 100).N, K.ticketCalls(at(np, 0.75)).dn]); eq("  four fifths of the room gone", 1 - (100 - K.ticketCalls(at(np, 0.75)).dn) / (100 - K.ticketCalls(at(np, 0.5)).dn), 0.8, 0.03);
+    says(P2, "are called at {} on the way down and at {} on the way up", [K.ticketCalls(at(ss, 0.5)).dn, K.ticketCalls(at(ss, 0.5)).up]); eq("16 puts: $152,000 of stock", 16 * 9500, 152000, 0); says(P2, "only to stay above {}.", 95 - Q(95)); says(P2, "the 90 put costs {} of the premium and takes the hold from $1,500 to {}.", [100 * Q(90), 100 * (5 - Q(95) + Q(90))]);
+    { const p = at(np, 0.5), S = K.ticketCalls(p).dn, v = 0.30 + (100 - S) / 100, x = K.bs(S, 95, 30 / 365, v, 0.045, 0, false).price; eq("  the call, by hand: cash = 8 puts and their formula", 25000 + 800 * Q(95) - 800 * (x + Math.max(0.2 * S, 9.5)), 0, 0.5); yes("  no spread or long option is ever called", ["Credit put spread", "Iron condor", "Long call", "Call butterfly"].every(n => { const c = K.ticketCalls(at(n, 1)); return isNaN(c.dn) && isNaN(c.up); })); } }
 };
 
 PAGES["program"] = () => {
