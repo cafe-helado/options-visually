@@ -3,23 +3,12 @@
 An interactive series on options theory. Static HTML, no framework, no build step.
 Open any file directly in a browser and it runs.
 
-```
-index.html            series landing page
-black-scholes.html    No. 01 — The Price of Uncertainty
-surface.html          No. 07 — The Shape of What We Don't Believe
-catalyst.html         No. 08 — One Number Holding Two Things
-structures.html       No. 09 — The Same Trade, Read Twice
-microstructure.html   No. 14 — Every Price Has Someone Behind It
-execution.html        No. 13 — The Hedge That Costs Something
-parity.html           No. 03 — Two Ways to Own the Same Thing
-early-exercise.html   No. 04 — A Decision Worth Exactly Nothing
-template.html         copy this to start a new page
-assets/
-  lab.css             design system: tokens, typography, every component
-  mobile.css          phone/tablet corrections and touch targets
-  lab.js              engine: Black–Scholes, plotting, controls, teaching layer
-.nojekyll             tells GitHub Pages to serve files as-is
-```
+The reading order is on `index.html`: seven ideas, twenty-five numbered pages, the
+structure pages (09.01 to 09.21) and a few longer looks (18.01, 19.01, 21.01 to 21.05,
+24.01). Around them sit the course (`study.html`), the problem sheets (`problems.html`),
+the program, the workbook, the exam and the toolkit. `ROADMAP.md` lists every page with
+its checked numbers, and `CLAUDE.md` explains the files under `assets/`.
+
 
 ## Two forms of the same page
 
@@ -77,7 +66,9 @@ Opening the file directly with `file://` also works, since there are no fetches.
 
 | script | what it does |
 |---|---|
-| `node check.js` | Pre-flight every page. Run before every commit — it is the only safety net. |
+| `node mktutor.js` | Rebuild the tutor packs after any page changes. |
+| `node verify.js [page]` | Recompute every number the prose and the problems state. |
+| `node check.js` | Pre-flight every page. Run before every commit — one of two safety nets. |
 | `python3 mkpage.py body.html script.js out.html "Title" "Description"` | Assemble a page from fragments. |
 | `python3 build.py` | Inline assets into `dist/` for standalone distribution. |
 

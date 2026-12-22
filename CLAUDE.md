@@ -1,7 +1,8 @@
 # Options, visually — working notes
 
 An interactive series on options theory. Static HTML, no framework, no build step,
-no dependencies. Twenty-five pages live, plus three companions: the program, the workbook and the toolkit.
+no dependencies. Twenty-five numbered pages with sub-pages under 09, 18, 19, 21 and 24, plus
+companions: the course, the problem sheets, the program, the workbook, the exam and the toolkit.
 
 ## Before you change anything
 
@@ -83,6 +84,10 @@ assets/mobile.css     phone corrections and touch targets
 assets/lab.js         engine: Black–Scholes + greeks, plotting, sliders,
                       teaching layer, tooltips, scroll chrome, LAB.boot
 assets/structures.js  second engine, for the 09.xx structure pages only
+assets/problems.js    problem engine (PROB): seeds, grading, hints, worked solutions
+assets/problem-sets.js the bank: sets 1-12 are the sheets, set 0 lives in chapters
+assets/study.js       the 252-day curriculum, built by mkstudy.py
+assets/course.js      hand-written goals, reading order and chapter links per day
 assets/pwa.js         service-worker registration and its one toast
 sw.js                 precaches the whole series; must list every page
 manifest.webmanifest  install metadata
@@ -192,7 +197,9 @@ come" tag, and mark it live in `ROADMAP.md`; the usual PRECACHE, CACHE and
 tutor steps still apply.
 
 **Other sub-pages.** `smile-vega.html` is 18.01 (after page 18) and
-`greeks-story.html` is 19.01 (after page 19). Both have their own entry on the
+`greeks-story.html` is 19.01 (after page 19). `vol-desk.html`, `corners.html`,
+`fx.html`, `notes.html` and `last-day.html` are 21.01 to 21.05, and `hedging.html`
+is 24.01. Each has its own entry on the
 index and in the route. The story page sets only stock, vol, borrow and day per
 step; every other number is computed, and `verify.js` checks each figure the
 story text quotes against that step, so change a path and the text must follow.
@@ -476,6 +483,46 @@ Three traps found on the way:
   after rendering from a `data-h` attribute instead.
 - **Detaching `o.X` from a Fig breaks it** — `X()` uses `this`. Wrap it:
   `const X = v => o.X(v)`.
+
+## The course, the problem sheets and problems inside chapters
+
+`study.html` draws the 252 days in `study.js` (generated from a private folder that
+is not in this repo, so correct mistakes in `study.js` by hand) with the goals,
+reading order and day-to-chapter links in `course.js`. State key `ov-study-v1`.
+`problems.html` draws the twelve sheets. State key `ov-problems-v1`, read by the
+course page too.
+
+A template in `problem-sets.js` is `add(set, id, title, page, chapter, r => ({g, in,
+fig, parts}))`. `r` is the seeded generator; `g` holds the inputs exactly as the
+statement prints them. Round an input before you use it, because the reader only sees
+the printed one. Parts are `num(...)` with named mistakes (`m`), a hint (`h`) and
+working (`w`), where `E("expr", d, unit)` prints an expression with its value, and
+`mc(...)`, first option right. Each template needs an entry in `PROBLEM_CLAIMS` in
+`verify.js` that computes the numeric answers from `g` by another route.
+`node verify.js problems-set-N` sweeps many seeds: answers finite, choices distinct,
+no listed mistake inside the tolerance, working ending at the graded answer.
+
+**Set 0** is for chapters only. Put `<div data-prob="id"></div>` in the chapter, load
+`problems.js` and `problem-sets.js` before the page script, and call `PROB.embed();`
+before `LAB.boot(`. A set 0 problem never appears on a sheet.
+
+**Worked steps.** `<details class="drop how">` holds an ordered list that takes one
+result from the numbers to the answer. Any `<b>` or `<span>` with
+`data-e="put(100,90,90,21)"` on any page is recomputed by `workedSteps()` in
+`verify.js`, which has its own pricers (`WK`). Write the expression, not only the
+number, and the claim comes free. A page still needs a `PAGES[...]` entry for its
+figures' own functions and for any number typed without a `data-e`.
+
+**`ST.plot(id, {...}, "key")`** in `structures.js` is the short form for a chart of
+curves with sliders. It takes `state`, `x`, `y` (a pair, or a function of the state),
+`xf`/`yf`, `sliders`, `curves: s => [[f, "--blue", width, dash]]`, `at: s => [x,
+label]` for the marker and `read: s => [[name, text]]`. It finds `cv_ID`, `ctl_ID`,
+`kv_ID` and, with `seg`, `seg_ID`. The segment's state key is `set` unless `segKey`
+says otherwise. Use `ST.fig` when a chart is not a set of curves.
+
+**Chapter 10 of the structure pages** is the trade as a desk meets it: one figure built
+with `ST.plot`, a short table of two or three cases, and one lesson about sizing, stops
+or what the trade is really for.
 
 ## The exam page
 

@@ -16,11 +16,11 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 3. `study.html`, the course page: **done**. Days in `assets/study.js`, goals, reading order and chapter links in `assets/course.js`.
 4. Problems inside chapters: **done**. 46 pages carry `<div data-prob="id">` and call `PROB.embed()`; templates in set 0 live only inside chapters.
 5. More teaching: **done**. Worked steps in chapters (`details.how`, checked by `workedSteps`), and three new pages: 21.04 Notes the public buys, 21.05 The last day, 24.01 Hedging a portfolio.
-6. Finish: index start-here order, `CLAUDE.md`, this file: to do.
+6. Finish: index start-here order, `CLAUDE.md`, `README.md`, this file: **done**.
 7. A harder second sheet per block: multi-step cases ending in a decision.
 8. Case studies on documented market events, with sources and problems.
 9. Practice simulators: hedging a straddle, quoting against informed flow, a vol spike, a currency roll.
-10. Specialist gaps: variance and vol swaps, hard-to-borrow American options, index against ETF options, dividend risk, autocallables, 0DTE, wing model error.
+10. Specialist gaps: autocallables and 0DTE **done** (21.04, 21.05); check variance and vol swaps, hard-to-borrow American options, index against ETF options, dividend risk, wing model error.
 11. Audit of the older numbered pages.
 
 ---
