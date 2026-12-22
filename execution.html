@@ -129,7 +129,7 @@
       <p>Add them with a risk aversion λ and differentiate. One term falls like N<sup>−1/2</sup> and the other rises like N<sup>1/2</sup>, so the sum has an interior minimum wherever their derivatives cancel.</p>
       <div class="mline">N* = c<sub>1</sub>λ / c<sub>2</sub>k</div>
       <p class="mread">Reads as: <b>hedge more often when risk aversion is high and less often when trading is expensive, and both effects enter one-for-one.</b> Setting the derivatives equal, c<sub>2</sub>k/2√N = λc<sub>1</sub>/2N<sup>3/2</sup>, and the powers of N collapse to a single N — so halving costs doubles the optimal frequency. The two-thirds power people sometimes quote belongs to a different cost model: a fixed ticket charge per rebalance makes cost grow like N rather than √N, and then halving the charge raises the optimum by only 59%. Which cost model your desk faces is a question about its fee schedule, not about options.</p>
-      <p><b>Where it breaks.</b> The √N cost scaling is asymptotic and the figure's own numbers say so: between N = 128 and N = 512 the observed ratio is 1.76 against a predicted 2.0, because at low rebalance counts the initial hedge and the final unwind dominate turnover and neither depends on N at all. The formula also assumes cost is proportional to size, which is the first thing that fails once your order is large relative to volume — at that point cost becomes convex in size and the optimum moves further left than this expression suggests.</p>
+      <p><b>Where it breaks.</b> The √N cost scaling is asymptotic and the figure's own numbers say so: between N = 128 and N = 512 the observed ratio is 1.76 against a predicted 2.0, because at low rebalance counts the initial hedge and the final unwind dominate turnover and neither depends on N at all. The formula also assumes cost is proportional to size, which is the first thing that fails once your order is large relative to volume — at that point one large trade costs more than two small ones, and the two effects pull against each other: chapter 07 has the arithmetic.</p>
     </div>
   </details>
 
@@ -167,9 +167,9 @@
   </div>
 
   <div class="prose">
-    <p class="lead">Having decided to buy fifty thousand shares, you face a second problem that is structurally identical to the first. Trade it all now and you pay a large, <b>certain</b> impact cost — you are the only buyer and you walk the book. Trade it over the day and impact falls, but the price wanders while you work, and where it ends up is <b>uncertain</b>.</p>
-    <p>So it is cost against variance again: fast is expensive and predictable, slow is cheap and risky. The optimal trajectory is neither instant nor infinitely patient, and it depends on how much you dislike the uncertainty.</p>
-    <p>The figure shows mean slippage and its standard deviation as the order is sliced more finely. Slippage falls quickly at first and then flattens, while the standard deviation keeps shrinking — but both curves are dominated at the fast end by impact and at the slow end by price risk.</p>
+    <p class="lead">Having decided to buy a hundred thousand shares, you face a second problem that is structurally identical to the first. Trade it all now and you pay a large, <b>certain</b> impact cost — you are the only buyer and you walk the book. Trade it over the day and impact falls, but the price wanders while you work, and where it ends up is <b>uncertain</b>.</p>
+    <p>So it is cost against variance again: fast is expensive and predictable, slow is cheap and risky. The best answer is neither instant nor infinitely patient, and it depends on how much you dislike the uncertainty.</p>
+    <p>The figure asks one question: how long should you take? You trade evenly from now until you finish. Take twice as long and you trade at half the speed, so the impact halves. The risk grows, but slowly, like the square root of the time. At these settings one day costs <b>20 cents</b> a share of impact with a standard deviation of <b>69 cents</b>. Finish in a quarter of a day and it is <b>80 cents</b> with <b>35</b>. The total is lowest at about <b>1.1 days</b>.</p>
     <p><b>The impact coefficient is an assumption.</b> Real impact models are fitted to proprietary execution data, the parameters differ by name, size and regime, and any number printed here would be invented. It is on a slider and labeled, and the honest use of this figure is to reason about which direction things move rather than to read a number off it.</p>
   </div>
 
@@ -177,9 +177,9 @@
     <div class="split wide">
       <div>
         <div class="figtop">
-          <h3>Slicing an order: cost, risk, and the total</h3>
+          <h3>How long to take: cost, risk, and the total</h3>
           <span class="legend" style="margin:0">
-            <span><i class="swl" style="background:var(--verm)"></i>Mean slippage</span>
+            <span><i class="swl" style="background:var(--verm)"></i>Impact</span>
             <span><i class="swl" style="background:var(--ochre)"></i>λ × sd</span>
             <span><i class="swl" style="background:var(--blue)"></i>Total</span>
           </span>
@@ -194,6 +194,10 @@
     </div>
     <figcaption>The same shape as chapter 01, arising for the same reason: a certain cost that grows with urgency against an uncertain one that grows with patience. Recognizing that these are one problem in two costumes is most of what execution theory has to offer.</figcaption>
   </figure>
+
+  <div class="mline">total(h) = ηQ / h + λ · σ√(h / 3) &nbsp;&nbsp; h* = ( 2√3 · ηQ / λσ )<sup>2/3</sup></div>
+  <p class="mread">Reads as: <b>impact shrinks with the time you take, h, and risk grows with its square root; the best h is where a little more time saves exactly as much impact as it adds in risk.</b> The 3 is there because you hold less and less of the unfinished order as you go, so an even schedule carries a third of the variance of waiting to the end. Three times the impact makes the best time 2.08 times longer, which is 3 to the power two thirds.</p>
+
   <div class="prose">
     <p>Now be the trader working the order. You need to buy 200,000 shares of a $50 stock today to finish a hedge, and the day is cut into eight slots that each trade about 250,000 shares. Buy a lot at once and you push the price up as you go; buy slowly and the price is free to wander away from you. Choose each slot's size and see the fills. Two shadow traders work the same day: one buys everything in the first slot, one buys an even eighth every slot.</p>
   </div>
@@ -227,7 +231,7 @@
         <div class="kv" style="margin-top:16px" id="kvEX"></div>
       </div>
     </div>
-    <figcaption>Buying everything at the open costs 60 basis points of impact every time. Spreading it evenly costs 1.9 on average over 400 days, but the result swings by 65.5 either way, because the stock moves while you wait; on the first day it drifts up all afternoon and the even schedule pays 93. A schedule that buys more early and less late lands between, at 4.8 with a swing of 47.3. There is no schedule that removes both costs. You choose which one to carry.</figcaption>
+    <figcaption>Buying everything at the open costs 60 basis points of impact every time. Spreading it evenly costs 7.5 on average over 400 days, but the result swings by 62.8 either way, because the stock moves while you wait; on the first day it drifts up all afternoon and the even schedule pays 93. A schedule that buys more early and less late costs 9.7 with a swing of 45.6: two basis points more, for about a quarter less risk. There is no schedule that removes both costs. You choose which one to carry.</figcaption>
   </figure>
 
   <aside class="lens">
@@ -243,9 +247,9 @@
 
   <div class="try">
     <span class="lab">Try this</span>
-    <p>Push the impact coefficient to its maximum and <b>predict</b> which way the optimal trajectory tilts — front-loaded, back-loaded, or flat — before you look.</p>
+    <p>Triple the impact coefficient and <b>predict</b> whether the best time to take gets longer or shorter. Then make the stock two and a half times as volatile and predict again.</p>
     <div class="btnrow">
-      <button class="act ghost" data-preset="c2" data-patch='{"eta":6}' data-focus="cvImpact">Impact dominates</button>
+      <button class="act ghost" data-preset="c2" data-patch='{"eta":6}' data-focus="cvImpact">Triple the impact</button>
       <button class="act ghost" data-preset="c2" data-patch='{"eta":0.3}' data-focus="cvImpact">Impact barely matters</button>
       <button class="act ghost" data-preset="c2" data-patch='{"eta":2.0,"sigma":3.0}' data-focus="cvImpact">Volatile underlying instead</button>
     </div>
@@ -469,7 +473,7 @@
     <p><b>Impact models are fitted, not observed.</b> You never see the price that would have prevailed had you not traded, so impact is inferred by comparing executions against a counterfactual that does not exist. Every estimate is therefore a model output conditioned on the sample of orders a firm happened to send, which is itself selected — you trade more when you think you can. The coefficient in this page's figures is a slider precisely because no honest version of it is a constant.</p>
     <p><b>Slippage attribution is contentious.</b> Chapter 04 showed the same fills scoring on benchmark against interval VWAP and losing a point and a half against arrival. That is not a curiosity; it is the daily argument between a trading desk and the desk it trades for. Whoever picks the benchmark has picked the answer, and the choice is usually made by whichever side wrote the report.</p>
     <p><b>The close is crowded.</b> A large share of daily volume prints in the closing auction, which makes it the cheapest place to trade and simultaneously the place where everyone else's order also is. Impact models calibrated on continuous trading understate what happens when a lot of correlated demand arrives in the same fifteen seconds, and the auction's price-formation mechanism is not the one the model assumes.</p>
-    <p><b>Costs are not linear in size.</b> The √N argument in chapter 01 assumed cost proportional to the amount traded. Beyond a few percent of daily volume that stops being true and cost becomes convex, which moves every optimum on this page to the left — hedge less often than the linear model says, because the marginal rebalance is more expensive than the average one.</p>
+    <p><b>Costs are not linear in size.</b> The √N argument in chapter 01 assumed cost proportional to the amount traded. Beyond a few percent of daily volume that stops being true, and a trade twice the size costs more than twice as much. Two things follow, and they pull in opposite directions. The impact is an extra bill, so you hedge less often than you would if you paid the spread alone. But splitting now saves money, so the bill climbs more slowly: if the cost of a trade grows with size to the power 1.5, twice as many hedges multiply the bill by 1.19 and not by 1.41. If it grows with the square of size, hedging more often costs nothing extra at all.</p>
     <p><b>And the hedge itself is a choice.</b> Chapter 06 hedged with an ETF, which introduces basis risk that none of the other figures price. A hedge that is cheap to execute and imperfectly correlated is not obviously better than one that is expensive and exact, and that trade-off is a portfolio question rather than an execution one.</p>
     <p>What survives all of this is the shape of the arguments rather than the levels. Costs create an interior optimum; trading faster buys certainty and pays impact; benchmarks encode a view; dark fills are adversely selected; ETF tracking loosens with creation cost. Those conclusions are robust to the parameters. The specific numbers are illustrations, and this page has tried to keep every one of them on a slider so you can see how much they move.</p>
   </div>
@@ -718,47 +722,29 @@ const s2={eta:2.0,sigma:1.2,lam:.5,qty:100};
 (function(){
   sliders(document.getElementById("ctl2"),[
     {id:"e2",k:"eta",lbl:"η",name:"Impact coefficient (assumed)",min:0,max:8,step:.1,fmt:v=>v.toFixed(1)},
-    {id:"g2",k:"sigma",lbl:"σ",name:"Price volatility",min:.1,max:4,step:.05,fmt:v=>v.toFixed(2)},
+    {id:"g2",k:"sigma",lbl:"σ",name:"Price volatility, $ a day",min:.1,max:4,step:.05,fmt:v=>v.toFixed(2)},
     {id:"l2",k:"lam",lbl:"λ",name:"Risk aversion",min:0,max:3,step:.05,fmt:v=>v.toFixed(2)},
     {id:"q2",k:"qty",lbl:"Q",name:"Order size (k shares)",min:10,max:500,step:10,fmt:v=>v.toFixed(0)+"k"}
   ],s2,()=>draw(),"c2");
   window.draw2=draw;
-  const NS=[1,2,4,8,16,32,64,128];
-  function run(n){
-    const Q=s2.qty*1000, dt=1/n, q=Q/n, eta=s2.eta*1e-6;
-    const a=[];
-    for(let t=0;t<700;t++){
-      let S=100,cost=0;
-      for(let i=0;i<n;i++){S+=s2.sigma*Math.sqrt(dt)*gauss();cost+=q*(S+eta*(q/dt));}
-      a.push(cost/Q-100);
-    }
-    return stat(a);
-  }
+  /* trade evenly from now to h days: temporary impact is eta x (shares a day), and the
+     average of a random walk over h has standard deviation sigma x sqrt(h / 3) */
+  const X1=5, cost=h=>s2.eta*s2.qty/1000/h, sd=h=>s2.sigma*Math.sqrt(h/3), tot=h=>cost(h)+s2.lam*sd(h);
+  const best=()=>s2.lam*s2.sigma>0?Math.pow(2*Math.sqrt(3)*s2.eta*s2.qty/1000/(s2.lam*s2.sigma),2/3):Infinity;
+  window.exHorizon={cost,sd,tot,best};
   function draw(){
-    const res=NS.map(run);
-    const lx=n=>Math.log2(n);
-    const m=res.map(r=>r.m), rk=res.map(r=>s2.lam*r.sd), tot=res.map((r,i)=>m[i]+rk[i]);
-    const o=Fig(document.getElementById("cvImpact"),{h:300,x0:0,x1:lx(128),
-      y0:0,y1:Math.max(...tot)*1.12,pad:{l:62}});
-    const g=o.g;
-    g.strokeStyle=C("--hair");g.fillStyle=C("--grey");g.textAlign="right";g.textBaseline="middle";
-    const st=nice(o.y1,4);
-    for(let v=0;v<=o.y1;v+=st){const y=Math.round(o.Y(v))+.5;
-      g.globalAlpha=.5;g.beginPath();g.moveTo(o.P.l,y);g.lineTo(o.P.l+o.pw,y);g.stroke();g.globalAlpha=1;
-      g.fillText(v.toFixed(2),o.P.l-7,y);}
-    g.textAlign="center";g.textBaseline="top";
-    NS.forEach(n=>g.fillText(String(n),o.X(lx(n)),o.P.t+o.ph+7));
-    const X=NS.map(lx);
-    clip(o,()=>{line(o,X,m,C("--verm"),1.9);line(o,X,rk,C("--ochre"),1.9);line(o,X,tot,C("--blue"),2.6);});
-    let bi=0;tot.forEach((v,i)=>{if(v<tot[bi])bi=i;});
-    vline(o,lx(NS[bi]),C("--moss"),NS[bi]+" slices");
+    const hs=Array.from({length:200},(_,i)=>.05+(X1-.05)*i/199), b=best(), at=Math.min(X1,Math.max(.05,b));
+    const o=Fig(document.getElementById("cvImpact"),{h:300,x0:0,x1:X1,y0:0,y1:Math.max(tot(at)*2.6,s2.lam*sd(X1)*1.15,.05),pad:{l:62}});
+    axes(o,v=>v.toFixed(0)+(v===1?" day":" days"),v=>"$"+v.toFixed(2),5,4);
+    clip(o,()=>{line(o,hs,hs.map(cost),C("--verm"),1.9);line(o,hs,hs.map(h=>s2.lam*sd(h)),C("--ochre"),1.9);line(o,hs,hs.map(tot),C("--blue"),2.6);});
+    if(b>0&&b<=X1)vline(o,b,C("--moss"),b.toFixed(2)+" days");
     document.getElementById("kv2").innerHTML=kvHTML([
-      ["Optimal slices",NS[bi]],
-      ["Mean slippage",m[bi].toFixed(4)],
-      ["sd of slippage",res[bi].sd.toFixed(4)],
-      ["Objective",tot[bi].toFixed(4)],
-      ["All at once",tot[0].toFixed(4)],
-      ["Finest slicing",tot[tot.length-1].toFixed(4)],
+      ["Best time to take",b===0?"now":b>X1?"over "+X1+" days":b.toFixed(2)+" days","moss"],
+      ["Impact there",b>0?"$"+cost(at).toFixed(3):"$0.000"],
+      ["sd there",b>0?"$"+sd(at).toFixed(3):"$0.000"],
+      ["In a quarter of a day","$"+cost(.25).toFixed(2)+" ± "+sd(.25).toFixed(2)],
+      ["In one day","$"+cost(1).toFixed(2)+" ± "+sd(1).toFixed(2)],
+      ["Over four days","$"+cost(4).toFixed(2)+" ± "+sd(4).toFixed(2)],
       ["η is","an assumption"]
     ]);
   }
@@ -929,13 +915,14 @@ const s6={cost:5,demand:1.2,days:120};
    arrival price, in dollars and basis points. Shadows: everything in the first
    slot, and an even eighth per slot (TWAP). */
 const EX = { Q: 200000, slots: 8, V: 250000, S0: 50, k: 0.0075, vol: 0.012, seed: 0 };
-function exMids(seed){ return withSeed(3900 + seed, () => { const m = [EX.S0];
-  for (let i = 1; i < EX.slots; i++) m.push(m[i - 1] * (1 + EX.vol / Math.sqrt(EX.slots) * gauss())); return m; }); }
+function exMids(seed, sgn = 1){ return withSeed(3900 + seed, () => { const m = [EX.S0];
+  for (let i = 1; i < EX.slots; i++) m.push(m[i - 1] * (1 + sgn * EX.vol / Math.sqrt(EX.slots) * gauss())); return m; }); }
 const exFill = (mid, q) => mid * (1 + EX.k * q / EX.V);
 function exCost(sched, mids){ let paid = 0, q = 0; sched.forEach((s, i) => { if (s > 0) { paid += s * exFill(mids[i], s); q += s; } });
   const avg = q ? paid / q : EX.S0; return { avg, usd: (avg - EX.S0) * q, bp: (avg / EX.S0 - 1) * 1e4 }; }
 const exTWAP = () => Array(EX.slots).fill(EX.Q / EX.slots), exNow = () => [EX.Q].concat(Array(EX.slots - 1).fill(0));
-function exStats(sched, n){ let a = 0, b = 0; for (let k = 0; k < n; k++) { const c = exCost(sched, exMids(1000 + k)).bp; a += c; b += c * c; }
+/* each path is used twice, once upside down, so the average is the impact and not the luck of 400 draws */
+function exStats(sched, n){ let a = 0, b = 0; for (let k = 0; k < n; k++) { const c = exCost(sched, exMids(1000 + (k >> 1), k % 2 ? -1 : 1)).bp; a += c; b += c * c; }
   return { mean: a / n, sd: Math.sqrt(Math.max(0, b / n - (a / n) ** 2)) }; }
 (function(){
   let slot = 0, mine = [];

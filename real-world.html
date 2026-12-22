@@ -55,7 +55,7 @@
 
 <div class="orient">
   <h2>Start here</h2>
-  <p class="lede">This is the page that argues with the other fourteen. Every result in this series rests on assumptions, most of them stated in a footer and then not returned to. Here they are collected, broken one at a time, and priced.</p>
+  <p class="lede">This is the page that argues with all the others. Every result in this series rests on assumptions, most of them stated in a footer and then not returned to. Here they are collected, broken one at a time, and priced.</p>
   <ol>
     <li><b>Chapter 02 is the one that matters.</b> Page 01's central result — more hedging is monotonically better — is a theorem about continuous paths. Introduce jumps and the error stops falling, no matter how often you trade.</li>
     <li><b>Chapter 03 separates two things people conflate.</b> A smile is not evidence that variance is misestimated. A fat-tailed world with <em>identical</em> variance produces one anyway.</li>
@@ -79,7 +79,7 @@
   <div class="chead">
     <div class="cnum">01</div>
     <h2>The ledger</h2>
-    <p class="dek">Nine assumptions, and the page of this series that measured what each one is worth.</p>
+    <p class="dek">Ten assumptions, and the page of this series that measured what each one is worth.</p>
   </div>
 
   <div class="prose">
@@ -234,7 +234,7 @@
       <div class="mline">diffusion: (ΔS)² ~ σ²S² dt &nbsp;&nbsp;&nbsp;&nbsp; jump: (ΔS)² ~ J²S², independent of dt</div>
       <p class="mread">Reads as: <b>you can outrun a diffusion by trading faster and you cannot outrun a jump, because the jump does not get smaller when you do.</b></p>
       <p>So the error decomposes into a piece that vanishes with more hedging and a piece that does not. The second piece is the floor in the figure.</p>
-      <p><b>Where it breaks.</b> The simulation uses a single jump size and intensity, which is a caricature — real gaps cluster, arrive with warning some of the time, and have a size distribution that is itself uncertain. The direction of the result is robust and the level is a parameter. Note also what is <em>not</em> claimed: the jump risk is unhedgeable with the <em>underlying</em>, but it is perfectly hedgeable with other options, which is the entire reason the wing of a surface has the shape <a href="surface.html#c3" style="color:var(--blue)">page 07</a> described.</p>
+      <p><b>Where it breaks.</b> The simulation uses a single jump size and intensity, which is a caricature — real gaps cluster, arrive with warning some of the time, and have a size distribution that is itself uncertain. The direction of the result is robust and the level is a parameter. Note also what is <em>not</em> claimed: the jump risk is unhedgeable with the <em>underlying</em>, but it can be hedged with other options, which is the entire reason the wing of a surface has the shape <a href="surface.html#c3" style="color:var(--blue)">page 07</a> described.</p>
     </div>
   </details>
 <div data-prob="hedge-noise"></div>
@@ -377,7 +377,7 @@
   </div>
 
   <div class="prose">
-    <p class="lead">Fourteen pages built on a model, and this one has spent four chapters breaking it. The obvious conclusion — that the model should be replaced — is wrong, and understanding why is the last thing this series has to say.</p>
+    <p class="lead">The pages before this one built on a model, and this one has spent four chapters breaking it. The obvious conclusion — that the model should be replaced — is wrong, and understanding why is the last thing this series has to say.</p>
     <p><b>The model is a language, not a description.</b> Nobody believes volatility is constant. Quoting an option in implied volatility is not a claim that the model is true; it is a change of units that makes prices comparable across strikes, expiries and underlyings. A 3.40 option and a 12.10 option cannot be compared; a 23 vol and a 31 vol can. The model's job here is to be a shared denominator, and a wrong model does that job perfectly well as long as everyone uses the same wrong model.</p>
     <p><b>The failures are mapped.</b> That is what the surface <em>is</em>. The market has taken the model's inadequacy and priced it strike by strike, so the quoted surface contains exactly the information the model omits. Using Black–Scholes with a surface is not using a broken model; it is using the model as an interpolation scheme with the corrections supplied by the market.</p>
     <p><b>The hedging argument survives in the direction that matters.</b> Chapter 02 showed the error has a floor, not that hedging is pointless — at 256 rebalances the jumpy world's error is still <b>1.85</b> against an unhedged position's many multiples of that. Delta hedging removes the first-order risk exactly as advertised. What it cannot remove is the part that was never first-order.</p>
@@ -404,7 +404,7 @@
         <div class="kv" style="margin-top:20px" id="kv5"></div>
       </div>
     </div>
-    <figcaption>Delta hedging removes most of the risk and leaves a floor; hedging the wing with other options reaches under the floor, because the jump risk that is unhedgeable with shares is perfectly hedgeable with options. That is the honest summary of what the model does and does not buy you.</figcaption>
+    <figcaption>Delta hedging removes most of the risk and leaves a floor; hedging the wing with other options reaches under the floor, because the jump risk that shares cannot hedge is one that options can. That is the honest summary of what the model does and does not buy you.</figcaption>
   </figure>
 
   <div class="check">

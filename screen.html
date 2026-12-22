@@ -125,7 +125,7 @@
       <button>Because rows contain errors</button>
       <button>Because the deltas are more reliable than the prices</button>
     </div>
-    <div class="ans"><b>The information lives across the column, not down it.</b> Slowness is a symptom. The real cost is that a single row cannot tell you whether a price is high or low — that judgement is always relative to its neighbors, and the neighbors are what the eye is for.</div>
+    <div class="ans"><b>The information is in the whole column, not in any one row.</b> Slowness is a symptom. The real cost is that a single row cannot tell you whether a price is high or low — that judgement is always relative to its neighbors, and the neighbors are what the eye is for.</div>
   </div>
 </section>
 
@@ -233,12 +233,12 @@
   <div class="chead">
     <div class="cnum">03</div>
     <h2>Delta is the ruler, and the rule of thumb has a shelf life</h2>
-    <p class="dek">The 16-delta option is roughly a one-sigma strike. Roughly holds for about three months, and the put side was never symmetric with the call side.</p>
+    <p class="dek">The 16-delta option is roughly a one-sigma strike. Roughly holds for about a month, and the put side was never symmetric with the call side.</p>
   </div>
 
   <div class="prose">
     <p class="lead">The second conversion is easier because the screen does it for you. Delta is printed, it runs from zero to one on every name and every expiry, and it is the closest thing a chain has to a universal coordinate.</p>
-    <p>The rule everyone half-knows is that <b>a 16-delta option is about a one-sigma strike</b>, because 16% is the tail beyond one standard deviation of a normal. It is a good rule and it is worth knowing exactly how good. On a $100 stock at 30 volatility the 16-delta call sits at <b>1.06 sigma</b> at a week, <b>1.13 sigma</b> at a month and <b>1.24 sigma</b> at three months — so inside a quarter it is accurate to about a tenth of a sigma, which is fine. At a year it is <b>1.56 sigma</b> and the rule has stopped being useful.</p>
+    <p>The rule everyone half-knows is that <b>a 16-delta option is about a one-sigma strike</b>, because 16% is the tail beyond one standard deviation of a normal. It is a good rule and it is worth knowing exactly how good. On a $100 stock at 30 volatility the 16-delta call sits at <b>1.06 sigma</b> at a week, <b>1.13 sigma</b> at a month and <b>1.24 sigma</b> at three months — so inside a month it is accurate to about a tenth of a sigma, which is fine, and by a quarter it is off by a quarter of one. At a year it is <b>1.56 sigma</b> and the rule has stopped being useful.</p>
     <p>The part almost nobody mentions is the asymmetry. Over the same tenors the 16-delta <em>put</em> sits at <b>0.94</b>, <b>0.88</b>, <b>0.80</b> and <b>0.64</b> sigma — it moves the other way. The lognormal is not symmetric, so equal deltas are not equal distances, and a "16-delta strangle" is not centered on anything.</p>
     <p>One more, because it catches people constantly: the at-the-money call's delta is <b>0.53</b> here, not 0.50. Scanning a column for the 50-delta to find the money will put you a strike above it, because delta falls as the strike rises.</p>
   </div>
@@ -323,7 +323,7 @@
         <div class="kv" style="margin-top:20px" id="kv4"></div>
       </div>
     </div>
-    <figcaption>Notice the band widens sharply out in the wings even at constant quote width. The same ten cents is a fifth of a point at the money and several points on a far strike, because vega collapses faster than the spread does.</figcaption>
+    <figcaption>Notice the band widens sharply out in the wings even at constant quote width. The same ten cents is 0.88 of a point at the money, 1.48 on the 110 strike and 8.2 on the 120, because vega collapses faster than the spread does.</figcaption>
   </figure>
 
   <div class="check">
@@ -482,7 +482,7 @@
     <p><b>Zero — check that calls and puts agree.</b> If the two IV columns differ at the same strike, the screen has the wrong forward. Fix that first, as in chapter 06; nothing below means anything until they agree.</p>
     <p><b>One — get the sigma.</b> Spot times the at-the-money implied times √T. One number, and every strike distance on the screen is now readable. On the chain below it is printed at the top of the panel, and after a hundred chains you will be computing it before the page has finished loading.</p>
     <p><b>Two — locate the money.</b> Not the 50-delta; the strike nearest the <em>forward</em>. On short-dated equity chains they are nearly the same, and on anything long-dated or high-carry they are not.</p>
-    <p><b>Three — read the shape of the IV column.</b> Not the values, the slope. Falling as strikes rise is ordinary equity skew. Falling then rising is a smile, which means the wings are bid on both sides and usually means jump risk. Flat is either an index in a calm week or a screen showing you a model rather than a market.</p>
+    <p><b>Three — read the shape of the IV column.</b> Not the values, the slope. Falling as strikes rise is ordinary equity skew. Falling then rising is a smile, which means the wings are bid on both sides and usually means jump risk. Flat is rare on an equity chain. When you see it, first suspect a screen that is showing you a model and not a market.</p>
     <p><b>Four — check the front against the back.</b> One step at the front is an event. A smooth slope is a view.</p>
     <p><b>Five — look at the spreads before believing any of it.</b> Everything in steps one to four was computed from mids.</p>
     <p>The chain below tags every strike as body, shoulder or wing by its distance in sigmas, which is the classification the scan is really producing. It is not standard terminology; the distinction it draws is completely standard.</p>
@@ -615,7 +615,7 @@
     <p class="q">How good is "the 16-delta is the one-sigma strike"?</p>
     <div class="opts">
       <button>Exact, by construction</button>
-      <button data-ok="1">Good to about a tenth of a sigma inside three months — 1.06 at a week, 1.13 at a month, 1.24 at a quarter — and it degrades to 1.56 at a year</button>
+      <button data-ok="1">Good to about a tenth of a sigma inside a month, 1.06 at a week and 1.13 at a month. It is 1.24 by a quarter and 1.56 at a year</button>
       <button>Wrong at every tenor</button>
       <button>Exact for calls and wrong for puts</button>
     </div>

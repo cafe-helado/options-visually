@@ -154,7 +154,7 @@
       <p class="mread">Reads as: <b>the call-plus-cash portfolio is never worth less than the share.</b> If the stock finishes above the strike they are equal; if below, the cash alone beats it.</p>
       <p>A portfolio that is never worth less at expiry cannot be worth less today, or you would buy it, sell the share, and bank the difference. So <b>c + Ke<sup>−rτ</sup> ≥ S</b>, which rearranges to the bound. Since a call is also never negative, we can write it as <b>c ≥ max(S − Ke<sup>−rτ</sup>, 0)</b>.</p>
       <p>Now compare with what exercise pays, <b>S − K</b>. Because <b>Ke<sup>−rτ</sup> &lt; K</b> for any positive rate and any positive time, the bound sits strictly above the exercise value. Not approximately above — strictly, everywhere, with a gap of exactly <b>K(1 − e<sup>−rτ</sup>)</b>, which is the number chapter 02 names.</p>
-      <p><b>Where it breaks.</b> Three places, and each is a later chapter. The argument assumed the share pays nothing over the option's life, which chapter 03 removes. It assumed rates are positive, and at exactly zero the strict inequality becomes weak. And it assumed the only thing you can do with a share is hold it, which chapter 09 removes when a tender offer makes shares temporarily worth more than their own market price. Outside those three, this is not a heuristic. It is a theorem, and the residual panel is what a theorem looks like when you plot it.</p>
+      <p><b>Where it breaks.</b> Four places, and three of them are later chapters. The argument assumed the share pays nothing over the option's life, which chapter 03 removes. It assumed rates are positive, and at exactly zero the strict inequality becomes weak. And it assumed the only thing you can do with a share is hold it, which chapter 09 removes when a tender offer makes shares temporarily worth more than their own market price, and which chapter 10 removes when the stock is expensive to borrow. Outside those four, this is not a heuristic. It is a theorem, and the residual panel is what a theorem looks like when you plot it.</p>
     </div>
   </details>
 </section>
@@ -421,8 +421,8 @@
   <div class="prose">
     <p class="lead">The theory in chapters 02 and 03 becomes a job the afternoon before an ex-date. You have long calls across a chain; some should be exercised by five o'clock and the rest should not; and the cost of getting it wrong in either direction is real money that nobody will ever tell you about, because an unexercised call does not generate a trade confirmation saying what you lost.</p>
     <p>The screen is the rule from chapter 03, applied strike by strike, with the put quote taken off the market rather than modeled. Three columns: the dividend on the left, the hurdle in the middle, the difference on the right. Sort by the difference. Everything positive is an exercise notice.</p>
-    <p>The table below is live. It builds the hurdle from the interest floor plus a put valued on a skewed surface, so the low strikes carry the higher volatilities the way a real chain does. What to watch is where the line falls: at a stock of 112.40 with a $1.42 dividend and 38 days to run, the 100 strike clears by <b>22 cents</b> and the 105 strike misses by <b>79 cents</b>. The boundary between "exercise" and "hold" runs between two adjacent strikes, and it moves several strikes if you change the dividend by a few cents.</p>
-    <p>Which is the practical warning. The rule of thumb people carry — "exercise the ones where the dividend is bigger than the put" — is the right equation with the interest floor deleted from it, and on that chain it moves the line by a full strike. The floor is small in absolute terms and it is decisive precisely because the decision is decided near zero.</p>
+    <p>The table below is live. It builds the hurdle from the interest floor plus a put valued on a skewed surface, so the low strikes carry the higher volatilities the way a real chain does. What to watch is where the line falls: at a stock of 112.40 with a $1.42 dividend and 38 days to run, the 100 strike clears by <b>22 cents</b> and the 105 strike misses by <b>79 cents</b>. The boundary between "exercise" and "hold" runs between two adjacent strikes, and it takes a real change to move it: about 25 cents less dividend to lose the 100 strike, about a dollar more to gain the 105.</p>
+    <p>Which is the practical warning. The rule of thumb people carry — "exercise the ones where the dividend is bigger than the put" — is the right equation with the interest floor deleted from it. At $1.42 the two rules happen to agree. Cut the dividend to $1.10 and they do not: the 100 strike now misses by <b>7 cents</b>, and the shortcut still says exercise, with <b>40 cents</b> to spare. The floor on that strike is 47 cents, so every strike whose true edge is between zero and minus 47 cents is one the shortcut gets wrong.</p>
     <p>The bottom line adds up what is at stake. Across the strikes that clear, at a hundred contracts each, this chain is worth <b>$28,407</b> to get right, on positions whose total value is a small multiple of that. This is the highest ratio of dollars-to-effort anywhere in options operations, which is why it is a checklist item rather than a judgement call.</p>
   </div>
 
@@ -440,15 +440,15 @@
         <div class="kv" style="margin-top:20px" id="kv5"></div>
       </div>
     </div>
-    <figcaption>The rows flip one at a time as you drag the dividend, and they flip in strike order — deepest first, because that is where time value is smallest. Delete the interest floor from the hurdle, using the shortcut version, and watch how many extra rows turn green: those are the exercises that look right and are not.</figcaption>
+    <figcaption>The rows flip one at a time as you drag the dividend, and they flip in strike order — deepest first, because that is where time value is smallest. Delete the interest floor from the hurdle, using the shortcut version, and walk the dividend down again: any row that is green only then is an exercise that looks right and is not.</figcaption>
   </figure>
 
   <div class="try">
     <span class="lab">Try this</span>
-    <p>Set the dividend to 1.42 and count the green rows. Now switch the hurdle to the shortcut that ignores interest. <b>Predict</b> how many extra rows go green before you press it.</p>
+    <p>Set the dividend to 1.10 and count the green rows. Now switch the hurdle to the shortcut that ignores interest. <b>Predict</b> how many extra rows go green before you press it.</p>
     <div class="btnrow">
-      <button class="act ghost" data-preset="c5" data-patch='{"D":1.42,"floorOn":1}' data-focus="screenTab">The correct hurdle</button>
-      <button class="act ghost" data-preset="c5" data-patch='{"D":1.42,"floorOn":0}' data-focus="screenTab">Drop the interest floor</button>
+      <button class="act ghost" data-preset="c5" data-patch='{"D":1.10,"floorOn":1}' data-focus="screenTab">The correct hurdle</button>
+      <button class="act ghost" data-preset="c5" data-patch='{"D":1.10,"floorOn":0}' data-focus="screenTab">Drop the interest floor</button>
     </div>
   </div>
 
@@ -489,7 +489,7 @@
     <ul>
       <li>The edge is zero-sum: every dollar an attentive holder captures, a short call pays.</li>
       <li>Some holders never exercise. That is a gift, but not one to plan a book around.</li>
-      <li>"Dividend play" trades exist to harvest exactly the strikes where both sides are short and long and someone has not done the work.</li>
+      <li>A "dividend play" harvests the holders who forget. Two firms trade large matching call positions the day before, exercise all the calls they are long, and collect the dividend on whatever share of the shorts is never assigned.</li>
     </ul>
     <p class="rule"><b>Rule of thumb:</b> the afternoon before an ex-date, sort your short calls by dividend minus hurdle, and buy back everything that clears by more than the spread.</p>
   </aside>
@@ -546,7 +546,7 @@
         <div class="kv" style="margin-top:20px" id="kv6"></div>
       </div>
     </div>
-    <figcaption>Push the position to two hundred contracts and watch the top panel turn into a smooth bell while the bottom panel — the dollars — gets wider, not narrower. Diversification across contracts tightens the <em>fraction</em> assigned and does nothing at all to the dollar uncertainty, because the position grew at the same rate.</figcaption>
+    <figcaption>Push the position to two hundred contracts and watch the top panel turn into a smooth bell while the bottom panel — the dollars — gets wider, not narrower. Diversification across contracts tightens the <em>fraction</em> assigned but the uncertainty in dollars still grows, like the square root of the number of contracts.</figcaption>
   </figure>
 
   <div class="try">
@@ -581,10 +581,10 @@
 
   <div class="prose">
     <p class="lead">An option that finishes a cent in the money is exercised automatically. One that finishes a cent out of the money is not. The clearing house applies the threshold mechanically — <span class="term" data-t="Exercise by exception" data-def="The clearing house exercises everything at or beyond a fixed in-the-money threshold unless the holder files a contrary instruction. The threshold is a convention that has changed over time; it currently sits at one cent.">exercise by exception</span>, currently at one cent — so the difference between a two-cent-in and a two-cent-out settlement is the difference between being short a thousand shares over the weekend and being flat.</p>
-    <p>Take the arithmetic literally. You are short ten 100-strike calls and the stock settles at <b>100.02</b>. Those calls are exercised against you, and you are short a thousand shares from Friday's close. The intrinsic value that changed hands is two cents a share: <b>$20</b>. The overnight risk you have just been handed, on a 35-volatility name, has a standard deviation of <b>$2,205</b> for one trading day and <b>$3,820</b> across a three-day weekend.</p>
+    <p>Take the arithmetic literally. You are short ten 100-strike calls and the stock settles at <b>100.02</b>. Those calls are exercised against you, and you are short a thousand shares from Friday's close. The intrinsic value that changed hands is two cents a share: <b>$20</b>. The overnight risk you have just been handed, on a 35-volatility name, has a standard deviation of <b>$2,205</b> for one trading day and <b>$3,820</b> across a three-day weekend, if you count each of the three days as a full trading day. That is the cautious count, since a closed market usually moves less.</p>
     <p>That ratio — <b>110 to 1</b> for a day, <b>191 to 1</b> for a weekend — is what pin risk actually is. Not the chance of a strange settlement, but the fact that a rounding-level economic difference determines a position-level exposure, and you learn which one you got after the market has closed.</p>
     <p>It gets worse where it should get better. At a settlement of exactly the strike, holders' behavior is genuinely unpredictable: the option is worth nothing either way, so some file exercise notices and some do not, and your assignment is a draw from chapter 06 with an exercise fraction nobody can estimate. Your Monday position is somewhere between flat and short a thousand shares, and there is no calculation that narrows it.</p>
-    <p>The defenses are all operational rather than clever. Trade out of the position before the close instead of letting it settle — pay the spread and know your position. File a <b>do-not-exercise</b> instruction on longs you do not want, which is the one lever you actually control. Or close the offsetting stock so that either outcome leaves you flat rather than one of them leaving you long and the other short. What you cannot do is model your way out, because the uncertainty is in other people's paperwork.</p>
+    <p>The defenses are all operational rather than clever. Trade out of the position before the close instead of letting it settle — pay the spread and know your position. File a <b>do-not-exercise</b> instruction on longs you do not want, which is the one lever you actually control. Or, if you are stuck with the position, hold stock against half of the contracts: short ten calls and long 500 shares, you finish long 500 or short 500 and not flat or short a thousand. That halves the worst case and does not remove it. What you cannot do is model your way out, because the uncertainty is in other people's paperwork.</p>
   </div>
 
   <figure class="bleed">
@@ -631,7 +631,7 @@
       <button>Buy puts at the same strike to neutralise the position</button>
       <button>Short a thousand shares now to pre-hedge the exercise</button>
     </div>
-    <div class="ans"><b>File the instruction, or trade out.</b> Exercise by exception means the default is exercise, and the default does not care that the option is worth a cent. The first answer is the expensive one and it is the most commonly held: "worthless" describes the option's value, not its deliverable, and the deliverable is $100,000 of stock. The fourth answer looks prudent and is actively bad — if the stock ticks down a cent in the closing auction you are not assigned, and you are now short a thousand shares you chose deliberately.</div>
+    <div class="ans"><b>File the instruction, or trade out.</b> Exercise by exception means the default is exercise, and the default does not care that the option is worth a cent. The first answer is the expensive one and it is the most commonly held: "worthless" describes the option's value, not its deliverable, and the deliverable is $100,000 of stock. The fourth answer looks prudent and is actively bad — if the stock ticks down a cent in the closing auction the calls are not exercised, and you are now short a thousand shares you chose deliberately.</div>
   </div>
 </section>
 
@@ -829,7 +829,7 @@
   <div class="prose">
     <p>Take the dividend away and the answers swap. The call has almost nothing to collect and should be held; the put collects 55 cents against 26 and should be exercised. That is chapters 01 and 04 in one picture: calls run on dividends, puts run on interest.</p>
     <p>Borrow is the part the earlier chapters left out, and on a hard-to-borrow stock it dominates. At a 25% fee and no dividend at all, the call should be exercised: a market maker long that call is short the stock against it, exercising closes the short, and 45 days of borrow on $115 is $3.49 a share against $1.18 given up. The put should be held however deep it is, because the stock held against it earns that fee. A stock that pays nothing can therefore see its calls exercised early, and the tell is the same as in chapter 05: deep calls trading at or under parity.</p>
-    <p>Three practical points. For calls the decision is made once, on the last day before the ex-date, because exercising any earlier pays interest for nothing. For puts it is made every day, and the day after an ex-date is when many of them tip. And if you are short, read the same ledger from the other side: whenever the holder should exercise and does not, you keep what they left behind, which is the subject of chapter 06.</p>
+    <p>Three practical points. When a dividend is the reason to exercise a call, the decision is made once, on the last day before the ex-date, because exercising any earlier pays interest for nothing. When borrow is the reason, every day of waiting costs another day of the fee, so it is made daily. For puts it is made every day too, and the day after an ex-date is when many of them tip. And if you are short, read the same ledger from the other side: whenever the holder should exercise and does not, you keep what they left behind, which is the subject of chapter 06.</p>
     <p>The ledger uses European values for the option given up, so it is a screen and not a pricer. When the two bars are close, the true boundary is a few cents away from where this puts it and the tree in chapter 04 is the tool. When they are not close, which is most nights, the subtraction is enough.</p>
   </div>
 

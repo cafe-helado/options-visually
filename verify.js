@@ -355,10 +355,11 @@ PAGES["execution"] = () => {
   const EXm = load("execution.html", ["exStats", "exTWAP", "exNow", "exCost", "exMids"]);
   { const n = EXm.exStats(EXm.exNow(), 400), t = EXm.exStats(EXm.exTWAP(), 400), f = EXm.exStats([50000, 40000, 30000, 25000, 20000, 15000, 12000, 8000], 400), m0 = EXm.exMids(0);
     eq("work the order: all at once costs 60 bp", n.mean, 60, 1e-9); eq("  every time", n.sd, 0, 1e-6);
-    eq("  evenly: 1.9 bp on average", t.mean, 1.9, 0.06); eq("  swinging by 65.5", t.sd, 65.5, 0.06);
+    eq("  evenly: the impact, 75 bp x a tenth of the volume", t.mean, 7.5, 0.06); eq("  swinging by 62.8", t.sd, 62.8, 0.06);
+    { const left = [150, 110, 80, 55, 35, 20, 8].map(q => q / 200), sl = 120 / Math.sqrt(8), rs = w => sl * Math.sqrt(w.reduce((a, x) => a + x * x, 0)); eq("  which is what the unfinished part of the order carries", t.sd, rs([7, 6, 5, 4, 3, 2, 1].map(q => q / 8)), 1); eq("  front-loaded the same way", f.sd, rs(left), 1); eq("  its impact", f.mean, 75 * [50, 40, 30, 25, 20, 15, 12, 8].reduce((a, q) => a + q * q, 0) / 200 / 250, 0.06); }
     eq("  day 1: the even schedule pays 93", EXm.exCost(EXm.exTWAP(), m0).bp, 93, 0.5);
     yes("  because the stock drifts up all day", m0[7] > m0[0] + 0.9);
-    eq("  front-loaded: 4.8", f.mean, 4.8, 0.06); eq("  swinging by 47.3", f.sd, 47.3, 0.06);
+    eq("  front-loaded: 9.7", f.mean, 9.7, 0.06); eq("  swinging by 45.6", f.sd, 45.6, 0.06); yes("  about a quarter less risk", Math.abs(1 - f.sd / t.sd - 0.25) < 0.04);
     eq("  lens: a quarter of a slot's volume costs about 19 bp", 75 * 0.25, 18.75, 1e-12); }
 };
 
@@ -1058,14 +1059,13 @@ PAGES["atlas"] = () => {
     M.breakeven(skewG("Long straddle"), S), 1.5703, 1e-3);
   eq("  a put spread needs only 1.1185%",
     M.breakeven(skewG("Put spread"), S), 1.1185, 5e-3);
-  eq("  a risk reversal 1.3277%",
-    M.breakeven(skewG("Risk reversal"), S), 1.3277, 5e-3);
+  { const g = skewG("Risk reversal"); yes("  a risk reversal has none: long gamma and collecting theta", g.gamma > 0 && g.theta > 0 && !isFinite(M.breakeven(g, S))); }
   eq("  and a butterfly 1.5957%, slightly MORE",
     M.breakeven(skewG("Butterfly"), S), 1.5957, 5e-3);
   yes("so skew separates them, and it is the only thing that does",
     Math.abs(M.breakeven(skewG("Put spread"), S) - imp) > 0.4);
-  yes("  the butterfly is the worse carry on an equity surface, not the better",
-    M.breakeven(skewG("Butterfly"), S) > imp);
+  yes("  the butterfly is short gamma, so the larger breakeven is slightly more room",
+    M.breakeven(skewG("Butterfly"), S) > imp && skewG("Butterfly").gamma < 0);
   eq("the trading-day convention gives 1.890% instead",
     V / Math.sqrt(252) * 100, 1.8898, 5e-4);
 
@@ -1430,12 +1430,12 @@ PAGES["merger"] = () => {
   eq("drop from lower odds about 23 cents", t.oddsPart, -0.226, 0.003);
   eq("drop from more time about 9 cents", t.timePart, -0.094, 0.003);
   /* chapter 06 */
-  eq("GoPro after a $0.30 special: $4.20", M.divPrice(5, 2, 0.30, 2 / 3), 4.20, 1e-9);
+  eq("the $5 deal after a $0.30 special: $4.20", M.divPrice(5, 2, 0.30, 2 / 3), 4.20, 1e-9);
   eq("…not $4.30", M.divNaive(5, 2, 0.30, 2 / 3), 4.30, 1e-9);
   /* The prose said "80% implied odds", which needs a $7.95 standalone the page
      never states; its own tree breaks at $7.51, where $10.79 is 82%. */
-  eq("VZIO: $10.79 against a $7.51 break is 82% at zero rates", (10.79 - 7.51) / (11.5 - 7.51) * 100, 82, 0.3);
-  eq("VZIO after a $0.20 special: $10.95", M.divPrice(11.5, 7.51, 0.20, (10.79 - 7.51) / (11.5 - 7.51)), 10.95, 0.006);
+  eq("the $11.50 deal: $10.79 against a $7.51 break is 82% at zero rates", (10.79 - 7.51) / (11.5 - 7.51) * 100, 82, 0.3);
+  eq("the $11.50 deal after a $0.20 special: $10.95", M.divPrice(11.5, 7.51, 0.20, (10.79 - 7.51) / (11.5 - 7.51)), 10.95, 0.006);
   eq("  up 16 cents", M.divPrice(11.5, 7.51, 0.20, (10.79 - 7.51) / (11.5 - 7.51)) - 10.79, 0.16, 0.006);
   /* chapter 07: the biotech readout */
   const st = M.s7;
@@ -4206,6 +4206,53 @@ const AUDIT = {
   "variance"(P) { yes("half of the variance is outside 92% to 108%", Math.abs(1 - (17.42 / 25) ** 2 - .5) < .02); says(P, "is worth −${}, or −${} discounted", [225000, 225000 * Math.exp(-.02)]); }
 };
 
+/* ═══ the second reading, December 2026 ═══
+   Pages 02 to 25 were read again as prose. Each sentence that was wrong, and each number put in
+   its place, has a claim here, by a route that does not touch the page's code. */
+const REREAD = {
+  "binomial"() { yes("a longer step needs a quieter rate: sigma 5%, rate 5%, two years fails and half a year holds", 2 > (.05 / .05) ** 2 && .5 < 1); },
+  "parity"(P) {
+    yes("a converter is short the call and long the put, so only the call can be exercised against it", /the call on a conversion, the put on a reversal/.test(P));
+    { const own = -.12, rebate = -.15; eq("a reversal at -12% against a -15% rebate loses three points", 100 * (rebate - own), -3, 1e-9); } },
+  "early-exercise"(P) {
+    const edge = (K, D, fl = 1) => D - fl * K * (1 - Math.exp(-.045 * 38 / 365)) - AX.px(112.40 - D, K, 38, 31 + (100 - K) * .55 * .31, false);
+    says(P, "Cut the dividend to $1.10 and they do not: the 100 strike now misses by {} cents, and the shortcut still says exercise, with {} cents to spare. The floor on that strike is {} cents", [-100 * edge(100, 1.1), 100 * edge(100, 1.1, 0), 100 * (edge(100, 1.1, 0) - edge(100, 1.1))]);
+    yes("at 1.42 both rules clear the same strikes", [85, 90, 95, 100, 105, 110, 115].every(K => (edge(K, 1.42) > 0) === (edge(K, 1.42, 0) > 0)));
+    yes("it takes about 25 cents less to lose the 100 strike and a dollar more to gain the 105", edge(100, 1.20) > 0 && edge(100, 1.15) < 0 && edge(105, 2.35) < 0 && edge(105, 2.55) > 0);
+    yes("half a hedge: long 500 or short 500", 500 - 0 === 500 && 500 - 1000 === -500);
+    { const sd = n => 100 * Math.sqrt(n * .4 * .6); eq("four times the contracts, twice the uncertainty", sd(200) / sd(50), 2, 1e-9); } },
+  "carry"(P) { yes("the two directions of the roll are told apart", /buying the roll means buying the dividend: short the far synthetic and long the near one/.test(P)); },
+  "spreading"(P) {
+    const c = (K, d = 90, v = 28) => AX.px(100, K, d, v, true), del = K => AX.d(100, K, 90, 28, true), nC = 100 / del(105), nS = 100 / (del(105) - del(115)), nR = 100 / (del(105) - 2 * del(115)), th = K => AX.th(100, K, 90, 28, true);
+    says(P, "the call spread its whole ${}", nS * (c(105) - c(115))); says(P, "its {} spreads cost ${} to put on", [nR / 100, nR * (c(105) - 2 * c(115))]);
+    { const at = S => [100 * (S - 100), nC * (Math.max(0, S - 105) - c(105)), nS * (Math.max(0, S - 105) - Math.max(0, S - 115) - c(105) + c(115)), 100 / -AX.d(100, 95, 90, 28, false) * (AX.px(100, 95, 90, 28, false) - Math.max(0, 95 - S)), nR * (Math.max(0, S - 105) - 2 * Math.max(0, S - 115) - c(105) + 2 * c(115))], rank = (S, i) => at(S).filter(x => x < at(S)[i]).length;
+      yes("from 95 to 105 the ratio is last and the long call is not", [95, 100, 105].every(S => rank(S, 4) === 0 && rank(S, 1) === 2)); const rr = 100 / (del(115) - AX.d(100, 90, 90, 28, false)) * (AX.px(100, 90, 90, 28, false) - c(115)); yes("at 110 only the risk reversal does worse than the long call", rank(110, 1) === 0 && rr < at(110)[1]); }
+    says(P, "Theta runs from −{} a day on the long call to +{} on the ratio", [-nC * th(105), nR * (th(105) - 2 * th(115))]);
+    says(P, "A quiet week costs this call {}% of its value", 100 * (1 - c(105, 83) / c(105))); says(P, "coming down by only {} points", 28 - PSOLVE(v => c(105, 83, v) - .88 * c(105), 5, 60));
+    { const cr = 3 * c(115) - c(105), pk = 10 + cr; says(P, "lifts the peak from {} to {} but pulls the breakeven in from {} to {}", [10 - c(105) + 2 * c(115), pk, 125 - c(105) + 2 * c(115), 115 + pk / 2]); } },
+  "screen"(P) {
+    const w = K => { const p = AX.px(100, K, 30, 30, true, .04), iv = t => PSOLVE(v => AX.px(100, K, 30, v, true, .04) - t, 2, 90); return iv(p + .05) - iv(p - .05); };
+    says(P, "ten cents is {} of a point at the money, {} on the 110 strike and {} on the 120", [w(100), w(110), w(120)]);
+    { const sg = d => { const K = PSOLVE(k => .16 - AX.d(100, k, d, 30, true, .04), 100, 250); return (K - 100) / (30 * Math.sqrt(d / 365)); }; yes("the 16-delta rule: a tenth of a sigma at a month, a quarter at three", sg(30) - 1 < .15 && Math.abs(sg(91) - 1.25) < .03); } },
+  "atlas"(P) {
+    const v = K => 30 - .4 * (K - 100), sum = (L, f) => L.reduce((t, [K, q, c]) => t + q * f(100, K, 30, v(K), c, 0), 0), be = L => Math.sqrt(-2 * sum(L, AX.th) / sum(L, AX.g)), fly = [[95, 1, true], [100, -2, true], [105, 1, true]], rr = [[105, 1, true], [95, -1, false]];
+    says(P, "a call spread needs {}%, and a butterfly sits at {}%", [be([[100, 1, true], [105, -1, true]]), be(fly)]); yes("the fly is short gamma and collects, so more is better", sum(fly, AX.g) < 0 && sum(fly, AX.th) > 0);
+    says(P, "it is long gamma and collects {} cents of theta a day", 100 * sum(rr, AX.th)); yes("so the risk reversal is paid by both", sum(rr, AX.g) > 0);
+    { const d = n => 100 * AX.ve(100, 100, n, 30, true, 0) / (-100 * AX.th(100, 100, n, 30, true, 0)); eq("a 30-day option: two days a point", d(30), 2, .01); eq("a 90-day one: six", d(90), 6, .05); } },
+  "st-butterfly"(P) { says(P, "has slightly more room: {}% against {}%", [1.5957, 30 / Math.sqrt(365)]); },
+  "rulers"(P) { const x = [5, -5], mad = x.reduce((a, b) => a + Math.abs(b), 0) / 2, sd = Math.sqrt(x.reduce((a, b) => a + b * b, 0) / 2); eq("a two-point jump: the two rulers agree", mad / sd, 1, 1e-12); says(P, "the usual conversion overstates the volatility at {}%", mad * Math.sqrt(Math.PI / 2)); },
+  "real-world"() { const src = require("fs").readFileSync("real-world.html", "utf8"), rows = src.slice(src.indexOf("const ROWS=["), src.indexOf("];", src.indexOf("const ROWS=["))).split("\n").filter(l => /^\s*\["/.test(l)).length; eq("the ledger has ten rows", rows, 10, 0); },
+  "book"(P) { const ie = (a, b) => 1e6 * a * a - 5e5 * b * b; says(P, "the total goes from −${} to −${}", [-ie(.5, 2), -ie(1, 2)]); eq("four times as much", 1 / .25, 4, 0); },
+  "questions"() { eq("the under on an even-money 5% bet wins 57.5%", 100 * (2 * PN(Math.sqrt(2 / Math.PI)) - 1), 57.5, .05); yes("a long call's delta rises with the stock, so its hedge sells into a rally", AX.d(105, 116.75, 180, 25, true) > AX.d(100, 116.75, 180, 25, true)); },
+  "execution"(P) {
+    const im = h => 2e-6 * 1e5 / h, sd = h => 1.2 * Math.sqrt(h / 3), bestOf = (eta, vol) => { let b = 0, m = 1e9; for (let h = .02; h < 6; h += .001) { const t = eta * 1e-6 * 1e5 / h + .5 * vol * Math.sqrt(h / 3); if (t < m) { m = t; b = h; } } return b; };
+    says(P, "one day costs {} cents a share of impact with a standard deviation of {} cents. Finish in a quarter of a day and it is {} cents with {}. The total is lowest at about {} days", [100 * im(1), 100 * sd(1), 100 * im(.25), 100 * sd(.25), bestOf(2, 1.2)]);
+    says(P, "makes the best time {} times longer", bestOf(6, 1.2) / bestOf(2, 1.2)); yes("a wilder stock makes it shorter", bestOf(2, 3) < .62);
+    { let a = 0; const n = 20000, m = 60; for (let k = 0; k < n; k++) { let x = 0, t = 0; for (let i = 0; i < m; i++) { x += 1.2 / Math.sqrt(m) * Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()); t += x / m; } a += t * t; } eq("an even day's average price, simulated: sd 0.69", Math.sqrt(a / n), sd(1), .02); }
+    { const M = load("execution.html", ["exHorizon"]), H = M.exHorizon; eq("the figure finds the same best time", H.best(), bestOf(2, 1.2), .002); }
+    says(P, "twice as many hedges multiply the bill by {} and not by {}", [2 ** .25, Math.SQRT2]); eq("and by nothing when cost goes with the square", 2 * (1 / Math.SQRT2) ** 2, 1, 1e-12); }
+};
+
 const names = only ? [only.replace(/\.html$/, "")] : Object.keys(PAGES);
 /* Every Monte Carlo claim used to draw from the real Math.random, so the
    harness could fail on a page nobody had touched (the vol cone did, about
@@ -4222,7 +4269,7 @@ for (const name of names) {
   seedRandom(SEED0 + [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7));
   if (!PAGES[name]) { console.error("no claims recorded for " + name); process.exit(2); }
   console.log("\n  " + name + ".html");
-  try { PAGES[name](); workedSteps(name); if (AUDIT[name]) AUDIT[name](proseOf(name + ".html")); }
+  try { PAGES[name](); workedSteps(name); if (AUDIT[name]) AUDIT[name](proseOf(name + ".html")); if (REREAD[name]) REREAD[name](proseOf(name + ".html")); }
   catch (e) { fails++; console.log("    FAIL threw: " + e.message); }
 }
 console.log("\n" + (fails

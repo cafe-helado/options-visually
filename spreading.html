@@ -133,11 +133,11 @@
     <p class="q">You are bullish and buy a call. The stock does nothing for a week and you lose 12%. What happened?</p>
     <div class="opts">
       <button>Nothing — options lose value when the stock does not move, and that is theta</button>
-      <button data-ok="1">Some of it is theta, and probably most of it is vega. An outright call is long volatility as well as long direction, and you only expressed one of those views</button>
+      <button data-ok="1">About half is theta, and the rest is vega. An outright call is long volatility as well as long direction, and you only expressed one of those views</button>
       <button>The market maker mispriced it</button>
       <button>The delta must have been wrong</button>
     </div>
-    <div class="ans"><b>Theta and vega, and it is usually the vega that surprises people.</b> A five-point volatility drop costs 25.2% on this outright and a week of theta costs a fraction of that. The whole reason to spread is that you can keep the view you have and stop paying for the ones you do not.</div>
+    <div class="ans"><b>Theta and vega, and it is usually the vega that surprises people.</b> A quiet week costs this call 6.3% of its value. The other half of the 12% is implied volatility coming down by only 1.2 points, which nothing on the price chart shows. A five-point drop would have cost 25.2% in a day. The whole reason to spread is that you can keep the view you have and stop paying for the ones you do not.</div>
   </div>
 </section>
 
@@ -232,8 +232,8 @@
     <p class="lead">Here is the comparison the textbooks describe and rarely draw. You are bullish on a 100 stock over ninety days. Five option structures express that — with the stock itself drawn as a baseline — and to compare them honestly each is sized so they all start with exactly <b>100 share-deltas</b> — identical directional exposure, so the only differences are structural.</p>
     <p>The sizes are already revealing. A hundred deltas costs <b>$10,000</b> as stock, <b>$936</b> as long 105 calls, <b>$1,122</b> as a 105/115 call spread, and <b>−$954</b> as short 95 puts — you are paid to take the position. The 1×2 call ratio needs a size of <b>35.6</b> spreads to reach a hundred deltas, because each one starts with almost none.</p>
     <p>Then the outcomes, and this is the point of the page.</p>
-    <p>If the stock falls to <b>80</b>, the long call is the best of the lot, losing <b>$936</b> — its whole cost — while the short put loses <b>$4,011</b>. At <b>95 to 105</b>, where nothing much happens, the short put is best at <b>+$954</b> and the long call is the worst, losing its entire premium. Just below that, at <b>90</b>, the <b>risk reversal</b> — long the 115 call, short the 90 put, put on for a small credit — is the only line in profit at all, by <b>$14</b>. At <b>110 to 120</b> the <span class="term" data-t="Ratio spread" data-def="More options sold than bought. The payoff peaks and then turns over, so the worst case arrives precisely when your directional view was most right.">ratio spread</span> dominates everything, making <b>$31,734</b> at 115. And at <b>130</b> the ratio has collapsed to a <b>$21,727 loss</b> while the plain long call — worst-in-class over most of the range — is the best of them all at <b>+$5,014</b>.</p>
-    <p>Five structures, one view, identical initial delta, and the lead changes hands four times across five distinct regions. The long call is simultaneously the best trade if you are wrong, the worst trade if you are slightly right, and the best trade again if you are extremely right.</p>
+    <p>If the stock falls to <b>80</b>, the long call is the best of the lot, losing <b>$936</b> — its whole cost — while the short put loses <b>$4,011</b>. At <b>95 to 105</b>, where nothing much happens, the short put is best at <b>+$954</b> while the long call loses its whole $936 and the call spread its whole <b>$1,122</b>. The ratio is the worst by far: its 35.6 spreads cost <b>$3,907</b> to put on, and all of it is gone. Just below that, at <b>90</b>, the <b>risk reversal</b> — long the 115 call, short the 90 put, put on for a small credit — is the only line in profit at all, by <b>$14</b>. At <b>110 to 120</b> the <span class="term" data-t="Ratio spread" data-def="More options sold than bought. The payoff peaks and then turns over, so the worst case arrives precisely when your directional view was most right.">ratio spread</span> dominates everything, making <b>$31,734</b> at 115. And at <b>130</b> the ratio has collapsed to a <b>$21,727 loss</b> while the plain long call, which lost its whole premium everywhere from 80 to 105, is the best of them all at <b>+$5,014</b>.</p>
+    <p>Five structures, one view, identical initial delta, and the lead changes hands four times across five distinct regions. The long call is the best trade if you are badly wrong, a total loss if nothing much happens, last but one at 110, where you are right and only a little, and the best again if you are extremely right.</p>
     <p>Which means "what is the best bullish structure" is not a question with an answer. The question with an answer is <b>how right do you expect to be, and how wrong can you afford to be</b> — and each of these five encodes a different reply.</p>
   </div>
 
@@ -392,10 +392,10 @@
     <p class="lead">A ratio spread buys one option and sells more than one further out. Our 1×2 — long one 105 call, short two 115 calls — is a net <b>debit of 1.0961</b>, and its payoff is a tent: nothing much below 105, rising to a peak of <b>8.904</b> at 115, then falling away. (That is the payoff less the debit, the convention every P&amp;L on this page uses; charge 4.5% on the 1.0961 for the 90 days and the peak is <b>8.892</b>.)</p>
     <p>Short volatility is not where the ratio starts everywhere. With 30 days left and the stock at 100, the same strikes start slightly <em>long</em> gamma (+0.018) and long vega (+0.042 a point) per spread, because the two short calls are too far out of the money to dominate yet. The short-volatility character arrives as the stock climbs toward 115, which is exactly when it hurts.</p>
     <p>The number that matters is where it crosses back through zero on the way down: <b>123.904</b>. Above that the position loses money, and it keeps losing without limit, because you are net short one call.</p>
-    <p>That single fact makes the ratio a fundamentally different animal from everything else on this page. A vertical's worst case is its debit. A ratio's worst case is unbounded and is realized precisely when your directional view was <em>most</em> right. It is the only structure here that punishes you for being too correct.</p>
+    <p>That single fact makes the ratio a fundamentally different animal from everything else on this page. A vertical's worst case is its debit. A ratio's worst case is unbounded and is realized precisely when your directional view was <em>most</em> right. It is the only bullish structure here that punishes you for being too correct.</p>
     <p>Turn it around and you get a <b><span class="term" data-t="Backspread" data-def="More bought than sold — the mirror of a ratio. Limited risk, and it needs a large move to pay.">backspread</span></b>: sell one near option, buy two further out. Now the payoff is a valley — you lose in the middle and win big at the edges, with limited risk. Backspreads are long volatility with a directional tilt; ratios are short volatility with a directional tilt.</p>
     <p>The reason ratios get traded despite the tail is that the tent covers the region where the stock usually ends up, and the premium collected pays for the middle. That is a real edge and it is also the exact shape of a strategy that works repeatedly and then removes a year of profit in a week. <a href="catalyst.html#c5" style="color:var(--blue)">Page 08's</a> earnings-straddle chapter is the same distributional shape seen from the other side: high win rate, negative tail, and a mean that hides both.</p>
-    <p>The figure lets you drag the ratio and the strikes so you can watch the upper breakeven move. Two things to notice: widening the gap between strikes raises the peak and moves the breakeven further away, and raising the ratio from 1×2 to 1×3 does the opposite in a hurry.</p>
+    <p>The figure lets you drag the ratio and the strikes so you can watch the upper breakeven move. Two things to notice: widening the gap between strikes raises the peak and moves the breakeven further away, and raising the ratio from 1×2 to 1×3 lifts the peak from 8.90 to 10.32 but pulls the breakeven in from 123.90 to <b>120.16</b>, because past the peak you now lose two dollars for every dollar of rally.</p>
   </div>
 
   <figure class="bleed">
@@ -440,7 +440,7 @@
       <button>The position becomes delta neutral</button>
       <button>You lose only the premium collected</button>
     </div>
-    <div class="ans"><b>It becomes a naked short call.</b> The peak is not a cap, it is a turning point — which is the single most important thing to know about ratios and the thing their payoff diagram makes look benign. Being spectacularly right about direction is the scenario that hurts, and no other structure on this page has that property.</div>
+    <div class="ans"><b>It becomes a naked short call.</b> The peak is not a cap, it is a turning point — which is the single most important thing to know about ratios and the thing their payoff diagram makes look benign. Being spectacularly right about direction is the scenario that hurts, and no other bullish structure on this page has that property.</div>
   </div>
 </section>
 
@@ -517,10 +517,10 @@
 
   <div class="prose">
     <p class="lead">Everything above assembles into a decision, and the decision is not made on the payoff diagram. Chapter 03 established that no structure dominates. What remains is to be explicit about the four questions whose answers pick one.</p>
-    <p><b>How right do you expect to be?</b> A modest move favors spreads and short-premium structures; a large move favors outright long options, which is why the long call was the worst structure over most of chapter 03's range and the best at 130. Capping the upside is only cheap if you did not need it.</p>
+    <p><b>How right do you expect to be?</b> A modest move favors spreads and short-premium structures; a large move favors outright long options, which is why the long call lost its whole premium from 80 to 105 in chapter 03 and was the best of all at 130. Capping the upside is only cheap if you did not need it.</p>
     <p><b>How wrong can you afford to be?</b> The long call's maximum loss is its premium. The short put's is many times that. The ratio's is unbounded. These are not refinements of one another; they are different businesses, and position sizing has to be done on the worst case rather than on the delta.</p>
     <p><b>What is your volatility view?</b> Chapter 04 showed that structures matched on delta run gamma from +669 to −4,160. If you have no volatility view, the honest choice is the structure with the least of it — and that is usually a spread rather than an outright.</p>
-    <p><b>When do you need to be right?</b> Theta runs from −8.30 a day to +7.57 across the same five structures. A long option needs the move to arrive before the premium decays; a short-premium structure needs the move <em>not</em> to arrive, and is happy to wait.</p>
+    <p><b>When do you need to be right?</b> Theta runs from −8.30 a day on the long call to +43.92 on the ratio. A long option needs the move to arrive before the premium decays; a short-premium structure needs the move <em>not</em> to arrive, and is happy to wait.</p>
     <p>The figure puts those together as a scenario grid — outcome across, volatility change down, best structure in each cell. It is the same instrument as <a href="book.html#c2" style="color:var(--blue)">page 23's</a> scenario matrix, applied to a choice rather than to a book, and it has the same lesson: the answer lives in the corners, and no single number on the entry ticket predicts it.</p>
     <p>The honest summary of this page is that "which spread should I use" is underdetermined until you have said something about magnitude, timing, volatility and tolerance. Most bad structure choices are not errors of arithmetic. They are answers to a question that was never fully asked.</p>
   </div>
@@ -639,7 +639,7 @@
       <button>Never — they all pay the same, since the delta is the same</button>
       <button>Twice</button>
     </div>
-    <div class="ans"><b>Four changes, five regions.</b> The long call is simultaneously the best structure if you are wrong, the worst if you are slightly right, and the best again if you are extremely right. There is no dominant choice, which is the whole page.</div>
+    <div class="ans"><b>Four changes, five regions.</b> The long call is the best structure if you are badly wrong, near the bottom if you are slightly right, and the best again if you are extremely right. There is no dominant choice, which is the whole page.</div>
   </div>
 
   <div class="check" data-quiz="1" style="margin-left:0;max-width:none">
@@ -663,7 +663,7 @@
       <button>At 115, the short strike</button>
       <button>At 125, one width above the short strike</button>
     </div>
-    <div class="ans"><b>123.90 — the peak plus what you paid, measured from the short strike.</b> The peak is a turning point, not a cap, and the scenario that produces the unbounded loss is the one where your directional view was most correct.</div>
+    <div class="ans"><b>123.90: the short strike plus the peak profit.</b> Past 115 you give back a dollar for every dollar of rally, so 8.90 of profit lasts 8.90 points. The peak is a turning point, not a cap, and the scenario that produces the unbounded loss is the one where your directional view was most correct.</div>
   </div>
 
   <div class="check" data-quiz="1" style="margin-left:0;max-width:none">

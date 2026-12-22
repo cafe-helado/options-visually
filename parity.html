@@ -288,7 +288,7 @@
     </div>
     <figcaption>The green line sits exactly on the blue one at every strike. The red line agrees only in the money; above spot it peels away by exactly K − S, which is the error the sheet's wording invites. Five dollars above a $100 stock, the true sides are 8.93 and the floored one reads 3.93.</figcaption>
   </figure>
-    <p>That distinction is not pedantry. With S = 90 and K = 95, using the signed amount the identity holds exactly; using true intrinsic, which floors at zero, the two sides come out 1.61 and 6.61. Desk usage always means the signed parity amount, and the identity is stated without the caveat because on a buy-write the call is normally in the money. Take the sheet literally on an out-of-the-money strike and you will get a wrong answer with no warning.</p>
+    <p>That distinction is not pedantry. With S = 90 and K = 95, using the signed amount the identity holds exactly; using true intrinsic, which floors at zero, the two sides come out 1.61 and 6.61. Desk usage always means the signed parity amount, and the identity is stated without the caveat because on the buy-writes a financing desk trades the call is normally in the money. Take the sheet literally on an out-of-the-money strike and you will get a wrong answer with no warning.</p>
   </div>
 
   <p class="xlink"><span class="lab">Practise it</span><a href="https://cafe-helado.github.io/PutCall-Parity-Game/" target="_blank" rel="noopener">Parity Drill ↗</a>: solve the missing call or put from a straddle and a combo, the way this chapter does it, until it is automatic.</p>
@@ -371,7 +371,7 @@
     <p>The sign convention is where people go wrong, and the rule that actually works is not the one usually taught. <b>The sign reflects your cash flow, not the word on the ticket.</b> Money leaving your pocket enters negative; money arriving enters positive.</p>
     <p>Most of the time that reduces to "bid is negative, offer is positive," which is why the shortcut survives. Where it matters most is <b>a listed reverser on a hard-to-borrow name</b>. Somebody shows you a reverser at 0.65, so you would be converting — you are on the bid. On an HTB name the put is rich and the call cheap, so the converter <em>pays</em> for the options: 0.65 leaves your pocket and enters <b>negative</b>. The implied rate comes out at <b>−42.1%</b>, and that is not a broken trade. The converter is paid by lending the shares it holds, a cash flow no price in the package shows, so the test is <b>package rate + the lending fee you actually receive &gt; your funding rate</b>. Funding at 3.5%, the conversion needs a fee of about 45.6% to break even. EFFR ± 25 alone is the test only on easy-to-borrow names, where the fee is near zero (chapter 09). A rebate quote, roughly the overnight rate less the fee, compares directly with the −42.1%; a fee quote does not. It is tempting to reason "the stock loan is valuable, so the converter is paid, so it is a credit" and enter it positive. That gives +41.5%, which has the right size and the wrong sign: it is the <em>reverser's</em> number, who takes in the 0.65 and keeps 0.645 toward its borrow. An earlier version of this page made exactly that mistake.</p>
     <p>Commission has no bid/offer subtlety: <b>it is always a cost to you</b>, whichever side you are on. That means its sign follows the <em>side</em>, not the ticket. A converter is lending, and commission lowers the rate it earns, so it enters <code>− Comm</code>. A reverser is borrowing, and commission raises the rate it pays, so it enters <code>+ Comm</code>. On case ④ below, a reverse at 0.015 on the 10 strike for 39 days, that is the difference between −0.92% (commission counted against you) and −1.85% (commission counted in your favor, which no broker does). At the standard $0.25 per option the commission is <code>0.25 ÷ 100 × 2 = $0.005</code> per share across the two legs.</p>
-    <p>What the direction <em>does</em> change is the benchmark. A converter is lending, so the comparison is the short funding rate, conventionally EFFR minus 25 basis points, and the converter wants the implied rate <b>above</b> it. A reverser is borrowing, so the comparison is EFFR plus 25, and the reverser wants the implied rate <b>below</b> it. Same number, opposite verdict — which is why a screen that flags "cheap" without knowing your direction is useless.</p>
+    <p>What the direction <em>does</em> change is the benchmark. A converter is lending, so the comparison is the short funding rate, conventionally EFFR minus 25 basis points, and the converter wants the implied rate <b>above</b> it. A reverser is borrowing, so the comparison is EFFR plus 25, and the reverser wants the implied rate <b>below</b> it. Both benchmarks are what the money would do elsewhere: a desk's spare cash earns a little under the overnight rate, and borrowed cash costs a little over it. A converter that has to borrow the cash must clear the higher number. Same package rate, opposite verdict — which is why a screen that flags "cheap" without knowing your direction is useless.</p>
   </div>
 
   <figure class="bleed">
@@ -472,7 +472,7 @@
     <ul>
       <li>Price every violation through the bid and the offer first. Most disappear.</li>
       <li>A reversal is only as good as the borrow; on a hard-to-borrow stock the fee is the market's way of pricing the squeeze risk.</li>
-      <li>American puts add early-exercise risk to the conversion; page 04 is that problem.</li>
+      <li>Early exercise is a risk of the option you are short: the call on a conversion, the put on a reversal. Page 04 is that problem.</li>
     </ul>
     <p class="rule"><b>Rule of thumb:</b> quote a conversion as a rate, not a price, and compare it with what your money costs.</p>
   </aside>
@@ -482,11 +482,11 @@
     <p class="q">A convert prices out at an implied rate of 2.96%. EFFR is 3.64%. Is this a good trade?</p>
     <div class="opts">
       <button>Yes — you are earning a positive rate</button>
-      <button data-ok="1">No. Short funding is EFFR − 25bp = 3.39%, so you are lending at 43bp below your cost of funds</button>
+      <button data-ok="1">No. Short funding is EFFR − 25bp = 3.39%, so you would lend at 43bp less than the cash earns elsewhere</button>
       <button>Yes, as long as the dividend is announced</button>
       <button>Cannot say without knowing the volatility</button>
     </div>
-    <div class="ans"><b>It is a pass.</b> A positive implied rate is not the test; beating your funding is. The converter lends at 2.96% while funding at 3.39% and loses 43 basis points for the privilege of tying up balance sheet. This is the single most common misreading of a revcon screen — the rate looks fine in isolation and is only meaningful against the correct side's funding benchmark.</div>
+    <div class="ans"><b>It is a pass.</b> A positive implied rate is not the test; beating your funding is. The converter lends at 2.96% while the same cash earns 3.39% elsewhere, and gives up 43 basis points for the privilege of tying up balance sheet. This is the single most common misreading of a revcon screen — the rate looks fine in isolation and is only meaningful against the correct side's funding benchmark.</div>
   </div>
   <div class="check">
     <span class="lab">Check yourself</span>
@@ -640,8 +640,8 @@
   </div>
 
   <div class="prose">
-    <p class="lead">Everything so far assumed you can short the stock at a normal rate. When you cannot, nothing about the pricing changes — the formula is identical — but the number you compare against does. Instead of EFFR ± 25 basis points you use the actual borrow rate for that name, and the pricer needs a manual override for it.</p>
-    <p>This produces results that look alarming and are not. <b>Negative implied rates are ordinary on hard-to-borrow names.</b> A negative rate means the converter is paying to hold the trade, which makes sense when the cost of borrowing exceeds the interest earned on the short sale proceeds. The test is never whether the rate is positive. It is whether the rate beats <em>your</em> funding: a convert implying 12% against a 15% borrow is a three-point loss even though 12% sounds enormous.</p>
+    <p class="lead">Everything so far assumed you can short the stock at a normal rate. When you cannot, nothing about the pricing changes — the formula is identical — but the number you compare against does. Instead of EFFR ± 25 basis points you use the rebate on that name's stock loan, which is the overnight rate less the borrow fee and is often negative, and the pricer needs a manual override for it.</p>
+    <p>This produces results that look alarming and are not. <b>Negative implied rates are ordinary on hard-to-borrow names.</b> A negative rate means the converter is paying to hold the trade, which makes sense when the cost of borrowing exceeds the interest earned on the short sale proceeds. The test is never whether the rate is positive. It is whether the rate beats <em>your</em> funding: a reversal that pays you 12% a year, against a stock loan that charges you 15%, is a three-point loss even though 12% sounds enormous.</p>
     <p><b>Where the real risk lives.</b> A revcon is described as riskless and is not, and on the <em>reversal</em> side the gap is almost entirely the borrow. The reverser is short the stock. If it becomes harder to borrow after the trade is on, the borrow fee rises while the package price is fixed — you are locked into borrowing at a rate that was fair and no longer is. Worse, a <b>recall</b> forces you to buy in the short leg at whatever the market offers, which converts a financing trade into a directional one at the worst possible moment. The converter is on the other side of that event: long the shares, it can lend them out at the new, higher fee. This is the mechanism behind most of the memorable revcon losses, and it is not in any of the formulas above.</p>
     <p>The conversion carries two smaller risks of its own. <b>Early exercise:</b> the options are American, so a short in-the-money call can be exercised against you before an ex-dividend date, unwinding one leg and taking away the dividend you had priced in. And <b>unannounced dividends:</b> parity requires knowing r/c, and a special dividend declared after you trade changes it retroactively.</p>
     <p>Early assignment is worth seeing rather than describing, because it does something specific to the picture from chapter 03. The rule is chapter 04's buy-write identity read at the ex-date: a rational holder exercises a call early only when the dividend exceeds the call's remaining time value, and that time value is the put plus the interest on the strike. The simulation uses the shorter test <code>put value &lt; dividend</code>, which drops the interest term and so slightly overstates assignment; page 04 does the exact version.</p>
@@ -801,11 +801,11 @@
     <p class="q">What is r/c on a revcon screen?</p>
     <div class="opts">
       <button>The risk-free rate</button>
-      <button data-ok="1">The implied financing rate the options market is charging to hold the position — which is not the risk-free rate and embeds borrow, dividends and the desk's own funding</button>
+      <button data-ok="1">The carry the options market is charging to hold the position, in dollars a share: interest on the strike less dividends, with the borrow and somebody's funding cost already inside it</button>
       <button>The ratio of calls to puts</button>
       <button>The return on capital</button>
     </div>
-    <div class="ans"><b>An implied financing rate.</b> The whole point of the revcon market is that this number is observable and tradeable, and it frequently disagrees with any published rate.</div>
+    <div class="ans"><b>Carry, in dollars.</b> Add back the dividend, divide by the strike and annualize, and it becomes the implied rate of chapter 06. That rate is observable and tradeable, and it frequently disagrees with any published one.</div>
   </div>
 
   <div class="check" data-quiz="1" style="margin-left:0;max-width:none">

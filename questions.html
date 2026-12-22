@@ -888,7 +888,7 @@
 
   {t:2,q:"You are long a 25-delta call and the stock rallies five percent. Are you longer or shorter?",
    o:["Longer \u2014 the delta goes from 0.25 to 0.35","Shorter, because there is less time left","Unchanged, since the strike has not moved","Longer, and by more than a 50-delta call would gain on the same move"],ok:0,
-   why:"Longer by 0.095, and that is gamma: a long option gets longer into a rally and shorter into a sell-off, which is the automatic buy-high sell-low you paid the premium for. The fourth answer is the trap \u2014 the 50-delta call gains more on the identical move (+0.104), because gamma peaks near the money rather than out in the wing.",
+   why:"Longer by 0.095, and that is gamma: a long option gets longer into a rally and shorter into a sell-off, so the hedge sells into rallies and buys into falls: the automatic buy-low sell-high you paid the premium for. The fourth answer is the trap \u2014 the 50-delta call gains more on the identical move (+0.104), because gamma peaks near the money rather than out in the wing.",
    fig:{title:"Delta against spot, for a 25-delta call and a 50-delta call",cap:"Both curves rise, and the steeper one is the at-the-money option. Being far out of the money buys leverage, not gamma.",
      x0:85,x1:135,xf:v=>v.toFixed(0),yf:v=>v.toFixed(2),
      leg:[["The 116.75 call","--blue"],["The 100 call","--grey"]],
@@ -1075,7 +1075,7 @@
 
   {t:3,q:"Broker A offers a one-day at-the-money straddle on a $100 stock at $5. Broker B offers an even-money bet that the stock moves more than 5%. Which do you trade?",
    o:["B — the bet's line sits at the straddle's breakeven, so it is the same price","A. A straddle at 5 is an expected absolute move of 5%; the stock beats its own mean absolute move only about 42% of the time, so an even-money bet on it loses","Either; they are the same bet","B, because fat tails make big moves more likely"],ok:1,
-   why:"The straddle price pins the mean absolute move at 5%, which on a normal is a standard deviation of 6.27%. The chance of exceeding the mean absolute move is 42.5%, not 50%, so taking the over at even money is a losing bet. Fat tails make it worse, not better: on a Laplace it is 36.8%. Page 18 is this exact gap between the two rulers.",
+   why:"The straddle price pins the mean absolute move at 5%, which on a normal is a standard deviation of 6.27%. The chance of exceeding the mean absolute move is 42.5%, not 50%, so taking the over at even money is a losing bet. (If B will let you take the under, that is the best trade of all.) Fat tails make it worse, not better: on a Laplace it is 36.8%. Page 18 is this exact gap between the two rulers.",
    fig:{title:"Chance the move exceeds a threshold, given a $5 straddle",cap:"At 5% the curve reads 42.5%, below the even-money line. The bet only becomes fair at a threshold of about 4.2%.",
      x0:0,x1:15,xf:v=>v.toFixed(0)+"%",yf:v=>(v*100).toFixed(0)+"%",
      leg:[["P(|move| > x)","--blue"],["Even money","--grey"]],
@@ -1084,7 +1084,7 @@
 
   {t:3,q:"A counterparty buys calls from you in names that go up the next day 90% of the time. Should you keep trading with them?",
    o:["Yes — they are simply bullish, and you are paid the spread","Not at the same price. Flow that is right that often is informed: measure your markouts against them and widen, size down, or stop","Yes, as long as you delta-hedge","It does not matter; adverse selection averages out"],ok:1,
-   why:"A 90% next-day hit rate is information, and every fill they give you is a fill you did not want. Delta-hedging does not help — you hedge after the price has moved. The tool is markout analysis: what your P&L on their trades looks like a minute, an hour and a day later. Page 14's quoting simulation is this from the market maker's side.",
+   why:"A 90% next-day hit rate is information, and every fill they give you is a fill you did not want. Delta-hedging helps only if your hedge is done before the news reaches the stock, and it leaves you short the gamma and the vol to someone who knows a move is coming. The tool is markout analysis: what your P&L on their trades looks like a minute, an hour and a day later. Page 14's quoting simulation is this from the market maker's side.",
    fig:{title:"Expected markout per trade, against the counterparty's hit rate",cap:"At a coin flip the flow costs you nothing; at 90% you lose eight-tenths of a typical move on every trade before the spread.",
      x0:0.5,x1:1,xf:v=>(v*100).toFixed(0)+"%",yf:v=>v.toFixed(1),
      leg:[["Loss in typical moves","--verm"]],

@@ -567,3 +567,11 @@ them. What that cannot find is a wrong sentence with a right number, or a number
 never computed because it looked too simple: "K + premium = 103" on a 100 strike and a
 premium of 5 stood on page 01 for months. Read the answers to the self-checks as a reader.
 Page numbers inside links are checked by `check.js` against the route.
+
+`REREAD` holds the claims from the second reading, of the prose. Four ways a page was wrong with
+every claim green, worth looking for again: a claim that asserted the mistake ("the butterfly is
+the worse carry" was tested as `breakeven > implied`, without asking who wants a large breakeven);
+an `abs()` that gave an answer where there is none (`breakeven()` on page 19 now returns NaN when
+gamma and theta share a sign); a claim that the best structure leads, with none for which is worst;
+and a mean of 400 draws quoted to a decimal when its error was three basis points. Where a mean is
+known exactly, use each path twice, once upside down, as `exStats` on page 13 does.
