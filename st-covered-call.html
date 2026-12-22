@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>The covered call — a short put in disguise</title>
+<meta name="description" content="Long stock and a short call, taken apart: why it is a short put, who sells $145 billion of it on a calendar, why the skew underpays the seller, when the call is taken from you before a dividend, and what a roll really buys.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The covered call — a short put in disguise">
+<meta property="og:description" content="Long stock and a short call, taken apart: why it is a short put, who sells $145 billion of it on a calendar, why the skew underpays the seller, when the call is taken from you before a dividend, and what a roll really buys.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+ <div class="in">
+ <a class="home" href="index.html">&larr; Options, visually</a>
+ <span class="num">No. 09.03 &middot; Covered call</span>
+ </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+ <a href="#c0"><span>The other side</span><i></i></a>
+ <a href="#c1"><span>Build</span><i></i></a>
+ <a href="#c2"><span>Bounds</span><i></i></a>
+ <a href="#c3"><span>Spot and time</span><i></i></a>
+ <a href="#c4"><span>Greeks</span><i></i></a>
+ <a href="#c5"><span>Surface</span><i></i></a>
+ <a href="#c6"><span>Hedged</span><i></i></a>
+ <a href="#c7"><span>Desk</span><i></i></a>
+ <a href="#c8"><span>Scenarios</span><i></i></a>
+ <a href="#c9"><span>Traps</span><i></i></a>
+</nav>
+
+<div class="hero">
+ <canvas id="heroCv" aria-hidden="true"></canvas>
+ <div class="heroInner">
+ <div class="eyebrow">A structure page &middot; No. 09.03</div>
+ <h1>A short put, in <em>disguise</em></h1>
+ <p class="sub">A covered call wins if the stock rises by less than the strike plus the premium, and if the call was sold at too high a vol. It is long delta, short gamma and short vega: a short put with a friendlier name. &ldquo;Covered&rdquo; describes only the stock, and the stock is the part a vol desk removes first.</p>
+ </div>
+ <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient glance">
+<h2>At a glance</h2>
+<p><b>Base market for every number:</b> S = 100, σ = 30% flat, T = 30 calendar days, r = 4.5%, no dividends unless stated, European Black–Scholes. Main strike K = 105 (a typical overwrite); the 100 strike for comparison with <a href="atlas.html">page 19</a>. Theta per calendar day. Per share; × 100 per contract. Position = long 100 shares, short 1 call.</p>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Quantity (position)</th><th>105 covered call</th><th>100 covered call</th></tr>
+<tr><td>Call premium received</td><td>1.67</td><td>3.61</td></tr>
+<tr><td>Net cost (S − C)</td><td>98.33</td><td>96.39</td></tr>
+<tr><td>Delta</td><td>+0.685</td><td>+0.466</td></tr>
+<tr><td>Gamma</td><td>−0.0413</td><td>−0.0462</td></tr>
+<tr><td>Vega per vol point</td><td>−0.102</td><td>−0.114</td></tr>
+<tr><td>Theta per day</td><td>+0.055</td><td>+0.063</td></tr>
+<tr><td>Max gain at expiry</td><td>6.67</td><td>3.61</td></tr>
+<tr><td>Breakeven at expiry</td><td>98.33</td><td>96.39</td></tr>
+<tr><td>Return if unchanged (month)</td><td>1.70%</td><td>3.75%</td></tr></table></div>
+<p>A bet that the stock rises less than the strike plus the premium and that the call's implied vol was too high: a short put in disguise.</p>
+<div class="tblwrap"><table class="wtab txt">
+<tr><td>Build</td><td>Long 100 shares at 100, short 1 × 105 call (30 days)</td></tr>
+<tr><td>Cost / credit</td><td>98.33 net debit (1.67 call premium received)</td></tr>
+<tr><td>Max gain / max loss</td><td>6.67 / 98.33</td></tr>
+<tr><td>Breakevens at expiry</td><td>98.33 (98.69 against T-bills)</td></tr>
+<tr><td>Hedged breakeven</td><td>1.57% daily move; short gamma wins on smaller days</td></tr>
+<tr><td>Twin</td><td>Short 105 put + 104.61 of T-bills (a cash-secured 105 put)</td></tr></table></div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Structure</th><th>Delta</th><th>Gamma</th><th>Vega (per vol pt)</th><th>Theta (per day)</th><th>Vanna (Δ per vol pt)</th></tr>
+<tr><td>105 covered call</td><td>+0.685</td><td>−0.0413</td><td>−0.102</td><td>+0.055</td><td>−0.0067</td></tr></table></div>
+<p>Short gamma, short vega, collects theta; delta long about 0.69 of the stock, less long as it rallies or vol rises.</p>
+<ul><li><b>Wins when:</b> the stock drifts up to about 105 or sits still; implied falls (rallies usually bring that); call skew is flat or inverted, so the call sold rich.</li><li><b>Loses when:</b> the stock falls (only 1.67 of cushion); a big rally runs past 106.67 and the stock alone wins; realized beats implied (hedged).</li><li><b>Who's usually on the other side:</b> dealers and vol funds absorbing $145 billion of calendar-driven overwriting, plus call chasers.</li><li><b>The trap:</b> "A covered call is hedged, so it's low risk." It's a short put: 98.33 of downside against 6.67 of upside.</li></ul>
+<p>This page assumes <a href="parity.html">page 03</a> for parity and <a href="early-exercise.html">page 04</a> for exercise before a dividend. Its twin is the <a href="st-short-put.html">short put, page 09.02</a>. Each "check yourself" asks for a prediction before the figure or text that answers it.</p>
+</div>
+
+<section class="chapter" id="c0">
+<div class="chead">
+<div class="cnum">00</div>
+<h2>The biggest seller of options sells on a calendar</h2>
+<p class="dek">Overwriting programs sell for yield, on schedule, at whatever price is there. You compete with them or you buy from them.</p>
+</div>
+<div class="prose">
+<p class="lead">The covered call is the biggest single source of option supply in the market, and almost none of it is sold on price. <span class="term" data-t="Overwriting" data-def="Selling calls against stock already owned.">Overwriters</span> sell on a calendar for yield; the buyers are dealers, vol funds and call chasers. If you are the overwriter, you are competing with $100 billion-plus of programs for the same bid.</p>
+</div>
+
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Who</th><th>Side</th><th>Why they do it</th><th>What it means if you take the other side</th></tr>
+<tr><td>Derivative-income funds</td><td>Short calls</td><td>Covered-call funds took a <a href="https://www.itiger.com/hans/news/2555638980" target="_blank" rel="noopener">record $31.5 billion in the first half of 2025</a>, reaching $145 billion of assets (Reuters, Morningstar data). Retirees and conservative allocators are the main buyers; JEPI, JEPQ and QYLD showed 8.3–13.9% trailing yields.</td><td>A price-insensitive seller of index calls on a schedule. A buyer of upside vol gets paid to stand at their roll.</td></tr>
+<tr><td>Overwriters, ELN route</td><td>Short calls</td><td>JEPI puts <a href="https://www.etf.com/sections/news/jepq-joins-big-leagues-options-income-etfs-surge" target="_blank" rel="noopener">up to 20% of its portfolio in equity-linked notes</a> that replicate the call-writing; JEPQ uses them too.</td><td>The calls are sold OTC to the note issuer, who lays the vol off in the listed market. Same supply, one step removed.</td></tr>
+<tr><td>Single-stock income ETFs</td><td>Short calls, synthetic</td><td>YieldMax funds hold <a href="https://www.etfcentral.com/news/state-of-options-based-etf-may-2024-yieldmax-etfs-hit-double-digit-yields" target="_blank" rel="noopener">a long call and a short put to replicate the stock and sell calls on top</a>, collateralized in Treasuries. Distribution yields above 50% on TSLA, NVDA, META in May 2024.</td><td>Steady supply of short-dated calls in a few volatile names. Upside skew there is cheapened by them and bid by retail chasers at the same time.</td></tr>
+<tr><td>Dealers absorbing overwrites</td><td>Long calls</td><td>Bank of America put market makers' long gamma at about <a href="https://risk.net/markets/7960629/long-gamma-puts-brakes-on-post-election-us-stock-rally" target="_blank" rel="noopener">$14 billion in early December 2024</a>, 97th percentile, after heavy call selling by overwriting funds.</td><td>Long-gamma dealers sell rallies and buy dips, which can pin the index. Overwriters indirectly dampen the moves that would make their calls pay off.</td></tr>
+<tr><td>Income funds, measured</td><td>Short calls</td><td>Cboe found <a href="https://www.cboe.com/insights/posts/are-option-income-funds-suppressing-volatility" target="_blank" rel="noopener">no compelling evidence</a> that income funds had a disproportionate effect on equity vol in 2024; the S&amp;P 1-month variance premium rose from 1.5% in 2022 to 3.6% in 2023.</td><td>The supply cheapens upside vol at the margin; it doesn't set the level. Don't trade a "suppression" story without checking the variance premium.</td></tr>
+<tr><td>Call chasers</td><td>Long calls</td><td>Cboe found <a href="https://www.cboe.com/insights/posts/hedgers-capitulate-as-bullish-sentiment-rises-in-options" target="_blank" rel="noopener">20% of top-100 S&amp;P stocks with inverted call skew</a> in November 2025 against a 3% average.</td><td>When calls bid over puts, the overwriter finally sells upside at a good price. That is when overwriting has edge; most months it doesn't.</td></tr>
+<tr><td>Benchmark</td><td>Short calls</td><td>Cboe's <a href="https://en.wikipedia.org/wiki/CBOE_S%26P_500_BuyWrite_Index" target="_blank" rel="noopener">BXM</a> tracks a covered-call strategy on the S&amp;P 500; in the <a href="https://ir.cboe.com/news/news-details/2016/New-Wilshire-Analytics-Study-Finds-Options-Indexes-Offered-Noteworthy-Returns-Over-30-Years-09-21-2016/default.aspx" target="_blank" rel="noopener">Wilshire 30-year study</a> the options-based indexes had lower volatility and drawdowns about 24% smaller than the S&amp;P 500 on average.</td><td>The premium shows up as smoother returns, not higher ones. It is paid for in the rallies it gives away.</td></tr></table></div>
+<aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+</section>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>The 105 covered call is a short 105 put</h2>
+<p class="dek">Not a short 95 put. An out-of-the-money overwrite is a short put that starts in the money.</p>
+</div>
+<div class="prose">
+<p class="lead">Two legs: long 100 shares, short one call. <span class="term" data-t="Parity" data-def="Call minus put equals stock minus the present value of the strike. It ties any option to its twin.">Parity</span> says that's a short put plus cash at the same strike:</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You own 100 shares at 100 and sell the 30-day 105 call. Which single option has the same greeks?</p>
+<div class="opts">
+<button>A short 95 put</button>
+<button data-ok="1">A short 105 put</button>
+<button>A short 105 call</button>
+<button>A long 105 put</button>
+</div>
+<div class="ans"><b>A short 105 put</b>, five points in the money, with a delta of +0.685. Same strike, always.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The covered call and the short put, same strike</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Covered call</span><span><i class="swl" style="background:var(--verm)"></i>Short put, same strike</span></span></div>
+<canvas id="cv_c1" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Strike and time</h4>
+<div id="ctl_c1"></div>
+<div class="kv" style="margin-top:20px" id="kv_c1"></div>
+</div>
+</div>
+<figcaption>The two curves are drawn on top of each other, so the second is dashed to let you see both. Move the strike and the days: they never come apart. The readout shows the largest gap between them anywhere on the chart.</figcaption>
+</figure>
+<div class="mline">S &minus; C = PV(K) &minus; P &nbsp; (with dividends: S &minus; PV(div) &minus; C = PV(K) &minus; P)</div>
+<p class="mread">Reads as: the 105 covered call (100 − 1.67 = 98.33) is the same position as 104.61 of T-bills and a short 105 put (104.61 − 6.29 = 98.33). Note which put: an out-of-the-money overwrite is a short <b>in-the-money</b> put. The 105 covered call is short a put five points in the money, delta +0.685.</p>
+<div class="prose">
+<p><b>The twins a desk uses:</b></p>
+<ul><li><b>Covered call = cash-secured put, same strike.</b> One row printed twice in <a href="atlas.html">page 19</a> chapter 02; the 100-strike pair agrees greek for greek to twelve decimals. What differs: the covered writer collects dividends and can lend the stock; the put writer collects T-bill interest.</li><li><b>Covered call = <span class="term" data-t="Conversion" data-def="Long stock, long put, short call at one strike: a loan in disguise.">conversion</span> + short put.</b> A conversion is long stock, long put, short call, and earns the financing rate. Take its put away and you are left with the covered call. To a revcon desk, an overwriter is a conversion that has sold its put.</li><li><b>Covered call vs naked short call.</b> Every greek is identical except delta; stock carries delta and nothing else. "Covered" changes your direction, not your volatility (later: <a href="atlas.html">page 19</a>).</li><li><b>Synthetic covered call.</b> Long call + short put at one strike (synthetic stock) plus a short higher call. YieldMax-style funds run this on single stocks with Treasuries as collateral (chapter 00). Same payoff, plus the borrow and financing embedded in the synthetic.</li><li><b>Covered call + long put = collar.</b> Buy a put with the call premium and the floor is bought with the cap. See the collar page.</li><li><b>Deep in-the-money covered call = a T-bill.</b> Write the 80 call against stock: 100 − 20.31 = 79.69, which is PV(80) = 79.70 less a 0.01 short put. You've sold the stock forward at 80. You hold a T-bill until expiry, and an early-<span class="term" data-t="Assignment" data-def="The short option holder being made to deliver on the contract.">assignment</span> candidate on any ex-date.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>It can never be worth more than the strike, discounted</h2>
+<p class="dek">At best it delivers K at expiry. That single fact sets the ceiling, the cap and the T-bill at the bottom of a deep one.</p>
+</div>
+<div class="prose">
+<p class="lead">The 105 covered call is worth between 0 and the lesser of S and PV(K) today. Held to expiry it makes at most 6.67 and loses at most 98.33: the stock's downside, cushioned by 1.67, with the upside sold above 105.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">What are the maximum gain and the breakeven at expiry on the 98.33 buy-write?</p>
+<div class="opts">
+<button>1.67 and 98.33</button>
+<button>5.00 and 100.00</button>
+<button data-ok="1">6.67 and 98.33</button>
+<button>Unlimited and 98.33</button>
+</div>
+<div class="ans"><b>6.67 and 98.33.</b> The gain is 105 &minus; 100 + 1.67. Against T-bills, where the 98.33 could have earned 4.5%, the breakeven is 98.69.</div>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Bound</th><th>European</th><th>American</th><th>Base market (105 strike)</th></tr>
+<tr><td>Ceiling on value today</td><td>min(S, PV(K))</td><td>min(S, K)</td><td>100 (S binds; PV(105) = 104.61)</td></tr>
+<tr><td>Floor on value today</td><td>0</td><td>0</td><td>—</td></tr>
+<tr><td>Max gain at expiry</td><td>K − S₀ + premium</td><td>same, unless assigned early</td><td>6.67 (6.79% on 98.33)</td></tr>
+<tr><td>Max loss at expiry</td><td>S₀ − premium</td><td>same</td><td>98.33</td></tr>
+<tr><td>Breakeven at expiry</td><td>S₀ − premium</td><td>same</td><td>98.33; 98.69 against T-bills</td></tr>
+<tr><td>Return if unchanged</td><td>premium / (S₀ − premium)</td><td>same</td><td>1.70% for the month</td></tr></table></div>
+<details class="derive"><summary>Derivation &mdash; the ceiling and the floor</summary><div class="body">
+<p><b>Ceiling.</b> C ≥ S − PV(K), so S − C ≤ PV(K): a covered call can never be worth more today than the strike's present value, because at best it delivers K at expiry. Deep in the money it trades right at that ceiling and is a T-bill (chapter 01).</p>
+<p><b>Floor.</b> C ≤ S, so S − C ≥ 0. The call can't cost more than the stock that covers it.</p>
+<p><b>Where it breaks.</b> A dividend before expiry lowers the call's floor to S − PV(div) − PV(K), so the position can be worth up to PV(K) + PV(div) while you still hold the stock. An American call taken from you the night before the ex-date hands that dividend to someone else.</p>
+</div></details>
+<div class="prose">
+<p><b>Breakeven against what.</b> 98.33 is the price at which you get your money back. Your money could have earned 4.5%; against T-bills the stock must finish at 98.69. Overwriting returns quoted without the financing flatter the trade by 0.36 a month.</p>
+<p><b>European vs American.</b> With no dividend, the short call is never rationally exercised early: c ≥ S − Ke<sup>−rτ</sup> &gt; S − K. With a dividend, a deep in-the-money call is exercised the day before the ex-date when the dividend beats the interest on K plus the put at that strike (chapter 08, part B). You lose the stock and the dividend, and the max gain arrives early, without the last month's theta.</p>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>1.67 of cushion for everything above 106.67</h2>
+<p class="dek">The position runs beside the stock on the way down and stops on the way up.</p>
+</div>
+<div class="prose">
+<p class="lead">Below 100 every curve runs parallel to the stock line, about 1.67 above it at expiry: that is all the call buys you on the way down. Above 105 the curves bend flat as the short call takes the upside, and by expiry the overwrite is capped at +6.67 while the stock keeps going. With the stock sitting at 105, time adds about 3.8 points to the position over the month: the short call's whole value decays into your P&amp;L right where its gamma is highest.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The covered call&rsquo;s P&amp;L across the stock price</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Days left (slider)</span><span><i class="swl" style="background:var(--grey)"></i>30, 14, 7 days</span><span><i class="swl" style="background:var(--ink)"></i>At expiry</span><span><i class="swl" style="background:var(--ochre)"></i>Stock alone</span></span></div>
+<canvas id="cv_c3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Time</h4>
+<div id="ctl_c3"></div>
+<div class="kv" style="margin-top:20px" id="kv_c3"></div>
+</div>
+</div>
+<figcaption>Below 100 the position falls beside the stock, about 1.67 better off. Above the strike it bends flat while the stock keeps going. The two lines cross at 106.67.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Put the stock at 105 and take the days down. <b>Predict</b> how much waiting is worth there.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"days":30,"S":105}' data-focus="cv_c3">At 105, day one</button><button class="act ghost" data-preset="c3" data-patch='{"days":1,"S":105}' data-focus="cv_c3">At 105, one day left</button><button class="act ghost" data-preset="c3" data-patch='{"days":0,"S":120}' data-focus="cv_c3">At 120</button></div>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>One share of delta, and everything else is the call</h2>
+<p class="dek">The stock adds direction and nothing else. Every curved greek on this page belongs to the option you sold.</p>
+</div>
+<div class="prose">
+<p class="lead">The stock contributes +1 of delta and nothing else; every other greek is the short call's. With the stock at 100 the 105 overwrite looks like 69% of the stock. Let it rally to the strike and it becomes a short at-the-money option on top of half a share, with gamma and theta that grow into expiry.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Vol rises 5 points with the stock unchanged. What happens to the position?</p>
+<div class="opts">
+<button>Nothing; stock has no vega</button>
+<button>It gains about 0.51</button>
+<button data-ok="1">It loses about 0.51 and gets a little less long</button>
+<button>It loses 0.51 and gets longer</button>
+</div>
+<div class="ans"><b>It loses about 0.51.</b> The short call has vega of &minus;0.102 per point, and a vol rise makes its delta bigger, so the position gets slightly less long.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The position&rsquo;s greeks across the stock price</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Days left (slider)</span><span><i class="swl" style="background:var(--grey)"></i>30 days</span></span></div>
+<canvas id="cv_c4" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Greek</h4>
+<div class="seg" id="seg_c4" role="group" aria-label="Which greek" style="margin-bottom:16px"></div>
+<div id="ctl_c4"></div>
+<div class="kv" style="margin-top:20px" id="kv_c4"></div>
+</div>
+</div>
+<figcaption>Look at delta. It is near 1 below the strike and near 0 above it, so the position gets shorter exactly as the stock rallies. That is short gamma.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Days left</th><th>Call, S = 100</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Theta / day</th><th>Call, S = 105</th><th>Delta</th><th>Gamma</th><th>Theta / day</th></tr>
+<tr><td>90</td><td>4.32</td><td>+0.571</td><td>−0.0264</td><td>−0.195</td><td>+0.0373</td><td>6.80</td><td>+0.441</td><td>−0.0252</td><td>+0.0407</td></tr>
+<tr><td>30</td><td>1.67</td><td>+0.685</td><td>−0.0413</td><td>−0.102</td><td>+0.0546</td><td>3.79</td><td>+0.466</td><td>−0.0440</td><td>+0.0663</td></tr>
+<tr><td>7</td><td>0.26</td><td>+0.871</td><td>−0.0505</td><td>−0.029</td><td>+0.0639</td><td>1.79</td><td>+0.483</td><td>−0.0914</td><td>+0.1307</td></tr>
+<tr><td>1</td><td>0.00</td><td>+0.999</td><td>−0.0021</td><td>0.000</td><td>+0.0026</td><td>0.66</td><td>+0.494</td><td>−0.2419</td><td>+0.3353</td></tr></table></div>
+<div class="prose">
+<p>Position greeks, per share of stock held.</p>
+<ul><li><b>Delta.</b> +0.685 = 1 − 0.315. It rises toward +1 as time passes with the stock below 105 (<span class="term" data-t="Charm" data-def="How delta drifts as a day passes with the stock still.">charm</span> +0.0039 a day) and falls toward +0.5 if the stock reaches the strike. The overwrite gets less long exactly as the stock rallies: short gamma.</li><li><b>Theta is gamma rent plus carry.</b> The short call collects ½ΓS²σ²/365 = 0.0509 a day of rent plus 0.0037 of interest on the strike: +0.0546. The carry part is what the stock leg's financing costs you; hedged, it washes (chapter 06).</li><li><b>Vega.</b> −0.102 per point. Overwriting longer-dated calls for more premium sells more vega: −0.195 at 90 days.</li><li><b><span class="term" data-t="Vanna" data-def="How delta changes when implied vol moves.">Vanna</span> −0.0067 per vol point, <span class="term" data-t="Volga" data-def="How vega changes when implied vol moves: exposure to the vol of vol.">volga</span> −0.0009.</b> A vol rise makes the short 105 call's delta bigger, so the position gets less long. In an equity rally vol usually falls, which helps: the call loses value and the position's delta rises back (chapter 05).</li><li><b>Same greeks as the short 105 put</b> at every spot and time, delta included (later: <a href="atlas.html">page 19</a>, chapter 02).</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>The most popular trade sells the cheapest vol</h2>
+<p class="dek">On an equity surface the upside call is where vol is lowest, and that is the one overwriters sell.</p>
+</div>
+<div class="prose">
+<p class="lead">The overwriter is short vol level and short the upside <span class="term" data-t="Wing" data-def="The far out-of-the-money strikes on either side.">wing</span>, which on an equity surface is the cheapest vol on the screen. That's the structural problem: the most popular option strategy sells the part of the surface that pays least.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">On a regular equity skew, does the overwriter collect more or less for the 105 call than flat 30 vol says?</p>
+<div class="opts">
+<button>More</button>
+<button data-ok="1">Less</button>
+<button>The same; skew only affects puts</button>
+</div>
+<div class="ans"><b>Less.</b> The 105 call marks at 28.5 vol and pays 1.53 instead of 1.67.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>What the seller is paid, by the slope of the skew</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>105 call</span><span><i class="swl" style="background:var(--verm)"></i>95 put</span></span></div>
+<canvas id="cv_c5" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The skew</h4>
+<div id="ctl_c5"></div>
+<div class="kv" style="margin-top:20px" id="kv_c5"></div>
+</div>
+</div>
+<figcaption>At zero slope both are priced at 30 vol. As the ordinary equity skew steepens to the right, the put seller is paid more and the call seller less. The call seller is only well paid on the left, where the skew is inverted.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Find a slope where the 105 call pays more than the 95 put. <b>Predict</b> which side of zero it is on.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c5" data-patch='{"skew":0.3}' data-focus="cv_c5">Regular</button><button class="act ghost" data-preset="c5" data-patch='{"skew":0}' data-focus="cv_c5">Flat</button><button class="act ghost" data-preset="c5" data-patch='{"skew":-0.3}' data-focus="cv_c5">Inverted</button></div>
+</div>
+<div class="prose">
+<ul><li><b>Level.</b> −0.102 per vol point. Five points up costs 0.51 a share, $51 a contract, with the stock unchanged.</li><li><b>Call <span class="term" data-t="Skew" data-def="The way implied vol differs by strike. On most stocks low strikes carry more vol than high ones.">skew</span> works against the seller.</b> With the standard regular skew, σ(K) = 30% − 0.30·ln(K/100), about 0.3 vol points per 1% of strike (check your name), the 105 call marks at 28.5 vol and pays 1.53 instead of 1.67: 9% less premium. The put writer at 95 gets 11% more on the same surface (<a href="st-short-put.html">short-put page</a>). Same structure on paper, opposite sides of the skew.</li><li><b>When the skew flips.</b> In names where call skew inverts (chapter 00), the overwriter finally sells rich vol. That's the month to overwrite more, not the calendar month.</li><li><b>Hidden delta.</b> Under a <span class="term" data-t="Local vol" data-def="A model where vol depends on where the stock is. Under it a fixed strike&#x27;s implied vol falls as the stock rises.">local-vol</span>-like surface the 105 call's vol falls 0.3 points per 1% rally, so its screen delta on the skew is 0.305 and its true delta 0.305 − 0.030 = 0.275, so the position's is +0.725, not +0.695 (+0.685 at flat vol). The overwrite is longer than the screen says.</li><li><b>Spot–vol helps here.</b> Equity vol tends to fall in rallies and rise in sell-offs, and the short call is on the rally side:</li></ul>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Move</th><th>Vol</th><th>Covered call P&amp;L, vol fixed</th><th>With vol move</th><th>Stock P&amp;L</th></tr>
+<tr><td>+10%</td><td>27</td><td>+4.69</td><td>+4.99</td><td>+10</td></tr>
+<tr><td>+5%</td><td>28</td><td>+2.88</td><td>+3.12</td><td>+5</td></tr>
+<tr><td>−5%</td><td>32</td><td>−3.89</td><td>−4.02</td><td>−5</td></tr>
+<tr><td>−10%</td><td>33</td><td>−8.46</td><td>−8.54</td><td>−10</td></tr></table></div>
+<div class="prose">
+<p>Reads as: the vol drop on a rally adds 0.24–0.30, because the short call loses value; the vol rise in a sell-off costs only 0.08–0.13, because the 105 call is nearly worthless by then. The covered call's real exposure to the spot–vol link is small; the stock's delta dominates.</p>
+<ul><li><b>Term.</b> Overwriting the 90-day instead of the 30-day nearly doubles the vega sold (−0.195) for less theta per day (+0.037). Monthly overwrites are a gamma trade; quarterly ones are a vega trade.</li><li><b>Crush.</b> Writing a call that spans earnings collects the event premium, and the cap binds exactly when the event delivers a big up-move.</li></ul>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Hedged with the screen delta, then the stock moves</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>Sticky strike</span><span><i class="swl" style="background:var(--blue)"></i>Your spot&ndash;vol rule</span></span></div>
+<canvas id="cv_k5" height="280"></canvas>
+</div>
+<div class="rail panel">
+<h4>Skew and stickiness</h4>
+<div class="seg" id="seg_k5" role="group" aria-label="Call strike" style="margin-bottom:16px"></div>
+<div id="ctl_k5"></div>
+<div class="kv" style="margin-top:20px" id="kv_k5"></div>
+</div>
+</div>
+<figcaption>The readout&rsquo;s price is the net cost, stock less call. On a regular skew the position carries more delta than the screen shows, because the short call loses vol as the stock rises.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Switch to an inverse skew. <b>Predict</b> whether the net cost goes up or down.</p>
+<div class="btnrow"><button class="act ghost" data-preset="k5" data-patch='{"skew":0.3,"rule":1}' data-focus="cv_k5">Regular skew</button><button class="act ghost" data-preset="k5" data-patch='{"skew":-0.3,"rule":1}' data-focus="cv_k5">Inverse skew</button><button class="act ghost" data-preset="k5" data-patch='{"skew":0.3,"rule":0}' data-focus="cv_k5">Sticky strike</button></div>
+</div>
+<div class="prose">
+<h3>Skew regimes and moneyness</h3>
+<p>Long 100 shares at 100, short one 30-day call. Placement by the call strike: OTM = 110, ATM = 100, ITM = 90. Standard skew σ(K) = 30% − s·ln(K/100), s = 0 / 0.30 / −0.30. Position greeks per share; delta is <span class="term" data-t="Sticky strike" data-def="The assumption that each strike keeps its implied vol when the stock moves.">sticky strike</span>, local-vol delta lets a fixed strike's vol move by the skew slope as spot moves. Max gain and breakeven at expiry, ignoring financing.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Call strike</th><th>Skew</th><th>Vol</th><th>Premium</th><th>Net cost</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Theta / day</th><th>Max gain / breakeven</th><th>Local-vol delta</th></tr>
+<tr><td>110 OTM</td><td>flat</td><td>30.0</td><td>0.66</td><td>99.34</td><td>+0.847</td><td>−0.0275</td><td>−0.068</td><td>+0.036</td><td>10.66 / 99.34</td><td>+0.847</td></tr>
+<tr><td>110 OTM</td><td>regular</td><td>27.1</td><td>0.48</td><td>99.52</td><td>+0.873</td><td>−0.0268</td><td>−0.060</td><td>+0.029</td><td>10.48 / 99.52</td><td>+0.890</td></tr>
+<tr><td>110 OTM</td><td>inverse</td><td>32.9</td><td>0.87</td><td>99.13</td><td>+0.823</td><td>−0.0276</td><td>−0.075</td><td>+0.043</td><td>10.87 / 99.13</td><td>+0.800</td></tr>
+<tr><td>100 ATM</td><td>flat</td><td>30.0</td><td>3.61</td><td>96.39</td><td>+0.466</td><td>−0.0462</td><td>−0.114</td><td>+0.063</td><td>3.61 / 96.39</td><td>+0.466</td></tr>
+<tr><td>100 ATM</td><td>regular</td><td>30.0</td><td>3.61</td><td>96.39</td><td>+0.466</td><td>−0.0462</td><td>−0.114</td><td>+0.063</td><td>3.61 / 96.39</td><td>+0.500</td></tr>
+<tr><td>100 ATM</td><td>inverse</td><td>30.0</td><td>3.61</td><td>96.39</td><td>+0.466</td><td>−0.0462</td><td>−0.114</td><td>+0.063</td><td>3.61 / 96.39</td><td>+0.432</td></tr>
+<tr><td>90 ITM</td><td>flat</td><td>30.0</td><td>10.73</td><td>89.27</td><td>+0.095</td><td>−0.0196</td><td>−0.048</td><td>+0.034</td><td>0.73 / 89.27</td><td>+0.095</td></tr>
+<tr><td>90 ITM</td><td>regular</td><td>33.2</td><td>10.89</td><td>89.11</td><td>+0.116</td><td>−0.0206</td><td>−0.056</td><td>+0.041</td><td>0.89 / 89.11</td><td>+0.133</td></tr>
+<tr><td>90 ITM</td><td>inverse</td><td>26.8</td><td>10.59</td><td>89.41</td><td>+0.073</td><td>−0.0180</td><td>−0.040</td><td>+0.028</td><td>0.59 / 89.41</td><td>+0.061</td></tr></table></div>
+<div class="prose">
+<ul><li>Regular skew: the OTM overwrite sells the cheapest vol on the surface. The 110 call pays 0.48 instead of 0.66 (−28%), so the cushion and the max gain both shrink and theta drops to +0.029.</li><li>Inverse skew is the overwriter's month: the 110 call pays 0.87 (+32%), max gain 10.87, theta +0.043. That's when call chasers (chapter 00) pay you for the upside you give away.</li><li>Hidden delta flips with the regime. Regular skew: a rally lowers the strike's vol, so the short call loses delta and the position is longer than the screen (+0.890 against +0.873 for the 110). Inverse skew: shorter (+0.800 against +0.823).</li><li>OTM placement is mostly stock (delta 0.82–0.89) with a thin short-vol overlay; ATM is half stock, half short straddle-like vol; ITM (90) is a T-bill plus a short OTM put. The 90 covered call has only 0.73 of upside left and 0.10 of delta: you've sold the stock forward and kept the crash.</li><li>The ITM overwrite under regular skew collects more (10.89) because the 90 strike carries put-skew vol, the same 0.16 the 90 put seller gets: the covered call and the cash-secured put at one strike are one trade on the skew too.</li><li>Desk takeaway: an OTM overwrite on an equity surface is the weakest vol sale on the screen; sell it when skew is flat or inverted, and hedge it off the local-vol delta, not the screen.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c6">
+<div class="chead">
+<div class="cnum">06</div>
+<h2>Take the stock out and see what is left</h2>
+<p class="dek">Hedge the delta and the covered call becomes a short option that needs quiet days. The premium was never income.</p>
+</div>
+<div class="prose">
+<p class="lead">Hedge a covered call's delta and you sell most of the stock you were "covering" with. What remains is a <span class="term" data-t="Delta-hedge" data-def="Trade stock against the option so a small move in the stock no longer matters.">delta-hedged</span> short 105 call: it earns on any day the stock moves less than 1.57% and loses on any day it moves more. The premium was never income; it was the price of the volatility sold (later: <a href="atlas.html">page 19</a>, chapter 02).</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You delta-hedge the covered call. The stock moves 1.2% today. Make or lose?</p>
+<div class="opts">
+<button data-ok="1">Make a little</button>
+<button>Lose a little</button>
+<button>It depends on the direction</button>
+<button>Nothing</button>
+</div>
+<div class="ans"><b>Make.</b> You are short a hedged call, and 1.2% is under the 1.57% breakeven.</div>
+</div>
+<p class="simmsg" id="msg_c6" aria-live="polite"></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>A hedged month, one day at a time</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Hedged P&amp;L</span><span><i class="swl" style="background:var(--moss)"></i>Gamma</span><span><i class="swl" style="background:var(--verm)"></i>Theta</span></span></div>
+<canvas id="cv_c6" height="250"></canvas>
+<div class="figtop" style="margin:22px 0 6px"><h3>Each day's move against the 1.57% bar</h3></div>
+<canvas id="cv_c6b" height="150"></canvas>
+</div>
+<div class="rail panel">
+<h4>The month</h4>
+<div id="ctl_c6"></div>
+<div class="btnrow simbtns"><button class="act" id="next_c6">Next day</button><button class="act ghost" id="rest_c6">Rest of month</button><button class="act ghost" id="new_c6">New path</button></div>
+<div class="kv" style="margin-top:20px" id="kv_c6"></div>
+</div>
+</div>
+<figcaption>Long 100 shares, short the 105 call, then hedged at every close by selling most of the stock. Nothing about this chart says &ldquo;stock&rdquo;: it is a short option&rsquo;s month.</figcaption>
+</figure>
+<div class="mline">daily P&amp;L &asymp; &minus;&frac12;&Gamma;S&sup2; [ (&Delta;S/S)&sup2; &minus; &sigma;&sup2;&Delta;t ]</div>
+<p class="mread">Reads as: the hedged overwriter collects the squared move implied vol charged for and pays the squared move that happened, times half the dollar gamma.</p>
+<div class="prose">
+<ul><li><b>The hedge.</b> Sell 68.5 shares of the 100 per contract. You are left long 31.5 shares and short one call: delta-flat, and the same position as a delta-hedged short 105 put.</li><li><b>Breakeven move:</b> 30/√365 = 1.57% a day on calendar-day theta. Marked on the skew at 28.5 vol, the 105 call breaks even at 1.49%: the cheap upside vol narrows the seller's band.</li><li><b>A flat day:</b> +0.051 a share, +$5.09 a contract. <b>A 3% day:</b> −0.186 of gamma against +0.051 of rent, −0.135 net, −$13.50 a contract.</li><li><b>Over the month:</b> realized 20 against 30 implied gives about +0.85 a share, $85 a contract.</li><li><b>Path.</b> The gamma sits at 105. A quiet grind from 100 to 105 in the last week is the worst path: the hedged seller pays gamma at its peak.</li><li><b>Unhedged, it's mostly stock.</b> The covered call carries 69% of the stock's delta, and on most days that swamps the option P&amp;L. Overwriting programs are equity beta plus a small short-vol overlay sold on the cheap side of the skew.</li></ul>
+<p>The <a href="st-straddle.html">straddle page</a>, chapter 06, covers how a trade held to expiry and the same trade hedged can be judged differently.</p>
+</div>
+</section>
+
+<section class="chapter" id="c7">
+<div class="chead">
+<div class="cnum">07</div>
+<h2>The cap and the ex-date are the working risks</h2>
+<p class="dek">Margin is easy. What goes wrong is a rally, or your stock leaving the night before a dividend.</p>
+</div>
+<div class="prose">
+<p class="lead">The operating risks of a covered call are the cap in a rally and the short call around ex-dates. Margin is the easy part.</p>
+</div>
+
+<div class="prose">
+<ul><li><b>Strike choice.</b> One standard deviation for the month is σ√T × S = 8.60, so the 105 call is 0.58 sd out and the 110 call 1.16 sd. Put the strike above the expected move if you want to keep the stock; at the money if you want premium and don't mind being called.</li><li><b>Quote it as a package.</b> A buy-write trades as one ticket: stock and call at a net price (98.33 here). Legging leaves you naked long stock or naked short a call until the second fill.</li><li><b>Price check through parity.</b> The buy-write must equal PV(K) minus the put at the same strike, plus dividends. If 100 − C and PV(105) − P disagree by more than a cent of carry, one leg is mispriced or the forward (dividend, borrow) is different from what you assumed (<a href="parity.html">page 03</a>).</li><li><b>Dividends.</b> The stock pays you the dividend and the forward drops by it, so calls are cheaper on dividend payers: you are paid in the dividend, not in the premium. The covered writer keeps the dividend only if the call isn't exercised before the ex-date.</li><li><b>Early assignment.</b> A call holder exercises the day before the ex-date when the dividend beats the interest on K plus the put at that strike. Deep in-the-money short calls are the exposure; at-the-money ones rarely go. Run the ex-date screen the afternoon before (<a href="early-exercise.html">page 04</a>; worked in 8B).</li><li><b><span class="term" data-t="Hard to borrow" data-def="A stock with few shares to lend, so shorting it costs a fee.">Hard to borrow</span>.</b> A call holder who is short stock against it can exercise to close the short and stop paying the fee, even with no dividend. On HTB names expect early assignment of deep calls; the tell is calls at or under parity.</li><li><b>Pin.</b> Stock at 105.00 at the close on expiry: you don't know until morning whether your shares are gone. If you need them Monday, close the call Friday.</li><li><b>Corporate actions.</b> Specials, splits and mergers adjust the contract; the stock you hold may no longer match the deliverable. Check the adjustment memo against the share count you own.</li><li><b>Margin.</b> Under the standard strategy-based rule there is no requirement on the short call; the stock needs 50% initial and 25% maintenance, valued at the lower of market or the call's strike. In a cash account you pay for the stock in full (<a href="https://www.cboe.com/us/options/strategy_based_margin" target="_blank" rel="noopener">Cboe</a>).</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c8">
+<div class="chead">
+<div class="cnum">08</div>
+<h2>Held, assigned, and rolled</h2>
+<p class="dek">Three endings, and what each one costs.</p>
+</div>
+<div class="prose">
+<p class="lead"><b>A. Buy-write at 98.33, held to expiry.</b> Long stock at 100, short the 105 call at 1.67. P&amp;L per share, ignoring financing:</p>
+</div>
+
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Stock at expiry</th><th>Covered call</th><th>Stock alone</th></tr>
+<tr><td>80</td><td>−18.33</td><td>−20</td></tr>
+<tr><td>90</td><td>−8.33</td><td>−10</td></tr>
+<tr><td>95</td><td>−3.33</td><td>−5</td></tr>
+<tr><td>98.33</td><td>0</td><td>−1.67</td></tr>
+<tr><td>100</td><td>+1.67</td><td>0</td></tr>
+<tr><td>105</td><td>+6.67</td><td>+5</td></tr>
+<tr><td>110</td><td>+6.67</td><td>+10</td></tr>
+<tr><td>120</td><td>+6.67</td><td>+20</td></tr></table></div>
+<div class="prose">
+<p>The covered call beats the stock by 1.67 anywhere below 106.67 and loses to it by a dollar a dollar above. The month you'd most want to own the stock, a +20% month, the overwrite gives up 13.33.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The stock is at 110 and pays a $1.00 dividend tomorrow, with 20 days left after it. Should the holder of your short 100 call exercise tonight?</p>
+<div class="opts">
+<button>No, a call is never exercised early</button>
+<button data-ok="1">Yes</button>
+<button>Only if the call is trading above parity</button>
+<button>Only if the dividend is more than the premium you took in</button>
+</div>
+<div class="ans"><b>Yes.</b> Exercising collects 1.00. It costs 0.246 of interest on the strike and a put worth 0.361, together 0.607.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Will your short call be taken before the dividend?</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--verm)"></i>Hurdle: interest on K plus the put</span><span><i class="swl" style="background:var(--ochre)"></i>The dividend</span></span></div>
+<canvas id="cv_c8" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The ex-date</h4>
+<div id="ctl_c8"></div>
+<div class="kv" style="margin-top:20px" id="kv_c8"></div>
+</div>
+</div>
+<figcaption>Any strike whose hurdle is under the dividend should be exercised the night before. Strikes to the left of the crossing go; strikes to the right stay.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Halve the dividend. <b>Predict</b> which strikes are now safe.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c8" data-patch='{"D":0.5}' data-focus="cv_c8">$0.50</button><button class="act ghost" data-preset="c8" data-patch='{"D":1}' data-focus="cv_c8">$1.00</button><button class="act ghost" data-preset="c8" data-patch='{"D":2}' data-focus="cv_c8">$2.00</button></div>
+</div>
+<div class="prose">
+<p><b>B. Assigned before the ex-date.</b> Stock at 110, a $1.00 dividend goes ex tomorrow, 20 days left after it. The call holder exercises if the dividend beats the interest on K plus the put at K (stock 109 ex-div, 30 vol):</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Short call strike</th><th>Put at K</th><th>Interest on K</th><th>Hurdle</th><th>Holder's choice</th><th>Holder gains</th></tr>
+<tr><td>95</td><td>0.062</td><td>0.234</td><td>0.296</td><td>exercise</td><td>0.70</td></tr>
+<tr><td>100</td><td>0.361</td><td>0.246</td><td>0.607</td><td>exercise</td><td>0.39</td></tr>
+<tr><td>105</td><td>1.333</td><td>0.259</td><td>1.592</td><td>hold</td><td>—</td></tr></table></div>
+<div class="prose">
+<p>If you wrote the 100s, a rational holder takes your stock tonight and the dividend with it: $39 a contract worse than if they'd held. If they don't exercise, you keep that. Holders who miss it are the reason dividend-play desks exist.</p>
+<p><b>C. The rally, and the roll.</b> Twenty days in, the stock is 110 with 10 days left. The 105 call is 5.61 (0.61 of time value). The overwrite is up 6.07, against +10 for the stock.</p>
+<ul><li><b>Let it go:</b> collect the last 0.61 of time value; called away at 105 for +6.67 total.</li><li><b>Roll up and out</b> to the 30-day 115 call: buy back 5.61, sell 1.99, net debit 3.62. New delta +0.67.</li><li>The roll is buying a 105/115 call diagonal for 3.62. It's a fresh bullish bet sized after a 10% rally, not a repair. Judge it as one.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c9">
+<div class="chead">
+<div class="cnum">09</div>
+<h2>What people say, and what is true</h2>
+<p class="dek">Nine sentences about covered calls, each with the correction.</p>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>What people say</th><th>What's true</th></tr>
+<tr><td>"A covered call is hedged, so it's low risk."</td><td>It's a short put: 98.33 of downside, 6.67 of upside. "Covered" means the call can be delivered, not that the stock is protected.</td></tr>
+<tr><td>"The premium is yield."</td><td>It's the price of volatility sold, usually at the cheapest point on the skew (9% under flat here). Hedge the delta and nothing else remains.</td></tr>
+<tr><td>"Out-of-the-money overwrites are conservative."</td><td>The 105 covered call is a short in-the-money put, delta +0.685.</td></tr>
+<tr><td>"It reduces risk, so it's a safer stock."</td><td>It cuts the upside, not the crash: at 80 it loses 18.33 against 20.</td></tr>
+<tr><td>"Overwriting funds suppress volatility."</td><td>Dealers absorbing their calls get long gamma ($14 billion, Dec 2024), but Cboe found no compelling evidence of disproportionate impact on equity vol (chapter 00).</td></tr>
+<tr><td>"I can't be assigned before expiry."</td><td>Deep calls go the day before an ex-date whenever the dividend beats interest plus the put (scenario 8B), and on hard-to-borrow names.</td></tr>
+<tr><td>"Rolling up and out locks in gains."</td><td>It spends 3.62 to buy back upside (scenario 8C). A roll is a new trade.</td></tr>
+<tr><td>"The return is premium over stock price."</td><td>Against T-bills the breakeven is 98.69, not 98.33. Quote it net of financing.</td></tr>
+<tr><td>"Theta is all profit."</td><td>0.0509 of the 0.0546 is gamma rent you pay back on moves over 1.57%. The rest is carry the stock leg costs you.</td></tr></table></div>
+</section>
+
+</main>
+
+<footer>
+ <p class="n">Every number is European Black&ndash;Scholes at stock 100, 30% vol, 30 calendar days, a 4.5% continuous rate and no dividend unless the text says otherwise, with theta per calendar day. The skew tables use &sigma;(K) = 0.30 &minus; s&middot;ln(K/100) with s = 0, 0.30 or &minus;0.30, and the hidden delta assumes a fixed strike&rsquo;s vol moves by the skew slope when the stock moves. The hedged month assumes daily hedging at the close with no costs. Margin is the generic strategy-based rule, not any firm&rsquo;s. Breakevens and maximum gains ignore financing unless marked &ldquo;against T-bills&rdquo;. The vol moves in chapter 05 are assumptions (3 and 2 points on 10% and 5% moves). The ex-date table prices the put as European on a stock 109 after the dividend. Fund flows (July 2025), dealer gamma (December 2024) and single-stock fund yields (May 2024) are dated.</p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+
+const cov = (K, d) => [ST.stock(1), ST.legC(K, -1, d)], CC = cov(105), S0 = 100;
+window.drawHero = ST.hero(CC, { lo: 82, hi: 120, offset: 1 });
+
+/* ══ 01 — the same position twice ══ */
+ST.fig("c1", {
+  state: { K: 105, days: 30 },
+  sliders: [
+    { k: "K", name: "Strike of both", min: 85, max: 115, step: 1, fmt: ST.F.usd },
+    { k: "days", name: "Days left", min: 0, max: 30, step: 1, fmt: ST.F.days }
+  ],
+  draw(s) {
+    const a = cov(s.K), b = [ST.legP(s.K, -1), ST.bond(s.K, 1)], g = 30 - s.days, base = ST.px(a, 100, 0);
+    const f = x => ST.px(a, x, g) - base, h = x => ST.px(b, x, g) - base, [y0, y1] = ST.span([f], 80, 120);
+    const o = Fig(ST.el("cv_c1"), { h: 290, x0: 80, x1: 120, y0, y1, pad: { l: 50 } });
+    axes(o, ST.F.usd, v => ST.num(v, 0), 5, 5);
+    clip(o, () => { ST.curve(o, f, C("--blue"), 3); ST.curve(o, h, C("--verm"), 2); });
+    let gap = 0; for (let x = 80; x <= 120; x++) gap = Math.max(gap, Math.abs(f(x) - h(x)));
+    const c = ST.leg({ k: "C", K: s.K }, 100, 0), p = ST.leg({ k: "P", K: s.K }, 100, 0);
+    return [["Stock less call, at the start", (100 - c.price).toFixed(2)], ["T-bills less put", (s.K * Math.exp(-0.045 * 30 / 365) - p.price).toFixed(2)],
+      ["Covered call delta", ST.sg(1 - c.delta, 3)], ["Short put delta", ST.sg(-p.delta, 3)], ["Largest gap on the chart", gap.toFixed(6)]];
+  }
+},"c1");
+
+ST.value("c3", { sets: [{ n: "105 covered call", legs: CC, ref: x => x - 100 }], open: 30 },"c3");
+ST.greeks("c4", { legs: CC, greek: 0, maxDays: 90 },"c4");
+
+/* ══ 05 — premium by skew slope ══ */
+const paid = (k, K, s) => ST.leg({ k, K }, 100, 0, { skew: s }).price;
+ST.fig("c5", {
+  state: { skew: 0.3 },
+  sliders: [{ k: "skew", name: "Skew slope (vol pts per 1% of strike)", min: -0.6, max: 0.6, step: 0.05, fmt: ST.F.s2 }],
+  draw(s) {
+    const a = x => paid("C", 105, x), b = x => paid("P", 95, x), [, y1] = ST.span([a, b], -0.6, 0.6);
+    const o = Fig(ST.el("cv_c5"), { h: 270, x0: -0.6, x1: 0.6, y0: 0.8, y1, pad: { l: 50 } });
+    axes(o, v => ST.sg(v, 1), v => v.toFixed(1), 6, 5);
+    clip(o, () => { ST.curve(o, b, C("--verm"), 2.4); ST.curve(o, a, C("--blue"), 3); });
+    vline(o, s.skew, C("--ochre"), "slope " + ST.sg(s.skew, 2));
+    return [["105 call: vol", (ST.vol(105, 100, { skew: s.skew }) * 100).toFixed(1) + "%"], ["105 call: premium", a(s.skew).toFixed(2)], ["  against flat 30", ST.sg((a(s.skew) / a(0) - 1) * 100, 0) + "%"],
+      ["95 put: vol", (ST.vol(95, 100, { skew: s.skew }) * 100).toFixed(1) + "%"], ["95 put: premium", b(s.skew).toFixed(2)], ["  against flat 30", ST.sg((b(s.skew) / b(0) - 1) * 100, 0) + "%"]];
+  }
+},"c5");
+ST.skew("k5", { sets: [{ n: "110", legs: cov(110) }, { n: "105", legs: CC }, { n: "100", legs: cov(100) }] },"k5");
+ST.hedge("c6", { legs: CC, rv: 20, intro: "Day 0: long 100 shares and short the call, then 68 of the shares sold as the hedge. Press Next day." },"c6");
+
+/* ══ 08B — the ex-date screen ══ */
+function hurdle(K, S, D, days) {
+  const put = bs(S - D, K, days / 365, 0.3, 0.045, 0, false).price, interest = K * (1 - Math.exp(-0.045 * days / 365));
+  return { put, interest, total: put + interest };
+}
+ST.fig("c8", {
+  state: { D: 1, S: 110, days: 20 },
+  sliders: [
+    { k: "D", name: "Dividend tomorrow", min: 0, max: 3, step: 0.05, fmt: v => "$" + v.toFixed(2) },
+    { k: "S", name: "Stock price tonight", min: 95, max: 125, step: 1, fmt: ST.F.usd },
+    { k: "days", name: "Days left after the ex-date", min: 1, max: 90, step: 1, fmt: ST.F.days }
+  ],
+  draw(s) {
+    const f = K => hurdle(K, s.S, s.D, s.days).total, o = Fig(ST.el("cv_c8"), { h: 290, x0: 85, x1: 115, y0: 0, y1: Math.max(2, s.D * 1.6), pad: { l: 50 } });
+    axes(o, v => "K " + v.toFixed(0), v => v.toFixed(1), 5, 4);
+    clip(o, () => { line(o, [85, 115], [s.D, s.D], C("--ochre"), 2, [6, 4]); ST.curve(o, f, C("--verm"), 3); });
+    const k = Math.min(s.S, ST.zeros(K => f(K) - s.D, 40, s.S, 200).pop() || (f(40) > s.D ? 0 : s.S));
+    if (k > 85) vline(o, k, C("--blue"), "exercise below " + k.toFixed(1));
+    const h = hurdle(100, s.S, s.D, s.days), go = s.S > 100 && h.total < s.D;
+    return [["The 100 call: put", h.put.toFixed(3)], ["  interest on K", h.interest.toFixed(3)], ["  hurdle", h.total.toFixed(3)], ["Holder should", go ? "exercise" : "hold"],
+      ["  and gains", go ? "$" + (s.D - h.total).toFixed(2) : "—"], ["Strikes taken", k > 40 ? "below " + k.toFixed(1) : "none"]];
+  }
+},"c8");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

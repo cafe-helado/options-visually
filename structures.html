@@ -111,7 +111,7 @@
     <ul class="hubGrid">
       <li class="hubE" data-page="st-long-options.html"><span class="n">09.01</span><a class="t" href="st-long-options.html">Long call &amp; long put</a><p>Bets on a move bigger than the premium before theta takes it. Both are long vol too.</p></li>
       <li class="hubE" data-page="st-short-put.html"><span class="n">09.02</span><a class="t" href="st-short-put.html">Short put</a><p>Sells crash insurance: the stock stays above the strike less the premium, and implied was too high.</p></li>
-      <li class="hubE" data-page="st-covered-call.html"><span class="n">09.03</span><span class="st">page to come</span><span class="t">Covered call</span><p>A short put in disguise: the stock rises less than strike plus premium, and the call was rich.</p></li>
+      <li class="hubE" data-page="st-covered-call.html"><span class="n">09.03</span><a class="t" href="st-covered-call.html">Covered call</a><p>A short put in disguise: the stock rises less than strike plus premium, and the call was rich.</p></li>
       <li class="hubE" data-page="st-protective-put.html"><span class="n">09.04</span><span class="st">page to come</span><span class="t">Protective put</span><p>Long the stock with a floor bought under it, at a premium you pay again every month.</p></li>
     </ul>
   </div>
@@ -1207,7 +1207,7 @@ const FG=[
   why:"The most common option strategy in the world. Overwriting programmes at pensions, funds and in buy-write ETFs sell calls monthly against holdings — the structural supply of upside volatility from chapter 06.",
   win:"A covered call is identical to a short put (page 19), so it earns when the call's implied vol exceeds the vol the stock then delivers. It underperforms the stock in strong rallies by construction.",
   pit:"Capping the upside in exactly the months that make a year's return. Selling the cheapest part of an equity surface — upside calls usually carry the lowest implieds. Early assignment before an ex-dividend date (page 04). Treating the premium as yield rather than as the price of volatility sold.",
-  how:"Overwrite when call implied is rich against the cone, not on a calendar. Put the strike above the expected move. Know that you are short volatility and size the stock position accordingly.",pg:["atlas.html","Page 19"]},
+  how:"Overwrite when call implied is rich against the cone, not on a calendar. Put the strike above the expected move. Know that you are short volatility and size the stock position accordingly.",pg:["st-covered-call.html","Page 09.03"]},
  {n:"Protective put",c:"hedge",l:[["s",1,1],["p",0.95,1]],v:"Own the stock with a floor.",
   why:"Insurance for a concentrated or long-held position. Common for executives with restricted stock, family offices and funds protecting a gain through an event.",
   win:"Wins when the stock falls below the strike by more than the premium — and, as insurance, is worth it when the loss it prevents would be ruinous rather than merely painful.",
