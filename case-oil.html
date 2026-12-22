@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Below Zero — crude oil on April 20, 2020</title>
+<meta name="description" content="A case study: how a futures price can go below zero, what storage has to do with it, which option models cannot say so, and what a floor at zero hides in a risk report.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Below Zero — crude oil on April 20, 2020">
+<meta property="og:description" content="A case study: how a futures price can go below zero, what storage has to do with it, which option models cannot say so, and what a floor at zero hides in a risk report.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">No. 24.04 &middot; Below Zero</span>
+  </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>The record</span><i></i></a>
+  <a href="#c2"><span>Storage</span><i></i></a>
+  <a href="#c3"><span>The model</span><i></i></a>
+  <a href="#c4"><span>Limited risk</span><i></i></a>
+  <a href="#c5"><span>On the desk</span><i></i></a>
+</nav>
+
+<div class="hero">
+  <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="heroInner">
+    <div class="eyebrow">A case study &middot; No. 24.04</div>
+    <h1>Below <em>zero</em></h1>
+    <p class="sub">April 20, 2020. A barrel of oil for delivery the next month settled at a price of minus 37.63 dollars.</p>
+  </div>
+  <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient">
+<h2>Start here</h2>
+<p class="lede">The third of four case studies. Someone who owned a contract that day would have had to pay to give it away.</p>
+<p>The first chapter is the record. After it come our own small models of storage, of an option that can end below zero, and of a position with “limited” risk.</p>
+</div>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>What is documented</h2>
+<p class="dek">One contract, one day before it expired.</p>
+</div>
+<div class="prose">
+<p class="lead">A US crude oil future is a promise to deliver 1,000 barrels in Cushing, Oklahoma. In April 2020 demand had collapsed, and the May contract was about to expire.</p>
+
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>The May contract</th><th>Figure</th><th>Source</th></tr>
+<tr><td>Start of trading on April 20</td><td>$17.73</td><td><a href="https://www.cftc.gov/media/5296/InterimStaffReportNYMEX_WTICrudeOil/download" rel="noopener">CFTC staff</a></td></tr>
+<tr><td>From 2:08 to 2:28 p.m.</td><td>From $0 to −$39.55</td><td><a href="https://www.cftc.gov/media/5296/InterimStaffReportNYMEX_WTICrudeOil/download" rel="noopener">CFTC staff</a></td></tr>
+<tr><td>Lowest trade, at 2:29 p.m.</td><td>−$40.32</td><td><a href="https://www.cftc.gov/media/5296/InterimStaffReportNYMEX_WTICrudeOil/download" rel="noopener">CFTC staff</a></td></tr>
+<tr><td>Settlement on April 20</td><td>−$37.63</td><td><a href="https://www.cftc.gov/PressRoom/PressReleases/8315-20" rel="noopener">CFTC</a></td></tr>
+<tr><td>Settlement on April 21, its last day</td><td>$10.01</td><td><a href="https://www.cftc.gov/PressRoom/PressReleases/8315-20" rel="noopener">CFTC</a></td></tr>
+<tr><td>Open contracts, start of April</td><td>634,727</td><td><a href="https://www.cftc.gov/media/5296/InterimStaffReportNYMEX_WTICrudeOil/download" rel="noopener">CFTC staff</a></td></tr>
+<tr><td>Open contracts, start of April 20</td><td>108,593</td><td><a href="https://www.cftc.gov/media/5296/InterimStaffReportNYMEX_WTICrudeOil/download" rel="noopener">CFTC staff</a></td></tr>
+<tr><td>Pricing model for oil options at the clearing house</td><td>Switched to one that allows prices below zero, from April 22</td><td><a href="https://www.cmegroup.com/notices/clearing/2020/04/Chadv20-171.html" rel="noopener">CME</a></td></tr>
+</table></div>
+<div class="prose">
+<p>Most holders had left. Only <span data-e="108593/634727*100">17%</span> of the month’s contracts were still open. Each of those was still <span data-e="1000">1,000</span> barrels, and the total was <b data-e="108593*1000/1e6">109 million</b> barrels with one day to go.</p>
+<p>The staff report lists conditions: too much oil, little demand, thin trading. It says plainly that it does not name a root cause. One commissioner criticized it for that. We leave it there too.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The settlement went from −37.63 to 10.01 in a day. What does that suggest about the first price?</p>
+<div class="opts">
+<button>Oil was worth less than nothing that day</button>
+<button data-ok="1">It was the price of one problem at one time and place</button>
+<button>The data are wrong</button>
+</div>
+<div class="ans"><b>One problem, one time, one place.</b> It was the price for getting out of a delivery at Cushing in the next month.</div>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>How can a price be negative?</h2>
+<p class="dek">It is easy once you own the thing and have nowhere to put it.</p>
+</div>
+<div class="prose">
+<p class="lead">Imagine you will receive oil in May. You can sell it for June delivery at 20. In between it has to sit in a tank. What is the May oil worth to you?</p>
+
+</div>
+<div class="mline">price now = price later − cost of keeping it</div>
+<p class="mread">Reads as: <b>what you can sell it for, less what the tank costs until then.</b></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>What oil for May is worth, by the cost of a tank</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Worth to someone with a tank</span><span><i class="swl" style="background:var(--grey)"></i>Zero</span></span></div>
+<canvas id="cv_o2" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The tank</h4>
+<div id="ctl_o2"></div>
+<div class="kv" style="margin-top:20px" id="kv_o2"></div>
+</div>
+</div>
+<figcaption>Nothing special happens at zero. The line simply goes on down.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Cost of a month in a tank</th><th>May oil is worth</th></tr>
+<tr><td>$0.50</td><td><span data-e="20-0.5">$19.50</span></td></tr>
+<tr><td>$5.00</td><td><span data-e="20-5">$15.00</span></td></tr>
+<tr><td>$20.00</td><td><span data-e="20-20">$0.00</span></td></tr>
+<tr><td>$40.00</td><td><span data-e="20-40">−$20.00</span></td></tr>
+</table></div>
+<div class="prose">
+<p>In normal times a month of storage costs well under a dollar, and the May and June prices are close. When the tanks are full, the last free space can cost anything. With June at 20, a price of −37.63 means someone was charging <b data-e="20+37.63">$57.63</b> a barrel to make the problem go away.</p>
+<p>So the floor for a thing you must take is not zero. It is minus the cost of getting rid of it. Stocks are different: you can let a share go for nothing, and it has no weight.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Which of these could also trade below zero?</p>
+<div class="opts">
+<button>A share of a company</button>
+<button data-ok="1">Electricity at night</button>
+<button>A call option you own</button>
+</div>
+<div class="ans"><b>Electricity.</b> It must go somewhere at once, and it does trade below zero at times. A share and an option you own can be abandoned.</div>
+</div>
+<div data-prob="ep-storage"></div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>A model that cannot say minus</h2>
+<p class="dek">The usual formula gives a price below zero a chance of exactly nothing.</p>
+</div>
+<div class="prose">
+<p class="lead">Black’s formula, the futures version of Black–Scholes, moves prices by percentages. You can lose half your price again and again and never reach zero. An older model from Bachelier moves prices by dollars.</p>
+
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Two models, one at-the-money price</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>By dollars (Bachelier)</span><span><i class="swl" style="background:var(--grey)"></i>By percent (Black)</span></span></div>
+<canvas id="cv_o3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The market</h4>
+<div id="ctl_o3"></div>
+<div class="kv" style="margin-top:20px" id="kv_o3"></div>
+</div>
+</div>
+<figcaption>Both models are set to agree on the at-the-money option. Look at the left edge.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Put, future at 20, 30 days</th><th>By percent, 100 vol</th><th>By dollars, same at-the-money</th></tr>
+<tr><td>20</td><td><span data-e="bput(20,20,30,100)">2.2797</span></td><td><span data-e="nput(20,20,(fxcall(20,20,30,100,0,0)*sqrt(2*pi)))">2.2797</span></td></tr>
+<tr><td>15</td><td><span data-e="bput(20,15,30,100)">0.4083</span></td><td><span data-e="nput(20,15,(fxcall(20,20,30,100,0,0)*sqrt(2*pi)))">0.6007</span></td></tr>
+<tr><td>10</td><td><span data-e="bput(20,10,30,100)">0.0104</span></td><td><span data-e="nput(20,10,(fxcall(20,20,30,100,0,0)*sqrt(2*pi)))">0.0924</span></td></tr>
+<tr><td>5</td><td><span data-e="bput(20,5,30,100)">0.0000</span></td><td><span data-e="nput(20,5,(fxcall(20,20,30,100,0,0)*sqrt(2*pi)))">0.0077</span></td></tr>
+<tr><td>0</td><td>0.0000</td><td><span data-e="nput(20,0,(fxcall(20,20,30,100,0,0)*sqrt(2*pi)))">0.0003</span></td></tr>
+</table></div>
+<div class="prose">
+<p>Near the money they agree. Far below they do not: the 10 put costs <b data-e="nput(20,10,(fxcall(20,20,30,100,0,0)*sqrt(2*pi)))/bput(20,10,30,100)">9 times</b> as much. And a put struck at 0 is worth nothing in one model and a little in the other. Above the money it turns around: the model by dollars gives the high strikes less.</p>
+<p>Do not expect too much of the second model. With a day to go and the future at 18, it gives a fall to −37.63 a chance too small to print. It <i>allows</i> the event. It did not predict it. No bell curve set to ordinary days would.</p>
+</div>
+<details class="drop how">
+<summary>Match the two models</summary>
+<ol>
+<li>At 100 vol, the at-the-money option for 30 days costs <b data-e="fxcall(20,20,30,100,0,0)">2.280</b>.</li>
+<li>In the model by dollars an at-the-money option costs 0.399 × the standard deviation. So the standard deviation is <b data-e="fxcall(20,20,30,100,0,0)">2.280</b> ÷ 0.399 = <b data-e="(fxcall(20,20,30,100,0,0)*sqrt(2*pi))">5.71</b> dollars.</li>
+<li>Zero is 20 ÷ <b data-e="(fxcall(20,20,30,100,0,0)*sqrt(2*pi))">5.71</b> = <b data-e="20/(fxcall(20,20,30,100,0,0)*sqrt(2*pi))">3.5</b> standard deviations away. The chance to end below it is <b data-e="N(0-20/(fxcall(20,20,30,100,0,0)*sqrt(2*pi)))*100">0.023%</b>.</li>
+</ol>
+</details>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Your system stores prices as logarithms and measures risk in percent returns. What happens at −37.63?</p>
+<div class="opts">
+<button>It shows a very large loss</button>
+<button data-ok="1">It fails, and so does everything fed by it</button>
+<button>It works, with a warning</button>
+</div>
+<div class="ans"><b>It fails.</b> There is no logarithm of a negative number. A return from 17.73 to −37.63 in percent also makes no sense for risk.</div>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>The most you can lose was a guess</h2>
+<p class="dek">“It can only go to zero” is an input. Someone typed it.</p>
+</div>
+<div class="prose">
+<p class="lead">Two people look at this contract with one day left. One buys the future at 17.73. The other sells a put struck at 5 for 0.50. Both know their worst case. Both are wrong.</p>
+
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Result per contract, by the settlement price</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Long the future at 17.73</span><span><i class="swl" style="background:var(--verm)"></i>Short the 5 put</span></span></div>
+<canvas id="cv_o4" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The settlement</h4>
+<div id="ctl_o4"></div>
+<div class="kv" style="margin-top:20px" id="kv_o4"></div>
+</div>
+</div>
+<figcaption>The report stopped at zero, so nobody saw the rest of the line.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Per contract of 1,000 barrels</th><th>Long the future</th><th>Short the 5 put</th></tr>
+<tr><td>Worst case, if zero is the floor</td><td><span data-e="-1*17.73*1000">−$17,730</span></td><td><span data-e="(0.5-5)*1000">−$4,500</span></td></tr>
+<tr><td>At −37.63</td><td><span data-e="(-37.63-17.73)*1000">−$55,360</span></td><td><span data-e="(0.5-5-37.63)*1000">−$42,130</span></td></tr>
+<tr><td>As a multiple of the “worst” case</td><td><span data-e="(37.63+17.73)/17.73">3.1 times</span></td><td><span data-e="(42.63-0.5)/4.5">9.4 times</span></td></tr>
+</table></div>
+<div class="prose">
+<p>The short put is the harder lesson. It was a small position with a small known maximum, and it lost <b data-e="(42.63-0.5)/4.5">9.4 times</b> that maximum. Margin worked out from a floor at zero is far too low in the same way.</p>
+<p>A put spread would have kept its promise. Sell the 5 put, buy the 0 put, and the most you can lose is the width, whatever happens below. That holds because it is written in a contract, and the floor at zero was not.</p>
+</div>
+<aside class="lens">
+<span class="lab">Trader&rsquo;s lens</span>
+<p>Every risk report contains sentences that nobody wrote down. Prices are positive. Markets are open. Rates move in small steps. A good risk manager collects them and asks what the book does when each one is false.</p>
+<ul>
+<li>Run one stress beyond every “impossible” line.</li>
+<li>Test the systems, not only the position: can they load, price and margin the number?</li>
+<li>Leave a contract that delivers before the crowd has to.</li>
+</ul>
+<p class="rule"><b>Rule of thumb:</b> if your maximum loss depends on a floor, find out who guarantees the floor.</p>
+</aside>
+<div data-prob="ep-floor"></div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>The last days of a future</h2>
+<p class="dek">A future is not a price on a screen. It ends with a truck, a tank or a payment.</p>
+</div>
+<div class="prose">
+<ol><li><b>How does it end?</b> Delivery or cash, where, and on which day.</li><li><b>When does everyone else leave?</b> Watch open contracts by month. Be gone while there are buyers.</li><li><b>What does it cost to roll?</b> If the next month is higher, you sell low and buy high in price per barrel, and you own fewer barrels.</li><li><b>Which strikes and prices can the systems take?</b> Ask before the day.</li><li><b>Do I have the tank?</b> If not, I am long something I cannot keep.</li></ol>
+</div>
+<div class="prose">
+<p>Rolling has a cost people often get wrong. Sell May at 18 and buy June at 25 with the same money, and you own <span data-e="18/25*100">72%</span> of the barrels you had. You have not lost money at that moment. You now need June oil to do what May oil would have done, with fewer barrels.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The day after, the front contract was back above zero. Was a buyer at −37.63 lucky?</p>
+<div class="opts">
+<button>No: it was free money</button>
+<button data-ok="1">They took a real risk: tanks, or a worse price</button>
+<button>They could not lose</button>
+</div>
+<div class="ans"><b>A real risk.</b> The price had just shown that it had no floor. A buyer needed a tank, or trust that it would turn within a day.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Which contracts do we hold in their last two weeks, and what do we have to do if we still hold them on the last day?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://www.cftc.gov/media/5296/InterimStaffReportNYMEX_WTICrudeOil/download" rel="noopener">The CFTC staff’s interim report</a> &middot; <a href="https://www.cftc.gov/PressRoom/SpeechesTestimony/berkovitzstatement112320a" rel="noopener">A commissioner’s criticism of it</a> &middot; <a href="https://www.cmegroup.com/notices/clearing/2020/04/Chadv20-171.html" rel="noopener">The clearing house’s notice on the model</a></p>
+</div>
+<div class="prose">
+<p>Next: <a href="case-squeeze.html">the squeeze of January 2021</a>. For futures and the cost of keeping things, see <a href="carry.html">carry</a> and <a href="forwards.html">forwards</a>.</p>
+</div>
+</section>
+
+</main>
+
+<footer>
+  <p class="n">Facts are in chapter 01 with their sources. We read those documents through search summaries, so check the original before you quote a figure. The June price of 20, the storage costs, the vol, the put at 0.50 and the roll prices are ours. The option models ignore interest.</p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
+<script>
+"use strict";
+const nf = (x, d) => x.toFixed(d), usd = x => (x < -0.5 ? "−\u2060$" : "$") + Math.abs(Math.round(x)).toLocaleString("en-US");
+window.drawHero = ST.hero([ST.legP(100, 30, -1), ST.legC(100, 30, 1)], { lo: 70, hi: 115 });
+ST.plot("o2", { state: { c: 20, J: 20, m: 1 }, x: [0, 70], xf: v => "$" + nf(v, 0), yf: v => ST.num(v, 0), l: 46,
+  sliders: [{ k: "c", name: "Cost of a tank, per month", min: 0, max: 70, step: 0.5, fmt: v => "$" + nf(v, 2) }, { k: "J", name: "Price for later delivery", min: 5, max: 60, step: 1, fmt: v => "$" + nf(v, 0) }, { k: "m", name: "Months in the tank", min: 1, max: 6, step: 1, fmt: v => nf(v, 0) }],
+  curves: s => [[() => 0, "--grey", 1.4], [c => s.J - c * s.m, "--blue"]], at: s => [s.c, "$" + nf(s.c, 1)],
+  read: s => [["Worth now", (s.J - s.c * s.m < 0 ? "−$" : "$") + nf(Math.abs(s.J - s.c * s.m), 2)], ["Below zero from a cost of", "$" + nf(s.J / s.m, 2) + " a month"]] },"o2");
+
+/* puts with no interest: by percent, and by dollars with standard deviation sd */
+const nd = z => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
+const putPct = (F, K, d, v) => { if (K <= 0) return 0; const w = v / 100 * Math.sqrt(d / 365), a = Math.log(F / K) / w + w / 2; return K * ncdf(w - a) - F * ncdf(-a); };
+const putUsd = (F, K, sd) => (K - F) * ncdf((K - F) / sd) + sd * nd((K - F) / sd);
+const sdOf = (F, d, v) => putPct(F, F, d, v) * Math.sqrt(2 * Math.PI);
+const dPct = (F, x, d, v) => { if (x <= 0.05) return 0; const w = v / 100 * Math.sqrt(d / 365); return nd((Math.log(x / F) + w * w / 2) / w) / (x * w); }, dUsd = (F, x, sd) => nd((x - F) / sd) / sd;
+ST.plot("o3", { state: { K: 10, F: 20, v: 100, d: 30 }, x: [-20, 60], xf: v => ST.num(v, 0), yf: v => nf(v, 2), l: 50,
+  sliders: [{ k: "K", name: "Strike of the put", min: -20, max: 40, step: 1, fmt: v => ST.num(v, 0) }, { k: "F", name: "Future", min: 5, max: 40, step: 1, fmt: v => nf(v, 0) }, { k: "v", name: "Vol, by percent", min: 30, max: 300, step: 10, fmt: v => nf(v, 0) + "%" }, { k: "d", name: "Days", min: 5, max: 90, step: 1, fmt: v => nf(v, 0) }],
+  curves: s => { const sd = sdOf(s.F, s.d, s.v); return [[x => dPct(s.F, x, s.d, s.v), "--grey", 1.8, [5, 4]], [x => dUsd(s.F, x, sd), "--blue"]]; }, at: s => [s.K, ST.num(s.K, 0) + " put"],
+  read: s => { const sd = sdOf(s.F, s.d, s.v); return [["Put, by percent", nf(putPct(s.F, s.K, s.d, s.v), 3)], ["Put, by dollars", nf(putUsd(s.F, s.K, sd), 3)], ["One standard deviation", "$" + nf(sd, 2)], ["Chance below zero, by dollars", nf(100 * ncdf(-s.F / sd), 2) + "%"]]; } },"o3");
+
+const fut4 = p => 1000 * (p - 17.73), put4 = (p, k, c) => 1000 * (c - Math.max(0, k - p)), spr4 = (p, k, c, k2) => put4(p, k, c) + 1000 * Math.max(0, k2 - p);
+ST.plot("o4", { state: { p: -37.6, k: 5, c: 0.5 }, x: [-45, 25], xf: v => ST.num(v, 0), yf: v => ST.num(v / 1000, 0) + "k", l: 54,
+  sliders: [{ k: "p", name: "Settlement", min: -45, max: 25, step: 0.1, fmt: v => ST.num(v, 1) }, { k: "k", name: "Strike of the put sold", min: 1, max: 15, step: 1, fmt: v => nf(v, 0) }, { k: "c", name: "Premium received", min: 0.1, max: 2, step: 0.1, fmt: v => nf(v, 2) }],
+  curves: s => [[() => 0, "--grey", 1], [p => fut4(p), "--blue"], [p => put4(p, s.k, s.c), "--verm"]], at: s => [s.p, ST.num(s.p, 1)],
+  read: s => [["Long the future", usd(fut4(s.p))], ["Short the put", usd(put4(s.p, s.k, s.c))], ["Its “worst case” at zero", usd(put4(0, s.k, s.c))], ["With the 0 put bought (before its cost)", usd(spr4(s.p, s.k, s.c, 0))]] },"o4");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

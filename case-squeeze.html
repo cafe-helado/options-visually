@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>The Squeeze — GameStop in January 2021</title>
+<meta name="description" content="A case study: how short interest passes 100%, why a losing short grows by itself, what dealer hedging can and cannot explain, and how to lose money on a put while the stock falls.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Squeeze — GameStop in January 2021">
+<meta property="og:description" content="A case study: how short interest passes 100%, why a losing short grows by itself, what dealer hedging can and cannot explain, and how to lose money on a put while the stock falls.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">No. 24.05 &middot; The Squeeze</span>
+  </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>The record</span><i></i></a>
+  <a href="#c2"><span>Over 100%</span><i></i></a>
+  <a href="#c3"><span>The short</span><i></i></a>
+  <a href="#c4"><span>The hedge</span><i></i></a>
+  <a href="#c5"><span>The put</span><i></i></a>
+  <a href="#c6"><span>On the desk</span><i></i></a>
+</nav>
+
+<div class="hero">
+  <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="heroInner">
+    <div class="eyebrow">A case study &middot; No. 24.05</div>
+    <h1>The <em>squeeze</em></h1>
+    <p class="sub">January 2021. A stock went from about 18 dollars to more than 400 in a month, and people still argue about why.</p>
+  </div>
+  <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient">
+<h2>Start here</h2>
+<p class="lede">The last of four case studies, and the one with the most myths. Here the documents themselves disagree about the cause.</p>
+<p>The first chapter says who says what. The others take the four mechanisms people name and test each one with numbers of our own. Prices are as they were then, before the later stock split.</p>
+</div>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>What is documented, and what is disputed</h2>
+<p class="dek">The prices are facts. The cause is an argument.</p>
+</div>
+<div class="prose">
+<p class="lead">GameStop, a chain of video game stores, was one of the most heavily shorted stocks in the US at the end of 2020. Then the price took off.</p>
+
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>What</th><th>Figure</th><th>Source</th></tr>
+<tr><td>Price at the start of the year, and the high in late January</td><td>Around $18, then well over $400 during the day</td><td><a href="https://www.congress.gov/crs_external_products/IN/PDF/IN11615/IN11615.1.pdf" rel="noopener">CRS</a></td></tr>
+<tr><td>Close on January 27</td><td>$347.51</td><td><a href="https://business.columbia.edu/richman/center-events/public-lecture-series/public-lecture-series-2021-2022" rel="noopener">Columbia</a></td></tr>
+<tr><td>Short interest, share of the float, December 31</td><td>109.26%</td><td><a href="https://www.sec.gov/files/staff-report-equity-options-market-struction-conditions-early-2021.pdf" rel="noopener">SEC staff</a></td></tr>
+<tr><td>Highest in January</td><td>122.97%</td><td><a href="https://www.sec.gov/files/staff-report-equity-options-market-struction-conditions-early-2021.pdf" rel="noopener">SEC staff</a></td></tr>
+<tr><td>Did buying by shorts drive it?</td><td>Not the main driver. Positive sentiment kept it going</td><td><a href="https://www.sec.gov/files/staff-report-equity-options-market-struction-conditions-early-2021.pdf" rel="noopener">SEC staff</a></td></tr>
+<tr><td>Did option hedging drive it?</td><td>Not consistent with what they saw: more put buying than call buying, and market makers buying calls, not writing them</td><td><a href="https://www.sec.gov/files/staff-report-equity-options-market-struction-conditions-early-2021.pdf" rel="noopener">SEC staff</a></td></tr>
+<tr><td>Do others agree?</td><td>A group of academics does not. They say the evidence does not rule out either squeeze</td><td><a href="https://clsbluesky.law.columbia.edu/2022/02/22/an-academic-critique-of-the-secs-gamestop-report/" rel="noopener">Columbia Law</a></td></tr>
+</table></div>
+<div class="prose">
+<p>From 18 to 347.51 is <b data-e="347.51/18">19 times</b>. A short position of $1 million at the start had become a debt of about <span data-e="347.51/18">$19 million</span>.</p>
+<p>You do not have to choose a side. You need to know what each claim would look like in numbers, and which numbers nobody has published.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">An official report says a squeeze was not the main driver. Does that prove there was none?</p>
+<div class="opts">
+<button>Yes</button>
+<button data-ok="1">No: it says other buying was larger over the whole period</button>
+<button>The report is worthless</button>
+</div>
+<div class="ans"><b>No.</b> “Not the main driver” is a statement about size. Read claims as they are written.</div>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>How can more shares be short than exist to trade?</h2>
+<p class="dek">It sounds like fraud. It is the same share, lent more than once.</p>
+</div>
+<div class="prose">
+<p class="lead">Anna lends a share to a short seller. The seller sells it to Ben. Ben now owns a share like any other, and his broker can lend it too.</p>
+
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Short interest, by the share of holdings that gets lent</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Most that can be short</span><span><i class="swl" style="background:var(--grey)"></i>100% of the float</span></span></div>
+<canvas id="cv_s2" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The lenders</h4>
+<div id="ctl_s2"></div>
+<div class="kv" style="margin-top:20px" id="kv_s2"></div>
+</div>
+</div>
+<figcaption>The line passes 100% as soon as half of all holdings can be lent.</figcaption>
+</figure>
+<div class="mline">largest short interest = lent share ÷ (1 − lent share)</div>
+<p class="mread">Reads as: <b>with every short sale, one more person owns a share. Those owners can lend as well, so the total is a chain that adds up.</b></p>
+<div class="prose">
+<p>For the 122.97% in the record, <b data-e="1.2297/2.2297*100">55%</b> of all holdings had to be on loan. That is a lot, and it is possible without anything illegal. The longs together owned <span data-e="1+1.2297">2.23</span> times the float, and the shorts owed the difference.</p>
+</div>
+<details class="drop how">
+<summary>Follow the chain</summary>
+<ol>
+<li>Start with 100 shares. Holders lend 55%: <b data-e="100*0.55">55.0</b> are short.</li>
+<li>The buyers of those lend 55% of them: another <b data-e="100*0.55^2">30.3</b>. Then <b data-e="100*0.55^3">16.6</b>, and so on.</li>
+<li>The sum of the whole chain is 55 ÷ 45 = <b data-e="55/45*100">122%</b> of the float.</li>
+</ol>
+</details>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Short interest is 120% of the float. Must the shorts buy more shares than exist?</p>
+<div class="opts">
+<button>Yes, so the price must go to infinity</button>
+<button data-ok="1">No: a share bought back and returned can be bought again</button>
+<button>Yes, but only once</button>
+</div>
+<div class="ans"><b>No.</b> One share can close several loans, one after the other. It takes time and willing sellers, and that is where the pressure comes from.</div>
+</div>
+<div data-prob="ep-lend"></div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>A losing short grows by itself</h2>
+<p class="dek">A losing long gets smaller and matters less. A short does the opposite.</p>
+</div>
+<div class="prose">
+<p class="lead">A fund shorts the stock at 20 with 5% of its capital. That is a modest position. Watch what the price does to it.</p>
+
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The position, as a share of what is left</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Share of capital</span><span><i class="swl" style="background:var(--verm)"></i>Capital lost so far</span></span></div>
+<canvas id="cv_s3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The fund</h4>
+<div id="ctl_s3"></div>
+<div class="kv" style="margin-top:20px" id="kv_s3"></div>
+</div>
+</div>
+<figcaption>Nobody added to the position. The price did it.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Price</th><th>Capital lost</th><th>Position, share of what is left</th></tr>
+<tr><td>20</td><td><span data-e="5*(20/20-1)">0%</span></td><td><span data-e="5*20/20/(1-0.05*(20/20-1))">5%</span></td></tr>
+<tr><td>40</td><td><span data-e="5*(40/20-1)">5%</span></td><td><span data-e="5*40/20/(1-0.05*(40/20-1))">11%</span></td></tr>
+<tr><td>100</td><td><span data-e="5*(100/20-1)">20%</span></td><td><span data-e="5*100/20/(1-0.05*(100/20-1))">31%</span></td></tr>
+<tr><td>200</td><td><span data-e="5*(200/20-1)">45%</span></td><td><span data-e="5*200/20/(1-0.05*(200/20-1))">91%</span></td></tr>
+<tr><td>300</td><td><span data-e="5*(300/20-1)">70%</span></td><td><span data-e="5*300/20/(1-0.05*(300/20-1))">250%</span></td></tr>
+</table></div>
+<div class="prose">
+<p>At 100 the fund has lost <b data-e="5*4">20%</b>, and a 5% position has become <span data-e="5*5/(1-0.2)">31%</span>. At <span data-e="20*(1+1/0.05)">420</span> the fund is gone. Any risk rule based on size now tells it to buy, whatever it thinks the stock is worth.</p>
+<p>To get back to 5% at a price of 100 it must buy back <b data-e="(1-0.05*0.8/(5*0.05))*100">84%</b> of its shares. If many funds follow the same rule, they buy together, into a rising price. That is a short squeeze. The view may be right the whole time.</p>
+</div>
+<aside class="lens">
+<span class="lab">Trader&rsquo;s lens</span>
+<p>Short sellers who last treat the size as the trade. They start smaller than feels useful, decide in advance at what price they cut, and check the fee to borrow and the chance of a recall every day.</p>
+<ul>
+<li>Your loss has no limit, and it comes when lenders want their shares back.</li>
+<li>A crowded short has one exit, and you can read how crowded it is.</li>
+<li>A put or a put spread caps the loss, for a price.</li>
+</ul>
+<p class="rule"><b>Rule of thumb:</b> size a short for the stock going up five times, since that is what kills shorts.</p>
+</aside>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">A long and a short of the same size both go wrong by 50%. Which matters more now?</p>
+<div class="opts">
+<button>The same</button>
+<button data-ok="1">The short: it is now larger, the long is smaller</button>
+<button>The long</button>
+</div>
+<div class="ans"><b>The short.</b> The long is half its size, and the short is one and a half times.</div>
+</div>
+<div data-prob="ep-short"></div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>Do option hedgers push the price up?</h2>
+<p class="dek">It can happen. The question is who owns what, and volume does not tell you.</p>
+</div>
+<div class="prose">
+<p class="lead">The story goes like this. People buy calls. Dealers sell them and buy stock to hedge. The stock rises, delta rises, and the dealers buy more.</p>
+
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Shares the dealers buy or sell to stay hedged</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>They sold calls</span><span><i class="swl" style="background:var(--verm)"></i>They sold puts</span></span></div>
+<canvas id="cv_s4" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The dealers</h4>
+<div id="ctl_s4"></div>
+<div class="kv" style="margin-top:20px" id="kv_s4"></div>
+</div>
+</div>
+<figcaption>Both lines count from before the trade. They are parallel: only the first step differs.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Dealers sold 10,000 options, strike 60</th><th>Calls</th><th>Puts</th></tr>
+<tr><td>Hedge at once, stock at 40</td><td><span data-e="hund(1e6*cdel(40,60,10,200))">+144,700</span></td><td><span data-e="0-hund(1e6*(1-cdel(40,60,10,200)))">−855,300</span></td></tr>
+<tr><td>Stock goes to 60: they trade</td><td><span data-e="hund(1e6*(cdel(60,60,10,200)-cdel(40,60,10,200)))">+421,000</span></td><td><span data-e="hund(1e6*(cdel(60,60,10,200)-cdel(40,60,10,200)))">+421,000</span></td></tr>
+<tr><td>Then to 80</td><td><span data-e="hund(1e6*(cdel(80,60,10,200)-cdel(60,60,10,200)))">+283,800</span></td><td><span data-e="hund(1e6*(cdel(80,60,10,200)-cdel(60,60,10,200)))">+283,800</span></td></tr>
+</table></div>
+<div class="prose">
+<p>Look at the last two rows. A dealer who sold puts buys exactly as many shares in the rise as one who sold calls. Selling either leaves you short gamma. So “customers bought puts” does not by itself rule out hedging that pushes the price up. The critics make a point of this kind.</p>
+<p>But the reverse also holds. If dealers <i>bought</i> options, they sell into the rise. The staff report says market makers were buying calls. What counts is what dealers held in the end, all strikes together. Volume cannot tell you, because a trade can open a position or close one.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">A chart shows record call volume and a rising stock. What does it prove about dealer hedging?</p>
+<div class="opts">
+<button>That dealers are short gamma</button>
+<button data-ok="1">Nothing yet: you need to know who holds what</button>
+<button>That the rise will go on</button>
+</div>
+<div class="ans"><b>Nothing yet.</b> Volume counts trades. Hedging depends on positions, and those are not public in full.</div>
+</div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>Right about the fall, and still no money</h2>
+<p class="dek">Everyone knew it would come down. The options knew it too.</p>
+</div>
+<div class="prose">
+<p class="lead">The stock is at 350. You are sure it will fall, so you buy the 300 put with 10 days left. Implied vol is 500%. It costs <b data-e="bput(350,300,10,500)">81.02</b>.</p>
+
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Your put, by the stock price tomorrow</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Gain or loss</span><span><i class="swl" style="background:var(--grey)"></i>If vol stayed at 500%</span></span></div>
+<canvas id="cv_s5" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Tomorrow</h4>
+<div id="ctl_s5"></div>
+<div class="kv" style="margin-top:20px" id="kv_s5"></div>
+</div>
+</div>
+<figcaption>Move the stock down, then move the vol down. A panic that ends takes the vol with it.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>The next day</th><th>Stock</th><th>Vol</th><th>The put</th><th>You made</th></tr>
+<tr><td>A small fall</td><td>300</td><td>400%</td><td><span data-e="bput(300,300,9,400)">73.96</span></td><td><span data-e="bput(300,300,9,400)-bput(350,300,10,500)">−7.06</span></td></tr>
+<tr><td>A large fall, vol still high</td><td>225</td><td>400%</td><td><span data-e="bput(225,300,9,400)">108.61</span></td><td><span data-e="bput(225,300,9,400)-bput(350,300,10,500)">+27.59</span></td></tr>
+<tr><td>A large fall, vol halves</td><td>225</td><td>250%</td><td><span data-e="bput(225,300,9,250)">88.63</span></td><td><span data-e="bput(225,300,9,250)-bput(350,300,10,500)">+7.61</span></td></tr>
+<tr><td>A collapse</td><td>150</td><td>250%</td><td><span data-e="bput(150,300,9,250)">151.28</span></td><td><span data-e="bput(150,300,9,250)-bput(350,300,10,500)">+70.26</span></td></tr>
+</table></div>
+<div class="prose">
+<p>In the third row the stock falls by <span data-e="(1-225/350)*100">36%</span> in one day, and you make <b data-e="(bput(225,300,9,250)/bput(350,300,10,500)-1)*100">9%</b>. In the first it falls <span data-e="(1-300/350)*100">14%</span> and you lose money. If you hold to the end, you need a price below <span data-e="300-bput(350,300,10,500)">219</span> to win at all.</p>
+<p>The price was not unfair. At 500 vol the market expects moves of about <span data-e="500/sqrt(252)">31%</span> a day, so a fall of a third is an ordinary day. To make money from a fall you must expect more than the price already does.</p>
+</div>
+<details class="drop how">
+<summary>Split the third row</summary>
+<ol>
+<li>Stock from 350 to 225, vol still 500, one day later: the put is worth <b data-e="bput(225,300,9,500)">122.67</b>. That is <b data-e="bput(225,300,9,500)-bput(350,300,10,500)">+41.65</b>.</li>
+<li>Then vol goes from 500 to 250: <b data-e="bput(225,300,9,250)">88.63</b>, a change of <b data-e="bput(225,300,9,250)-bput(225,300,9,500)">−34.04</b>.</li>
+<li>Together: <b data-e="bput(225,300,9,250)-bput(350,300,10,500)">+7.61</b>. The fall in vol took back most of what the fall in the stock gave.</li>
+</ol>
+</details>
+<div class="prose">
+<p>A put spread helps. It buys one expensive option and sells another, so a fall in vol hurts less. It also caps the gain. And selling calls into such a move is the trade of chapter 03 again: a small short that can grow.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Implied vol is 500% and you think the stock will halve within ten days. Is a put a good trade?</p>
+<div class="opts">
+<button>Yes, since it will fall</button>
+<button data-ok="1">Only if a halving is more than the price already allows for</button>
+<button>No, never buy options at a high vol</button>
+</div>
+<div class="ans"><b>Compare with the price.</b> At 500 vol, ten days allow for a standard deviation of over 80%. A halving is inside that.</div>
+</div>
+<div data-prob="ep-crush"></div>
+</section>
+
+<section class="chapter" id="c6">
+<div class="chead">
+<div class="cnum">06</div>
+<h2>When a crowd meets a crowded short</h2>
+<p class="dek">Five questions, in this order.</p>
+</div>
+<div class="prose">
+<ol><li><b>How large is the short, and how many days of volume would it take to buy back?</b></li><li><b>What does it cost to borrow, and is that rising?</b> See <a href="early-exercise.html">early exercise</a> for what that does to calls and puts.</li><li><b>What do the options charge for a day?</b> Divide the vol by 16.</li><li><b>What happens to my position at three times the price?</b> And at ten.</li><li><b>Can I still trade?</b> Brokers and clearing houses can ask for more money or stop opening trades at the worst time.</li></ol>
+</div>
+<div class="prose">
+<p>The honest summary of this case is short. A crowd wanted the stock, a large short made the exit narrow, and nobody outside can say how much each part added. Be careful with anyone who gives you one cause and no numbers.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You think a stock at 350 is worth 20. Which plan can survive being early?</p>
+<div class="opts">
+<button>A short of 20% of your capital</button>
+<button data-ok="1">A small put spread, bought again if you are wrong</button>
+<button>Selling naked calls at a very high vol</button>
+</div>
+<div class="ans"><b>The small put spread.</b> You know the most you can lose, and you can be wrong several times.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;If this short triples, who tells us to cut it, and at which price?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://www.sec.gov/files/staff-report-equity-options-market-struction-conditions-early-2021.pdf" rel="noopener">The SEC staff report</a> &middot; <a href="https://clsbluesky.law.columbia.edu/2022/02/22/an-academic-critique-of-the-secs-gamestop-report/" rel="noopener">The academic critique</a> &middot; <a href="https://www.congress.gov/crs_external_products/IN/PDF/IN11615/IN11615.1.pdf" rel="noopener">A note by the Congressional Research Service</a></p>
+</div>
+<div class="prose">
+<p>That was the last of the four. They share one thing: a trade that somebody had to do, at a time they did not choose. Look for that first.</p>
+</div>
+</section>
+
+</main>
+
+<footer>
+  <p class="n">Facts are in chapter 01 with their sources. We read those documents through search summaries, so check the original before you quote a figure. The fund, the dealers’ position, the lent share, the vols of 200% to 500% and the next-day prices are ours. Option values ignore interest, dividends and the cost of borrowing.</p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
+<script>
+"use strict";
+const nf = (x, d) => x.toFixed(d), cm = x => (x < -0.5 ? "−" : x > 0.5 ? "+" : "") + Math.abs(Math.round(x)).toLocaleString("en-US");
+window.drawHero = ST.hero([ST.legC(105, 30, -1), ST.legC(120, 30, 1), ST.legP(95, 30, 1)], { lo: 75, hi: 135 });
+/* percent of the float that can be short when a share q (percent) of all holdings is lent */
+const lent = q => 100 * q / (100 - q);
+ST.plot("s2", { state: { q: 55, fl: 50 }, x: [0, 70], y: [0, 240], xf: v => nf(v, 0) + "%", yf: v => nf(v, 0) + "%", l: 54,
+  sliders: [{ k: "q", name: "Holdings that get lent", min: 0, max: 70, step: 1, fmt: v => nf(v, 0) + "%" }, { k: "fl", name: "Float, millions of shares", min: 10, max: 200, step: 5, fmt: v => nf(v, 0) }],
+  curves: s => [[() => 100, "--grey", 1.8, [5, 4]], [q => lent(q), "--blue"]], at: s => [s.q, nf(s.q, 0) + "%"],
+  read: s => [["Short interest", nf(lent(s.q), 0) + "% of the float"], ["Shares short", nf(s.fl * lent(s.q) / 100, 1) + " million"], ["Shares people own", nf(s.fl * (1 + lent(s.q) / 100), 1) + " million"]] },"s2");
+
+/* a short of w percent of capital at P0, price now P */
+const lossOf = (P, w, P0) => w * (P / P0 - 1), wtOf = (P, w, P0) => { const c = 100 - lossOf(P, w, P0); return c <= 0 ? Infinity : 100 * w * P / P0 / c; };
+ST.plot("s3", { state: { P: 100, w: 5 }, x: [10, 400], y: [-10, 110], xf: v => nf(v, 0), yf: v => ST.num(v, 0) + "%", l: 50,
+  sliders: [{ k: "P", name: "Stock price", min: 10, max: 400, step: 5, fmt: v => nf(v, 0) }, { k: "w", name: "Size at the start, at 20", min: 1, max: 20, step: 0.5, fmt: v => nf(v, 1) + "%" }],
+  curves: s => [[() => 0, "--grey", 1], [P => Math.min(100, lossOf(P, s.w, 20)), "--verm"], [P => Math.min(130, wtOf(P, s.w, 20)), "--blue"]], at: s => [s.P, nf(s.P, 0)],
+  read: s => { const l = lossOf(s.P, s.w, 20), t = wtOf(s.P, s.w, 20), c = t > s.w ? 100 * (1 - s.w / t) : 0; return [["Capital lost", l >= 100 ? "all of it" : ST.num(l, 0) + "%"], ["Position now, share of what is left", t === Infinity ? "–" : nf(t, 0) + "%"], ["Shares to buy back, to return to the first size", l >= 100 ? "–" : nf(c, 0) + "%"], ["The fund is gone at", nf(20 * (1 + 100 / s.w), 0)]]; } },"s3");
+
+/* no interest */
+const dC = (S, K, d, v) => { const w = v / 100 * Math.sqrt(d / 365); return ncdf(Math.log(S / K) / w + w / 2); };
+const putZ = (S, K, d, v) => { const w = v / 100 * Math.sqrt(d / 365), a = Math.log(S / K) / w + w / 2; return K * ncdf(w - a) - S * ncdf(-a); };
+ST.plot("s4", { state: { S: 60, K: 60, v: 200, n: 10, d: 10 }, x: [20, 120], xf: v => nf(v, 0), yf: v => ST.num(v / 1000, 0) + "k", l: 58,
+  sliders: [{ k: "S", name: "Stock price", min: 20, max: 120, step: 1, fmt: v => nf(v, 0) }, { k: "K", name: "Strike", min: 40, max: 100, step: 5, fmt: v => nf(v, 0) }, { k: "n", name: "Options sold, thousands", min: 1, max: 100, step: 1, fmt: v => nf(v, 0) }, { k: "v", name: "Implied vol", min: 80, max: 500, step: 10, fmt: v => nf(v, 0) + "%" }, { k: "d", name: "Days left", min: 1, max: 30, step: 1, fmt: v => nf(v, 0) }],
+  curves: s => [[() => 0, "--grey", 1], [S => 1e5 * s.n * dC(S, s.K, s.d, s.v), "--blue"], [S => 1e5 * s.n * (dC(S, s.K, s.d, s.v) - 1), "--verm"]], at: s => [s.S, nf(s.S, 0)],
+  read: s => { const q = 1e5 * s.n, a = dC(s.S, s.K, s.d, s.v), b = dC(40, s.K, s.d, s.v); return [["Shares held, calls sold", cm(q * a)], ["Shares held, puts sold", cm(q * (a - 1))], ["Traded since the stock was at 40", cm(q * (a - b)) || "0"]]; } },"s4");
+
+const cost5 = putZ(350, 300, 10, 500);
+ST.plot("s5", { state: { S: 225, v: 250, t: 1 }, x: [60, 450], xf: v => nf(v, 0), yf: v => ST.num(v, 0), l: 50,
+  sliders: [{ k: "S", name: "Stock price", min: 60, max: 450, step: 5, fmt: v => nf(v, 0) }, { k: "v", name: "Implied vol", min: 80, max: 600, step: 10, fmt: v => nf(v, 0) + "%" }, { k: "t", name: "Days later", min: 1, max: 9, step: 1, fmt: v => nf(v, 0) }],
+  curves: s => [[() => 0, "--grey", 1], [S => putZ(S, 300, 10 - s.t, 500) - cost5, "--grey", 1.8, [5, 4]], [S => putZ(S, 300, 10 - s.t, s.v) - cost5, "--blue"]], at: s => [s.S, nf(s.S, 0)],
+  read: s => { const p = putZ(s.S, 300, 10 - s.t, s.v); return [["Paid", nf(cost5, 2)], ["Worth now", nf(p, 2)], ["Gain or loss", ST.sg(p - cost5, 2) || "0"], ["The stock moved", ST.sg(100 * (s.S / 350 - 1), 0) + "%"]]; } },"s5");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

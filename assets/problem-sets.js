@@ -1394,6 +1394,82 @@ add(24, "case-unwind", "Out today, or out by Friday?", "execution.html", "c2", r
     say("The trader says: “If I buy it back here I will be buying the top.” What do you answer?", "Nobody knows whether this is the top, and the position is too large to find out with. The question is what the book can lose from here, not where vol was yesterday. If you still like being short vol after the exit, you can sell a size you can hold.", ["the top is not known", "what the book can lose from here", "a smaller position can be opened again"]) ] };
 });
 
+/* case studies: problems inside their chapters */
+add(0, "ep-rebalance", "What must the fund buy?", "case-vol.html", "c2", r => {
+  const A = r.step(4, 20, 1) * 100, x = r.pick([10, 15, 20, 25, 40]), B = r.step(2, 15, 1) * 100, F0 = r.pick([15, 16, 18, 20]), F1 = rd(F0 * (1 + x / 100), 2), t = 2 * A * x / 100, tot = 2 * (A + B) * x / 100;
+  return { g: { A, x, B, F0, F1 }, in: `An inverse fund (−1 times the daily move) had $${f(A, 0)} million of assets at the last close. A double fund (+2 times) had $${f(B, 0)} million. The VIX future goes from ${f(F0, 0)} to ${f(F1, 2)}, a rise of ${x}%. One contract is worth $1,000 a point.`, parts: [
+    num("What are the inverse fund’s assets now, in $ millions?", A * (1 - x / 100), { u: "million", d: 1, h: "It loses the move.", m: [[A * (1 + x / 100), "It is short. A rise costs it money."]], w: [E(`${A}*(1-${x / 100})`, 1, "million")] }),
+    num("How many millions of futures must it buy?", t, { u: "million", d: 1, h: "What it is short now, less what it should be short.", m: [[A * x / 100, "It lost assets, and its short also grew. Count both."]], w: [E(`${A}*(1+${x / 100})-${A}*(1-${x / 100})`, 1, "million")] }),
+    num("How many millions must the two funds buy together?", tot, { u: "million", d: 1, h: "The double fund: 2 × (2 − 1) × assets × move.", m: [[Math.abs(t - 2 * B * x / 100), "Both buy. Add them."]].filter(q => q[0] > 0.02 * tot && Math.abs(q[0] - t) > 0.02 * t), w: [E(`2*(${A}+${B})*${x / 100}`, 1, "million")] }),
+    num("How many contracts is that, at the new price?", tot * 1e6 / (1000 * F1), { u: "ct", d: 0, h: "Dollars ÷ (1,000 × price).", m: [[tot * 1e6 / (1000 * F0), "They trade at the close, at the new price."]], w: [E(`${rd(tot, 3)}*1000000/(1000*${F1})`, 0, "ct")] }) ] };
+});
+add(0, "ep-share", "Survive the bad day", "case-vol.html", "c4", r => {
+  const g = r.pick([0.1, 0.15, 0.2]), L = r.pick([60, 70, 80, 90]), M = r.pick([15, 20, 25]), s = M / L, fr = r.pick([0.4, 0.5]);
+  return { g: { g, L, M, fr }, in: `A trade makes ${f(g, 2)}% on an ordinary day and can lose ${L}% in one day. You will accept a loss of ${M}% of your capital on that day.`, parts: [
+    num("What share of your capital can you put in?", 100 * s, { u: "%", d: 1, tol: 0.4, h: "Share × loss = what you accept.", m: [[M * L / 100, "Divide by the loss."]], w: [E(`${M}/${L}*100`, 1, "%")] }),
+    num("At that size, how many ordinary days does it take to earn the loss back?", -Math.log(1 - M / 100) / Math.log(1 + s * g / 100), { u: "days", d: 0, tol: Math.max(2, 0.012 * M / (s * g)), h: "Your money must grow by 1 ÷ (1 − loss). Use logs.", m: [[M / (s * g), "Close, but you have to earn it back on a smaller base."]], w: [E(`ln(1/(1-${M / 100}))/ln(1+${M}/${L}*${g / 100})`, 0, "days")] }),
+    num(`Your neighbor puts ${f(100 * fr, 0)}% in. What is left of 100 after the bad day?`, 100 * (1 - fr * L / 100), { u: "$", d: 0, h: "Share × loss, taken from 100.", m: [[100 - L, "Only part of the money was in the trade."]], w: [E(`100*(1-${fr}*${L / 100})`, 0, "$")] }),
+    mc("The trade has made money for three years. What does that tell you about the bad day?", ["Very little: three good years are common even if it comes every few years", "That it will not come", "That it is due soon", "That it will be smaller than you feared"], { h: "How many bad days would you expect to see in three years?", why: ["Absence in a short record proves little.", "It does not keep a calendar.", "The record has no such day in it, so it says nothing about its size."], w: ["Size it from the loss you accept. The record only tells you about ordinary days."] }) ] };
+});
+
+add(0, "ep-peg", "What does the spread charge for a break?", "case-franc.html", "c3", r => {
+  const K1 = 1.15, W = r.pick([0.04, 0.05, 0.06]), c = r.pick([0.0008, 0.001, 0.0012, 0.0015, 0.002]), you = r.pick([5, 6, 8]), N = r.pick([1, 2, 5]), K2 = rd(K1 - W, 2);
+  return { g: { K1, K2, c, you, N }, in: `The euro is held above 1.20 francs. A spread, long the ${f(K1, 2)} put and short the ${f(K2, 2)} put for three months, costs ${f(c, 4)} francs per euro. You trade it on ${N} million euros. Assume that a break always goes through both strikes, and that otherwise the spread expires worthless.`, parts: [
+    num("What chance of a break does the price charge for?", 100 * c / W, { u: "%", d: 1, tol: 0.06, h: "Cost ÷ width.", m: [[100 * c / K1, "Divide by what the spread can pay."]], w: [E(`${c}/(${K1}-${K2})*100`, 1, "%")] }),
+    num("What does the trade cost, in francs?", c * N * 1e6, { u: "francs", d: 0, h: "Cost per euro × euros.", m: [], w: [E(`${c}*${N}*1000000`, 0, "francs")] }),
+    num(`You put the chance at ${you}%. What do you expect to make, in francs?`, (you / 100 * W - c) * N * 1e6, { u: "francs", d: 0, h: "Chance × payout, less the cost.", m: [[you / 100 * W * N * 1e6, "Take off what you paid."]], w: [E(`(${you / 100}*(${K1}-${K2})-${c})*${N}*1000000`, 0, "francs")] }),
+    num(`If you are right about ${you}%, how likely is it that eight quarters in a row lose?`, 100 * Math.pow(1 - you / 100, 8), { u: "%", d: 0, tol: 0.8, h: "The floor must hold eight times.", m: [[100 - 8 * you, "Multiply the chances of holding."]].filter(q => Math.abs(q[0] - 100 * Math.pow(1 - you / 100, 8)) > 2), w: [E(`${rd(1 - you / 100, 2)}^8*100`, 0, "%")] }) ] };
+});
+add(0, "ep-gap", "The stop that did not work", "case-franc.html", "c4", r => {
+  const A = r.pick([10000, 20000, 50000]), S = 1.2, k = r.pick([1.19, 1.185]); let l, x; do { l = r.pick([8, 10, 15, 20]); x = r.pick([1, 1.02, 1.04, 1.06]); } while (l * (S - x) / S < 1.15);
+  return { g: { A, l, S, k, x }, in: `A client has ${f(A, 0)} francs and buys euros at ${f(S, 2)} with ${l} times leverage. There is a stop at ${f(k, 3)}. The euro gaps, and the stop is filled at ${f(x, 2)}.`, parts: [
+    num("How many euros does the client own?", A * l / S, { u: "euros", d: 0, h: "Capital × leverage ÷ price.", m: [[A * l, "That is the size in francs."]], w: [E(`${A}*${l}/${S}`, 0, "euros")] }),
+    num("What loss did the client plan for, in francs?", A * l / S * (S - k), { u: "francs", d: 0, tol: A * l / S * (S - k) * 0.012, h: "Euros × distance to the stop.", m: [], w: [E(`${A}*${l}/${S}*(${S}-${k})`, 0, "francs")] }),
+    num("What is the loss at the real fill?", A * l / S * (S - x), { u: "francs", d: 0, h: "Euros × distance to the fill.", m: [], w: [E(`${A}*${l}/${S}*(${S}-${x})`, 0, "francs")] }),
+    num("What does the client owe the broker after the account is used up?", Math.max(0, A * l / S * (S - x) - A), { u: "francs", d: 0, tol: Math.max(20, A * l / S * (S - x) * 0.01), h: "Loss less capital.", m: [], w: [E(`${rd(A * l / S * (S - x), 2)}-${A}`, 0, "francs")] }),
+    num("Which leverage would have left the account at exactly zero?", S / (S - x), { u: "times", d: 1, tol: 0.08, h: "Loss per franc invested = distance ÷ price.", m: [], w: [E(`${S}/(${S}-${x})`, 1, "times")] }) ] };
+});
+add(0, "ep-storage", "What is oil worth to someone with a tank?", "case-oil.html", "c2", r => {
+  const J = r.step(16, 30, 1), c = r.pick([0.4, 0.5, 0.6]), M = r.pick([2, 3, 4]), h = r.step(J + 4, J + 30, 1), p = r.step(8, 14, 1), tk = r.pick([100, 200, 500]);
+  return { g: { J, c, M, h, p, tk }, in: `Oil for delivery in ${M} months sells at $${J}. A tank usually costs $${f(c, 2)} a barrel per month. One contract is 1,000 barrels. Ignore interest.`, parts: [
+    num("What is oil for delivery now worth to someone with a tank?", J - c * M, { u: "$", d: 2, tol: 0.011, h: "Later price less the cost of keeping it.", m: [[J - c, "It sits there for more than one month."]], w: [E(`${J}-${c}*${M}`, 2, "$")] }),
+    num(`Oil for now trades at $${p}. You have a tank for ${tk} contracts at the usual cost. What do you lock in?`, (J - p - c * M) * 1000 * tk, { u: "$", d: 0, h: "Buy now, sell later, pay the tank. Per barrel, then × 1,000 × contracts.", m: [[(J - p) * 1000 * tk, "The tank costs money too."]], w: [E(`(${J}-${p}-${c}*${M})*1000*${tk}`, 0, "$")] }),
+    num(`Now the last free tanks cost $${h} a barrel for the whole period. What is oil for now worth?`, J - h, { u: "$", d: 2, tol: 0.011, h: "Same step. The answer can be negative.", m: [[0, "Nothing stops it at zero if you must take the oil."]], w: [E(`${J}-${h}`, 2, "$")] }),
+    mc("You own the future on its last day, have no tank, and the price is negative. Why pay to sell it?", ["Because taking delivery would cost even more", "Because the price will fall further tomorrow", "Because the exchange orders you to", "You would not: you can let it expire"], { h: "What happens if you do nothing?", why: ["Nobody knows that. You have a simpler reason.", "It only holds you to the contract.", "A future is a duty, not a right. If you hold it, the oil is yours."], w: ["The price of getting out is compared with the cost of staying in."] }) ] };
+});
+add(0, "ep-floor", "A loss beyond the maximum", "case-oil.html", "c4", r => {
+  const K = r.pick([4, 5, 6, 8]), c = r.pick([0.3, 0.4, 0.5, 0.6]), N = r.pick([10, 20, 50]), X = r.pick([-12, -20, -25, -37.63]), b = r.pick([0.05, 0.1]);
+  return { g: { K, c, N, X, b }, in: `You sold ${N} puts on an oil future, struck at $${K}, for $${f(c, 2)} a barrel. Each covers 1,000 barrels. Your risk report says a price cannot go below zero.`, parts: [
+    num("What does the report call the most you can lose?", (K - c) * 1000 * N, { u: "$", d: 0, h: "Strike less premium, at a price of zero.", m: [[K * 1000 * N, "You received a premium."]], w: [E(`(${K}-${c})*1000*${N}`, 0, "$")] }),
+    num(`The future settles at −$${f(-X, 2)}. What do you lose?`, (K - X - c) * 1000 * N, { u: "$", d: 0, h: "The put pays strike less price, and the price is negative.", m: [[(K + X < 0 ? -X - K - c : K + X - c) * 1000 * N, "Subtracting a negative number adds it."]].filter(q => q[0] > 0), w: [E(`(${K}-(${X})-${c})*1000*${N}`, 0, "$")] }),
+    num(`Suppose you had also bought the 0 put for $${f(b, 2)}. What would you lose?`, (K - c + b) * 1000 * N, { u: "$", d: 0, h: "The most a put spread can lose is its width less what you received net.", m: [], w: [E(`(${K}-0-(${c}-${b}))*1000*${N}`, 0, "$")] }),
+    num("How much of the premium does that protection use up?", 100 * b / c, { u: "%", d: 0, tol: 0.8, h: "Its cost ÷ premium.", m: [], w: [E(`${b}/${c}*100`, 0, "%")] }) ] };
+});
+add(0, "ep-lend", "One share, several loans", "case-squeeze.html", "c2", r => {
+  const Fl = r.step(20, 80, 5), q = r.pick([20, 30, 40, 50, 55, 60]), SI = r.pick([60, 80, 120, 140]), v = r.pick([4, 5, 8, 10]);
+  return { g: { Fl, q, SI, v }, in: `A stock has a float of ${Fl} million shares and trades ${v} million a day. Any holder’s shares can be lent, also those bought from a short seller.`, parts: [
+    num(`${q}% of all holdings are lent. How many million shares are short?`, Fl * q / (100 - q), { u: "million", d: 1, tol: Math.max(0.06, Fl * q / (100 - q) * 0.01), h: "Lent share ÷ (1 − lent share), × the float.", m: [[Fl * q / 100, "That is only the first round of loans."]], w: [E(`${Fl}*${q / 100}/(1-${q / 100})`, 1, "million")] }),
+    num(`Another stock has a short interest of ${SI}% of the float. What share of all holdings is lent?`, 100 * SI / (100 + SI), { u: "%", d: 1, tol: 0.5, h: "Holdings are the float plus the shares that were sold short.", m: [], w: [E(`${SI}/(100+${SI})*100`, 1, "%")] }),
+    num("In the first stock, the shorts can be a quarter of each day’s volume when they buy back. How many days do they need?", Fl * q / (100 - q) / (v / 4), { u: "days", d: 0, tol: Math.max(0.6, Fl * q / (100 - q) / (v / 4) * 0.012), h: "Shares short ÷ (volume ÷ 4).", m: [], w: [E(`${rd(Fl * q / (100 - q), 4)}/(${v}/4)`, 0, "days")] }) ] };
+});
+add(0, "ep-short", "The short that grew", "case-squeeze.html", "c3", r => {
+  const C0 = r.pick([10, 20, 50]), w = r.pick([4, 5, 8, 10]), P0 = r.pick([10, 20, 25]), m = r.pick([2, 3, 4, 5]), P1 = P0 * m, L = w * (m - 1) / 100, left = C0 * (1 - L), pos = C0 * w / 100 * m, wt = 100 * pos / left;
+  return { g: { C0, w, P0, P1 }, in: `A fund with $${C0} million shorts a stock at $${P0} with ${w}% of its capital. The stock goes to $${P1}.`, parts: [
+    num("What is left of the fund, in $ millions?", left, { u: "million", d: 2, h: "The short loses (new price ÷ old price − 1) × its first size.", m: [], w: [E(`${C0}*(1-${w / 100}*(${P1}/${P0}-1))`, 2, "million")] }),
+    num("How large is the short now, as a share of what is left?", wt, { u: "%", d: 1, tol: Math.max(0.15, wt * 0.01), h: "The short is worth more, and the fund is worth less.", m: [[w * m, "Divide by what is left, not by what there was."]].filter(q => Math.abs(q[0] - wt) > 0.02 * wt), w: [E(`${C0}*${w / 100}*${P1}/${P0}/${rd(left, 4)}*100`, 1, "%")] }),
+    num(`What share of its shares must it buy back to be at ${w}% again?`, 100 * (1 - w / wt), { u: "%", d: 0, tol: 0.8, h: "Buying back does not change what the fund is worth. Compare the two sizes.", m: [], w: [E(`(1-${w}/${rd(wt, 4)})*100`, 0, "%")] }),
+    num("At which price is the fund gone?", P0 * (1 + 100 / w), { u: "$", d: 0, h: "When the loss equals the capital.", m: [], w: [E(`${P0}*(1+100/${w})`, 0, "$")] }) ] };
+});
+add(0, "ep-crush", "A put in a panic", "case-squeeze.html", "c5", r => {
+  let S, K, c, D, V, s, y, x1; do { S = r.pick([200, 250, 300]); K = Math.round(S * 0.9 / 10) * 10; c = r.step(40, 70, 1); D = r.pick([0.25, 0.3, 0.35]); V = r.pick([0.12, 0.14, 0.16]); s = r.pick([20, 30, 40, 50]); y = r.pick([60, 80, 100, 150]); x1 = D * s - V * y; } while (Math.abs(x1) < 1.2 || c + x1 < 10);
+  return { g: { S, K, c, D, V, s, y }, in: `A stock at ${S} is in a panic. You buy the ${K} put for ${c}. Its delta is −${f(D, 2)} and it has ${f(V, 2)} of vega per point of vol. The next day the stock falls ${s} and implied vol falls ${y} points. Use only delta and vega.`, parts: [
+    num("What does the fall in the stock bring?", D * s, { u: "$/sh", d: 2, h: "Delta × move.", m: [], w: [E(`${D}*${s}`, 2, "$/sh")] }),
+    num("What does the fall in vol cost? Give the size.", V * y, { u: "$/sh", d: 2, h: "Vega × points.", m: [], w: [E(`${V}*${y}`, 2, "$/sh")] }),
+    num("What did you make? Give a loss as negative.", x1, { u: "$/sh", d: 2, tol: Math.max(0.06, Math.abs(x1) * 0.01), h: "Add the two.", m: [[D * s + V * y, "You own vega, and vol fell."]], w: [E(`${D}*${s}-${V}*${y}`, 2, "$/sh")] }),
+    num("How many points may vol fall before a stock move of this size makes nothing?", D * s / V, { u: "vol", d: 0, tol: Math.max(0.6, D * s / V * 0.012), h: "Set the two equal.", m: [], w: [E(`${D}*${s}/${V}`, 0, "vol")] }),
+    num("You hold the put to the end. Below which price do you make money?", K - c, { u: "$/sh", d: 0, h: "Strike less cost.", m: [[K, "You have to earn back the premium first."]], w: [E(`${K}-${c}`, 0, "$/sh")] }) ] };
+});
+
 /* the sheets' titles, one per block of the course */
 PROB.SETS = [
   ["Payoffs and distributions", "Edge against noise, the straddle as a ruler, and what a few prices say about odds."],

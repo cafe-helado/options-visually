@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Everyone Had to Buy — the volatility spike of February 5, 2018</title>
+<meta name="description" content="A case study: how funds that promise a daily multiple must trade with the move, how their own buying moved the price, and how to size a short volatility position.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Everyone Had to Buy — the volatility spike of February 5, 2018">
+<meta property="og:description" content="A case study: how funds that promise a daily multiple must trade with the move, how their own buying moved the price, and how to size a short volatility position.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">No. 24.02 &middot; Everyone Had to Buy</span>
+  </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>The record</span><i></i></a>
+  <a href="#c2"><span>The trade</span><i></i></a>
+  <a href="#c3"><span>The loop</span><i></i></a>
+  <a href="#c4"><span>The size</span><i></i></a>
+  <a href="#c5"><span>On the desk</span><i></i></a>
+</nav>
+
+<div class="hero">
+  <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="heroInner">
+    <div class="eyebrow">A case study &middot; No. 24.02</div>
+    <h1>Everyone had to <em>buy</em></h1>
+    <p class="sub">February 5, 2018. Two kinds of fund with opposite bets needed the same trade in the same minutes.</p>
+  </div>
+  <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient">
+<h2>Start here</h2>
+<p class="lede">This is the first of four case studies. Each starts with what is documented, with links to the source. Then it leaves the record and builds a small model you can push.</p>
+<p>Keep the two apart. Facts are in the first chapter. Every number after it is ours, chosen to make the mechanism visible. It is not an estimate of what happened.</p>
+</div>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>What is documented</h2>
+<p class="dek">A bad day for stocks, and a disaster for one kind of product.</p>
+</div>
+<div class="prose">
+<p class="lead">Some exchange-traded products promise a fixed multiple of the <i>daily</i> move in VIX futures. An inverse product earns when the futures fall. For years they mostly fell.</p>
+
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>What</th><th>Figure</th><th>Source</th></tr>
+<tr><td>S&amp;P 500 on February 5, 2018</td><td>−4.2%</td><td><a href="https://www.bis.org/publ/qtrpdf/r_qt1803t.htm" rel="noopener">BIS</a></td></tr>
+<tr><td>VIX that day</td><td>Up 20 points</td><td><a href="https://www.bis.org/publ/qtrpdf/r_qt1803t.htm" rel="noopener">BIS</a></td></tr>
+<tr><td>Assets of selected leveraged and inverse volatility products, end of 2017</td><td>About $4 billion</td><td><a href="https://www.bis.org/publ/qtrpdf/r_qt1803t.htm" rel="noopener">BIS</a></td></tr>
+<tr><td>When both kinds adjust their positions</td><td>Right before 16:15</td><td><a href="https://www.bis.org/publ/qtrpdf/r_qt1803t.htm" rel="noopener">BIS</a></td></tr>
+<tr><td>VIX futures traded in one minute, at 16:08</td><td>115,862 contracts, about a quarter of the market</td><td><a href="https://www.bis.org/publ/qtrpdf/r_qt1803t.htm" rel="noopener">BIS</a></td></tr>
+<tr><td>XIV, one of the inverse products</td><td>Fell 84%, by the BIS measure</td><td><a href="https://www.bis.org/publ/qtrpdf/r_qt1803t.htm" rel="noopener">BIS</a></td></tr>
+<tr><td>XIV’s own indicative value</td><td>108.37 on Friday, 4.22 on Monday</td><td><a href="https://www.credit-suisse.com/articles/media-releases/2018/02/en/xiv-trading-halt.html" rel="noopener">Issuer</a>, <a href="https://www.etf.com/sections/news/vix-etns-closure-accelerated" rel="noopener">press</a></td></tr>
+<tr><td>The clause that ended it</td><td>Indicative value at or below 20% of the day before</td><td><a href="https://credit-suisse.com/articles/media-releases/2018/02/en/credit-suisse-announces-event-acceleration-xiv-etn.html" rel="noopener">Issuer</a></td></tr>
+</table></div>
+<div class="prose">
+<p>From 108.37 to 4.22 is a fall of <b data-e="(1-4.22/108.37)*100">96%</b>. The BIS gives a smaller loss, so it must be using another price or another moment. When you quote a loss, say which price and which time you mean.</p>
+<p>The BIS puts most of the spike down to these products’ own trading. It also notes that others could see the trade coming and started to bid up the futures around 15:30.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">An inverse product fell by more than nine tenths in a day. What must the futures have done, roughly?</p>
+<div class="opts">
+<button>Fallen by nine tenths</button>
+<button data-ok="1">Almost doubled</button>
+<button>Risen by a tenth</button>
+</div>
+<div class="ans"><b>Almost doubled.</b> The product loses one percent for each percent the futures gain.</div>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>Opposite bets, the same trade</h2>
+<p class="dek">A promise about each day forces a trade at the end of each day.</p>
+</div>
+<div class="prose">
+<p class="lead">Take a fund with $1 billion that promises −1 times the daily move. It is short $1 billion of futures. The futures rise 30%. What must it do before the close?</p>
+
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>After a 30% rise, in $ billions</th><th>Inverse fund (−1)</th><th>Double fund (+2)</th></tr>
+<tr><td>Assets</td><td><span data-e="1-0.3">0.7</span></td><td><span data-e="1+2*0.3">1.6</span></td></tr>
+<tr><td>Futures it holds</td><td><span data-e="-1*1.3">−1.3</span></td><td><span data-e="2*1.3">2.6</span></td></tr>
+<tr><td>Futures it should hold</td><td><span data-e="-1*(1-0.3)">−0.7</span></td><td><span data-e="2*(1+2*0.3)">3.2</span></td></tr>
+<tr><td>It must buy</td><td><b data-e="1.3-0.7">0.6</b></td><td><b data-e="2*1.6-2*1.3">0.6</b></td></tr>
+</table></div>
+<div class="prose">
+<p>The inverse fund has lost money, so it is short too much and must buy some back. The double fund has made money, so it is long too little and must buy more. They bet against each other, and both buy, in the same amount.</p>
+</div>
+<div class="mline">trade = L × (L − 1) × assets × move</div>
+<p class="mread">Reads as: <b>the multiple, times the multiple less one, times the fund’s assets at the last close, times the move of the futures. For −1 and for +2 the first part is 2.</b></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>What the funds must trade at the close</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Both together</span><span><i class="swl" style="background:var(--grey)"></i>Inverse fund</span><span><i class="swl" style="background:var(--verm)"></i>Double fund</span></span></div>
+<canvas id="cv_v2" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The funds</h4>
+<div id="ctl_v2"></div>
+<div class="kv" style="margin-top:20px" id="kv_v2"></div>
+</div>
+</div>
+<figcaption>Move the assets. The line always slopes up: a rise makes them buy and a fall makes them sell.</figcaption>
+</figure>
+<details class="drop how">
+<summary>Why the inverse fund’s trade is twice its loss</summary>
+<ol>
+<li>It started with 1.0 of assets and a short of 1.0.</li>
+<li>The futures rise 30%. The short is now worth <b data-e="1.3">1.3</b> and the assets are <b data-e="1-0.3">0.7</b>.</li>
+<li>To be short exactly its assets, it must cut the short from <b data-e="1.3">1.3</b> to <b data-e="0.7">0.7</b>. It buys <b data-e="1.3-0.7">0.6</b>, which is 2 × <b data-e="0.3">0.3</b>.</li>
+</ol>
+</details>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">A fund promises +1 times the daily move. How much must it trade after a 30% rise?</p>
+<div class="opts">
+<button>The same as the others</button>
+<button data-ok="1">Nothing</button>
+<button>Half as much</button>
+</div>
+<div class="ans"><b>Nothing.</b> L × (L − 1) is zero when L is 1. Its holdings grow exactly as fast as its assets.</div>
+</div>
+<div data-prob="ep-rebalance"></div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>When your buying is the move</h2>
+<p class="dek">The trade depends on the closing price, and the closing price depends on the trade.</p>
+</div>
+<div class="prose">
+<p class="lead">So far the futures moved and the funds followed. But a large order moves the price. Then the funds must buy more, which moves it again.</p>
+
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Where the loop ends</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Final rise</span><span><i class="swl" style="background:var(--grey)"></i>Rise before the funds trade</span></span></div>
+<canvas id="cv_v3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The market</h4>
+<div id="ctl_v3"></div>
+<div class="kv" style="margin-top:20px" id="kv_v3"></div>
+</div>
+</div>
+<figcaption>The impact slider is an assumption: nobody can measure it in advance, and it is worst when it matters. Slide it up slowly.</figcaption>
+</figure>
+<div class="prose">
+<p>With $1.5 billion in inverse funds and $1 billion in double funds, each 10% rise calls for <span data-e="2*2.5*0.1">$0.5 billion</span> of buying. Suppose the futures are up 30% before anyone adjusts, and each billion bought pushes them up another 12%.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Round</th><th>Extra buying, $ billions</th><th>Total rise</th></tr>
+<tr><td>The day so far</td><td></td><td><span data-e="30">30.0%</span></td></tr>
+<tr><td>First</td><td><span data-e="5*0.3">1.50</span></td><td><span data-e="30+12*5*0.3">48.0%</span></td></tr>
+<tr><td>Second</td><td><span data-e="5*0.3*0.6">0.90</span></td><td><span data-e="30*(1+0.6+0.6^2)">58.8%</span></td></tr>
+<tr><td>Third</td><td><span data-e="5*0.3*0.6^2">0.54</span></td><td><span data-e="30*(1+0.6+0.6^2+0.6^3)">65.3%</span></td></tr>
+<tr><td>And so on</td><td><span data-e="5*0.3/(1-0.6)">3.75</span> in all</td><td><b data-e="30/(1-0.6)">75.0%</b></td></tr>
+</table></div>
+<div class="mline">final rise = first rise ÷ (1 − impact × buying per 100%)</div>
+<p class="mread">Reads as: <b>the sum of a chain in which each round is a fixed share of the last. Here the share is 12% × 5 = 0.6.</b></p>
+<div class="prose">
+<p>A rise of 30% became <b data-e="30/(1-0.6)">75%</b>, and nobody changed their mind about anything. At an impact of <span data-e="100/5*(1-0.3)">14%</span> per billion the futures double and the inverse funds are worth nothing. At <span data-e="100/5">20%</span> the chain has no end: each round is as large as the last.</p>
+<p>The figure is harsh near that edge. A small change in an unknown number moves the answer from bad to impossible. That is a reason not to stand near the edge, whatever your best estimate says.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Traders see the funds’ trade coming at 15:30 and buy first. What does that do to the funds?</p>
+<div class="opts">
+<button>It helps them, since the buying is spread out</button>
+<button data-ok="1">It hurts them: the rise is larger before they start</button>
+<button>Nothing, since the total is fixed</button>
+</div>
+<div class="ans"><b>It hurts.</b> The first rise is multiplied by the loop. The early buyers sell to the funds at the close.</div>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>A good trade at the wrong size</h2>
+<p class="dek">Selling vol had paid for years. That was never the question.</p>
+</div>
+<div class="prose">
+<p class="lead">Suppose a short vol position earns 0.25% on each ordinary day, and once in a long while loses 96% in a day. How much of your money should be in it?</p>
+
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Growth a year, by the share you put in</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Growth of your capital</span></span></div>
+<canvas id="cv_v4" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Your assumptions</h4>
+<div id="ctl_v4"></div>
+<div class="kv" style="margin-top:20px" id="kv_v4"></div>
+</div>
+</div>
+<figcaption>Capital is put back to the same share each day. How often the bad day comes is a guess, because the record has few of them.</figcaption>
+</figure>
+<div class="prose">
+<p>Put everything in, and one bad day leaves 4 cents on the dollar. You need <b data-e="0-ln(1-0.96)/ln(1.0025)">1,289</b> ordinary days to get back, or <span data-e="0-ln(1-0.96)/ln(1.0025)/252">5.1</span> years. Put in a quarter, and one bad day costs <span data-e="0.25*0.96*100">24%</span>. You are back after <span data-e="0-ln(1-0.24)/ln(1+0.0025/4)">439</span> days.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Share in the trade</th><th>Bad day every 1,000 days</th><th>Every 500 days</th></tr>
+<tr><td><span data-e="100">100%</span></td><td><span data-e="252/1000*(1000*ln(1+1*0.0025)+ln(1-1*0.96))*100">−18.2%</span></td><td><span data-e="252/500*(500*ln(1+1*0.0025)+ln(1-1*0.96))*100">−99.3%</span></td></tr>
+<tr><td><span data-e="60">60%</span></td><td><span data-e="252/1000*(1000*ln(1+0.6*0.0025)+ln(1-0.6*0.96))*100">16.1%</span></td><td><span data-e="252/500*(500*ln(1+0.6*0.0025)+ln(1-0.6*0.96))*100">−5.5%</span></td></tr>
+<tr><td><span data-e="25">25%</span></td><td><span data-e="252/1000*(1000*ln(1+0.25*0.0025)+ln(1-0.25*0.96))*100">8.8%</span></td><td><span data-e="252/500*(500*ln(1+0.25*0.0025)+ln(1-0.25*0.96))*100">1.9%</span></td></tr>
+<tr><td><span data-e="10">10%</span></td><td><span data-e="252/1000*(1000*ln(1+0.1*0.0025)+ln(1-0.1*0.96))*100">3.8%</span></td><td><span data-e="252/500*(500*ln(1+0.1*0.0025)+ln(1-0.1*0.96))*100">1.2%</span></td></tr>
+</table></div>
+<div class="prose">
+<p>With a bad day every thousand, the best share is <span data-e="(1-0.96/(1000*0.0025))/0.96*100">64%</span> by a close approximation. If it comes every five hundred days, the best share is <span data-e="(1-0.96/(500*0.0025))/0.96*100">24%</span>, and the first answer loses money. You cannot tell those two worlds apart from a few good years. So take the smaller size.</p>
+</div>
+<details class="drop how">
+<summary>Where the growth numbers come from</summary>
+<ol>
+<li>Take a share of 25% and a bad day every 1,000. Each ordinary day multiplies your money by 1 + 0.25 × 0.0025 = <b data-e="1+0.25*0.0025">1.000625</b>.</li>
+<li>Over 1,000 days, in logs: 1,000 × ln(<b data-e="1+0.25*0.0025">1.000625</b>) = <b data-e="1000*ln(1+0.25*0.0025)">0.625</b>.</li>
+<li>The bad day multiplies it by 1 − 0.25 × 0.96 = <b data-e="1-0.24">0.76</b>. In logs that is <b data-e="ln(1-0.24)">−0.274</b>.</li>
+<li>The sum is <b data-e="1000*ln(1+0.25*0.0025)+ln(0.76)">0.350</b> in 1,000 days. Times 252 ÷ 1,000 that is <b data-e="252/1000*(1000*ln(1+0.25*0.0025)+ln(0.76))*100">8.8%</b> a year.</li>
+</ol>
+</details>
+<aside class="lens">
+<span class="lab">Trader&rsquo;s lens</span>
+<p>A short vol desk writes down the size of its worst day first and works back to the position. The income comes last. If the income then looks too small to bother with, that is the honest answer about the trade.</p>
+<ul>
+<li>Assume the bad day is larger than any in the data.</li>
+<li>Ask who else must buy when you must, and at what time.</li>
+<li>A product’s own rules can close it at the low. Read the clause.</li>
+</ul>
+<p class="rule"><b>Rule of thumb:</b> if one day can take more than a year of income, cut the size until it cannot.</p>
+</aside>
+<div data-prob="ep-share"></div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>What you could have known that morning</h2>
+<p class="dek">The size of the trade was public. The impact was not.</p>
+</div>
+<div class="prose">
+<ol><li><b>How large is the forced trade?</b> The funds publish their assets. Multiply by two and by the move.</li><li><b>How large is that against normal trading?</b> Compare contracts with what trades in the closing minutes, and not with the whole day.</li><li><b>Which way does it push?</b> With the move, always. These funds sell after a fall and buy after a rise.</li><li><b>Who else must do it then?</b> Dealers who sold the futures hedge too. The BIS describes them selling stock index futures, which pushed stocks down further.</li><li><b>What ends it?</b> The close, or the product.</li></ol>
+</div>
+<div class="prose">
+<p>None of this tells you the day. It tells you that a position is fragile, and that is enough to decide its size.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You own stocks and hold no vol products at all. Why does this case matter to you?</p>
+<div class="opts">
+<button>It does not</button>
+<button data-ok="1">Their hedges reached your market</button>
+<button>You should have been short the funds</button>
+</div>
+<div class="ans"><b>Their hedges reached your market.</b> Forced trades travel through whoever takes the other side.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;If this position moves against us by 30%, what do we have to do at the close, and who has to do it with us?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://www.bis.org/publ/qtrpdf/r_qt1803t.htm" rel="noopener">BIS Quarterly Review, March 2018, on February 5</a> &middot; <a href="https://credit-suisse.com/articles/media-releases/2018/02/en/credit-suisse-announces-event-acceleration-xiv-etn.html" rel="noopener">The issuer’s notice</a> &middot; <a href="https://rpc.cfainstitute.org/research/financial-analysts-journal/2021/volmageddon-failure-short-volatility-products" rel="noopener">A study in the Financial Analysts Journal</a></p>
+</div>
+<div class="prose">
+<p>Next: <a href="case-franc.html">the floor under the euro</a>, where the price did not travel at all. It jumped. For the VIX futures curve itself, see <a href="corners.html#c2">the volatility complex</a>.</p>
+</div>
+</section>
+
+</main>
+
+<footer>
+  <p class="n">Facts are in chapter 01 with their sources. We read the BIS and issuer pages through search summaries, so check the original before you quote a figure. Fund sizes, the first rise, the impact and the odds of a bad day in chapters 02 to 04 are ours. Each fund is assumed to trade once, at the close, and impact is a straight line.</p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
+<script>
+"use strict";
+const nf = (x, d) => x.toFixed(d);
+window.drawHero = ST.hero([ST.legC(105, 30, -1), ST.legP(95, 30, -1)], { lo: 80, hi: 120 });
+/* what a fund with multiple L and assets A must trade after a move x (0.3 = 30%) */
+const trade = (L, A, x) => L * (L - 1) * A * x;
+ST.plot("v2", { state: { x: 30, a: 1.5, b: 1 }, x: [-40, 100], xf: v => ST.num(v, 0) + "%", yf: v => ST.num(v, 0), l: 46,
+  sliders: [{ k: "x", name: "Futures move", min: -40, max: 100, step: 1, fmt: v => ST.num(v, 0) + "%" }, { k: "a", name: "Inverse funds, $bn", min: 0, max: 4, step: 0.1, fmt: v => nf(v, 1) }, { k: "b", name: "Double funds, $bn", min: 0, max: 4, step: 0.1, fmt: v => nf(v, 1) }],
+  curves: s => [[() => 0, "--grey", 1], [x => trade(-1, s.a, x / 100), "--grey", 1.8, [5, 4]], [x => trade(2, s.b, x / 100), "--verm", 1.8], [x => trade(-1, s.a, x / 100) + trade(2, s.b, x / 100), "--blue"]], at: s => [s.x, ST.num(s.x, 0) + "%"],
+  read: s => { const i = trade(-1, s.a, s.x / 100), d = trade(2, s.b, s.x / 100), w = v => (v > 0 ? "buy " : v < 0 ? "sell " : "") + "$" + nf(Math.abs(v), 2) + "bn"; return [["Inverse funds", w(i)], ["Double funds", w(d)], ["Together", w(i + d)], ["In contracts, future at 20", Math.round(Math.abs(i + d) * 1e9 / (20000 * (1 + s.x / 100))).toLocaleString("en-US")]]; } },"v2");
+
+/* x0 in percent, k = percent of rise per $bn, c = $bn of buying per 100% */
+const loop = (x0, k, c) => { const q = k * c / 100; return q >= 1 ? Infinity : x0 / (1 - q); };
+ST.plot("v3", { state: { k: 12, x0: 30, a: 1.5, b: 1 }, x: [0, 24], y: [0, 105], xf: v => nf(v, 0) + "%", yf: v => nf(v, 0) + "%", l: 50,
+  sliders: [{ k: "k", name: "Rise per $1bn bought", min: 0, max: 24, step: 0.5, fmt: v => nf(v, 1) + "%" }, { k: "x0", name: "Rise before the close", min: 5, max: 60, step: 1, fmt: v => nf(v, 0) + "%" }, { k: "a", name: "Inverse funds, $bn", min: 0, max: 4, step: 0.1, fmt: v => nf(v, 1) }, { k: "b", name: "Double funds, $bn", min: 0, max: 4, step: 0.1, fmt: v => nf(v, 1) }],
+  curves: s => [[() => s.x0, "--grey", 1.8, [5, 4]], [k => Math.min(140, loop(s.x0, k, 2 * (s.a + s.b))), "--blue"]], at: s => [s.k, nf(s.k, 1) + "%"],
+  read: s => { const c = 2 * (s.a + s.b), f = loop(s.x0, s.k, c); return [["Each round, as a share of the last", nf(s.k * c / 100, 2)], ["Final rise", f > 300 ? "no end" : nf(f, 0) + "%"], ["Bought in all", f > 300 ? "–" : "$" + nf(c * f / 100, 2) + "bn"], ["Inverse fund, left of 100", f >= 100 ? "nothing" : nf(100 - f, 0)]]; } },"v3");
+
+/* growth a year in percent: share f, ordinary day g percent, one loss of L percent every n days */
+const grow = (f, g, L, n) => 100 * 252 / n * (n * Math.log(1 + f * g / 100) + Math.log(1 - f * L / 100));
+ST.plot("v4", { state: { f: 25, n: 1000, g: 0.25, L: 96 }, x: [0, 100], y: [-100, 60], xf: v => nf(v, 0) + "%", yf: v => ST.num(v, 0) + "%", l: 54,
+  sliders: [{ k: "f", name: "Share in the trade", min: 0, max: 100, step: 1, fmt: v => nf(v, 0) + "%" }, { k: "n", name: "Days between bad days", min: 250, max: 3000, step: 50, fmt: v => v.toLocaleString("en-US") }, { k: "g", name: "Ordinary day", min: 0.05, max: 0.5, step: 0.05, fmt: v => nf(v, 2) + "%" }, { k: "L", name: "Bad day", min: 20, max: 99, step: 1, fmt: v => "−" + nf(v, 0) + "%" }],
+  curves: s => [[() => 0, "--grey", 1], [f => grow(f / 100, s.g, s.L, s.n), "--blue"]], at: s => [s.f, nf(s.f, 0) + "%"],
+  read: s => { let b = 0; for (let f = 0; f <= 100; f++) if (grow(f / 100, s.g, s.L, s.n) > grow(b / 100, s.g, s.L, s.n)) b = f; return [["Growth a year", ST.sg(grow(s.f / 100, s.g, s.L, s.n), 1) + "%"], ["The bad day costs you", nf(s.f * s.L / 100, 0) + "%"], ["Days to earn it back", s.f ? Math.round(-Math.log(1 - s.f * s.L / 1e4) / Math.log(1 + s.f * s.g / 1e4)).toLocaleString("en-US") : "0"], ["Best share, if you are right", nf(b, 0) + "%"]]; } },"v4");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

@@ -2322,6 +2322,10 @@ PAGES["workbook"] = () => {
     W.every((e, i) => !e.n.includes(".") || W[i - 1].n.split(".")[0] === e.n.split(".")[0]));
   /* answers to the numeric problems of page 09's sub-pages, by section */
   const SUB = {
+    "24.02": [[400, 1e-9], [33.33333, 1e-4], [0.2, 1e-9]],
+    "24.03": [[0.03, 1e-9], [1.8, 1e-9], [0.333333, 1e-5]],
+    "24.04": [[-8, 1e-9], [25.6, 1e-9], [4.010605, 1e-5]],
+    "24.05": [[0.666667, 1e-5], [0.285714, 1e-5], [0.251976, 1e-5]],
     "24.01": [[18, 1e-9], [0.6, 1e-9], [6.4, 1e-9]],
     "21.05": [[23.93654, 1e-4], [0.815239, 1e-5], [2844.444, 0.01]],
     "21.04": [[9.863356, 1e-4], [70, 1e-9], [94.45327, 1e-4]],
@@ -3547,6 +3551,12 @@ const WK = (() => {
   o.fairc = (v, ki, n, t) => { const a = o.notepv(100, v, 0, ki, n), b = o.notepv(100, v, 1, ki, n); return (t - a) / (b - a); };
   /* a put on the worse of two: sum both normals over a square */
   o.wput = (K, v, r) => { const s = v / 100, m = .045 - s * s / 2, n = 700, h = 14 / n, q = Math.sqrt(1 - r * r); let t = 0; for (let i = 0; i < n; i++) { const a = -7 + (i + .5) * h, A = 100 * Math.exp(m + s * a); for (let j = 0; j < n; j++) { const b = -7 + (j + .5) * h, X = Math.min(A, 100 * Math.exp(m + s * (r * a + q * b))); if (X < K) t += (K - X) * Math.exp(-(a * a + b * b) / 2); } } return Math.exp(-.045) * t * h * h / 2 / Math.PI; };
+  /* the case studies, no interest: add the payoff up over the finishing price, by percent and by dollars */
+  o.bput = (F, K, d, v) => PLN(F, v / 100 * Math.sqrt(d / 365), s => Math.max(0, K - s), 20000);
+  o.nput = (F, K, sd) => { let t = 0; const h = 18 / 20000; for (let i = 0; i < 20000; i++) { const z = -9 + (i + .5) * h; t += Math.max(0, K - F - sd * z) * Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) * h; } return t; };
+  o.cdel = (S, K, d, v) => (o.bput(S * 1.001, K, d, v) - o.bput(S * .999, K, d, v)) / (.002 * S) + 1;
+  o.pegput = (K, d, p) => p / 100 * o.bput(1.02, K, d, 15) + (1 - p / 100) * o.bput((1.201 - p / 100 * 1.02) / (1 - p / 100), K, d, 2);
+  o.pegvol = (K, d, p) => { const t = o.pegput(K, d, p); return PSOLVE(v => o.bput(1.201, K, d, v) - t, .05, 90); };
   Object.assign(o, { hund: x => Math.round(x / 100) * 100, max: Math.max, min: Math.min, abs: Math.abs });
   const st = (S, d, v) => o.call(S, 100, d, v) + o.put(S, 100, d, v);
   o.delta = (S, K, d, v) => (o.call(S + .01, K, d, v) - o.call(S - .01, K, d, v)) / .02;
@@ -3603,6 +3613,40 @@ PAGES["notes"] = () => {
   /* the paths on the chart end the way the rule says, and as often as the density says */
   { let c = 0, b = 0; for (let i = 1; i <= 4000; i++) { const y = M.notePath(i)[1], e = M.noteEnd(y, M.NOTE), k = [1, 2, 3, 4, 5, 6, 7, 8].find(k => y[24 * k] >= 100); if (e.k !== (k || 8) || Math.abs(e.pay - (k ? 100 + 2 * k : y[192] >= 70 ? 100 : y[192])) > 1e-9) yes("path " + i, false); if (k === 1) c++; if (!k && y[192] < 70) b++; } eq("called first, of 4,000", M.TALLY.c1, c, 0); eq("lost, of 4,000", M.TALLY.bad, b, 0); eq("in line with the odds", c / 4000, WK.notecall(1, 20, 70, 8), .03); eq("losses in line", b / 4000, WK.noteloss(20, 70, 8), .012); }
   { const t = tableAt(T, ["How it ends"]); shown("first call pays", t[1][2], 100 + 2); shown("second call pays", t[2][2], 100 + 4); const z = t[3][2].match(/\d+/g); eq("later calls from", +z[0], 106, 0); eq("to", +z[1], 100 + 2 * 8, 0); }
+};
+PAGES["case-vol"] = () => {
+  const M = load("case-vol.html", ["trade", "loop", "grow"]);
+  /* a fund rebuilt from its holdings; the loop run round by round; growth by multiplying days */
+  for (const [L, A, x] of [[-1, 1.5, .3], [2, 1, .3], [3, .7, -.2], [1, 2, .5], [-1, 1, .9]]) { const as = A * (1 + L * x); eq(`trade of a ${L}x fund`, M.trade(L, A, x), L * as - L * A * (1 + x), 1e-9); }
+  for (const [x, k, c] of [[30, 12, 5], [30, 5, 5], [20, 8, 6], [10, 18, 5]]) { let up = x; for (let i = 0; i < 4000; i++) up = x + k * c * up / 100; eq(`loop ${x} ${k} ${c}`, M.loop(x, k, c), up, 1e-6); }
+  yes("the loop has no end at one", M.loop(30, 20, 5) === Infinity);
+  for (const [f, g, L, n] of [[1, .25, 96, 1000], [.25, .25, 96, 500], [.6, .1, 50, 750]]) { let w = 0; for (let i = 0; i < n; i++) w += Math.log(1 + f * g / 100); w += Math.log(1 - f * L / 100); eq(`growth ${f} ${n}`, M.grow(f, g, L, n), w * 25200 / n, 1e-6); }
+  for (const [n, b] of [[1000, .64], [500, .24]]) { let bf = 0; for (let f = 0; f < 1; f += .001) if (M.grow(f, .25, 96, n) > M.grow(bf, .25, 96, n)) bf = f; eq("best share for " + n, bf, b, .006); }
+  says(proseOf("case-vol.html"), "each 10% rise calls for {} billion", 2 * (1.5 + 1) * .1);
+};
+PAGES["case-franc"] = () => {
+  const M = load("case-franc.html", ["pegPut", "volOf", "spr", "eq4", "holdAt"]);
+  for (const [K, d, p] of [[1.1, 90, 5], [1.18, 90, 10], [1.05, 180, 20], [1.15, 30, 1]]) { eq(`two-world put ${K} ${d} ${p}`, M.pegPut(K, d, p, 1.02), WK.pegput(K, d, p), 3e-6); }
+  for (const [K, p] of [[1.1, 5], [1.18, 10]]) eq(`implied vol ${K} ${p}`, M.volOf(M.pegPut(K, 90, p, 1.02), K, 90), WK.pegvol(K, 90, p), .02);
+  eq("the two worlds average to the price today", .05 * 1.02 + .95 * M.holdAt(5, 1.02), 1.201, 1e-9);
+  eq("spread at 5%", M.spr(5, 1.02), WK.pegput(1.15, 90, 5) - WK.pegput(1.1, 90, 5), 5e-6);
+  for (const [l, p] of [[10, 1.05], [30, .95], [2, 1.195]]) { const e = 100 * l / 1.201; eq(`account ${l}x at ${p}`, M.eq4(l, p), 100 - 100 * l + e * p, 1e-6); }
+  yes("a 5% break gives an at-the-money vol near 4.5", Math.abs(WK.pegvol(1.2, 90, 5) - 4.5) < .1);
+};
+PAGES["case-oil"] = () => {
+  const M = load("case-oil.html", ["putPct", "putUsd", "sdOf", "dPct", "dUsd", "fut4", "put4", "spr4"]);
+  for (const [F, K, d, v] of [[20, 10, 30, 100], [20, 15, 30, 100], [30, 35, 60, 150]]) eq(`by percent ${F} ${K}`, M.putPct(F, K, d, v), WK.bput(F, K, d, v), 2e-3);
+  for (const [F, K, s] of [[20, 10, 5.7], [20, 0, 9], [18, -5, 12]]) eq(`by dollars ${F} ${K}`, M.putUsd(F, K, s), WK.nput(F, K, s), 1e-3);
+  { const s = M.sdOf(20, 30, 100); eq("both models agree at the money", WK.nput(20, 20, s), WK.bput(20, 20, 30, 100), 2e-3); let a = 0, b = 0; for (let x = -100; x < 300; x += .01) { a += .01 * M.dPct(20, x, 30, 100); b += .01 * M.dUsd(20, x, s); } eq("density by percent adds to one", a, 1, 1e-3); eq("density by dollars adds to one", b, 1, 1e-3); }
+  { const s = M.sdOf(18, 1, 200); yes("a day before, even by dollars the settlement is too unlikely to print", (18 + 37.63) / s > 12); }
+  eq("future at the settlement", M.fut4(-37.63), -55360, .01); eq("short put at the settlement", M.put4(-37.63, 5, .5), -42130, .01); eq("a put spread stops at its width", M.spr4(-37.63, 5, .5, 0), -4500, .01); eq("wherever it settles", M.spr4(-200, 5, .5, 0), -4500, .01);
+};
+PAGES["case-squeeze"] = () => {
+  const M = load("case-squeeze.html", ["lent", "lossOf", "wtOf", "dC", "putZ"]);
+  for (const q of [20, 50, 55, 65]) { let s = 0; for (let i = 0; i < 2000; i++) s = (100 + s) * q / 100; eq("lending round by round " + q, M.lent(q), s, 1e-6); }
+  for (const [P, w] of [[100, 5], [300, 5], [60, 10]]) { const n = w / 20, c = 100 + n * (20 - P); eq(`loss at ${P}`, M.lossOf(P, w, 20), 100 - c, 1e-9); eq(`size at ${P}`, M.wtOf(P, w, 20), 100 * n * P / c, 1e-9); }
+  for (const [S, K, d, v] of [[350, 300, 10, 500], [225, 300, 9, 250], [40, 60, 10, 200]]) { eq(`put ${S} ${v}`, M.putZ(S, K, d, v), WK.bput(S, K, d, v), .03); eq(`call delta ${S} ${v}`, M.dC(S, K, d, v), WK.cdel(S, K, d, v), 2e-3); }
+  yes("a halving in ten days is inside one standard deviation at 500 vol", 5 * Math.sqrt(10 / 365) > .8 && Math.log(2) < 5 * Math.sqrt(10 / 365));
 };
 PAGES["last-day"] = () => {
   const M = load("last-day.html", ["left", "strad", "dN", "gN", "callN", "DAYS", "dayPL", "sumUp", "P4", "flow6", "sg3"]), P = proseOf("last-day.html"), T = tablesOf("last-day.html").filter(t => t.length);
@@ -3908,7 +3952,16 @@ const PROBLEM_CLAIMS = {
   "case-second-strategy": g => { const sd = c => { const q = Math.sqrt(1 - c * c); let v = 0; for (const a of [-1, 1]) for (const b of [-1, 1]) v += (g.sA * a + g.kk * g.sB * (c * a + q * b)) ** 2 / 4; return Math.sqrt(v); }, S = g.mA / g.sA, ratio = (m, e) => (g.mA + e * m) / Math.sqrt(g.sA ** 2 + (e * g.sB) ** 2 + 2 * g.c * g.sA * e * g.sB); return [S, sd(g.c), (g.mA + g.kk * g.mB) / sd(g.c), sd(.9), PSOLVE(m => ratio(m, 1e-4) - S + 1e-9, -1, 50)]; },
   "case-week-ahead": g => { const run = (n, [m, a, b]) => { let p = 0; for (let i = 0; i < 200; i++) p += (n * g.g1 - g.G) * m * (i + .5) / 200 * m / 200; return p + (n * g.v1 - g.V1) * a + g.V2 * b + g.th - n * g.c1; }; let n = 0; while (run(n, g.sc[1]) < -g.L - 1e-6) n++; return [run(0, g.sc[0]), run(0, g.sc[1]), run(0, g.sc[2]), n, run(n, g.sc[0])]; },
   "case-deal": g => { const v = p => p * g.T0 + (1 - p) * g.B; let y = 0; y = (g.T0 / g.S - 1) / (g.d / 365) * 100; let worst = 0; for (let s = 0; s <= g.T0; s += .5) worst = Math.max(worst, g.S - s - pp(g.K - s) + g.c); return [100 * PSOLVE(p => v(p) - g.S, 0, 1), v(g.q / 100) - g.S, y, g.Sh * g.S - g.Sh * g.B, Math.floor(g.L / (g.S - g.B)), worst]; },
-  "case-unwind": g => { let left = g.V, c = 0, v = 0; for (let i = 0; i < 5; i++) { c += g.V / 5 * g.s2; left -= g.V / 5; v += (left * g.u) ** 2; } return [g.V * g.s1, c, Math.sqrt(v), c + 2 * Math.sqrt(v), g.V * g.s1 - c]; }
+  "case-unwind": g => { let left = g.V, c = 0, v = 0; for (let i = 0; i < 5; i++) { c += g.V / 5 * g.s2; left -= g.V / 5; v += (left * g.u) ** 2; } return [g.V * g.s1, c, Math.sqrt(v), c + 2 * Math.sqrt(v), g.V * g.s1 - c]; },
+  "ep-rebalance": g => { const run = (L, A) => { const as = A + L * A * g.x / 100, hold = L * A * (1 + g.x / 100); return [as, L * as - hold]; }, a = run(-1, g.A), b = run(2, g.B); return [a[0], a[1], a[1] + b[1], (a[1] + b[1]) * 1000 / g.F1]; },
+  "ep-share": g => { const s = PSOLVE(s => s * g.L - g.M, 0, 1); let c = 1 - s * g.L / 100, n = 0; const u = 1 + s * g.g / 100; while (c * u < 1) { c *= u; n++; } n += (1 - c) / (c * (u - 1)); return [100 * s, n, 100 - g.fr * g.L]; },
+  "ep-peg": g => { const pay = s => pp(g.K1 - s) - pp(g.K2 - s), w = pay(.9); let q = 1; for (let i = 0; i < 8; i++) q -= q * g.you / 100; return [100 * PSOLVE(p => p * w - g.c, 0, 1), 1e6 * g.N * g.c, 1e6 * g.N * (g.you * pay(.9) + (100 - g.you) * pay(1.2)) / 100 - 1e6 * g.N * g.c, 100 * q]; },
+  "ep-gap": g => { const e = g.A * g.l / g.S, val = (l, p) => g.A - g.A * l + g.A * l / g.S * p; return [e, g.A - val(g.l, g.k), g.A - val(g.l, g.x), pp(-val(g.l, g.x)), PSOLVE(l => -val(l, g.x), 1, 200)]; },
+  "ep-storage": g => { let v = g.J; for (let i = 0; i < g.M; i++) v -= g.c; return [v, 1000 * g.tk * (v - g.p), g.J - g.h]; },
+  "ep-floor": g => { const q = 1000 * g.N, one = p => q * (g.c - pp(g.K - p)), two = p => one(p) + q * (pp(-p) - g.b); return [-one(0), -one(g.X), -two(g.X), 100 * g.b / g.c]; },
+  "ep-lend": g => { const run = q => { let s = 0; for (let i = 0; i < 500; i++) s = (100 + s) * q / 100; return s; }, m = g.Fl * run(g.q) / 100; return [m, PSOLVE(q => run(q) - g.SI, 0, 90), 4 * m / g.v]; },
+  "ep-short": g => { const sh = g.C0 * g.w / 100 / g.P0, eq = p => g.C0 + sh * (g.P0 - p), wt = n => n * g.P1 / eq(g.P1) * 100, n = PSOLVE(n => wt(n) - g.w, 0, sh); return [eq(g.P1), wt(sh), 100 * (sh - n) / sh, PSOLVE(p => -eq(p), g.P0, 1e5)]; },
+  "ep-crush": g => { const v = (s, y) => g.c + g.D * s - g.V * y; return [v(g.s, 0) - g.c, g.c - v(0, g.y), v(g.s, g.y) - g.c, PSOLVE(y => g.c - v(g.s, y), 0, 5000), PSOLVE(x => x + g.c - g.K, 0, g.K)]; }
 };
 PAGES["problems"] = () => {
   const { PROB: M } = load("problems.html", ["PROB"]), strip = h => h.replace(/<[^>]+>/g, ""), SEEDS = 150;

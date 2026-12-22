@@ -18,7 +18,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 5. More teaching: **done**. Worked steps in chapters (`details.how`, checked by `workedSteps`), and three new pages: 21.04 Notes the public buys, 21.05 The last day, 24.01 Hedging a portfolio.
 6. Finish: index start-here order, `CLAUDE.md`, `README.md`, this file: **done**.
 7. A harder second sheet per block: **done**. Sets 13 to 24, three cases each, shown as “Cases 1” to “Cases 12”; they never appear as review.
-8. Case studies on documented market events, with sources and problems.
+8. Case studies on documented market events: **done** (24.02 to 24.05). Facts sit in chapter 01 with links; everything after is our own model.
 9. Practice simulators: hedging a straddle, quoting against informed flow, a vol spike, a currency roll.
 10. Specialist gaps: autocallables and 0DTE **done** (21.04, 21.05); check variance and vol swaps, hard-to-borrow American options, index against ETF options, dividend risk, wing model error.
 11. Audit of the older numbered pages.
@@ -581,6 +581,16 @@ Eight chapters, seven live figures: the count of contracts (12 for $5m at a beta
 and collar under skew, the value of a put in a fast fall, a tail budget and
 long-run growth, and a company's fuel. Skew: 16 at the money, +0.5 a strike below,
 −0.35 above, 90 days.
+
+## 24.02 to 24.05 · Case studies  ✅ live (case-vol, case-franc, case-oil, case-squeeze)
+
+One documented event each. Chapter 01 is the record with sources, read through search
+summaries because the sites were blocked from the build machine: check the originals
+before changing a figure. The rest is our own model, with every assumption on a slider.
+- **24.02** funds must trade L(L−1) × assets × move; a 30% rise becomes 75% at 12% impact per $1bn; best share of capital 64% or 24%, depending on how rare the bad day is.
+- **24.03** two worlds, 5% chance of a break to 1.02: the 1.10 put is worth 0.0043, an implied vol of 14.4 against 2 realized; 10 times leverage loses 126% at a fill of 1.05.
+- **24.04** storage, Black against Bachelier with the same at-the-money price, and a short 5 put that loses 9.4 times its “maximum”.
+- **24.05** short interest = q/(1−q); a 5% short is 31% of what is left at five times the price; a 300 put bought at 500 vol makes 7.61 on a 36% fall.
 
 ## 25 · The Questions They Ask You  ✅ live (questions.html)
 

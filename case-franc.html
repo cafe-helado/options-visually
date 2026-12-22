@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>The Floor That Broke — the Swiss franc on January 15, 2015</title>
+<meta name="description" content="A case study: what options say when a price is held in place, why calm data misprices them, and what leverage and stop orders do when a price jumps.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Floor That Broke — the Swiss franc on January 15, 2015">
+<meta property="og:description" content="A case study: what options say when a price is held in place, why calm data misprices them, and what leverage and stop orders do when a price jumps.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">No. 24.03 &middot; The Floor That Broke</span>
+  </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>The record</span><i></i></a>
+  <a href="#c2"><span>Two worlds</span><i></i></a>
+  <a href="#c3"><span>The implied chance</span><i></i></a>
+  <a href="#c4"><span>The gap</span><i></i></a>
+  <a href="#c5"><span>On the desk</span><i></i></a>
+</nav>
+
+<div class="hero">
+  <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="heroInner">
+    <div class="eyebrow">A case study &middot; No. 24.03</div>
+    <h1>The floor that <em>broke</em></h1>
+    <p class="sub">January 15, 2015. A price that had barely moved for years moved by more than a quarter in minutes.</p>
+  </div>
+  <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient">
+<h2>Start here</h2>
+<p class="lede">The second of four case studies. A central bank held the euro at or above 1.20 francs. Then one morning it stopped.</p>
+<p>The first chapter is the record, with sources. The rest is a small model of our own: a floor that either holds or breaks. Interest rates are ignored to keep the sums short.</p>
+</div>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>What is documented</h2>
+<p class="dek">A promise, an announcement at half past ten, and a hole in the market.</p>
+</div>
+<div class="prose">
+<p class="lead">From September 2011 the Swiss National Bank bought foreign currency whenever it had to, to keep the euro from falling below 1.20 francs.</p>
+
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>What</th><th>Figure</th><th>Source</th></tr>
+<tr><td>The floor</td><td>1.20 francs per euro</td><td><a href="https://www.snb.ch/en/publications/communication/press-releases/2015/pre_20150115" rel="noopener">SNB</a></td></tr>
+<tr><td>The decision, January 15, 2015</td><td>The floor ends at once. No more buying to defend it</td><td><a href="https://www.snb.ch/en/publications/communication/press-releases/2015/pre_20150115" rel="noopener">SNB</a></td></tr>
+<tr><td>The time</td><td>10:30 in the morning</td><td><a href="https://our.snb.ch/en/minimum-exchange-rate/" rel="noopener">SNB</a></td></tr>
+<tr><td>The interest rate on deposits at the SNB</td><td>Cut to −0.75%</td><td><a href="https://www.snb.ch/en/publications/communication/press-releases/2015/pre_20150115" rel="noopener">SNB</a></td></tr>
+<tr><td>Where the euro went in the immediate aftermath</td><td>0.85 francs</td><td><a href="https://our.snb.ch/en/minimum-exchange-rate/" rel="noopener">SNB</a></td></tr>
+<tr><td>The franc’s rise against the euro, within minutes</td><td>About 40%, later partly reversed</td><td><a href="https://www.bis.org/publ/work660.pdf" rel="noopener">BIS paper</a></td></tr>
+<tr><td>Was it expected?</td><td>The SNB itself speaks of a complete surprise</td><td><a href="https://our.snb.ch/en/minimum-exchange-rate/" rel="noopener">SNB</a></td></tr>
+</table></div>
+<div class="prose">
+<p>The two sizes agree. From 1.20 to 0.85 the euro lost <b data-e="(1-0.85/1.2)*100">29%</b> against the franc. Seen from the other side, the franc gained <b data-e="(1.2/0.85-1)*100">41%</b> against the euro. It is one move with two bases, and with large moves you must say which.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">A currency pair falls from 1.20 to 0.85. By how much did the second currency rise?</p>
+<div class="opts">
+<button>By the same percentage</button>
+<button data-ok="1">By more: the base is smaller</button>
+<button>By less</button>
+</div>
+<div class="ans"><b>By more.</b> Divide 1.20 by 0.85, not 0.85 by 1.20. More on this on <a href="fx.html">the currency page</a>.</div>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>What is a put worth when a price is pinned?</h2>
+<p class="dek">Nearly all the time nothing happens. The option is about the rest.</p>
+</div>
+<div class="prose">
+<p class="lead">Put the euro at 1.201. For the next 90 days there are two worlds. In one the floor holds and vol is 2%. In the other it breaks, and the euro lands somewhere around 1.02.</p>
+
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Implied vol by strike, seen from today</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>What the two worlds imply</span><span><i class="swl" style="background:var(--grey)"></i>The vol of the recent past</span></span></div>
+<canvas id="cv_f2" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Your beliefs</h4>
+<div id="ctl_f2"></div>
+<div class="kv" style="margin-top:20px" id="kv_f2"></div>
+</div>
+</div>
+<figcaption>Each point is a put priced by hand from the two worlds and turned back into one vol. The curve appears out of nothing but a small chance of a large jump.</figcaption>
+</figure>
+<div class="prose">
+<p>Give the break a chance of 5%. If it happens, the 1.10 put pays about 0.08. So it is worth about 5% of that. If you price it at 2% vol, from the history, you get zero to many decimals.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Put</th><th>At 2% vol</th><th>With a 5% chance of a break</th><th>Implied vol</th></tr>
+<tr><td>1.18</td><td><span data-e="bput(1.201,1.18,90,2)">0.00018</span></td><td><span data-e="pegput(1.18,90,5)">0.00806</span></td><td><span data-e="pegvol(1.18,90,5)">7.0</span></td></tr>
+<tr><td>1.15</td><td><span data-e="bput(1.201,1.15,90,2)">0.00000</span></td><td><span data-e="pegput(1.15,90,5)">0.00659</span></td><td><span data-e="pegvol(1.15,90,5)">10.3</span></td></tr>
+<tr><td>1.10</td><td><span data-e="bput(1.201,1.1,90,2)">0.00000</span></td><td><span data-e="pegput(1.1,90,5)">0.00432</span></td><td><span data-e="pegvol(1.1,90,5)">14.4</span></td></tr>
+<tr><td>1.05</td><td><span data-e="bput(1.201,1.05,90,2)">0.00000</span></td><td><span data-e="pegput(1.05,90,5)">0.00240</span></td><td><span data-e="pegvol(1.05,90,5)">17.2</span></td></tr>
+</table></div>
+<div class="prose">
+<p>The history was accurate. The euro really had moved very little. But it was a record of one world only. When someone holds a price in place, past movement measures the holder’s effort. It does not measure the risk.</p>
+</div>
+<details class="drop how">
+<summary>Price the 1.10 put</summary>
+<ol>
+<li>The forward is 1.201 in total. If the break lands at 1.02 on average, with a chance of 5%, the other world must average (1.201 − 0.05 × 1.02) ÷ 0.95 = <b data-e="(1.201-0.05*1.02)/0.95">1.2105</b>. If not, the euro would be a gift.</li>
+<li>In the world that breaks, the spread around 1.02 is 15% vol for 90 days. The put is worth <b data-e="bput(1.02,1.1,90,15)">0.0864</b> there.</li>
+<li>In the world that holds, it is worth nothing: 1.10 is far away at 2% vol.</li>
+<li>Weigh the two: 0.05 × <b data-e="bput(1.02,1.1,90,15)">0.0864</b> = <b data-e="pegput(1.1,90,5)">0.00432</b>.</li>
+</ol>
+</details>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The 90-day at-the-money vol is 4.5% and the last year’s realized vol is 2%. Is the option rich?</p>
+<div class="opts">
+<button>Yes: more than twice what the market moved</button>
+<button data-ok="1">You cannot say from those two numbers</button>
+<button>No: implied is always above realized</button>
+</div>
+<div class="ans"><b>You cannot say.</b> A 5% chance of a break gives about that level. The question is the chance, and the past year does not contain it.</div>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>Read the chance from a spread</h2>
+<p class="dek">You do not need a model to see what the market charges for a break.</p>
+</div>
+<div class="prose">
+<p class="lead">Buy the 1.15 put and sell the 1.10 put. If the floor holds, the spread ends worthless. If it breaks hard, it pays 0.05.</p>
+
+</div>
+<div class="mline">chance of a break ≤ about cost ÷ payout</div>
+<p class="mread">Reads as: <b>the spread pays at most its width, so cost over width is the chance the market charges for, if a break always goes through both strikes.</b></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>What the spread costs, by the chance of a break</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Fair cost, two worlds</span><span><i class="swl" style="background:var(--grey)"></i>Width × chance</span></span></div>
+<canvas id="cv_f3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The trade</h4>
+<div id="ctl_f3"></div>
+<div class="kv" style="margin-top:20px" id="kv_f3"></div>
+</div>
+</div>
+<figcaption>The two lines are close because most breaks go through both strikes. The gap is the breaks that stop on the way.</figcaption>
+</figure>
+<div class="prose">
+<p>At a chance of 5% the spread is worth <b data-e="pegput(1.15,90,5)-pegput(1.1,90,5)">0.00227</b>. Divided by the width, that is <span data-e="(pegput(1.15,90,5)-pegput(1.1,90,5))/0.05*100">4.5%</span>. Now you can argue about one number. Is the chance in the next three months larger or smaller than that?</p>
+<p>This does not make it a good trade. If you buy it each quarter at that price and the floor lasts five years, you pay <span data-e="20*(pegput(1.15,90,5)-pegput(1.1,90,5))">0.045</span>, almost the whole payout of one win. Being right is not enough: you must be right before the premiums add up.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The spread costs 0.0010 and pays 0.05. You think a break within the quarter has a chance of 6%. What do you do?</p>
+<div class="opts">
+<button data-ok="1">Buy it, in an amount you can lose many times</button>
+<button>Sell it, since it almost always expires worthless</button>
+<button>Nothing, since you cannot know the chance</button>
+</div>
+<div class="ans"><b>Buy a small amount.</b> The price says about 2%. You say 6%. You will still lose most of the time, so size it for a long run of losses.</div>
+</div>
+<div data-prob="ep-peg"></div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>A stop is an order, not a price</h2>
+<p class="dek">Between 1.20 and the next trade there was nobody.</p>
+</div>
+<div class="prose">
+<p class="lead">Many people owned euros just above the floor. The reasoning was simple: at most a tiny loss below, and a gain above. With a stop at 1.195 it looked almost free.</p>
+
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>What is left of the account</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Filled at the market</span><span><i class="swl" style="background:var(--grey)"></i>Filled at the stop</span></span></div>
+<canvas id="cv_f4" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The account</h4>
+<div id="ctl_f4"></div>
+<div class="kv" style="margin-top:20px" id="kv_f4"></div>
+</div>
+</div>
+<figcaption>A stop turns into a market order. It trades at the next price that exists. Move the fill to see what that means at your leverage.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Leverage</th><th>Loss at the stop, 1.195</th><th>Loss filled at 1.05</th><th>Loss filled at 0.95</th></tr>
+<tr><td>2 times</td><td><span data-e="2*(1-1.195/1.201)*100">1%</span></td><td><span data-e="2*(1-1.05/1.201)*100">25%</span></td><td><span data-e="2*(1-0.95/1.201)*100">42%</span></td></tr>
+<tr><td>10 times</td><td><span data-e="10*(1-1.195/1.201)*100">5%</span></td><td><span data-e="10*(1-1.05/1.201)*100">126%</span></td><td><span data-e="10*(1-0.95/1.201)*100">209%</span></td></tr>
+<tr><td>30 times</td><td><span data-e="30*(1-1.195/1.201)*100">15%</span></td><td><span data-e="30*(1-1.05/1.201)*100">377%</span></td><td><span data-e="30*(1-0.95/1.201)*100">627%</span></td></tr>
+</table></div>
+<div class="prose">
+<p>With 10 times leverage the plan was to lose <span data-e="10*(1-1.195/1.201)*100">5%</span> of the account. Filled at 1.05, the loss is <b data-e="10*(1-1.05/1.201)*100">126%</b>. The account is gone, and the client owes the broker <span data-e="(10*(1-1.05/1.201)-1)*100">26%</span> more. If the client cannot pay, the loss moves to the broker.</p>
+<p>A put does not have this problem. The 1.15 put gives a price to sell at, whatever happens in between. That is the difference between an instruction and a contract.</p>
+</div>
+<aside class="lens">
+<span class="lab">Trader&rsquo;s lens</span>
+<p>A desk splits its risk report in two. One part assumes prices move through every level, so that hedges and stops work. The other assumes the price is simply somewhere else the next time it trades. Positions near a peg, a merger vote or a court date go in the second part.</p>
+<ul>
+<li>Leverage that is safe in the first part can be fatal in the second.</li>
+<li>Delta and gamma say nothing about a jump. Reprice at the new level.</li>
+<li>Ask who is on the other side, and whether they will still be there.</li>
+</ul>
+<p class="rule"><b>Rule of thumb:</b> if someone is holding the price, size the position for the day they stop.</p>
+</aside>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Your risk system says the position loses 0.5% on a bad day, from two years of data. What is wrong?</p>
+<div class="opts">
+<button>The confidence level is too low</button>
+<button data-ok="1">Two years of a held price contain no bad day</button>
+<button>The data should be weekly</button>
+</div>
+<div class="ans"><b>There is no bad day in the data.</b> No confidence level can bring out what was never recorded.</div>
+</div>
+<div data-prob="ep-gap"></div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>Before you trade near a line</h2>
+<p class="dek">Pegs, floors, bands and deals share one shape.</p>
+</div>
+<div class="prose">
+<ol><li><b>Who holds the line, and what does it cost them?</b> A cost that keeps growing is a reason to stop.</li><li><b>What happens if they stop?</b> Pick a level, not a vol.</li><li><b>What does the market charge for it?</b> Read it from a put spread.</li><li><b>What does my position do at that level?</b> Reprice it. Do not use the greeks.</li><li><b>What can I not do that day?</b> Assume no trading between the line and the new price.</li></ol>
+</div>
+<div class="prose">
+<p>It is easy to say afterward that the break was obvious. It was not, and people who bet on it earlier lost premium for years. The lesson is about size and shape. If you were paid a little to stand under the line, you had sold a put, whatever the position was called.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">A stock trades at 49.50 after a cash bid at 50. What does the case suggest?</p>
+<div class="opts">
+<button>The stock is safe, since it hardly moves</button>
+<button data-ok="1">You have sold a put on the deal</button>
+<button>Buy it with leverage and a stop at 49</button>
+</div>
+<div class="ans"><b>You have sold a put on the deal.</b> See <a href="merger.html">deals and corporate actions</a>. The stop at 49 will not trade at 49.</div>
+</div>
+<div class="prose">
+<p><i>Ask the desk: &ldquo;Which of our positions depend on someone else continuing to do something?&rdquo;</i></p>
+<p class="hint">Further reading: <a href="https://www.snb.ch/en/publications/communication/press-releases/2015/pre_20150115" rel="noopener">The SNB’s press release</a> &middot; <a href="https://www.bis.org/speeches/20150116-rationale-discontinuing-minimum-exchange-rate-and-lowering-interest-rates" rel="noopener">The SNB chairman’s reasons</a> &middot; <a href="https://www.bis.org/publ/work660.pdf" rel="noopener">A BIS paper that models the floor</a></p>
+</div>
+<div class="prose">
+<p>Next: <a href="case-oil.html">oil below zero</a>, where the line was one that many models could not cross.</p>
+</div>
+</section>
+
+</main>
+
+<footer>
+  <p class="n">Facts are in chapter 01 with their sources. We read those pages through search summaries, so check the original before you quote a figure. The chance of a break, the level of 1.02 after it, the vols of 2% and 15%, the stop and the fills are ours. The two-world price ignores interest and assumes the euro is a fair bet at 1.201.</p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
+<script>
+"use strict";
+const nf = (x, d) => x.toFixed(d);
+window.drawHero = ST.hero([ST.legP(97, 30, -1), ST.legP(90, 30, 2)], { lo: 80, hi: 112 });
+/* two worlds, no interest: the floor holds at vol VH, or breaks and lands around B with vol VB */
+const S0 = 1.201, VH = 2, VB = 15;
+const putF = (F, K, d, v) => { const w = v / 100 * Math.sqrt(d / 365), a = Math.log(F / K) / w + w / 2; return K * ncdf(w - a) - F * ncdf(-a); };
+const holdAt = (p, B) => (S0 - p / 100 * B) / (1 - p / 100);
+const pegPut = (K, d, p, B) => p / 100 * putF(B, K, d, VB) + (1 - p / 100) * putF(holdAt(p, B), K, d, VH);
+const volOf = (px, K, d) => { let a = 0.01, b = 200; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (putF(S0, K, d, m) < px) a = m; else b = m; } return (a + b) / 2; };
+ST.plot("f2", { state: { K: 1.1, p: 5, B: 1.02, d: 90 }, x: [1.0, 1.2], y: [0, 40], xf: v => nf(v, 2), yf: v => nf(v, 0) + "%", l: 50,
+  sliders: [{ k: "K", name: "Strike of the put", min: 1, max: 1.2, step: 0.01, fmt: v => nf(v, 2) }, { k: "p", name: "Chance of a break", min: 0.5, max: 25, step: 0.5, fmt: v => nf(v, 1) + "%" }, { k: "B", name: "Where it lands", min: 0.85, max: 1.12, step: 0.01, fmt: v => nf(v, 2) }, { k: "d", name: "Days", min: 30, max: 365, step: 5, fmt: v => nf(v, 0) }],
+  curves: s => [[() => VH, "--grey", 1.8, [5, 4]], [K => volOf(pegPut(K, s.d, s.p, s.B), K, s.d), "--blue"]], at: s => [s.K, nf(s.K, 2)],
+  read: s => { const x = pegPut(s.K, s.d, s.p, s.B); return [["Put, two worlds", nf(x, 5)], ["Implied vol", nf(volOf(x, s.K, s.d), 1) + "%"], ["Put at 2% vol", nf(putF(S0, s.K, s.d, VH), 5)], ["If the floor holds, euro near", nf(holdAt(s.p, s.B), 3)]]; } },"f2");
+
+const spr = (p, B) => pegPut(1.15, 90, p, B) - pegPut(1.1, 90, p, B);
+ST.plot("f3", { state: { p: 5, c: 0.001, B: 1.02 }, x: [0, 25], y: [0, 0.0125], xf: v => nf(v, 0) + "%", yf: v => nf(v, 3), l: 56,
+  sliders: [{ k: "p", name: "Chance you give a break", min: 0.5, max: 25, step: 0.5, fmt: v => nf(v, 1) + "%" }, { k: "c", name: "What the spread costs", min: 0.0005, max: 0.01, step: 0.0005, fmt: v => nf(v, 4) }, { k: "B", name: "Where it lands", min: 0.85, max: 1.12, step: 0.01, fmt: v => nf(v, 2) }],
+  curves: s => [[p => 0.05 * p / 100, "--grey", 1.8, [5, 4]], [p => p < 0.01 ? 0 : spr(p, s.B), "--blue"]], at: s => [s.p, nf(s.p, 1) + "%"],
+  read: s => { const v = spr(s.p, s.B); return [["Fair cost, on your chance", nf(v, 5)], ["Chance the price charges for", nf(100 * s.c / 0.05, 1) + "%"], ["Edge per spread", ST.sg(v - s.c, 5) || "0"], ["Quarters until premiums equal one payout", nf(0.05 / s.c, 0)]]; } },"f3");
+
+/* equity left of 100 when long euros at S0 with leverage l and filled at p */
+const eq4 = (l, p) => 100 * (1 - l * (1 - p / S0));
+ST.plot("f4", { state: { p: 1.05, l: 10, k: 1.195 }, x: [0.85, 1.2], y: [-320, 110], xf: v => nf(v, 2), yf: v => ST.num(v, 0), l: 54,
+  sliders: [{ k: "p", name: "Price of the fill", min: 0.85, max: 1.2, step: 0.005, fmt: v => nf(v, 3) }, { k: "l", name: "Leverage", min: 1, max: 30, step: 1, fmt: v => nf(v, 0) + " times" }, { k: "k", name: "The stop", min: 1.15, max: 1.2, step: 0.005, fmt: v => nf(v, 3) }],
+  curves: s => [[() => 0, "--grey", 1], [() => eq4(s.l, s.k), "--grey", 1.8, [5, 4]], [p => eq4(s.l, Math.min(p, s.k)), "--blue"]], at: s => [s.p, "fill"],
+  read: s => { const e = eq4(s.l, Math.min(s.p, s.k)); return [["Planned: left of 100", nf(eq4(s.l, s.k), 0)], ["Filled: left of 100", ST.num(e, 0)], ["Owed to the broker", e < 0 ? nf(-e, 0) : "nothing"], ["Leverage that survives this fill", nf(1 / (1 - Math.min(s.p, s.k) / S0), 1) + " times"]]; } },"f4");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

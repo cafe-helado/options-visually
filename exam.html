@@ -192,7 +192,7 @@ const PAGE = {
   "st-ratio": [3, "09.16", "Ratios and backspreads"],
   "st-conversion": [3, "09.19", "Conversion and reversal"],
   "st-box": [3, "09.20", "The box"],
-  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"], "notes": [6, "21.04", "Notes the public buys"], "last-day": [6, "21.05", "The last day"], "hedging": [7, "24.01", "Hedging a portfolio"]
+  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"], "notes": [6, "21.04", "Notes the public buys"], "last-day": [6, "21.05", "The last day"], "hedging": [7, "24.01", "Hedging a portfolio"], "case-vol": [7, "24.02", "Everyone had to buy"], "case-franc": [7, "24.03", "The floor that broke"], "case-oil": [7, "24.04", "Below zero"], "case-squeeze": [7, "24.05", "The squeeze"]
 };
 /* chapter titles, for the "where this is taught" link under each answer */
 const CH = {
@@ -205,6 +205,7 @@ const CH = {
   "st-conversion": { c4: "No option greeks, three other ones" },
   "st-box": { c2: "The width is a cap only in Europe" },
   "notes": { c1: "The coupon is a premium", c4: "The bank is long your put" }, "last-day": { c3: "Collecting pennies by the hour", c5: "After the bell" }, "hedging": { c2: "The part an index cannot hedge", c3: "What a year of protection costs" },
+  "case-vol": { c2: "Opposite bets, the same trade" }, "case-franc": { c2: "What is a put worth when a price is pinned?", c4: "A stop is an order, not a price" }, "case-oil": { c4: "The most you can lose was a guess" }, "case-squeeze": { c4: "Do option hedgers push the price up?", c5: "Right about the fall, and still no money" },
   "smile-vega": { c2: "The picture moves too", c3: "A hill that grows with time" }, "greeks-story": { c1: "What moved the price today" }, "fx": { c5: "A stock option book in another currency", c8: "Quantos: when the exchange rate is fixed", c9: "Hedging money you may not receive" }, "corners": { c2: "VIX: the option is not on the number you see", c3: "Touching is easier than finishing", c14: "Right about the odds, wrong about the price" }, "vol-desk": { c4: "Your hedge vol is a view on the path", c7: "Clocks: weekends and the last day", c8: "Events: the glide and the maybe" },
   "black-scholes": { c1: "What you actually own", c2: "One path, and the two numbers that shape it", c4: "The price is an average, taken carefully",
     c5: "Now the formula", c6: "Six views of one density", c7: "The part that makes it true", c8: "What the gamma costs", c9: "On the desk" },
@@ -1206,6 +1207,30 @@ mc("hd-less", "hedging", "c3", 2,
   "An investor is nervous, has no loan and no rule about losses, and expects an ordinary year. Puts or fewer stocks?",
   ["Fewer stocks: it costs less in the ordinary cases, which are most of them", "Puts, since they cap the loss", "Puts, since they cost nothing if the market falls", "Neither can reduce a loss"],
   "<b>Fewer stocks.</b> Puts are worth their price to someone who needs the crash case covered. For a general unease, owning less is usually cheaper.");
+mc("cs-funds", "case-vol", "c2", 2,
+  "One fund promises −1 times the daily move of a future, another +2 times. Both start the day with $1 billion. The future rises 20%. What must they trade at the close?",
+  ["Both buy, about $0.4 billion each", "The first buys and the second sells", "Both sell, about $0.4 billion each", "Only the first has to trade"],
+  "<b>Both buy.</b> The trade is L × (L − 1) × assets × move, and L × (L − 1) is 2 for −1 and for +2.");
+mc("cs-peg", "case-franc", "c2", 2,
+  "A currency has been held in a tight band for three years. Realized vol is 2% and implied vol is 5%. What can you conclude?",
+  ["Nothing yet, since the record contains no day on which the band broke", "Options are rich, so sell them", "Options are cheap, so buy them", "Implied vol will fall to 2%"],
+  "<b>Nothing yet.</b> A small chance of a large break explains the gap. Your view on that chance decides, and the past movement does not contain it.");
+mc("cs-stop", "case-franc", "c4", 1,
+  "You are long at 1.20 with a stop at 1.19. The price goes from 1.20 to 1.02 without a trade in between. Where are you out?",
+  ["Near 1.02, since the stop becomes a market order", "At 1.19, since that is the stop", "At 1.20, since there was no trade", "Nowhere: the stop is canceled"],
+  "<b>Near 1.02.</b> A stop is an order to sell at the next price. Only an option gives you a price in advance.");
+mc("cs-floor", "case-oil", "c4", 2,
+  "You sold a put struck at $5 on a commodity future for $0.50. What is the most you can lose per unit?",
+  ["There is no fixed maximum, since the price can go below zero", "$4.50", "$5.00", "$0.50"],
+  "<b>No fixed maximum.</b> $4.50 holds only if zero is a floor. To get a real maximum, buy a lower put.");
+mc("cs-gamma", "case-squeeze", "c4", 3,
+  "Customers bought puts from dealers, who hedge with stock. The stock then rises sharply. What do the dealers do?",
+  ["Buy stock, since they are short gamma", "Sell stock, since puts are bearish", "Nothing, since the puts lose value", "Sell stock, since they are long gamma"],
+  "<b>Buy stock.</b> They sold stock short to hedge the puts. As the stock rises the puts lose delta, and they buy part of it back. Selling a put or a call leaves the same gamma.");
+mc("cs-crush", "case-squeeze", "c5", 2,
+  "A stock in a panic trades at 500 vol. You buy a put, the stock falls 14% the next day and vol falls to 400. You lose money. Why?",
+  ["The price already allowed for moves of about 30% a day, and the lower vol took back more than the fall gave", "The put was early exercised", "Delta was positive", "Theta is always larger than delta"],
+  "<b>The price already allowed for it.</b> Divide the vol by 16 to get a daily move. A 14% day is a quiet one at that price.");
 mc("hb-miss", "greeks-story", "c1", 2,
   "The stock gaps 10% overnight. Yesterday evening's greeks explain a gain of $5,193 on a long straddle and the full repricing says $4,560. Why the difference?",
   ["Gamma shrinks as the stock leaves the strike, and the estimate kept paying yesterday's gamma", "The repricing is wrong", "Theta was left out", "Delta was hedged"],
