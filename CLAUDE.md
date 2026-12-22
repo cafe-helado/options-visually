@@ -557,3 +557,13 @@ twenty-five pages, shares no question with another, and has at least one
 multi-step scenario. verify.js checks all of that. To change one, swap in a
 question from the same page. The timer starts only on a click, never at
 load, for the same reason as on the program page.
+
+## The December 2026 audit
+
+`AUDIT` in `verify.js` holds claims for prose numbers that the page claims had missed, by
+page, computed with its own pricers (`AX`). To find such numbers again, log every value that
+passes through `eq` and `shown`, then list the numbers in a page's text that match none of
+them. What that cannot find is a wrong sentence with a right number, or a number that was
+never computed because it looked too simple: "K + premium = 103" on a 100 strike and a
+premium of 5 stood on page 01 for months. Read the answers to the self-checks as a reader.
+Page numbers inside links are checked by `check.js` against the route.

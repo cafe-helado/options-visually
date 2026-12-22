@@ -365,7 +365,7 @@
       <button>0, because you can exercise at 100 and sell at 103</button>
       <button>−5, because the option expired and you lost the premium</button>
     </div>
-    <div class="ans"><b>−2.</b> The option is worth 3 at expiry, which is real money you get back — it did not expire worthless. But you paid 5 for it, so you're down 2. This is why "the option finished in the money" and "the trade made money" are different statements, and why the breakeven on a long call is K + premium = 103, not the strike.</div>
+    <div class="ans"><b>−2.</b> The option is worth 3 at expiry, which is real money you get back — it did not expire worthless. But you paid 5 for it, so you're down 2. This is why "the option finished in the money" and "the trade made money" are different statements, and why the breakeven on a long call is K + premium = 105, not the strike.</div>
   </div>
 </section>
 
@@ -1239,6 +1239,16 @@
       <p><b>The correction.</b> The panel shows √(2θ/Γ) computed exactly, including the rate terms we dropped, and reports the gap. It's a percent or two for at-the-money options in normal rate environments, and it grows for deep in-the-money strikes where rV is large relative to the gamma term. The rule of thumb is excellent where you'll use it and misleading exactly where you shouldn't.</p>
     </div>
   </details>
+
+<details class="drop how">
+<summary>Is one day 1.6% or 1.9%?</summary>
+<ol>
+<li>You will meet both for a 30 vol stock. This chapter divides by √365: 30% ÷ 19.1 = <b data-e="30/sqrt(365)">1.57%</b>. The daily move on a chart divides by √252: 30% ÷ 15.9 = <b data-e="30/sqrt(252)">1.89%</b>.</li>
+<li>They answer different questions. Rent is charged on all 365 days. The stock moves on about 252 of them.</li>
+<li>Over a year they agree. Rent: 365 × 1.57² = <b data-e="365*(30/sqrt(365))^2">900</b>. Movement: 252 × 1.89² = <b data-e="252*(30/sqrt(252))^2">900</b>. Both are 30².</li>
+<li>So a stock that moves 1.57% on every trading day does not pay your rent. It pays 252 × 1.57² = <b data-e="252*30^2/365">621</b> of the 900, because nothing comes in on weekends. From one trading day to the next you need 1.89% on average.</li>
+</ol>
+</details>
 
 <div data-prob="theta-rent"></div>
 </section>

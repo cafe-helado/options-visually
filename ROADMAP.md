@@ -21,7 +21,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 8. Case studies on documented market events: **done** (24.02 to 24.05). Facts sit in chapter 01 with links; everything after is our own model.
 9. Practice simulators: **done** (`simulators.html`): hedging a straddle, quoting against informed flow, a vol spike, a currency roll. Scored on the bill for the decisions, not on the result.
 10. Specialist gaps: **done**. Autocallables and 0DTE (21.04, 21.05); index against ETF options, dividends that follow the stock, hard-to-borrow exercise, wing model error and vol swaps against variance swaps (21.06).
-11. Audit of the older numbered pages.
+11. Audit of the older numbered pages: **done** for numbers, equations, self-checks and page references on 01 to 25. `AUDIT` in `verify.js` recomputes the numbers no claim covered; `check.js` now fails a link that says one page and opens another. Fixed: a call break-even given as 103 (105), an index-option answer that denied early exercise for American index calls, nine page references left over from the renumbering, and five misquoted values on pages 02, 03, 04, 09. Not re-read: the running prose of the long chapters, last read in November.
 
 ---
 

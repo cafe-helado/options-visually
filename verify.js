@@ -2866,7 +2866,7 @@ PAGES["binomial"] = () => {
   eq("N=400 raw -0.0074", T(400) - BS.price, -0.0074, 0.00006);
   eq("N=400 averaged -0.0002", (T(400) + T(401)) / 2 - BS.price, -0.0002, 0.00006);
   const pe = M.treePrice(80, 100, 1, 0.30, 0.10, 500, false, false), pa = M.treePrice(80, 100, 1, 0.30, 0.10, 500, false, true);
-  eq("European put 16.24", pe, 16.2413, 0.01);
+  eq("European put 16.24", pe, 16.2425, 0.01);
   eq("American put 20.27", pa, 20.2680, 0.01);
   eq("  premium 24.8% of the European value", (pa - pe) / pe * 100, 24.8, 0.15);
   eq("American call = European call with no dividend", T(200, true), T(200, false), 1e-9);
@@ -4129,6 +4129,83 @@ for (let k = 0; k <= 24; k++) PAGES["problems-set-" + k] = () => {
 };
 
 const only = process.argv[2];
+/* ═══ the audit of December 2026 ═══
+   Numbers in the prose of the older pages that no claim covered. says() reads the number off the
+   page, and the value comes from the pricers here (AX), never from the page's own code. A page
+   named here runs these after its own claims. */
+const AX = (() => {
+  const o = {};
+  o.px = (S, K, d, v, c, r = .045, q = 0) => { if (d <= 0) return Math.max(0, c ? S - K : K - S); const T = d / 365, w = v / 100 * Math.sqrt(T), F = S * Math.exp((r - q) * T), a = Math.log(F / K) / w + w / 2, D = Math.exp(-r * T); return c ? D * (F * PN(a) - K * PN(a - w)) : D * (K * PN(w - a) - F * PN(-a)); };
+  o.d = (...a) => { const [S, ...z] = a, h = S * 1e-4; return (o.px(S + h, ...z) - o.px(S - h, ...z)) / 2 / h; };
+  o.g = (...a) => { const [S, ...z] = a, h = S * 1e-3; return (o.px(S + h, ...z) - 2 * o.px(S, ...z) + o.px(S - h, ...z)) / h / h; };
+  o.ve = (S, K, d, v, ...z) => (o.px(S, K, d, v + .01, ...z) - o.px(S, K, d, v - .01, ...z)) / .02;
+  o.th = (S, K, d, v, ...z) => (o.px(S, K, d - .01, v, ...z) - o.px(S, K, d + .01, v, ...z)) / .02;
+  /* a two-branch tree on a stock (b = r) or a future (b = 0); am: with early exercise */
+  o.tree = (S, K, T, v, r, sg, am, n, b = r) => { const t = T / n, u = Math.exp(v * Math.sqrt(t)), p = (Math.exp(b * t) - 1 / u) / (u - 1 / u), D = Math.exp(-r * t); let V = Array.from({ length: n + 1 }, (_, j) => Math.max(0, sg * (S * u ** (2 * j - n) - K))); for (let i = n - 1; i >= 0; i--) for (let j = 0; j <= i; j++) { const h = D * (p * V[j + 1] + (1 - p) * V[j]); V[j] = am ? Math.max(h, sg * (S * u ** (2 * j - i) - K)) : h; } return V[0]; };
+  return o;
+})();
+const AUDIT = {
+  "black-scholes"(P) {
+    const a = [100, 100, 45, 28, true, .04, 0], N = 5000, D = AX.d(...a), G = AX.g(...a), V = AX.ve(...a), H = AX.th(...a);
+    says(P, "{} × 100 × 50", D); eq("shares equivalent", N * D, 2698, .5); says(P, "${} of stock exposure", N * D * 100); says(P, "{} × 1% × $100 × 100 × 50", G); says(P, "{} shares of delta per 1% rally", N * G); says(P, "−${} per calendar day", -N * H); says(P, "${} per vol point", N * V);
+    says(P, "$100 × {} ÷ √365", .28); eq("the break-even move", 28 / Math.sqrt(365), 1.47, .005); says(P, "√365 is about {}, so you should get roughly {}", [Math.sqrt(365), 100 * .32 / Math.sqrt(365)]);
+    { const t = 1 / 4; says(P, "straddle is about {} contracts", 50000 / (200 * AX.ve(100, 100, 30, 30, true))); }
+    says(P, "is σ/√365 ≈ {}% of spot, about ${},", [20 / Math.sqrt(365), 80 / Math.sqrt(365)]);
+    yes("a 1.5% day beats it", 1.5 > 20 / Math.sqrt(365)); says(P, "breakeven on a long call is K + premium = {}, not", 105); eq("vega loss $1,620", .18 * 3 * 100 * 30, 1620, 1e-9);
+    { const w = .30 * Math.sqrt(.25), x = [.15, .02375, .02375 / .15, .02375 / .15 - .15]; yes("the hand calculation is 30 vol for a quarter", Math.abs(w - .15) < 1e-12); says(P, "{} ÷ 0.150000", (.05 + .045) * .25); eq("d1", x[2], .158333, 1e-6); eq("d2", x[3], .008333, 1e-6); }
+    eq("N(d2)", PN(.05 / 6), .503325, 1e-6); eq("the hand-priced call", 100 * PN(.95 / 6) - 100 * Math.exp(-.0125) * PN(.05 / 6), 100 * .562903 - 49.707210, 1e-4); },
+  "binomial"(P) {
+    const T = AX.tree;
+    says(P, "expected terminal price is {} against a forward of {}", [100 * Math.exp(.05), 100 * Math.exp(.05)]);
+    says(P, "European value is {} and the American is {} — a premium of {}, or {}% of the European value", (() => { const E = AX.px(80, 100, 365, 30, false, .10), A = T(80, 100, 1, .3, .10, -1, true, 2000); return [E, A, A - E, 100 * (A - E) / E]; })());
+    says(P, "expected payoff is {}. At P(up) = 0.99 it is {}", [.01 * 10, .99 * 10]); },
+  "parity"(P) {
+    says(P, "the sheet says {} and parity in today's dollars, at the same rate, says {}", (() => { const x = 1 + .045 / 360; return [100 * (x ** 90 - x ** 30) - .5, 100 * (x ** -30 - x ** -90) - .5 * x ** -60]; })()); },
+  "early-exercise"(P) {
+    const I = (K, d, r = .045) => K * (1 - Math.exp(-r * d / 365)), T = AX.tree;
+    says(P, "that floor is {} cents with a week to run, {} cents with a month, and ${} with three months", [100 * I(100, 7), 100 * I(100, 30), I(100, 90)]);
+    says(P, "is ${}. The dividend is 55 cents", 100 * (1 - Math.exp(-.045 / 3)));
+    { const E = r => AX.px(80, 100, 365, 30, false, r), A = r => T(80, 100, 1, .3, r, -1, true, 1500); says(P, "is worth nothing at zero rates, {} at 4.5% — {}% of the option's value — and {} at 12%", [A(.045) - E(.045), 100 * (A(.045) - E(.045)) / E(.045), A(.12) - E(.12)]); eq("nothing at zero rates", A(1e-9) - E(1e-9), 0, 2e-3); yes("a third of the European price", Math.abs((A(.12) - E(.12)) / E(.12) - 1 / 3) < .04); }
+    { const h = K => I(K, 38) + AX.px(112.40 - 1.42, K, 38, 31 + (100 - K) * .55 * .31, false), n = [85, 90, 95, 100, 105, 110, 115].map(K => 1.42 - h(K)); says(P, "the 100 strike clears by {} cents and the 105 strike misses by {} cents", [100 * n[3], -100 * n[4]]); says(P, "this chain is worth ${} to get right", 1e4 * n.filter(x => x > 0).reduce((a, b) => a + b, 0)); }
+    { const s = 100020 * .35 / Math.sqrt(252); says(P, "standard deviation of ${} for one trading day and ${} across", [s, s * Math.sqrt(3)]); says(P, "{} to 1 for a day, {} to 1 for a weekend", [s / 20, s * Math.sqrt(3) / 20]); }
+    { const c = K => AX.px(84, K, 182.5, 40, true); says(P, "The 90-strike call, worth {}, becomes worthless", c(90)); says(P, "The at-the-money 85 call goes from {} to zero", c(85)); says(P, "falls from {} to {}, because", [c(70), 15 * Math.exp(-.045 / 2)]); }
+    { const h = AX.px(98.2, 70, 120, 9, true) - 28.2; says(P, "at those parameters is {} per share", h); says(P, "wins by {} cents a share, which on a hundred contracts is ${} for", [100 * (1.8 - h), 100 * Math.round(100 * (1.8 - h))]); }
+    { const c = AX.px(120, 100, 180, 30, true); eq("a split changes nothing", 2 * AX.px(60, 50, 180, 30, true), c, 1e-9); }
+    { const put = AX.px(115 - 1.1, 100, 45, 30, false), call = AX.px(85 - 1.1, 100, 45, 30, true); says(P, "It gives up {} cents of interest, because", 100 * I(100, 45)); }
+    says(P, "still hold the right to pay K three months from now instead of today, and on a 100 strike at 4.5% that is worth about ${} per share", I(100, 90)); },
+  "forwards"(P) {
+    const T = AX.tree; says(P, "the no-dividend forward is {}.", 100 * Math.exp(.05)); says(P, "Three quarterly dividends of 60 cents pull it to {}.", 100 * Math.exp(.05) - .6 * [.25, .5, .75].reduce((a, t) => a + Math.exp(.05 * (1 - t)), 0)); says(P, "paid at three months pulls it to {}", 100 * Math.exp(.05) - 2.5 * Math.exp(.05 * .75));
+    says(P, "with a 100 multiplier on a 5,280 index controls ${}. An E-mini equity index future with a 50 multiplier on the same index controls ${}", [528000, 264000]); yes("a factor of thirty", Math.abs(528000 / 17240 - 30) < 1); says(P, "(5,283.47 − 5,200) × 100 = ${}", 8347); },
+  "catalyst"(P) {
+    const sv = (n, v = .25, J = .06) => 100 * Math.sqrt(v * v + J * J * 365 / n); says(P, "A front month at {}% and a back month at {}%", [sv(14), sv(60)]); says(P, "the fair front-month vol is {}% — a {}-point difference in the front against {} points at two months", [sv(14, .25, .04), sv(14) - sv(14, .25, .04), sv(60) - sv(60, .25, .04)]); },
+  "structures"(P) {
+    const p = (K, c, v = 30) => AX.px(100, K, 45, v, c, .04), j = (a, b, c, s = 0) => { const V = K => 30 + 100 * s * Math.log(K / 100); return p(a, false, V(a)) + p(b, true, V(b)) - p(c, true, V(c)); };
+    says(P, "{} becomes {}", [j(98, 102, 104), j(98, 102, 112)]); says(P, "adds eight points of potential loss and only {} of credit", j(98, 102, 112) - j(98, 102, 104)); says(P, "collects {} against a width of 5, so it holds by {} cents", [p(100, true) + p(100, false) - p(105, true), 100 * (p(100, true) + p(100, false) - p(105, true) - 5)]); says(P, "98 − 85 − {} = {}", [j(98, 102, 104), 13 - j(98, 102, 104)]);
+    says(P, "the 98/102/104 lizard collects {} instead of {}, and the 92/105/110 version collects {} instead of {}", [j(98, 102, 104, -.8), j(98, 102, 104), j(92, 105, 110, -.8), j(92, 105, 110)]); },
+  "spreading"(P) {
+    const c = (K, S = 100) => AX.px(S, K, 90, 28, true), p = K => AX.px(100, K, 90, 28, false);
+    says(P, "by a constant {} at every single point", 10 * (1 - Math.exp(-.045 * 90 / 365))); says(P, "the debit plus the credit is {},", 10 * Math.exp(-.045 * 90 / 365)); 
+    says(P, "You receive {}. If the stock finishes at 100", c(100) + p(100)); says(P, "at 85 or 115 you lose {}. If", 15 - c(100) - p(100)); { const f = c(90) - 2 * c(100) + c(110); says(P, "Buy the 90/100/110 butterfly. You pay {}. If the stock finishes at 100 you make {}. If it finishes at 85 or 115 you lose {}", [f, 10 - f, f]); }
+    { const n = 100 / (100 * AX.d(100, 105, 90, 28, true)) * 100, L = 100 / AX.d(100, 105, 90, 28, true), Z = 100 / (AX.d(100, 105, 90, 28, true) - AX.d(100, 115, 90, 28, true)), U = 100 / -AX.d(100, 95, 90, 28, false), R = 100 / (AX.d(100, 105, 90, 28, true) - 2 * AX.d(100, 115, 90, 28, true)); says(P, "$10,000 as stock, ${} as long 105 calls, ${} as a 105/115 call spread, and −${} as short 95 puts", [L * c(105), Z * (c(105) - c(115)), U * p(95)]); says(P, "ratio needs a size of {} spreads", R / 100); says(P, "while the short put loses ${}.", U * (15 - p(95)));
+      says(P, "The long 105 call runs gamma-cash of +{}, vega of +{} and theta of −{} a day", [L * AX.g(100, 105, 90, 28, true) * 100, L * AX.ve(100, 105, 90, 28, true), -L * AX.th(100, 105, 90, 28, true)]); says(P, "The short 95 put runs gamma-cash of −{}, vega of −{} and theta of +{}", [U * AX.g(100, 95, 90, 28, false) * 100, U * AX.ve(100, 95, 90, 28, false), -U * AX.th(100, 95, 90, 28, false)]); const s = f => Z * (f(100, 105, 90, 28, true) - f(100, 115, 90, 28, true)); says(P, "is the moderate version — +{} of gamma, +{} of vega, −{} of theta", [100 * s(AX.g), s(AX.ve), -s(AX.th)]); const t = f => R * (f(100, 105, 90, 28, true) - 2 * f(100, 115, 90, 28, true)); eq("ratio gamma cash", 100 * t(AX.g), -4160, 6); eq("ratio vega", t(AX.ve), -287, .6); } },
+  "merger"(P) {
+    const F = Math.exp; says(P, "p·5 + (1 − p)·2 = {}", 4 * 1.1); eq("80%", (4.4 - 2) / 3, .8, 1e-9); { const p = .322 + .678 * (.737 + .263 * .331), q = .737 + .263 * .331; says(P, "own odds of closing are {}%", 100 * p); says(P, "the chance of closing drops from {}% to {}%", [100 * p, 100 * q]); } says(P, "is {}% odds at zero rates", 100 * (10.79 - 7.51) / 3.99); says(P, "should trade at about ${}, up {} cents", [10.79 + .2 * 3.28 / 3.99, 20 * 3.28 / 3.99]); },
+  "screen"(P) {
+    const s = S => S * .30 * Math.sqrt(30 / 365); says(P, "one standard deviation is ${}, so consecutive strikes are {} sigma apart", [s(25), 5 / s(25)]); says(P, "the same five points is {} sigma and there are {} strikes inside", [5 / s(500), s(500) / 5]);
+    const px = AX.px(100, 105, 30, 30, true, .04), iv = t => PSOLVE(v => AX.px(100, 105, 30, v, true, .04) - t, 5, 90); says(P, "genuinely worth {} at 30 volatility", px); says(P, "runs from {}% to {}%", [iv(px - .01), iv(px + .01)]); says(P, "the band is {}% to {}%: a {} volatility point range", [iv(px - .05), iv(px + .05), iv(px + .05) - iv(px - .05)]); yes("twenty cents is nearly two points", Math.abs(iv(px + .1) - iv(px - .1) - 1.95) < .06); },
+  "rulers"(P) { const s = 2 * AX.px(100, 100, 30, 30, true, 0), e = 100 * .3 * Math.sqrt(30 / 365); says(P, "at 30 vol costs ${}.", s); says(P, "The ratio of the two is {}, which is the theoretical {}", [s / e, Math.sqrt(2 / Math.PI)]); },
+  "book"(P) {
+    const L = [[100, 30, 30, true, -40], [110, 30, 33, true, 60], [95, 120, 31, false, -25], [120, 210, 29, true, 30]], tot = f => L.reduce((t, l) => t + 100 * l[4] * f(l), 0), val = (S, dv, at) => tot(([K, d, v, c]) => AX.px(S, K, d, v + (at ? at(d) : dv), c) - AX.px(102, K, d, v, c)), G = [AX.d, AX.g, AX.ve].map(f => L.map(l => 100 * l[4] * f(102, ...l.slice(0, 4)))), sum = a => a.reduce((x, y) => x + y, 0), [D, Q, V] = G.map(sum), est = (m, dv) => D * 1.02 * m + Q * (1.02 * m) ** 2 / 2 + V * dv;
+    says(P, "a share delta of {} — about ${} of exposure — assembled from legs of −{}, +{}, +{} and +{} shares", [D, 1000 * Math.round(D * .102), -G[0][0], G[0][1], G[0][2], G[0][3]]); says(P, "Our book's is ${} per percent", Q * 1.02 * 102); says(P, "contribute −${} and the long 110 calls +${}", [-G[1][0] * 104.04, G[1][1] * 104.04]); says(P, "ours is ${} per volatility point", V); says(P, "the book makes ${} and the greek estimate is short by ${}", [val(122.4, 10), val(122.4, 10) - est(20, 10)]);
+    says(P, "At 1% the book makes ${} and the greeks predict ${}", [val(103.02, 0), est(1, 0)]); says(P, "At 5% it is {}%: the book makes ${} and the estimate says ${}", [100 * (1 - est(5, 0) / val(107.1, 0)), val(107.1, 0), est(5, 0)]); says(P, "At 20% the book makes ${} and the greeks predict ${} — an error of {}%", [val(122.4, 0), est(20, 0), 100 * (1 - est(20, 0) / val(122.4, 0))]);
+    says(P, "breaks into +{} in the front two months, −{} in the two-to-six month bucket, and +{} beyond", [G[2][0] + G[2][1], -G[2][2], G[2][3]]); const tw = (a, b) => val(102, 0, d => d < 60 ? a : b); eq("two points everywhere", tw(2, 2), 863, .6); eq("the naive prediction", 2 * V, 834, .6); says(P, "front-up-ten, back-down-one-and-a-half twist makes ${}; a front-down-six, back-up-five twist makes ${}; and a front-up-twelve, back-down-three twist makes ${}", [tw(10, -1.5), tw(-6, 5), tw(12, -3)]); },
+  "capital"(P) { eq("16 naked puts are $152,000 of stock", 16 * 9500, 152000, 0); says(P, "call comes with the stock at ${}. Use three quarters, 12 contracts, and it comes at ${}.", [78.36, 95.34]); yes("four fifths of the room", Math.abs((95.34 - 78.36) / (100 - 78.36) - .8) < .02); },
+  "questions"(P) {
+    const a = .25 / 2; says(P, "the approximation reads {} against a true {}", [100 * .25 / Math.sqrt(2 * Math.PI), 200 * PN(a) - 100]); eq("parity at six months", 100 - 100 * Math.exp(-.02), 1.98, .005); says(P, "four quarterlies cost {} against {} for the year, and the extra {} buys", (() => { const q = 4 * (200 * PN(.0625) - 100), y = 200 * PN(a) - 100; return [q, y, Math.round(100 * q) / 100 - Math.round(100 * y) / 100]; })()); says(P, "Daily is {}×", Math.sqrt(252)); eq("9.51", 10 * Math.exp(-.05), 9.51, .005); },
+  "corners"(P) { says(P, "with 60 days left imply a future at {}", 20 + 1.25 * Math.exp(.045 * 60 / 365)); },
+  "variance"(P) { says(P, "is worth −${}, or −${} discounted", [225000, 225000 * Math.exp(-.02)]); }
+};
+
 const names = only ? [only.replace(/\.html$/, "")] : Object.keys(PAGES);
 /* Every Monte Carlo claim used to draw from the real Math.random, so the
    harness could fail on a page nobody had touched (the vol cone did, about
@@ -4145,7 +4222,7 @@ for (const name of names) {
   seedRandom(SEED0 + [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7));
   if (!PAGES[name]) { console.error("no claims recorded for " + name); process.exit(2); }
   console.log("\n  " + name + ".html");
-  try { PAGES[name](); workedSteps(name); }
+  try { PAGES[name](); workedSteps(name); if (AUDIT[name]) AUDIT[name](proseOf(name + ".html")); }
   catch (e) { fails++; console.log("    FAIL threw: " + e.message); }
 }
 console.log("\n" + (fails

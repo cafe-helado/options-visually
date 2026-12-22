@@ -457,7 +457,7 @@
 
   <div class="prose">
     <p class="lead">Index derivatives look like equity derivatives and differ in three ways that each remove a whole chapter of complication — and add a different one.</p>
-    <p><b>The dividends are inside the index, not attached to it.</b> A price index falls as its members go ex, so the dividend stream shows up in the carry rather than as something you can collect by exercising. That deletes page 04's entire dividend-capture apparatus for index options: there is no ex-date on which owning the deliverable pays you something the option does not.</p>
+    <p><b>The dividends are inside the index, not attached to it.</b> A price index falls as its members go ex, so the dividend stream shows up in the carry rather than as something you can collect by exercising. Most index options are also European, so there is no decision to make on the night before an ex-date. That is what removes page 04's dividend screen. (A few index options are American. Their holders cannot collect a dividend either, but a deep call is worth more in cash tonight than after the index has dropped by a large one, so the question comes back for those.)</p>
     <p><b>Settlement is cash and exercise is usually European.</b> Between them, the two remove early exercise and pin risk almost entirely. There is no Monday-morning share position, because there was never a share.</p>
     <p><b>But the settlement price is its own hazard.</b> Several index products settle against a special quotation computed from opening prices on expiration morning rather than from a traded close. The resulting number is a weighted assembly of prices that may never have coexisted, and it can differ from any level the index printed. A position carried to expiry settles against something you could not have traded, which is a small, specific and entirely one-directional risk.</p>
     <p>The figure prices the same strike as an index option and as a single-stock option to show which complications survive the change of underlying. The comparison is worth having explicitly, because most option education is written about single stocks and most option <em>volume</em> is in index products.</p>
@@ -482,14 +482,14 @@
 
   <div class="check">
     <span class="lab">Check yourself</span>
-    <p class="q">Why is dividend capture not a consideration for index options?</p>
+    <p class="q">Why do you not run a dividend screen on ordinary European index calls?</p>
     <div class="opts">
       <button>Index constituents do not pay dividends</button>
-      <button data-ok="1">Because a price index already falls as its members go ex, so the dividends live in the carry rather than being something exercising would let you collect</button>
+      <button data-ok="1">Because they can be exercised only at the end, and their price already uses a forward with the dividends taken out</button>
       <button>Because index options are cash settled</button>
       <button>Because index dividends are too small to matter</button>
     </div>
-    <div class="ans"><b>The dividends are inside the index.</b> Exercising an index option gives you cash, not a basket you could hold through an ex-date, so there is nothing to capture. Cash settlement is a genuine reason early exercise is rare, but the deeper reason is that the economic incentive page 04 identified never exists here in the first place.</div>
+    <div class="ans"><b>The dividends are inside the index.</b> The forward is lower by every dividend before expiry, and the option was priced off that forward, so a dividend everybody expects is no surprise and calls for no decision. Cash settlement alone is not the reason: an American option that settles in cash can still be worth exercising the night before a large dividend, because the index falls the next day.</div>
   </div>
 </section>
 

@@ -869,7 +869,7 @@
 
   {t:2,q:"You are long the 100 call and short the 100 put, same expiry. What is your position?",
    o:["A volatility position","Long stock — delta exactly 1.00, with gamma and vega exactly zero","A delta-neutral spread","Long stock, plus a little optionality"],ok:1,
-   why:"Long stock, exactly. The delta is 1.0000 at every price, and the gamma and vega cancel to zero identically. This synthetic is what put–call parity means in practice, and it is the building block of every conversion on page 07.",
+   why:"Long stock, exactly. The delta is 1.0000 at every price, and the gamma and vega cancel to zero identically. This synthetic is what put–call parity means in practice, and it is the building block of every conversion on page 03.",
    fig:{title:"Net delta of long call, short put, at the same strike",cap:"A flat line at 1.00. Not approximately flat — the curvature of the two legs cancels exactly.",
      x0:60,x1:145,xf:v=>v.toFixed(0),yf:v=>v.toFixed(2),y0:0,y1:1.35,
      leg:[["Call − put delta","--blue"],["Call delta alone","--grey"]],
@@ -1100,7 +1100,7 @@
 
   {t:3,q:"Rates are expected to fall a point over the next year. Should a January revcon imply a higher or lower rate than an April one?",
    o:["Higher — longer financing always costs more","Lower. Each revcon's implied rate tracks the average funding rate to its own expiry, and a falling path pulls the longer average down","The same; both are struck off today's rate","It cannot be inferred from rates"],ok:1,
-   why:"A revcon is a loan to its expiry, so it prices off the term rate for that tenor. If short rates fall a point over the year, the average to April is about 5.1% and to January about 4.8%. Two forces push back: a term premium for tying up balance sheet longer, and dividend forecasts that are softer further out. Check the jelly roll between them — page 07.",
+   why:"A revcon is a loan to its expiry, so it prices off the term rate for that tenor. If short rates fall a point over the year, the average to April is about 5.1% and to January about 4.8%. Two forces push back: a term premium for tying up balance sheet longer, and dividend forecasts that are softer further out. Check the jelly roll between them — page 03.",
    fig:{title:"Average expected funding rate to each expiry, on a falling path",cap:"The further out the revcon, the more of the expected cuts it averages in.",
      x0:0.05,x1:1,xf:v=>(v*12).toFixed(0)+"m",yf:v=>(v*100).toFixed(2)+"%",
      leg:[["Term rate to expiry","--blue"]],
