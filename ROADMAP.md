@@ -744,6 +744,23 @@ ten shares per bond, 4% risk-free; priced as bond floor + ten calls.
 book.html also gained chapter 08, the day's P&L by cause (mark-to-market,
 greek attribution by bucket, carry, new-trade edge, fees, unexplained).
 
+## 18.01 · Smile and vega  ✅ live (smile-vega.html)
+
+Reading page from the handbook. Five illustrative smiles (flat, regular, index,
+event, inverse) over four tenors, strikes read in standard deviations. Skew
+scales with 1/√T by construction and the page says so. Regular skew at 30 days:
+25-delta risk reversal −3.4. Spot −5% under local vol: ATM 30.0 → 33.1, the 100
+strike → 31.5. ATM vega 0.114 at 30 days, 0.196 at 90; 25-delta keeps 80% of
+ATM vega and 10-delta 44%.
+
+## 19.01 · Greeks, as a story  ✅ live (greeks-story.html)
+
+Reading page from the handbook. Six worked examples with made-up paths, fully
+repriced each day in the page and split with that morning's greeks; the
+residual is shown as "missed by the greeks". Totals: earnings straddle −$553,
+short put −$1,200, gamma scalp +$108, calendar +$212, risk reversal +$10,
+reversal −$6,585. verify.js checks every number each story's text quotes.
+
 ## 24 · Capital  ✅ live (capital.html)
 
 Margin as the constraint. 30-day 95 put on a $100 stock at 30 vol: premium

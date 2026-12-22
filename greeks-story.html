@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Greeks as a story — six trades, one day at a time</title>
+<meta name="description" content="Six option trades stepped through day by day, with each day&#x27;s profit split into delta, gamma, vega, theta, vanna, volga, borrow and what the greeks missed.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Greeks as a story — six trades, one day at a time">
+<meta property="og:description" content="Six option trades stepped through day by day, with each day&#x27;s profit split into delta, gamma, vega, theta, vanna, volga, borrow and what the greeks missed.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+.sttabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.sttabs button[aria-pressed=true]{background:var(--ink);color:var(--chalk)}
+.stgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;margin:0 0 26px}
+.stgrid>div{min-width:0}
+.stday{font-family:var(--mono);font-size:15px;font-weight:600;margin:0 0 4px}
+.stmkt{font-family:var(--mono);font-size:12.5px;color:var(--grey);margin:0 0 14px}
+.sttext{min-height:11em}
+.stask{border-left:3px solid var(--ochre);padding-left:14px;font-size:16px}
+.strow{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 6em;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--hair);font-family:var(--mono);font-size:12.5px}
+.strow small{display:block;font-size:10.5px;color:var(--grey)}
+.strow .tr{position:relative;height:14px;background:linear-gradient(var(--grey),var(--grey)) 50% 0/1px 100% no-repeat}
+.strow .tr i{position:absolute;top:0;height:14px;background:var(--blue)}
+.strow .tr i.neg{background:var(--verm)}
+.strow .vl{text-align:right}
+.strow.tot{border-top:2px solid var(--ink);border-bottom:0;font-weight:600}
+.stseg .seg button{white-space:nowrap}
+.stseg{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+@media(max-width:820px){.stgrid{grid-template-columns:minmax(0,1fr);gap:22px}.sttext{min-height:0}.strow{grid-template-columns:minmax(0,8.6em) minmax(0,1fr) 5.4em}}
+</style>
+</head>
+<body>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">No. 19.01 &middot; Greeks as a story</span>
+  </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>Splitting a day</span><i></i></a>
+  <a href="#c2"><span>Six stories</span><i></i></a>
+  <a href="#c3"><span>Side by side</span><i></i></a>
+</nav>
+
+<div class="hero">
+  <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="heroInner">
+    <div class="eyebrow">A reading page &middot; No. 19.01</div>
+    <h1>Greeks, as a <em>story</em></h1>
+    <p class="sub">A greek is a sentence about tomorrow. String enough of them together and you get the story of a trade: what you were paid for, what you paid, and which line did the damage.</p>
+  </div>
+  <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient">
+  <h2>Start here</h2>
+  <p class="lede">You know what each greek means on one day, from <a href="black-scholes.html">page 01</a> and <a href="atlas.html">page 19</a>. This page is about what they do over a week. You hold a position, the stock and the vol move, and each night you ask which greek made the money.</p>
+  <ol>
+    <li><b>Chapter 01</b> shows how a day&rsquo;s P&amp;L is split, and when the split stops working.</li>
+    <li><b>Chapter 02</b> is the page. Six trades, one day at a time. Say what you expect before you press the button.</li>
+    <li><b>Chapter 03</b> puts the six totals next to each other.</li>
+  </ol>
+  <details class="drop">
+    <summary>Notation &mdash; every symbol used on this page</summary>
+    <table class="ntab">
+      <tr><td>Delta, gamma</td><td>Dollars gained per $1 rise in the stock, and how much delta that rise adds.</td></tr>
+      <tr><td>Vega, theta</td><td>Dollars per vol point, and dollars per calendar day.</td></tr>
+      <tr><td>Vanna</td><td>Delta gained when vol rises a point. The same number is the vega gained when the stock rises $1.</td></tr>
+      <tr><td>Volga</td><td>Vega gained when vol rises a point.</td></tr>
+      <tr><td>Borrow</td><td>The yearly fee for being short a stock. It enters option prices the way a dividend yield does.</td></tr>
+      <tr><td>Missed</td><td>The full repricing less the sum of all the pieces.</td></tr>
+    </table>
+  </details>
+</div>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>What moved the price today</h2>
+<p class="dek">Two calculations every night: one is the P&amp;L, the other is the reason.</p>
+</div>
+<div class="prose">
+<p class="lead">Every night a desk does two calculations. The first reprices the position at today&rsquo;s stock, vol and date and subtracts yesterday&rsquo;s value. That is the P&amp;L, and there is no argument about it. The second takes the greeks from <em>this morning</em> and multiplies each by what moved. That is the explanation, and it is only as good as the greeks.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Ten 30-day straddles after one day</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Full repricing</span><span><i class="swl" style="background:var(--ochre)"></i>What the morning&rsquo;s greeks say</span></span></div>
+<canvas id="cv_g1" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>One day</h4>
+<div id="ctl_g1"></div>
+<div class="kv" style="margin-top:20px" id="kv_g1"></div>
+</div>
+</div>
+<figcaption>For an ordinary day the two lines lie on top of each other. Far out, the morning&rsquo;s gamma keeps paying for a curve that has already flattened.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Move the stock by 10. <b>Predict</b> whether the greeks say too much or too little.</p>
+<div class="btnrow"><button class="act ghost" data-preset="g1" data-patch='{"m":2,"dv":0}' data-focus="cv_g1">Move of 2</button><button class="act ghost" data-preset="g1" data-patch='{"m":10,"dv":0}' data-focus="cv_g1">Move of 10</button><button class="act ghost" data-preset="g1" data-patch='{"m":6,"dv":-15}' data-focus="cv_g1">Up 6, vol down 15</button></div>
+</div>
+<div class="prose">
+<p>The straddles were bought at 30 vol. A $2 move with vol unchanged makes <b>$205</b>, and the greeks say $208. A $10 move makes <b>$4,560</b> and the greeks say $5,193: they overshoot by $633, because gamma fades as the stock leaves the strike and the formula does not know that.</p>
+<p><b>When the missed bar is big, trust the repricing.</b> A large miss does not mean the P&amp;L is wrong. It says the day was too big to describe with the numbers you had in the morning. On a desk it is also the first place to look for a booking mistake, because a wrong trade shows up there too.</p>
+</div>
+<div class="mline">P&amp;L &asymp; &Delta;&middot;dS + &frac12;&Gamma;&middot;dS&sup2; + vega&middot;d&sigma; + &theta;&middot;dt + vanna&middot;dS&middot;d&sigma; + &frac12;volga&middot;d&sigma;&sup2;</div>
+<p class="mread">Reads as: <b>what the move paid, what its size paid, what the vol change paid, less the rent, plus two small terms for the stock and the vol moving together and for a big vol move.</b></p>
+<details class="derive"><summary>Derivation &mdash; where the six terms come from</summary>
+<div class="body">
+<p>An option&rsquo;s price is a function of the stock, the vol and the time. Expand it around this morning to second order in the stock and the vol and to first order in time. The first derivatives are delta, vega and theta. The second derivatives are gamma, volga and the mixed one, vanna.</p>
+<div class="mline">dV = V<sub>S</sub>dS + V<sub>&sigma;</sub>d&sigma; + V<sub>t</sub>dt + &frac12;V<sub>SS</sub>dS&sup2; + V<sub>S&sigma;</sub>dS d&sigma; + &frac12;V<sub>&sigma;&sigma;</sub>d&sigma;&sup2; + the rest</div>
+<p class="mread">Reads as: <b>one term for each thing that can move, one for the size of each move, and one for two of them moving at once.</b></p>
+<p><b>Where it breaks.</b> &ldquo;The rest&rdquo; is everything of third order and above, plus the greeks changing as days pass. It is small when dS and d&sigma; are small. It is large on earnings mornings, near expiry, and when you wait a weekend between marks.</p>
+</div></details>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Your explained P&amp;L says +$5,000 and the full repricing says +$3,800. What did you make?</p>
+<div class="opts">
+<button>$5,000</button>
+<button data-ok="1">$3,800</button>
+<button>$4,400: split the difference</button>
+</div>
+<div class="ans"><b>$3,800.</b> The repricing is the P&amp;L. The $1,200 is what the morning&rsquo;s greeks could not see, and you should find out why before tomorrow.</div>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>Six trades, one day at a time</h2>
+<p class="dek">An earnings straddle, a short put, a gamma scalp, a calendar, a risk reversal and a reversal.</p>
+</div>
+<div class="prose">
+<p class="lead">Pick a story and step through it. Before each day you get the new market, and nothing else. Decide whether you make or lose and which greek does it. Then press <b>Next day</b>.</p>
+</div>
+<figure class="bleed">
+<div class="sttabs" id="stTabs" role="group" aria-label="Stories"></div>
+<h3 id="stTitle"></h3>
+<p class="hint" id="stSub"></p>
+<div class="stgrid">
+<div aria-live="polite">
+<p class="stday" id="stDay"></p>
+<p class="stmkt" id="stMkt"></p>
+<p class="sttext" id="stText"></p>
+<p class="stask" id="stAsk"></p>
+<div class="btnrow"><button class="act ghost" id="stPrev">Previous</button><button class="act" id="stNext">Next day</button></div>
+</div>
+<div>
+<div class="stseg"><div class="seg" role="group" aria-label="Range"><button type="button" id="stOne">This day</button><button type="button" id="stAll">Whole story</button></div><div class="seg" role="group" aria-label="Units"><button type="button" id="stPos">Position $</button><button type="button" id="stPer">Per unit</button></div></div>
+<div id="stRows"></div>
+</div>
+</div>
+<div class="figtop"><h3>Running P&amp;L</h3></div>
+<canvas id="cv_story" height="220"></canvas>
+<div class="figtop" style="margin-top:18px"><h3>Greeks at the close</h3></div>
+<div class="tblwrap"><table class="wtab num" id="stGreeks"></table></div>
+<figcaption>Leg rows are each option&rsquo;s own greeks, before the sign of the trade. The net row adds them with their signs. The last row is that times the shares.</figcaption>
+</figure>
+<aside class="lens">
+<span class="lab">Trader's lens</span>
+<p>Read your own P&amp;L this way every night, before you look at the total. Say which greek you expected to earn, and check that it did. A day that made money for a reason you did not expect is a warning, because the same position can lose for that reason tomorrow.</p>
+<p class="rule"><b>Rule of thumb:</b> if the missed bar is more than a tenth of the day, use the full repricing and take new greeks.</p>
+</aside>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">In the calendar story the risk report shows +$96 of vega. On day 6 every vol rises, and vega loses $157. How?</p>
+<div class="opts">
+<button>The report was wrong</button>
+<button data-ok="1">The front month rose more than the back, and you are short the front</button>
+<button>Volga</button>
+</div>
+<div class="ans"><b>The front month rose 4 points and the back rose 1.</b> One number for vega assumes that every expiry moves by the same amount. Short-dated vol moves more, and in a calendar you are short it.</div>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>The line that decided each one</h2>
+<p class="dek">The totals by greek, and what they have in common.</p>
+</div>
+<div class="prose">
+<p class="lead">Here is each story from the first day to the last, by greek. Read across a row and find the number that decided it.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<thead><tr><th>Story</th><th>Delta</th><th>Gamma</th><th>Vega</th><th>Theta</th><th>Vanna</th><th>Volga</th><th>Borrow</th><th>Missed</th><th>Hedge</th><th>Carry</th><th>Total</th></tr></thead>
+<tbody>
+<tr><td>The earnings straddle</td><td>+$1,383</td><td>+$1,351</td><td>−$3,095</td><td>−$888</td><td>+$10</td><td>+$2</td><td>&mdash;</td><td>+$685</td><td>&mdash;</td><td>&mdash;</td><td><b>−$553</b></td></tr>
+<tr><td>Selling the put</td><td>−$72</td><td>−$919</td><td>−$136</td><td>+$546</td><td>−$489</td><td>−$93</td><td>&mdash;</td><td>−$37</td><td>&mdash;</td><td>&mdash;</td><td><b>−$1,200</b></td></tr>
+<tr><td>Gamma scalping</td><td>−$422</td><td>+$619</td><td>+$108</td><td>−$609</td><td>+$8</td><td>$0</td><td>&mdash;</td><td>−$18</td><td>+$422</td><td>&mdash;</td><td><b>+$108</b></td></tr>
+<tr><td>The calendar</td><td>+$120</td><td>−$333</td><td>+$292</td><td>+$137</td><td>$0</td><td>−$29</td><td>&mdash;</td><td>+$25</td><td>&mdash;</td><td>&mdash;</td><td><b>+$212</b></td></tr>
+<tr><td>The risk reversal</td><td>+$496</td><td>+$41</td><td>+$223</td><td>+$81</td><td>−$310</td><td>−$12</td><td>&mdash;</td><td>−$17</td><td>−$494</td><td>&mdash;</td><td><b>+$10</b></td></tr>
+<tr><td>The reversal and the recall</td><td>+$11,682</td><td>$0</td><td>$0</td><td>+$130</td><td>$0</td><td>$0</td><td>−$6,070</td><td>−$189</td><td>−$12,000</td><td>−$137</td><td><b>−$6,585</b></td></tr>
+</tbody></table></div>
+<p class="hint">Dollars on the position. A dash means the trade has no such line. The rows add up to the total within rounding.</p>
+<div class="prose">
+<p><b>The greek you bought is often not the one that decides it.</b> The straddle buyer bought gamma, earned it, and lost to vega. The put seller collected theta, and gamma and vanna took back two and a half times as much. The risk reversal looked vega-flat and was decided by how much more the put&rsquo;s vol moved than the call&rsquo;s. The reversal had no gamma and no vega, and lost the most.</p>
+<p><b>Hedging takes away one line.</b> In the two stories hedged every close, delta and the stock hedge cancel to within a few dollars. What is left is the trade you meant to have: gamma against theta in one, and vol against the stock&rsquo;s direction in the other.</p>
+<p><b>Vanna shows up when things go wrong together.</b> On quiet days it is a few dollars. On the put seller&rsquo;s first bad day it was $272, because the stock fell and vol rose at the same time. For most stocks that is what a bad day is.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The gamma scalper&rsquo;s stock ended about where it started, and they made $108. Where did it come from?</p>
+<div class="opts">
+<button>The short stock hedge</button>
+<button>Gamma: the moves were far bigger than the rent</button>
+<button data-ok="1">Mostly vol rising a point; gamma only just paid the rent</button>
+</div>
+<div class="ans"><b>Vega +$108, gamma +$619, theta &minus;$609.</b> The days with big moves paid for the quiet ones and the weekend, with $10 to spare.</div>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Which of the six trades had almost no gamma, vega or net delta, and lost the most?</p>
+<div class="opts">
+<button>The calendar</button>
+<button>The put sale</button>
+<button data-ok="1">The reversal</button>
+</div>
+<div class="ans"><b>The reversal, &minus;$6,585.</b> Its risk is the borrow fee, which is not one of the five greeks on the usual report.</div>
+</div>
+</section>
+
+</main>
+
+<footer>
+  <p class="n">All six stories are worked examples with made-up paths, not market data. European Black&ndash;Scholes, a 4.5% continuous rate, no dividends, theta on calendar days, 100 shares a contract. Each leg has its own vol, set by hand each day, with no smile model. Hedges are whole shares, reset at the close in the gamma and risk-reversal stories. Interest on the option premium and on the hedge is left out everywhere except the reversal, where the short sale is the trade. There are no costs. Related: <a href="atlas.html">the greek atlas</a>, <a href="real-world.html">what hedging costs</a>, <a href="book.html">explaining a whole book</a>.</p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+
+/* Six worked examples with made-up paths. Each step sets the stock, one vol per
+   leg, the borrow fee and the day. Everything else on the page is computed. */
+const STORY = [
+  { title: "The earnings straddle", sub: "Long 10 of the 30-day 100 straddle, bought five days before earnings", U: 1000, unit: "straddle", hedge: null,
+    legs: [{ K: 100, T: 30, n: 1, call: true }, { K: 100, T: 30, n: 1, call: false }],
+    steps: [
+      { l: "Day 0 · buy", day: 0, S: 100, iv: [40.0, 40.0], q: 0,
+        t: "You pay $9,133 for 10 straddles at 40 vol, $9.13 each. That's rich next to the stock's ordinary vol because earnings land after the close on day 4: the 40 is everyday vol plus one big day. Per straddle you start with delta +0.07, gamma 0.069, vega 0.228 per vol point and theta −0.152 a day. On the 10 lots that's 71 shares, $228 per point and $152 a day." },
+      { l: "Day 1", day: 1, S: 101, iv: [40.5, 40.5], q: 0,
+        t: "The stock is up a dollar. Delta made +$71 and gamma +$35. Implied crept up half a point as the event got closer, worth +$114. Theta took −$152. Net +$64. Your delta is now +0.14 per straddle (139 shares) and you didn't trade a share: that's gamma." },
+      { l: "Day 2", day: 2, S: 100.4, iv: [41.0, 41.0], q: 0,
+        t: "The stock gives back 60 cents. You were long 0.14 of delta per straddle, so delta costs −$84. The vol ramp, +$112, covers most of the rent, −$157. This is the pre-earnings ramp: implied rises as the event nears, so a straddle bought a week out holds value better than theta alone suggests." },
+      { l: "Day 3", day: 3, S: 99.6, iv: [41.5, 41.5], q: 0,
+        t: "Another down day. Delta −$78, ramp +$110, rent −$161: −$109. You're down $164 so far. The ramp only pays about two-thirds of the rent." },
+      { l: "Day 4 · earnings tonight", day: 4, S: 100.2, iv: [42.0, 42.0], q: 0,
+        t: "Earnings tonight. Implied is 42. You're down $189 with the stock back where you bought. Everything now rides on one overnight move. The straddle prices about 7%." },
+      { l: "Day 5 · the morning after", day: 5, S: 106, iv: [26.0, 26.0], q: 0,
+        t: "The stock opens up 6%. On the move alone you won big: gamma +$1,189, delta +$473. But implied collapses from 42 to 26, and vega takes −$3,396. Yesterday's greeks miss by +$688, because a 6-point gap with a 16-point vol drop is far outside the range where they are accurate. The full repricing is the truth: −$1,235. A move most people would call big was smaller than the 7% you paid for." },
+      { l: "Day 6 · close it", day: 6, S: 107.5, iv: [25.0, 25.0], q: 0,
+        t: "Another 1.5 up, and you're long 0.65 per straddle, so delta pays +$976. Close it: −$553 all in. The story in one line, from the whole-story bars: gamma and delta earned, vega gave it back. You bought a 7% move and got 7.5% in two days, but 6% on the night that mattered." } ] },
+  { title: "Selling the put", sub: "Short 20 of the 30-day 90 put for income, not hedged", U: 2000, unit: "put", hedge: null,
+    legs: [{ K: 90, T: 30, n: -1, call: false }],
+    steps: [
+      { l: "Day 0 · sell", day: 0, S: 100, iv: [32.0], q: 0,
+        t: "A fund sells 20 of the 90 puts for $997. The 90 put trades at 32 vol against about 25 at the money: skew makes the downside rich, which is why it gets sold. Per put sold you're long 0.11 of delta (short puts are long the stock), short 0.053 of vega per point, and collect 0.027 a day. On 20 lots: 217 shares, $107 per point, $54 a day." },
+      { l: "Day 1", day: 1, S: 100.5, iv: [31.5], q: 0,
+        t: "The stock is up 50 cents and vol is off half a point. Delta +$108, vega +$53, theta +$54: +$202. Most days of a short put look like this." },
+      { l: "Day 4 · after the weekend", day: 4, S: 101, iv: [31.0], q: 0,
+        t: "Three days of theta over the weekend, +$145. Up $460, almost half the premium in four days. This is the part that makes it feel like income." },
+      { l: "Day 5", day: 5, S: 99.8, iv: [31.5], q: 0,
+        t: "The stock slips 1.20. Delta costs −$169. Small, but notice delta jumped back to +0.09 per put (183 shares): you're short gamma, so every dollar down makes you longer." },
+      { l: "Day 6 · sell-off", day: 6, S: 96, iv: [37.0], q: 0,
+        t: "Down 4%, and the put's vol jumps 5.5 points. Everything lines up against you: delta −$694, gamma −$288, vega −$472, and vanna −$272. Vanna is the vol rise making the put's delta bigger right as the stock falls. Day: −$1,743. You're now down $1,470, more than the whole premium, and long 0.22 of delta per put (448 shares) you never bought." },
+      { l: "Day 7 · second leg down", day: 7, S: 93, iv: [41.0], q: 0,
+        t: "Another 3% down, vol to 41. Delta alone costs −$1,344; theta's +$108 is lost in it. A position that earned about $50 a day lost $2,223 in one. This is where margin calls land, and where forced sellers buy back at the worst price." },
+      { l: "Day 8 · bounce", day: 8, S: 95.8, iv: [36.0], q: 0,
+        t: "The stock bounces 2.80 and vol falls 5 points. Delta gives back +$1,935 and vega +$861, but gamma still costs −$302: short curvature hurts on the way up too. Still down $1,200 after the bounce. Over the whole story theta earned +$546; gamma and vanna cost −$1,408. The premium was pay for carrying that." } ] },
+  { title: "Gamma scalping", sub: "Long 10 of the 30-day 100 call at 30 vol, delta-hedged with stock every close", U: 1000, unit: "call", hedge: "close",
+    legs: [{ K: 100, T: 30, n: 1, call: true }],
+    steps: [
+      { l: "Day 0 · buy and hedge", day: 0, S: 100, iv: [30.0], q: 0,
+        t: "Buy 10 of the 100 calls at 30 vol for $3,612 ($3.61 each). Each call is 0.53 delta, so sell 534 shares to be flat. Direction no longer matters. You make money on days the stock moves more than about 1.65%, and you pay 0.063 a day per call ($63 on the book) for the right." },
+      { l: "Day 1 · up 2%", day: 1, S: 102, iv: [30.0], q: 0,
+        t: "Up 2%. The call made +$1,069 from delta and the short stock lost −$1,068: they cancel. What's left is gamma, +$92, against theta, −$63: +$28. The move was only a little above breakeven, so the profit is thin. Rehedge: delta rose, so you sell more stock and are now short 625, 0.62 per call." },
+      { l: "Day 2 · down 2.5%", day: 2, S: 99.45, iv: [30.5], q: 0,
+        t: "Down 2.5%. Delta and the hedge cancel again. Gamma pays +$143, and vol ticked up half a point for +$55. Net +$138. You bought back stock low after selling it high the day before: that's the scalp." },
+      { l: "Day 3 · up 1%", day: 3, S: 100.44, iv: [30.5], q: 0,
+        t: "Up 1%, below breakeven. Gamma's +$23 doesn't cover theta's −$66: −$44." },
+      { l: "Day 6 · weekend, barely moves", day: 6, S: 100.75, iv: [30.0], q: 0,
+        t: "Friday to Monday, and the stock barely moves. Three days of theta, −$202, plus implied slipping half a point, −$54. Weekends are where long gamma bleeds: −$256." },
+      { l: "Day 7 · down 3%", day: 7, S: 97.73, iv: [32.0], q: 0,
+        t: "Down 3% and vol up 2 points. Gamma, +$231, and vega, +$203, both pay: +$360, the best day of the run. Long gamma and long vega tend to win together in a sell-off." },
+      { l: "Day 8 · quiet", day: 8, S: 98.22, iv: [31.5], q: 0,
+        t: "A quiet day and vol off half a point: −$115." },
+      { l: "Day 9 · up 2.2%", day: 9, S: 100.38, iv: [31.0], q: 0,
+        t: "Up 2.2%. Gamma, +$121, roughly covers theta and a softer vol: −$4. Over nine days gamma earned +$619 and theta cost −$609, and the hedge mirrored the delta. The stock ended where it started and you're up $108. Realized beat implied, but only just." } ] },
+  { title: "The calendar", sub: "Short 10 of the 30-day 100 call, long 10 of the 90-day 100 call", U: 1000, unit: "calendar", hedge: null,
+    legs: [{ K: 100, T: 30, n: -1, call: true }, { K: 100, T: 90, n: 1, call: true }],
+    steps: [
+      { l: "Day 0 · put it on", day: 0, S: 100, iv: [26.0, 28.0], q: 0,
+        t: "Sell the 30-day 100 call at 26 vol, buy the 90-day at 28. Net cost $2,925. Per calendar: theta +0.019 a day (the front decays faster), gamma −0.025, vega 0.082 per point. On 10 lots that's $19 a day and $82 per point. The bet: a quiet stock and steady or rising back-month vol." },
+      { l: "Day 1", day: 1, S: 100.3, iv: [26.0, 28.0], q: 0,
+        t: "Quiet. Theta +$19: +$26." },
+      { l: "Day 2", day: 2, S: 99.8, iv: [26.0, 28.0], q: 0,
+        t: "Quiet again: +$8." },
+      { l: "Day 3", day: 3, S: 100.1, iv: [26.0, 28.0], q: 0,
+        t: "Three quiet days, up $62. These are the days calendars are bought for." },
+      { l: "Day 4 · a 5% rally", day: 4, S: 105, iv: [26.0, 28.0], q: 0,
+        t: "A 5% rally. You're short gamma at the front strike: gamma costs −$328, partly offset by delta, +$112. Net −$169, wiping out the quiet days. Delta has flipped to −0.09 per calendar (−90 shares): away from the strike, the front call's delta grows faster than the back's." },
+      { l: "Day 5 · vol up 3 across the board", day: 5, S: 105, iv: [29.0, 31.0], q: 0,
+        t: "Implied rises 3 points in both months. Vega pays +$290: +$305. A parallel shift is the case calendars get sold on." },
+      { l: "Day 6 · front-led vol spike", day: 6, S: 105, iv: [33.0, 32.0], q: 0,
+        t: "Vol spikes, but led by the front: up 4 there, 1 in the back. The risk report says you're long 0.096 of vega per calendar ($96 on the book), yet vega costs −$157 today. Short-dated vol moves more than long-dated vol. Weight each leg's vega by √(30/days), the root-time rule, and the calendar's vega going into today was +0.015 per calendar (+$15 on the book): close to flat, not long." },
+      { l: "Day 7 · vol comes back in", day: 7, S: 105, iv: [27.0, 30.0], q: 0,
+        t: "Vol comes back in, again led by the front: down 6 there, 2 in the back. Vega pays +$159: +$154. Over the whole story theta earned +$137, gamma cost −$333, and vega netted +$292. Unweighted vega told you the calendar was a long-vol trade. In practice it traded the front month against the back." } ] },
+  { title: "The risk reversal", sub: "Long 10 of the 30-day 105 call, short 10 of the 95 put, delta-hedged with stock every close", U: 1000, unit: "risk reversal", hedge: "close",
+    legs: [{ K: 105, T: 30, n: 1, call: true }, { K: 95, T: 30, n: -1, call: false }],
+    steps: [
+      { l: "Day 0 · put it on", day: 0, S: 100, iv: [27.0, 33.0], q: 0,
+        t: "You buy the 105 call at 27 vol and sell the 95 put at 33. That 6-point gap is the skew, and selling it brings in $226 net. Short 558 shares (0.56 per risk reversal) to be flat. Per risk reversal you're close to vega-flat (0.005 per point) but long 0.013 of vanna: each vol point up adds that much delta. The bet is that the skew is too steep, that the put's vol won't rise as much as priced when the stock falls." },
+      { l: "Day 1 · down 2%, skew steepens", day: 1, S: 98, iv: [27.5, 35.5], q: 0,
+        t: "Down 2%. The put's vol jumps 2.5 points while the call's moves 0.5: the skew steepens. Vega costs −$185 even though net vega was near zero, because the leg you're short moved five times as much. Vanna adds −$34. Delta and the hedge cancel. Day: −$188." },
+      { l: "Day 2 · up 1.5%", day: 2, S: 99.47, iv: [27.0, 34.0], q: 0,
+        t: "Up 1.5% and the skew relaxes: vega gives back +$113. Day: +$108." },
+      { l: "Day 3 · down 4%", day: 3, S: 95.49, iv: [29.0, 40.0], q: 0,
+        t: "Down 4%. The put's vol jumps 6 points to 40, the call's only 2. This is the risk in one day: vega −$381, vanna −$182. A position that looked vega-flat lost $482 because the put's vol rose three times as much as the call's. Gamma has also turned short (−0.010 per risk reversal): with the stock near 95, the short put now dominates." },
+      { l: "Day 4 · relief rally", day: 4, S: 98.35, iv: [27.5, 35.0], q: 0,
+        t: "Relief rally, and the put's vol falls back to 35: vega +$431. Day: +$365." },
+      { l: "Day 5 · grind higher, skew flattens", day: 5, S: 100.8, iv: [27.0, 32.0], q: 0,
+        t: "The stock grinds back above 100 and the skew flattens to where you sold it. Vega +$246. You finish +$10, about flat after the stock and the skew went down and came back together. Over the run vanna cost −$310: that's what being long the call and short the put costs on spot-down, vol-up days. A risk reversal is a bet on how vol moves with spot, and vanna is how that bet gets paid or charged." } ] },
+  { title: "The reversal and the recall", sub: "Reversal on 10 lots of the 60-day 100 strike: short 1,000 shares, short the put, long the call", U: 1000, unit: "reversal", hedge: "short",
+    legs: [{ K: 100, T: 60, n: 1, call: true }, { K: 100, T: 60, n: -1, call: false }],
+    steps: [
+      { l: "Day 0 · put it on", day: 0, S: 100, iv: [30.0, 30.0], q: 1.0,
+        t: "A reversal on 10 lots: short 1,000 shares at 100, sell the 100 put, buy the 100 call. Borrow is cheap at 1%, and the options are priced off it. The package is almost delta-flat (0.00 per reversal) with no gamma or vega: it's a financing trade. You earn interest on the short-sale proceeds, less the borrow fee, about $10 a day." },
+      { l: "Day 1", day: 1, S: 100.4, iv: [30.0, 30.0], q: 1.0,
+        t: "Nothing happens. Delta +$399, short stock −$400, carry +$10: −$1." },
+      { l: "Day 2", day: 2, S: 99.9, iv: [30.0, 30.0], q: 1.0,
+        t: "The same again. This is what a reversal looks like on most days." },
+      { l: "Day 3 · the stock goes special", day: 3, S: 105, iv: [38.0, 38.0], q: 25.0,
+        t: "News hits and the stock goes special: borrow jumps from 1% to 25%, and the stock is up 5%. Delta and the short stock cancel. But the options reprice off the new borrow rate: puts get richer and calls cheaper, and you're short the put and long the call. Borrow costs −$3,732. Day: −$3,864. Your delta has drifted to −0.04 per reversal (−38 shares), because with high borrow the synthetic is worth less than a share." },
+      { l: "Day 4 · squeeze", day: 4, S: 110, iv: [45.0, 45.0], q: 40.0,
+        t: "Squeeze. The stock is at 110 and borrow is 40%. The options mark another −$2,338 on borrow, and the fee on the short shares has turned your carry negative: −$59 today, and more tomorrow at 40%. Down $6,463." },
+      { l: "Day 5 · recall: buy back and unwind", day: 5, S: 112, iv: [45.0, 45.0], q: 40.0,
+        t: "Your broker recalls the shares. You buy 1,000 back at 112 and, with nothing left to hedge, unwind the options at the same prices. Day: −$123. All in, you've lost $6,585 on a trade with no gamma or vega. With the borrow still available, the mark would have come back as you paid the fee over the remaining life, or faster if the borrow normalized. The recall made you lock it in at the worst point. A reversal is short the borrow rate, and the recall is its tail risk." } ] }
+];
+
+/* one leg's price and greeks, per share: vega, vanna and volga per vol point,
+   theta per calendar day. q is the borrow fee, a continuous yield. */
+const RATE = 0.045;
+const legG = (l, S, iv, q, day) => { const T = (l.T - day) / 365, v = iv / 100, sT = v * Math.sqrt(T), d1 = (Math.log(S / l.K) + (RATE - q + v * v / 2) * T) / sT, d2 = d1 - sT, n = Math.exp(-d1 * d1 / 2) / Math.sqrt(2 * Math.PI), dq = Math.exp(-q * T), dr = Math.exp(-RATE * T), s = l.call ? 1 : -1;
+  return { px: s * (S * dq * ncdf(s * d1) - l.K * dr * ncdf(s * d2)), d: s * dq * ncdf(s * d1), g: dq * n / (S * sT), v: S * dq * n * Math.sqrt(T) / 100,
+    t: (-S * dq * n * v / (2 * Math.sqrt(T)) + s * (q * S * dq * ncdf(s * d1) - RATE * l.K * dr * ncdf(s * d2))) / 365, va: -dq * n * d2 / v / 100, vo: S * dq * n * Math.sqrt(T) * d1 * d2 / v / 1e4 }; };
+/* walk a story: reprice every day, then split the change with that morning's greeks */
+const PARTS = ["delta", "gamma", "vega", "theta", "vanna", "volga", "borrow", "other", "hedge", "carry"];
+const walk = s => { let prev = null, cum = 0; return s.steps.map(x => {
+  const q = x.q / 100, L = s.legs.map((l, i) => legG(l, x.S, x.iv[i], q, x.day)), sum = k => s.U * s.legs.reduce((a, l, i) => a + l.n * L[i][k], 0), val = sum("px"), d = sum("d");
+  const sh = s.hedge === "close" ? -Math.round(d) : s.hedge === "short" ? -s.U : 0; let a = null, pnl = 0;
+  if (prev) { const dS = x.S - prev.x.S, dt = x.day - prev.x.day; a = {}; PARTS.forEach(k => a[k] = 0);
+    s.legs.forEach((l, i) => { const g = prev.L[i], m = l.n * s.U, dv = x.iv[i] - prev.x.iv[i]; a.delta += m * g.d * dS; a.gamma += m * g.g * dS * dS / 2; a.vega += m * g.v * dv; a.theta += m * g.t * dt; a.vanna += m * g.va * dS * dv; a.volga += m * g.vo * dv * dv / 2;
+      if (x.q !== prev.x.q) a.borrow += m * (legG(l, prev.x.S, prev.x.iv[i], q, prev.x.day).px - g.px); });
+    a.other = val - prev.val - a.delta - a.gamma - a.vega - a.theta - a.vanna - a.volga - a.borrow; a.hedge = prev.sh * dS;
+    if (s.hedge === "short") a.carry = -prev.sh * prev.x.S * (RATE - prev.x.q / 100) * dt / 365;
+    pnl = PARTS.reduce((z, k) => z + a[k], 0); cum += pnl; }
+  const out = { x, L, val, sh, a, pnl, cum, net: { d: d + sh, g: sum("g"), v: sum("v"), t: sum("t"), va: sum("va") } }; prev = out; return out; }); };
+const RUN = STORY.map(walk);
+const toHere = (R, k) => { const o = {}; PARTS.forEach(p => { o[p] = 0; for (let j = 1; j <= k; j++) o[p] += R[j].a[p]; }); return o; };
+
+/* ══ the player ══ */
+const NAMES = { delta: ["Delta", "delta × move"], gamma: ["Gamma", "½ gamma × move²"], vega: ["Vega", "vega × vol change"], theta: ["Theta", "time passing"], vanna: ["Vanna", "move × vol change"], volga: ["Volga", "½ volga × vol change²"], borrow: ["Borrow", "options repriced at the new fee"], other: ["Missed by the greeks", "beyond second order"], hedge: ["Stock hedge", "shares × move"], carry: ["Stock carry", "interest on the short sale, less the fee"] };
+const U = { s: 0, i: 0, all: 0, per: 0 }, minus = v => v < 0 ? "−" : "", usd = v => { const r = Math.round(v); return (r > 0 ? "+" : minus(r)) + "$" + Math.abs(r).toLocaleString("en-US"); }, dec = (v, n) => { const t = Math.abs(v).toFixed(n); return (+t && v < 0 ? "−" : "") + t; };
+const amt = v => { if (!U.per) return usd(v); const r = Math.round(v / STORY[U.s].U * 1000) / 1000; return (r > 0 ? "+" : minus(r)) + "$" + Math.abs(r).toFixed(3); };
+const legName = (l, day) => (l.n > 0 ? "Long " : "Short ") + (l.T - day) + "-day " + l.K + (l.call ? " call" : " put");
+const vols = (s, x) => x.iv.every(v => v === x.iv[0]) ? "vol " + x.iv[0] : s.legs.map((l, i) => (s.legs[0].T !== s.legs[1].T ? l.T + "-day" : l.call ? "call" : "put") + " vol " + x.iv[i]).join(", ");
+const market = (s, x) => "Stock " + x.S.toFixed(2) + " · " + vols(s, x) + (s.hedge === "short" ? " · borrow " + x.q + "%" : "");
+const uses = (s, R, k) => !["borrow", "hedge", "carry"].includes(k) || R.some(r => r.a && Math.abs(r.a[k]) > 0.005);
+function show() {
+  const s = STORY[U.s], R = RUN[U.s], r = R[U.i], x = r.x, last = U.i === R.length - 1, $ = ST.el;
+  $("stTabs").querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", j === U.s));
+  $("stTitle").textContent = s.title; $("stSub").textContent = s.sub + "."; $("stDay").textContent = x.l; $("stMkt").textContent = market(s, x); $("stText").textContent = x.t.replace(/−\$/g, "−\u2060$");
+  $("stPrev").disabled = U.i === 0; $("stNext").disabled = last;
+  const n = last ? null : R[U.i + 1].x, dt = last ? 0 : n.day - x.day; $("stAsk").innerHTML = last ? "<b>End of the story.</b> Switch the bars to the whole story to see what paid and what cost." : "<b>Next:</b> " + market(s, n) + ", " + dt + (dt > 1 ? " days" : " day") + " later. <b>Predict</b> whether you make or lose, and which greek does it.";
+  [["stOne", !U.all], ["stAll", U.all], ["stPos", !U.per], ["stPer", U.per]].forEach(([id, on]) => $(id).setAttribute("aria-pressed", !!on)); $("stPer").textContent = "Per " + s.unit;
+  const a = U.i === 0 ? null : U.all ? toHere(R, U.i) : r.a, tot = U.all ? r.cum : r.pnl, ks = PARTS.filter(k => uses(s, R, k)), mx = a ? Math.max(1, Math.abs(tot), ...ks.map(k => Math.abs(a[k]))) : 1;
+  const row = (nm, sub, v, cls) => `<div class="strow${cls}"><span class="nm">${nm}<small>${sub}</small></span><span class="tr"><i class="${v < 0 ? "neg" : ""}" style="left:${v < 0 ? 50 - Math.abs(v) / mx * 50 : 50}%;width:${Math.abs(v) / mx * 50}%"></i></span><span class="vl">${amt(v)}</span></div>`;
+  $("stRows").innerHTML = ks.map(k => row(NAMES[k][0], NAMES[k][1], a ? a[k] : 0, "")).join("") + row("Total", U.all ? "since the start" : "this day", a ? tot : 0, " tot");
+  const f = (z, n) => dec(z, n), cells = z => `<td>${f(z.d, 3)}</td><td>${f(z.g, 4)}</td><td>${f(z.v, 3)}</td><td>${f(z.t, 3)}</td><td>${f(z.va, 4)}</td>`, per = {}; Object.keys(r.net).forEach(k => per[k] = r.net[k] / s.U);
+  $("stGreeks").innerHTML = "<thead><tr><th>Per share</th><th>Price</th><th>Delta</th><th>Gamma</th><th>Vega</th><th>Theta</th><th>Vanna</th></tr></thead><tbody>" + s.legs.map((l, i) => `<tr><td>${legName(l, x.day)}</td><td>${r.L[i].px.toFixed(2)}</td>${cells(r.L[i])}</tr>`).join("") + (r.sh ? `<tr><td>Stock hedge</td><td></td><td>${f(r.sh / s.U, 3)}</td><td></td><td></td><td></td><td></td></tr>` : "") + `<tr><td><b>Net per ${s.unit}</b></td><td></td>${cells(per)}</tr><tr><td><b>Position, ${s.U.toLocaleString("en-US")} shares</b></td><td></td><td>${f(r.net.d, 0)}</td><td>${f(r.net.g, 1)}</td><td>${f(r.net.v, 0)}</td><td>${f(r.net.t, 0)}</td><td>${f(r.net.va, 1)}</td></tr></tbody>`;
+  const cs = R.map(z => z.cum), lo = Math.min(0, ...cs), hi = Math.max(0, ...cs), m = (hi - lo) * 0.12, o = Fig($("cv_story"), { h: 220, x0: 0, x1: R.length - 1, y0: lo - m, y1: hi + m, pad: { l: 64, r: 18 } });
+  axes(o, v => Number.isInteger(+v.toFixed(3)) ? "d" + R[Math.round(v)].x.day : "", v => usd(v), R.length - 1, 4);
+  line(o, [0, R.length - 1], [0, 0], C("--grey"), 1); line(o, cs.map((_, j) => j).slice(0, U.i + 1), cs.slice(0, U.i + 1), C("--blue"), 3); const g = o.g; cs.forEach((c, j) => { if (j > U.i) return; g.fillStyle = C(j === U.i ? "--ochre" : "--blue"); g.beginPath(); g.arc(o.X(j), o.Y(c), j === U.i ? 6 : 4, 0, 6.2832); g.fill(); });
+}
+(function () {
+  const $ = ST.el; $("stTabs").innerHTML = STORY.map(s => `<button type="button" class="act ghost" aria-pressed="false">${s.title}</button>`).join("");
+  $("stTabs").querySelectorAll("button").forEach((b, j) => b.addEventListener("click", () => { U.s = j; U.i = 0; U.all = 0; show(); }));
+  const on = (id, f) => $(id).addEventListener("click", () => { f(); show(); });
+  on("stPrev", () => { U.i = Math.max(0, U.i - 1); }); on("stNext", () => { U.i = Math.min(RUN[U.s].length - 1, U.i + 1); });
+  on("stOne", () => { U.all = 0; }); on("stAll", () => { U.all = 1; }); on("stPos", () => { U.per = 0; }); on("stPer", () => { U.per = 1; });
+})();
+
+/* ══ 01 — how good the split is: a 30-day straddle, one jump, one vol change ══ */
+const SPLIT = [{ K: 100, T: 30, n: 1, call: true }, { K: 100, T: 30, n: 1, call: false }];
+const splitAt = (m, dv) => { const R = walk({ U: 1000, legs: SPLIT, hedge: null, steps: [{ day: 0, S: 100, iv: [30, 30], q: 0 }, { day: 1, S: 100 + m, iv: [30 + dv, 30 + dv], q: 0 }] })[1]; return { a: R.a, pnl: R.pnl, sum: R.pnl - R.a.other }; };
+ST.fig("g1", {
+  state: { m: 2, dv: 0 },
+  sliders: [{ k: "m", name: "Stock moves by", min: -12, max: 12, step: 0.5, fmt: v => ST.sg(v, 1) }, { k: "dv", name: "Vol moves by", min: -15, max: 15, step: 1, fmt: v => ST.sg(v, 0) + " pt" }],
+  draw(s) {
+    const f = m => splitAt(m, s.dv).pnl, h = m => splitAt(m, s.dv).sum, [lo, hi] = ST.span([f, h], -12, 12), o = Fig(ST.el("cv_g1"), { h: 290, x0: -12, x1: 12, y0: lo, y1: hi, pad: { l: 64 } }); axes(o, v => ST.sg(v, 0), v => usd(v), 6, 5);
+    clip(o, () => { line(o, [-12, 12], [0, 0], C("--grey"), 1); ST.curve(o, h, C("--ochre"), 2.4, [6, 4]); ST.curve(o, f, C("--blue"), 3); }); vline(o, s.m, C("--grey"), "move");
+    const z = splitAt(s.m, s.dv); return [["Delta", usd(z.a.delta)], ["Gamma", usd(z.a.gamma)], ["Vega", usd(z.a.vega)], ["Theta", usd(z.a.theta)], ["Vanna and volga", usd(z.a.vanna + z.a.volga)], ["Sum of the greeks", usd(z.sum)], ["Full repricing", usd(z.pnl)], ["Missed", usd(z.a.other), Math.abs(z.a.other) > 100 ? "verm" : "moss"]];
+  }
+},"g1");
+
+window.drawHero = () => { const cv = ST.el("heroCv"), dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr; const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = C("--chalk"); g.fillRect(0, 0, w, h);
+  const R = RUN[1], n = R.length - 1; R.slice(1).forEach((r, i) => PARTS.slice(0, 6).forEach((k, j) => { const v = r.a[k] / 2000 * h * 0.3; g.globalAlpha = 0.35; g.fillStyle = C(v < 0 ? "--verm" : "--blue"); const x = w * (0.42 + 0.56 * (i + j / 7) / n); g.fillRect(x, h * 0.5 - Math.max(0, v), w * 0.56 / n / 9, Math.max(1, Math.abs(v))); })); g.globalAlpha = 1; };
+
+function drawAll() { drawHero(); show(); ST.drawAll(); }
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

@@ -23,7 +23,7 @@
    this file — the inlined dist/ copies are meant to be opened from disk and
    register nothing.
    ═══════════════════════════════════════════════════════════════════════ */
-const CACHE = "options-visually-v41";
+const CACHE = "options-visually-v42";
 const FONTS = "options-visually-fonts";
 
 /* Every URL is relative, so the worker works at / on a dev server and at
@@ -72,6 +72,7 @@ const PRECACHE = [
   "rulers.html",
   "smile-vega.html",
   "atlas.html",
+  "greeks-story.html",
   "merger.html",
   "playbook.html",
   "dynamics.html",
