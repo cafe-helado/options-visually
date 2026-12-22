@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Jelly roll — the price of the time between two expiries</title>
+<meta name="description" content="A conversion in one expiry against a reversal in another. What is left is interest, less any dividend, less the borrow over the days between. Why it is usually a dividend trade, why three conventions give three prices, and what you own the morning after the near expiry.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Jelly roll — the price of the time between two expiries">
+<meta property="og:description" content="A conversion in one expiry against a reversal in another. What is left is interest, less any dividend, less the borrow over the days between. Why it is usually a dividend trade, why three conventions give three prices, and what you own the morning after the near expiry.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+ <div class="in">
+ <a class="home" href="index.html">&larr; Options, visually</a>
+ <span class="num">No. 09.21 &middot; Jelly roll</span>
+ </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+ <a href="#c0"><span>The other side</span><i></i></a>
+ <a href="#c1"><span>Build</span><i></i></a>
+ <a href="#c2"><span>Bounds</span><i></i></a>
+ <a href="#c3"><span>Strike and dividend</span><i></i></a>
+ <a href="#c4"><span>Greeks</span><i></i></a>
+ <a href="#c5"><span>Surface</span><i></i></a>
+ <a href="#c6"><span>Hedged</span><i></i></a>
+ <a href="#c7"><span>Desk</span><i></i></a>
+ <a href="#c8"><span>Scenarios</span><i></i></a>
+ <a href="#c9"><span>Traps</span><i></i></a>
+</nav>
+
+<div class="hero">
+ <canvas id="heroCv" aria-hidden="true"></canvas>
+ <div class="heroInner">
+ <div class="eyebrow">A structure page &middot; No. 09.21</div>
+ <h1>The price of <em>the days between</em></h1>
+ <p class="sub">Long the synthetic in one expiry, short it in another, same strike. The stock is gone and the vol is gone. You are left with what it costs to hold the shares from the first date to the second, and with one dividend that may or may not turn up.</p>
+ </div>
+ <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient glance">
+<h2>At a glance</h2>
+<p><b>Base market:</b> S = 100, K = 100, σ = 30%, near expiry <b>30 days</b>, far expiry <b>90 days</b>. Money <b>4.50% ACT/360</b>. A <b>$0.50 dividend</b> goes ex on day 60, between the expiries. Borrow is easy (no fee) unless stated. Present values here use money-market discounting, PV = K / (1 + r × d/360), as on the <a href="st-box.html">box page</a>; the <a href="st-conversion.html">conversion page</a>'s interest-on-strike reading (discount basis) would give 0.254, and the 4.5% continuous of the other structure pages 0.238. <b>Long jelly roll</b> here means long the far synthetic (long far call, short far put) and short the near synthetic, the Cboe definition's two halves (<a href="https://fxnewsgroup.com/forex-news/exchanges/cboe-options-trade-entry-tool-to-identify-reversal-conversion-and-jelly-roll-strategies/" target="_blank" rel="noopener">FX News Group</a>).</p>
+<div class="mline">JR = (C &minus; P)<sub>far</sub> &minus; (C &minus; P)<sub>near</sub> &asymp; K r (d<sub>f</sub> &minus; d<sub>n</sub>)/360 &minus; D<sub>between</sub> &minus; S b (d<sub>f</sub> &minus; d<sub>n</sub>)/360</div>
+<p class="mread">Reads as: interest on the strike for the days between, less the dividend and the borrow fee that fall in them.</p>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>100 strike, 30d / 90d</th><th>Value</th></tr>
+<tr><td>Near C − P</td><td>0.374</td></tr>
+<tr><td>Far C − P</td><td>0.616</td></tr>
+<tr><td>Jelly roll, by parity (present values)</td><td>0.243</td></tr>
+<tr><td>Desk shorthand: 0.75 interest − 0.50 dividend</td><td>0.250</td></tr>
+<tr><td>Site's jelly-roll sheet (interest accrued forward)</td><td>0.256</td></tr>
+<tr><td>Rate, per bp</td><td>0.00167 a share</td></tr>
+<tr><td>Dividend, per +$0.01</td><td>−0.01 (long roll)</td></tr>
+<tr><td>Delta, gamma, vega (European)</td><td>0</td></tr></table></div>
+<p>The three prices differ by up to 1.3 cents, about 8 bp of rate on a 60-day roll. That's convention, not edge; chapter 07 says which is which.</p>
+<p>A long roll locks today's carry between the two expiries; with the rate fixed it is a bet that the $0.50 dividend in that window gets cut and that borrow stays easy.</p>
+<div class="tblwrap"><table class="wtab txt">
+<tr><td>Build</td><td>Long 1 × 100 call, short 1 × 100 put (90 days); short 1 × 100 call, long 1 × 100 put (30 days)</td></tr>
+<tr><td>Cost / credit</td><td>0.243 debit by parity (desk shorthand 0.250 = 0.75 interest − 0.50 dividend)</td></tr>
+<tr><td>Max gain / max loss</td><td>Long roll: +0.50 at best (dividend suspended) / open-ended (a special dividend or a borrow spike)</td></tr>
+<tr><td>Breakevens at expiry</td><td>None in price: flat across spot under European parity</td></tr>
+<tr><td>What it earns / breakeven</td><td>Carry over the 60-day window: 0.75 interest on K, less the 0.50 dividend, less any borrow fee. Dividend: breaks even when the actual dividend equals the implied one (0.50 at fair; a 0.30 roll implies 0.45). Rate: +0.167 per +1%. Borrow: priced at zero; each +1% of forward fee costs 0.167</td></tr>
+<tr><td>Twin</td><td>Far reversal + near conversion: a forward-starting revcon, or a futures calendar spread</td></tr></table></div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Delta</th><th>Gamma</th><th>Vega (per vol pt)</th><th>Theta (per day)</th><th>Vanna (Δ per vol pt)</th></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>+0.0001</td><td>0</td></tr></table></div>
+<p>No gamma, no vega, theta near zero (a loan that hasn't started); delta 0 under European parity. The real lines for the long roll: long rates (+0.167 per +1%), short the dividend one-for-one, short forward borrow (−0.167 per +1%). As American it is worth 0.199, not 0.243.</p>
+<ul><li><b>Wins when (long roll):</b> the dividend is cut (halved: +0.25) or suspended (+0.50); rates rise after you lock it; borrow stays easy into the far expiry.</li><li><b>Loses when (long roll):</b> a special or raised dividend lands in the window; forward borrow spikes (a 10% fee takes the roll from +0.25 to −1.42); a pin or assignment at the near expiry, when it turns into a far reversal.</li><li><b>Who's usually on the other side:</b> revcon books rolling a cycle out (a converter sells the roll, a reverser buys it) and dividend traders.</li><li><b>The trap:</b> "A jelly roll is a rate trade": with a dividend in the window it is mostly a dividend trade; here 0.50 against 0.75 of interest.</li></ul>
+<p>This page assumes <a href="parity.html">page 03</a>, whose chapter 08 prices rolls the way a desk sheet does, the <a href="st-conversion.html">conversion, page 09.19</a>, and the <a href="st-box.html">box, page 09.20</a>, which is the same idea across strikes. Each "check yourself" asks for a prediction before the figure or text that answers it.</p>
+</div>
+
+<section class="chapter" id="c0">
+<div class="chead">
+<div class="cnum">00</div>
+<h2>Somebody has to move a position to the next month</h2>
+<p class="dek">Most of this flow is on a schedule. The rest has a view on a dividend.</p>
+</div>
+<div class="prose">
+<p class="lead">Most jelly rolls are rolls: someone carrying a revcon, an index hedge or a synthetic position into an expiry moves it out a cycle in one package. The rest are views on the dividend or the borrow between two dates, and the roll is the cleanest way to hold them.</p>
+</div>
+
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Who</th><th>Side</th><th>Why they do it</th><th>What it means if you take the other side</th></tr>
+<tr><td>Revcon books rolling</td><td>Converter rolling sells the roll; reverser rolling buys it</td><td>Reverse the expiring leg, convert the next one in one ticket (<a href="parity.html">parity.html chapter 08</a>). Cboe's C1 exchange has auto-identified jelly rolls, conversions and reversals as fee-cap-eligible since October 2022 (<a href="https://fxnewsgroup.com/forex-news/exchanges/cboe-options-trade-entry-tool-to-identify-reversal-conversion-and-jelly-roll-strategies/" target="_blank" rel="noopener">FX News Group</a>).</td><td>Schedule-driven flow that clusters in expiry week. Rate and dividend are the price; patience is the edge.</td></tr>
+<tr><td>Index options traders replacing expiring delta</td><td>Both</td><td>A jelly roll is "a synthetic index future expiring with the option and another synthetic index future going the opposite direction but expiring at a later date," used to keep a book's exposure through expiry; CME's TACO does the same in one futures trade (<a href="https://www.cmegroup.com/education/articles-and-reports/swapping-jelly-rolls-for-tacos" target="_blank" rel="noopener">CME</a>).</td><td>On index rolls the price is mostly financing and index dividends, quoted against the futures roll.</td></tr>
+<tr><td>Hedge funds trading roll costs</td><td>Directional on the spread</td><td>Funds have used S&amp;P 500 jellies to position for wider roll costs between expiries (<a href="https://www.globalcapital.com/article/28mss1vykxr2fjf8xd91h/asia/funds-eye-april-june-s-p500-rolls-via-jellies" target="_blank" rel="noopener">GlobalCapital, undated</a>).</td><td>Informed about financing demand; check where the futures calendar trades before quoting.</td></tr>
+<tr><td>Dividend traders</td><td>Long roll = short the dividend</td><td>The roll across an ex-date has one unknown, so it trades that dividend; implied dividend ≈ regular dividend × (1 − chance of a cut × size) (<a href="carry.html">carry.html chapter 02</a>). Vendors back implied dividends out of call/put vols and read shortfalls against projections as a hint of cuts (<a href="https://orats.com/blog/implied-dividends-how-we-calculate-what-the-options-market-expects-for-future-dividends" target="_blank" rel="noopener">ORATS</a>).</td><td>If you sell a roll below the dividend the company is likely to pay, you're the one short the information.</td></tr>
+<tr><td>Term borrowers in HTB names</td><td>Short roll (becomes a far conversion after the near expiry: long stock against a short synthetic)</td><td>The roll locks the borrow cost from the near expiry to the far one through options instead of a stock loan, the same synthetic-loan logic as revcons (<a href="https://www.securitiesfinancetimes.com/specialistfeatures/specialistfeature.php?specialist_id=405" target="_blank" rel="noopener">Securities Finance Times / Delta One</a>).</td><td>You're lending the stock forward-starting; price it off the borrow curve, not today's fee.</td></tr></table></div>
+<div class="prose">
+<p>The four questions to ask of any print live on the <a href="st-straddle.html">straddle page</a>.</p>
+</div>
+<aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+</section>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>Two synthetic futures, one long and one short</h2>
+<p class="dek">Everything before the first date cancels. Only the window survives.</p>
+</div>
+<div class="prose">
+<p class="lead">Long far synthetic, short near synthetic, same strike: four options, no stock. By <span class="term" data-t="Parity" data-def="Call minus put equals stock minus the present value of the strike. It ties any option to its twin.">parity</span> each synthetic is S minus the present value of the strike, dividends and borrow to its own date, so S cancels and only the window between the two dates survives.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Near expiry day 30, far expiry day 90. A dividend goes ex on day 20. What does it do to the roll?</p>
+<div class="opts">
+<button>Lowers it by the dividend</button>
+<button>Raises it by the dividend</button>
+<button data-ok="1">Nothing</button>
+<button>Halves it</button>
+</div>
+<div class="ans"><b>Nothing.</b> It falls before both expiries and comes out of both synthetics. Only a dividend between the two dates survives.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>When the dividend counts</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Roll, by ex-date</span><span><i class="swl" style="background:var(--ochre)"></i>Your ex-date</span><span><i class="swl" style="background:var(--grey)"></i>The two expiries</span></span></div>
+<canvas id="cv_f1" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The calendar</h4>
+<div id="ctl_f1"></div>
+<div class="kv" style="margin-top:20px" id="kv_f1"></div>
+</div>
+</div>
+<figcaption>Outside the window the ex-date does not matter. A company that moves its ex-date across an expiry moves the roll by the whole dividend in one step.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Move the ex-date from day 31 to day 30. <b>Predict</b> the change.</p>
+<div class="btnrow"><button class="act ghost" data-preset="f1" data-patch='{"ex":20,"D":0.5}' data-focus="cv_f1">Day 20</button><button class="act ghost" data-preset="f1" data-patch='{"ex":60,"D":0.5}' data-focus="cv_f1">Day 60</button><button class="act ghost" data-preset="f1" data-patch='{"ex":95,"D":0.5}' data-focus="cv_f1">Day 95</button></div>
+</div>
+<div class="mline">JR = PV<sub>n</sub>(K) &minus; PV<sub>f</sub>(K) &minus; PV(D between) &minus; PV(borrow between)</div>
+<p class="mread">Reads as: interest on K from the near date to the far date, less what a shareholder collects and a lender earns in that window. Dividends before the near expiry hit both legs and cancel (<a href="parity.html">parity.html chapter 08</a>).</p>
+<div class="prose">
+<p><b>The twins a desk uses:</b></p>
+<ul><li><b>Reversal far + <span class="term" data-t="Conversion" data-def="Long stock, long put, short call at one strike: a loan in disguise.">conversion</span> near.</b> Long JR = (short stock + long far synthetic) + (long stock + short near synthetic). Sell it to roll a conversion out; buy it to roll a reversal.</li><li><b>A forward-starting revcon.</b> At the near expiry the near legs turn into stock: the long roll becomes a far reversal (short stock), the short roll a far conversion (long stock). Until then you hold a loan that starts on the near date.</li><li><b>A futures calendar spread.</b> Each synthetic is a synthetic future; the roll is the calendar (<a href="https://www.cmegroup.com/education/articles-and-reports/swapping-jelly-rolls-for-tacos" target="_blank" rel="noopener">CME</a>).</li><li><b>Box vs jelly roll.</b> A box is two strikes, one expiry: the rate to one date, no dividend. A jelly roll is one strike, two expiries: carry between two dates, dividend included.</li><li><b>Different strikes.</b> If the near and far legs use different strikes, it's a roll plus a box. Price each leg as its own revcon on its own strike (<a href="parity.html">parity.html chapter 08</a>).</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>Pinned in theory, lopsided in practice</h2>
+<p class="dek">The most a dividend cut can pay you is the dividend. A special has no such limit.</p>
+</div>
+<div class="prose">
+<p class="lead">European parity pins the roll at 0.243. American exercise widens it to a band from −0.875 to +1.11, because each synthetic can sit anywhere in its own revcon band. What matters more on a desk is the asymmetry of the outcomes: a long roll can make at most the dividend from a cut, and can lose without limit to a special dividend or a borrow squeeze.</p>
+</div>
+
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Bound (100 strike, 30d / 90d)</th><th>European</th><th>American</th><th>Base market</th></tr>
+<tr><td>Near C − P</td><td>= S − PVₙ(K)</td><td>S − K ≤ · ≤ S − PVₙ(K)</td><td>0 to +0.375</td></tr>
+<tr><td>Far C − P</td><td>= S − PV<sub>f</sub>(K) − PV(D)</td><td>S − D − K ≤ · ≤ S − PV<sub>f</sub>(K)</td><td>−0.50 to +1.11</td></tr>
+<tr><td>Jelly roll</td><td>= 0.243</td><td>far band minus near band</td><td>−0.875 to +1.11</td></tr>
+<tr><td>Long roll, best case (dividend suspended, rates and borrow unchanged)</td><td>+D</td><td>same</td><td>+0.50</td></tr>
+<tr><td>Long roll, worst case</td><td>special dividend or borrow spike</td><td>same, plus assignment</td><td>open-ended</td></tr>
+<tr><td>Breakeven</td><td>implied dividend = actual dividend</td><td>same</td><td>0.50 at fair</td></tr></table></div>
+<details class="derive"><summary>Derivation &mdash; the price from the cash flows</summary><div class="body">
+<p><b>Proof of the European value.</b> Each synthetic pays S<sub>T</sub> − K at its own expiry. Hold the long far synthetic, short the near: at the near date you receive K and deliver stock (<span class="term" data-t="Assignment" data-def="The short option holder being made to deliver on the contract.">assigned</span> or exercised either way), so you're short stock with K in hand until the far date, when you buy it back at K. Your cash flows are −JR today, +K on the near date, −K on the far date, minus the dividend and borrow fee you owe while short in between. No-arbitrage sets JR to their present value.</p>
+<p><b>Where it breaks.</b> The near date. The proof has the near legs turning into exactly 100 short shares, and a close at the strike can leave you with none or with 200.</p>
+</div></details>
+<div class="prose">
+<p><b>Why the outcome is lopsided.</b> "A dividend rarely rises by surprise and often falls to zero" (<a href="carry.html">page 06</a>). The long roll is short the dividend: its gain from a cut is capped at the dividend; its loss to a special isn't. It's also short stock after the near expiry, so it carries the borrow risk of a reversal.</p>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>Strike tilts it, the dividend moves it</h2>
+<p class="dek">The stock price does nothing at all, so the picture is drawn across strikes.</p>
+</div>
+<div class="prose">
+<p class="lead">Under European parity the roll doesn't move with spot, and before the near expiry it barely moves with time, so the axes that matter are strike and the dividend.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The roll is worth 0.25 with a $0.50 dividend in the window. The company suspends the dividend. What is it worth?</p>
+<div class="opts">
+<button>0.00</button>
+<button>0.25</button>
+<button>0.50</button>
+<button data-ok="1">0.75</button>
+</div>
+<div class="ans"><b>0.75,</b> which is the interest by itself.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The roll across strikes</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>With this dividend</span><span><i class="swl" style="background:var(--grey)"></i>No dividend</span><span><i class="swl" style="background:var(--ochre)"></i>Your strike</span></span></div>
+<canvas id="cv_c3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The window</h4>
+<div id="ctl_c3"></div>
+<div class="kv" style="margin-top:20px" id="kv_c3"></div>
+</div>
+</div>
+<figcaption>A higher strike carries more interest, so the line tilts. The dividend is the same number of dollars at every strike, so it moves the line without turning it.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Halve the dividend. <b>Predict</b> the 100-strike roll.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"K":100,"D":0.5,"days":60}' data-focus="cv_c3">$0.50</button><button class="act ghost" data-preset="c3" data-patch='{"K":100,"D":0.25,"days":60}' data-focus="cv_c3">$0.25</button><button class="act ghost" data-preset="c3" data-patch='{"K":100,"D":0,"days":60}' data-focus="cv_c3">Suspended</button></div>
+</div>
+<div class="prose">
+<p>Strike changes the interest you lend or borrow at, never the dividend you're betting on. A cut from $0.50 to $0.25 lifts the 100-strike roll from 0.25 to 0.50; a suspension takes it to 0.75, the interest alone. At every strike the gap between the lines is the dividend, which is why <a href="carry.html">page 06</a> calls the roll a dividend bet (<a href="carry.html">carry.html chapter 02</a>).</p>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>Rate, dividend, borrow, and only for the window</h2>
+<p class="dek">What counts is the distance between the expiries, not how far away they are.</p>
+</div>
+<div class="prose">
+<p class="lead">Under European parity the roll has no delta, gamma or vega. Its sensitivities are to the three carry inputs inside the window, and their size depends on the gap between expiries, not on how far away the near one is.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You are long the roll and rates rise. Do you make or lose money?</p>
+<div class="opts">
+<button data-ok="1">Make</button>
+<button>Lose</button>
+<button>Neither: it is locked</button>
+</div>
+<div class="ans"><b>You make money.</b> You have arranged to borrow from the near date to the far one at the old rate. A conversion is the other way round.</div>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Window (100 strike, long roll)</th><th>Rate, per +1%</th><th>Rate, per bp, 1,000 lots</th><th>Dividend in window, per +$0.10</th><th>Borrow in window, per +1%</th></tr>
+<tr><td>30d → 60d (30 days)</td><td>+0.083</td><td>$83</td><td>−0.10</td><td>−0.083</td></tr>
+<tr><td>30d → 90d (60 days, base)</td><td>+0.167</td><td>$167</td><td>−0.10</td><td>−0.167</td></tr>
+<tr><td>30d → 120d (90 days)</td><td>+0.250</td><td>$250</td><td>−0.10</td><td>−0.250</td></tr></table></div>
+<div class="prose">
+<p>Per share, desk shorthand (undiscounted); × 100 a contract.</p>
+<p><b>Rate: long roll is long rates.</b> It's a forward-starting borrowing at today's rate (you receive K on the near date and pay K back on the far date, the interest prepaid in the roll's price), so a rise in rates after you lock it is worth K × (window)/360 per unit. That's the opposite sign to a conversion.</p>
+<p><b>Dividend: long roll is short the dividend</b>, one-for-one, for ex-dates inside the window only. Halving the $0.50 to $0.25 moves the roll from 0.25 to 0.50.</p>
+<p><b>Borrow: long roll is short forward borrow.</b> A 10% fee over the 60-day window is 1.667 a share, which would take the roll from +0.25 to −1.42.</p>
+<p><b>Theta is near zero before the near expiry.</b> Both synthetics accrete at the same daily interest on the same strike, so the difference barely moves: the roll is a loan that hasn't started. After the near expiry it is a reversal, and accrues like one.</p>
+<p><b>American greeks.</b> The short far put can be exercised early for interest if it goes deep in the money, and the long far call is yours to exercise into the ex-date on day 60: if it's deep enough in the money, exercising it collects the dividend you're short. That right is a partial hedge for the long roll and a liability for the short roll, and it gives both a small delta near the ex-date. At the 100 strike the put side dominates: the long roll is short the far put's early-exercise premium (0.077) and long the near put's (0.025), so the American roll is worth 0.199 against 0.243 European (CRR, chapter 05).</p>
+</div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>One number per window</h2>
+<p class="dek">Fix the borrow and it is the dividend. Fix the dividend and it is the borrow.</p>
+</div>
+<div class="prose">
+<p class="lead">Vol drops out of a European roll: at one strike, each expiry's call and put share an implied vol. The surface matters only as a reading tool, and through American exercise.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">American options, at the money, $0.50 dividend in the window. You back the dividend out of the roll with the European formula. What do you read?</p>
+<div class="opts">
+<button>0.46</button>
+<button>0.50</button>
+<button data-ok="1">0.54</button>
+<button>1.00</button>
+</div>
+<div class="ans"><b>About 0.54.</b> The far put&rsquo;s early-exercise value lowers the roll, and the formula calls that a bigger dividend.</div>
+</div>
+<div class="prose">
+<ul><li><b>Term structure of carry, not vol.</b> Line up C − P at every expiry and the roll between neighbours reads one number per window: the dividend if you fix the borrow, or the borrow if you fix the dividend. "One number per interval cannot separate a smaller dividend from cheaper borrow" (<a href="carry.html">carry.html chapter 02</a>). Look up the dividend; solve for the borrow.</li><li><b>Mis-set forwards show up as call/put vol gaps.</b> Use the wrong dividend in the far expiry and the far call and put vols split; ORATS solves for the residual yield that lines them up (<a href="https://orats.com/blog/implied-dividends-how-we-calculate-what-the-options-market-expects-for-future-dividends" target="_blank" rel="noopener">ORATS</a>).</li><li><b>Strike.</b> The roll is linear in strike: slope = interest over the window, 0.0075 per dollar of strike here. The dividend shifts the line, it doesn't tilt it (chapter 03).</li><li><b>Vol through the American legs.</b> Higher vol raises the put the far call holder gives up by exercising into the ex-date, so it delays that exercise; lower vol brings it forward. That's the only vol exposure, and it's small near the money.</li><li><b>Crush.</b> Nothing; an earnings crush moves calls and puts at each expiry together.</li></ul>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The dividend you read, and the one there is</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Implied from American prices</span><span><i class="swl" style="background:var(--grey)"></i>The real dividend</span></span></div>
+<canvas id="cv_e5" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The reading</h4>
+<div class="seg" id="seg_e5" role="group" aria-label="Skew regime" style="margin-bottom:16px"></div>
+<div id="ctl_e5"></div>
+<div class="kv" style="margin-top:20px" id="kv_e5"></div>
+</div>
+</div>
+<figcaption>In-the-money calls hide a little of the dividend and in-the-money puts add to it. At the money the reading is about four cents high, and no skew changes that.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Read it at the 90 strike instead of the 100. <b>Predict</b> which way it errs.</p>
+<div class="btnrow"><button class="act ghost" data-preset="e5" data-patch='{"K":90}' data-focus="cv_e5">90 strike</button><button class="act ghost" data-preset="e5" data-patch='{"K":100}' data-focus="cv_e5">100 strike</button><button class="act ghost" data-preset="e5" data-patch='{"K":110}' data-focus="cv_e5">110 strike</button></div>
+</div>
+<div class="prose">
+<h3>Skew regimes and moneyness</h3>
+<p><span class="term" data-t="Skew" data-def="The way implied vol differs by strike. On most stocks low strikes carry more vol than high ones.">Skew</span> barely matters for a European roll. Under the standard skew, σ(K) = 0.30 − s·ln(K/100), the call and put at one strike share one vol in each expiry, so parity holds strike by strike and the European roll is 0.1687 / 0.2426 / 0.3165 at the 90 / 100 / 110 strikes in every regime, with zero delta, gamma and vega. What changes is the American layer: the early-exercise premia on the four legs, the dividend a screen reads off American prices, and who gets assigned.</p>
+<p>Placement is the strike against spot 100: <b>90</b> (both calls in the money), <b>100</b> (at the money), <b>110</b> (both puts in the money). Long roll (long far call, short far put, short near call, long near put), American options, 30d / 90d, $0.50 ex on day 60, legs at the continuous equivalent of 4.50% ACT/360 for their tenor, CRR with escrowed dividend (5,000/5,001-step average); greeks by bumping spot ±1, vol ±1 pt, one calendar day. The near call has no early-exercise value (no dividend before day 30). Dividend misread = implied dividend from American prices with the European formula, minus the true 0.50.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Skew</th><th>Strike (vol)</th><th>American roll</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Theta / day</th><th>Far call EEP</th><th>Far put EEP</th><th>Near put EEP</th><th>Dividend misread</th></tr>
+<tr><td>Flat</td><td>90 (30.0)</td><td>0.196</td><td>+0.007</td><td>0.000</td><td>−0.003</td><td>0.0000</td><td>0.047</td><td>0.021</td><td>0.002</td><td>−0.028</td></tr>
+<tr><td>Flat</td><td>100 (30.0)</td><td>0.199</td><td>+0.004</td><td>+0.001</td><td>0.000</td><td>−0.0005</td><td>0.008</td><td>0.077</td><td>0.025</td><td>+0.044</td></tr>
+<tr><td>Flat</td><td>110 (30.0)</td><td>0.269</td><td>−0.006</td><td>+0.002</td><td>−0.003</td><td>−0.0019</td><td>0.001</td><td>0.181</td><td>0.133</td><td>+0.048</td></tr>
+<tr><td>Regular</td><td>90 (33.2)</td><td>0.188</td><td>+0.006</td><td>0.000</td><td>−0.003</td><td>0.0000</td><td>0.040</td><td>0.024</td><td>0.002</td><td>−0.019</td></tr>
+<tr><td>Regular</td><td>100 (30.0)</td><td>0.199</td><td>+0.004</td><td>+0.001</td><td>0.000</td><td>−0.0005</td><td>0.008</td><td>0.077</td><td>0.025</td><td>+0.044</td></tr>
+<tr><td>Regular</td><td>110 (27.1)</td><td>0.278</td><td>−0.009</td><td>+0.002</td><td>−0.004</td><td>−0.0022</td><td>0.001</td><td>0.194</td><td>0.155</td><td>+0.038</td></tr>
+<tr><td>Inverse</td><td>90 (26.8)</td><td>0.207</td><td>+0.008</td><td>0.000</td><td>−0.004</td><td>+0.0001</td><td>0.055</td><td>0.018</td><td>0.001</td><td>−0.039</td></tr>
+<tr><td>Inverse</td><td>100 (30.0)</td><td>0.199</td><td>+0.004</td><td>+0.001</td><td>0.000</td><td>−0.0005</td><td>0.008</td><td>0.077</td><td>0.025</td><td>+0.044</td></tr>
+<tr><td>Inverse</td><td>110 (32.9)</td><td>0.262</td><td>−0.004</td><td>+0.001</td><td>−0.002</td><td>−0.0018</td><td>0.001</td><td>0.171</td><td>0.116</td><td>+0.055</td></tr></table></div>
+<div class="prose">
+<ul><li><b>At 90 the roll is a dividend-capture trade.</b> The long far call is 10 in the money and worth exercising the day before ex, so the long roll owns 0.04–0.055 of dividend-capture value. A screen reading the roll with the European formula sees the dividend 2–4 cents too low.</li><li><b>At 100 and 110 the short far put dominates.</b> The long roll is short the far put's early-exercise right (0.077 ATM, 0.17–0.19 at 110) and long the near put's (0.025, 0.12–0.16). Net, the American roll is 4–5 cents below European, and an implied dividend read off it comes out 0.54–0.55 instead of 0.50: a phantom dividend-raise signal.</li><li><b>Skew moves the ITM strikes only.</b> Regular skew raises the 90 strike's vol to 33.2, which delays the call's dividend exercise and trims its premium (0.047 → 0.040); it lowers the 110 strike's vol to 27.1, which brings put exercise forward on both expiries. Inverse skew does the reverse. ATM vol is 30 in every regime, so the ATM row never moves.</li><li><b>The American greeks are tiny.</b> Delta −0.010 to +0.008 and vega under 0.005 per point per share: on 1,000 rolls that is up to 1,000 shares of delta nobody's European report shows, mostly from the in-the-money legs.</li><li><b>Assignment risk follows placement.</b> At 90, the short roll's far call gets exercised against it the day before ex and it loses the dividend it was paid for. At 110, the long roll's short far put can be exercised early for interest once the dividend is out of the way, turning the forward-starting reversal into stock early.</li><li><b>Desk takeaway.</b> Skew is not a jelly-roll risk; strike placement is. Read implied dividends and forward borrow off at-the-money rolls priced with an American model, and treat ITM-strike rolls as carrying exercise optionality worth several cents.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c6">
+<div class="chead">
+<div class="cnum">06</div>
+<h2>Nothing to rebalance</h2>
+<p class="dek">You make the dividend surprise and the rate move, and lose any rise in the borrow.</p>
+</div>
+<div class="prose">
+<p class="lead">There's no delta to hedge. A held roll's P&amp;L is the realized carry in the window minus the carry you paid for, and each piece hedges with its own instrument.</p>
+</div>
+
+<div class="mline">P&amp;L<sub>long roll</sub> = (D<sub>priced</sub> &minus; D<sub>paid</sub>) + K &Delta;r (d<sub>f</sub> &minus; d<sub>n</sub>)/360 &minus; S &Delta;b (d<sub>f</sub> &minus; d<sub>n</sub>)/360</div>
+<p class="mread">Reads as: you make the dividend surprise, the rate move over the window and lose any rise in forward borrow, all per share and undiscounted.</p>
+<div class="prose">
+<ul><li><b>Dividend.</b> No listed hedge on a single name; size from the cut, not the cent (<a href="carry.html">page 06</a>). On index rolls, dividend futures exist for this.</li><li><b>Rate.</b> 0.167 a share per 1% on the base window: hedge with your funding desk or rate futures if it's large.</li><li><b>Borrow.</b> Lock a term stock loan starting at the near expiry, or don't run long rolls in names that can go special.</li><li><b>Path.</b> None for European. For American, the far call's early exercise into the ex-date and the short far put's early exercise for interest both depend on where the stock is on those days.</li></ul>
+<p><b>Two rulers.</b> There is no distribution in the payoff for them to measure.</p>
+</div>
+</section>
+
+<section class="chapter" id="c7">
+<div class="chead">
+<div class="cnum">07</div>
+<h2>Agree on the formula first</h2>
+<p class="dek">Three honest conventions differ by as much as the edge.</p>
+</div>
+<div class="prose">
+<p class="lead">Price each leg as its own revcon, agree the convention before arguing about cents, check the dividend calendar for the window, and treat the near expiry as the moment the roll turns into a stock position.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You price a roll at 0.243 and the other side is at 0.256. Same inputs. What is going on?</p>
+<div class="opts">
+<button>1.3 cents of edge</button>
+<button data-ok="1">Two conventions</button>
+<button>They know about a dividend</button>
+</div>
+<div class="ans"><b>Two conventions.</b> One discounts to today and the other accrues to expiry. The gap is about 8 basis points on 60 days.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Three prices for one roll</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Parity, today&rsquo;s dollars</span><span><i class="swl" style="background:var(--moss)"></i>Shorthand</span><span><i class="swl" style="background:var(--ochre)"></i>The sheet, accrued forward</span></span></div>
+<canvas id="cv_v7" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Convention</h4>
+<div id="ctl_v7"></div>
+<div class="kv" style="margin-top:20px" id="kv_v7"></div>
+</div>
+</div>
+<figcaption>All three agree on what happens. They disagree on when the dollar is counted. The gap grows with the rate and with how far away the window is.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Raise the rate to 8%. <b>Predict</b> what happens to the gap.</p>
+<div class="btnrow"><button class="act ghost" data-preset="v7" data-patch='{"r":0.045,"dn":30,"df":90}' data-focus="cv_v7">4.5%</button><button class="act ghost" data-preset="v7" data-patch='{"r":0.08,"dn":30,"df":90}' data-focus="cv_v7">8%</button><button class="act ghost" data-preset="v7" data-patch='{"r":0.045,"dn":120,"df":180}' data-focus="cv_v7">Same gap, further out</button></div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The morning after the near expiry</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>The position you planned</span><span><i class="swl" style="background:var(--verm)"></i>What you may wake up with</span></span></div>
+<canvas id="cv_p7" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Friday&rsquo;s close</h4>
+<div id="ctl_p7"></div>
+<div class="kv" style="margin-top:20px" id="kv_p7"></div>
+</div>
+</div>
+<figcaption>You decide about your put before you hear about your call. At the strike that leaves three possible positions, and only one is the reversal you meant to have.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Close at 100.00 and exercise the put. <b>Predict</b> the worst case in shares.</p>
+<div class="btnrow"><button class="act ghost" data-preset="p7" data-patch='{"S":99.99,"n":1000}' data-focus="cv_p7">99.99</button><button class="act ghost" data-preset="p7" data-patch='{"S":100,"n":1000}' data-focus="cv_p7">100.00</button><button class="act ghost" data-preset="p7" data-patch='{"S":100.01,"n":1000}' data-focus="cv_p7">100.01</button></div>
+</div>
+<div class="prose">
+<ul><li><b>Legs independently.</b> Each leg on its own strike and its own settle-to-settle day count from the same trade settlement; JR = far − near (<a href="parity.html">parity.html chapter 08</a>).</li><li><b>Convention.</b> By parity the roll is a present value: 0.243 here. The desk shorthand (interest minus dividend, undiscounted) gives 0.250, and the site's sheet, which accrues interest forward on K, gives 0.256. The 1.3-cent spread is <b>7.8 bp</b> of rate on a 60-day roll, the same size as the edge. Confirm both sides use the same formula before treating a gap as edge.</li><li><b>The dividend window.</b> Only ex-dates between near-expiry settlement and far-expiry settlement count; an ex-date before the near expiry cancels (<a href="parity.html">parity.html chapter 08</a>). An ex-date that moves across the near expiry moves the whole dividend in or out of the roll.</li><li><b>Pin at the near expiry.</b> Settle at exactly 100: you decide whether to exercise your near put without knowing whether your near call is assigned. Outcomes on a long roll: short 100 shares (intended), flat, or short 200. On 1,000 lots that's up to 100,000 shares unintended, $189,000 a one-day standard deviation at 30 vol. Equity options are exercised by exception at $0.01 in the money (<a href="https://www.optionseducation.org/referencelibrary/faq/options-exercise" target="_blank" rel="noopener">OIC</a>). Close the near legs before the bell.</li><li><b>After the near expiry.</b> The long roll is now a far reversal: short stock that needs a borrow until day 90. The short roll is a far conversion: long stock, collecting the day-60 dividend, with a short far call. That call is exercised against it the day before ex when the dividend beats interest plus the put: with 30 days left after ex, the interest floor is 0.369 and the call flips above <b>S = 116.85</b>. Then the short roll loses the dividend it was paid for.</li><li><b>Specials and ex-date changes.</b> A special inside the window moves the roll one-for-one against the long; an announced ex-date shift across an expiry moves it by the whole dividend. Read the OCC memo for whether a special adjusts the contracts.</li><li><b>Fees.</b> Cboe's C1 exchange auto-identifies jelly rolls for its strategy fee caps since October 2022; ops still has to tag corrections properly (<a href="https://fxnewsgroup.com/forex-news/exchanges/cboe-options-trade-entry-tool-to-identify-reversal-conversion-and-jelly-roll-strategies/" target="_blank" rel="noopener">FX News Group</a>).</li><li><b>Margin.</b> Under the standard strategy-based rule, a long option covers a short only if it expires at or after it. The call side (long far, short near) is a covered calendar: pay the debit. The put side (short far, long near) isn't covered, so the short far put is charged as uncovered: 5.59 + 20% × 100 = <b>25.59, about $2,559 a contract</b>. Portfolio margin sees a near-flat scan and charges far less.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c8">
+<div class="chead">
+<div class="cnum">08</div>
+<h2>A roll, a dividend bet, a squeeze</h2>
+<p class="dek">The third loses more than the first two could make.</p>
+</div>
+<div class="prose">
+<p class="lead">Desk shorthand (undiscounted) throughout.</p>
+</div>
+
+<div class="prose">
+<p><b>A. Rolling a conversion book.</b> You hold 1,000 near conversions at 100 and sell the roll at 0.25 to move them to the far expiry.</p>
+</div>
+<div class="mline">i<sub>window</sub> = (0.25 + 0.50)/100 &times; 360/60 = 4.50%</div>
+<p class="mread">Reads as: the roll you receive, plus the dividend you will collect, as a rate on the strike.</p>
+<div class="prose">
+<p>Against 4.25% short funding that's +25 bp over 60 days: 100 × 0.0025 × 60/360 × 100 × 1,000 = <b>$4,167</b>. The dividend is in the formula because, as a converter, you'll own the stock across day 60 and collect it.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Buying the roll to bet on a cut</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Expected P&amp;L, 1,000 rolls</span><span><i class="swl" style="background:var(--ochre)"></i>Your probability</span></span></div>
+<canvas id="cv_b8" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Your view</h4>
+<div id="ctl_b8"></div>
+<div class="kv" style="margin-top:20px" id="kv_b8"></div>
+</div>
+</div>
+<figcaption>The line crosses zero at the market&rsquo;s own probability. You are paid for the difference between your number and theirs, and for nothing else.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Buy at 0.30 when a cut is one chance in ten. <b>Predict</b> the expected P&amp;L.</p>
+<div class="btnrow"><button class="act ghost" data-preset="b8" data-patch='{"jr":0.3,"p":0.1}' data-focus="cv_b8">Your 10%</button><button class="act ghost" data-preset="b8" data-patch='{"jr":0.3,"p":0.25}' data-focus="cv_b8">Your 25%</button><button class="act ghost" data-preset="b8" data-patch='{"jr":0.3,"p":0.02}' data-focus="cv_b8">Your 2%</button></div>
+</div>
+<div class="prose">
+<p><b>B. Betting on the dividend.</b> The roll trades 0.30, so the market implies 0.75 − 0.30 = <b>0.45</b>: a $0.50 dividend with a 10% chance of suspension. You buy 1,000 rolls (short the dividend).</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Outcome</th><th>Fair roll</th><th>P&amp;L / share</th><th>1,000 lots</th></tr>
+<tr><td>$0.50 paid</td><td>0.25</td><td>−0.05</td><td>−$5,000</td></tr>
+<tr><td>Suspended</td><td>0.75</td><td>+0.45</td><td>+$45,000</td></tr></table></div>
+<div class="prose">
+<p>At a true 10% chance of suspension the expected P&amp;L is 0.9 × (−0.05) + 0.1 × 0.45 = 0. You make money only if your probability differs from the market's, which is <a href="carry.html">page 06</a>'s point: the roll pays for being right about the dividend and nothing else (<a href="carry.html">carry.html chapter 02</a>).</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You are long 1,000 rolls with 60 days between the dates and the market starts pricing a 10% borrow fee for that window. What does it cost?</p>
+<div class="opts">
+<button>$16,700</button>
+<button data-ok="1">$166,700</button>
+<button>Nothing until you are short the stock</button>
+</div>
+<div class="ans"><b>About $166,700.</b> 100 &times; 0.10 &times; 60/360 is 1.667 a share. The far synthetic reprices today.</div>
+</div>
+<div class="prose">
+<p><b>C. The forward borrow moves.</b> You're long 1,000 rolls when the name goes <span class="term" data-t="Hard to borrow" data-def="A stock with few shares to lend, so shorting it costs a fee.">hard to borrow</span>, and the options start pricing a 10% fee for the window. The roll goes from +0.25 to −1.42: <b>−1.667 a share, −$166,700</b>. You'll be short the stock from day 30 to day 90, so the market charges you that fee whether or not you've borrowed yet.</p>
+</div>
+</section>
+
+<section class="chapter" id="c9">
+<div class="chead">
+<div class="cnum">09</div>
+<h2>What people say, and what is true</h2>
+<p class="dek">Seven sentences about jelly rolls, each with the correction.</p>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>What people say</th><th>What's true</th></tr>
+<tr><td>"A jelly roll is a rate trade."</td><td>Only when no dividend goes ex in the window and borrow is easy. Otherwise it's mostly a dividend or borrow trade: here the dividend (0.50) is two-thirds of the interest (0.75).</td></tr>
+<tr><td>"All dividends before the far expiry matter."</td><td>Only ex-dates between the two expiry settlements. Earlier ones cancel.</td></tr>
+<tr><td>"It has no stock risk."</td><td>Until the near expiry. Then it's a reversal or a conversion, with pin risk on the way in and borrow or assignment risk after.</td></tr>
+<tr><td>"A 0.7-cent gap to the other side's price is edge."</td><td>Conventions differ by up to 1.3 cents here (0.243 / 0.250 / 0.256), about 8 bp. Check the formula first.</td></tr>
+<tr><td>"Long roll and short roll have symmetric risk."</td><td>Long roll is short the dividend: capped gain on a cut, open loss on a special. It's also short forward borrow.</td></tr>
+<tr><td>"Cheap roll means cheap rates."</td><td>A low roll price usually means a higher implied dividend or a higher forward borrow, not cheaper money.</td></tr>
+<tr><td>"Strike doesn't matter."</td><td>The interest part scales with strike (0.0075 per dollar of strike here); the dividend part doesn't.</td></tr></table></div>
+</section>
+
+</main>
+
+<footer>
+ <p class="n">Money is 4.50% ACT/360 and present values use money-market discounting. The dividend is $0.50 with an ex-date on day 60. Borrow is easy unless a fee is stated. Scenarios use the undiscounted shorthand. The American table comes from a 5,000-step tree with the dividend taken off the stock until it is paid. Margin assumes a long option covers a short one only if it expires at the same time or later. That is the generic strategy-based rule, not any firm&rsquo;s. </p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+
+/* present value at a simple money-market rate, the continuous rate that matches it, and the roll three ways */
+const mmPV = (x, r, d) => x / (1 + r * d / 360), contR = (d, r) => Math.log(1 + (r || 0.045) * d / 360) * 365 / d;
+const inWindow = (ex, dn, df) => ex > dn && ex <= df;
+const rollPV = (K, D, ex, dn, df, r) => mmPV(K, r, dn) - mmPV(K, r, df) - (inWindow(ex, dn, df) ? mmPV(D, r, ex) : 0);
+const rollShort = (K, D, days, r, b) => K * r * days / 360 - D - 100 * (b || 0) * days / 360;
+const rollSheet = (K, D, dn, df, r) => K * (Math.pow(1 + r / 360, df) - Math.pow(1 + r / 360, dn)) - D;
+
+/* the hero: the roll's value across the stock price, European and flat */
+window.drawHero = ST.hero([ST.legC(100, 1, 90), ST.legP(100, -1, 90), ST.legC(100, -1, 30), ST.legP(100, 1, 30)], { lo: 75, hi: 125 });
+
+/* ══ 01 — the window ══ */
+ST.fig("f1", {
+  state: { ex: 60, D: 0.5 },
+  sliders: [
+    { k: "ex", name: "Ex-date", min: 1, max: 110, step: 1, fmt: v => "day " + v },
+    { k: "D", name: "Dividend", min: 0, max: 1.5, step: 0.05, fmt: ST.F.usd2 }
+  ],
+  draw(s) {
+    const o = Fig(ST.el("cv_f1"), { h: 270, x0: 0, x1: 110, y0: -1, y1: 1, pad: { l: 50 } });
+    axes(o, v => "d" + v.toFixed(0), v => ST.num(v, 1), 11, 4);
+    clip(o, () => ST.curve(o, x => rollPV(100, s.D, x, 30, 90, 0.045), C("--blue"), 3)); vline(o, 30, C("--grey"), "near"); vline(o, 90, C("--grey"), "far"); vline(o, s.ex, C("--ochre"), "ex");
+    const w = inWindow(s.ex, 30, 90); return [["In the near synthetic", s.ex <= 30 ? "yes" : "no"], ["In the far synthetic", s.ex <= 90 ? "yes" : "no"], ["In the roll", w ? "yes" : "no"], ["Interest", rollPV(100, 0, 0, 30, 90, 0.045).toFixed(3)], ["Roll", ST.num(rollPV(100, s.D, s.ex, 30, 90, 0.045), 3)]];
+  }
+},"f1");
+
+/* ══ 03 — across strikes ══ */
+ST.fig("c3", {
+  state: { K: 100, D: 0.5, days: 60 },
+  sliders: [
+    { k: "K", name: "Strike", min: 60, max: 140, step: 5, fmt: ST.F.usd },
+    { k: "D", name: "Dividend in the window", min: 0, max: 1.5, step: 0.05, fmt: ST.F.usd2 },
+    { k: "days", name: "Days between expiries", min: 7, max: 180, step: 1, fmt: ST.F.days }
+  ],
+  draw(s) {
+    const o = Fig(ST.el("cv_c3"), { h: 280, x0: 60, x1: 140, y0: -1, y1: 2, pad: { l: 50 } });
+    axes(o, ST.F.usd, v => ST.num(v, 1), 8, 6);
+    clip(o, () => { line(o, [60, 140], [0, 0], C("--grey"), 1); ST.curve(o, K => rollShort(K, 0, s.days, 0.045), C("--grey"), 2, [6, 4]); ST.curve(o, K => rollShort(K, s.D, s.days, 0.045), C("--blue"), 3); }); vline(o, s.K, C("--ochre"), "strike");
+    const i = rollShort(s.K, 0, s.days, 0.045); return [["Interest", i.toFixed(3)], ["Dividend", ST.num(-s.D, 3)], ["Roll", ST.num(i - s.D, 3)], ["Per dollar of strike", (0.045 * s.days / 360).toFixed(4)], ["1 bp, per 1,000 rolls", "$" + (s.K * 1e-4 * s.days / 360 * 1e5).toFixed(0)]];
+  }
+},"c3");
+
+/* ══ 05 — the implied dividend ══  $0.50 on day 60, escrowed; prices from a tree */
+const tree = (S, K, d, v, r, cp, m, D, ex) => { const T = d / 365, dt = T / m, u = Math.exp(v * Math.sqrt(dt)), p = (Math.exp(r * dt) - 1 / u) / (u - 1 / u), q = Math.exp(-r * dt), tx = ex / 365, S0 = S - (ex <= d ? D * Math.exp(-r * tx) : 0), V = [], g = cp ? 1 : -1; for (let i = 0; i <= m; i++) V[i] = Math.max(0, g * (S0 * Math.pow(u, 2 * i - m) - K)); for (let j = m - 1; j >= 0; j--) { const t = j * dt, e = ex <= d && t < tx ? D * Math.exp(-r * (tx - t)) : 0; for (let i = 0; i <= j; i++) V[i] = Math.max(q * (p * V[i + 1] + (1 - p) * V[i]), g * (S0 * Math.pow(u, 2 * i - j) + e - K)); } return V[0]; };
+const amRoll = (K, v, m) => { const f = (d, cp) => { const r = contR(d); return (tree(100, K, d, v, r, cp, m, 0.5, 60) + tree(100, K, d, v, r, cp, m + 1, 0.5, 60)) / 2; }; return f(90, true) - f(90, false) - f(30, true) + f(30, false); };
+const impliedDiv = (K, k, m) => (mmPV(K, 0.045, 30) - mmPV(K, 0.045, 90) - amRoll(K, ST.vol(K, 100, { skew: k }), m)) * 1.0075;
+ST.fig("e5", {
+  state: { K: 100, k: 0 }, seg: ["Flat", "Regular", "Inverse"], segKey: "k",
+  sliders: [{ k: "K", name: "Strike of the roll", min: 85, max: 115, step: 1, fmt: ST.F.usd }],
+  draw(s) {
+    const k = [0, 0.3, -0.3][s.k], o = Fig(ST.el("cv_e5"), { h: 270, x0: 85, x1: 115, y0: 0.4, y1: 0.65, pad: { l: 54 } }), xs = [], ys = []; for (let K = 85; K <= 115; K += 2.5) { xs.push(K); ys.push(impliedDiv(K, k, 60)); }
+    axes(o, ST.F.usd, v => "$" + v.toFixed(2), 6, 5);
+    clip(o, () => { line(o, [85, 115], [0.5, 0.5], C("--grey"), 2, [6, 4]); line(o, xs, ys, C("--blue"), 3); }); vline(o, s.K, C("--ochre"), "strike");
+    const d = impliedDiv(s.K, k, 100); return [["Dividend you read", "$" + d.toFixed(3)], ["Dividend there is", "$0.500"], ["Off by", ST.sg(d - 0.5, 3)], ["Because of", d > 0.5 ? "the far put" : "the far call"]];
+  }
+},"e5");
+
+/* ══ 07 — conventions ══ */
+ST.fig("v7", {
+  state: { r: 0.045, dn: 30, df: 90 },
+  sliders: [
+    { k: "r", name: "Rate", min: 0.01, max: 0.1, step: 0.0025, fmt: v => (v * 100).toFixed(2) + "%" },
+    { k: "dn", name: "Near expiry", min: 7, max: 180, step: 1, fmt: ST.F.days },
+    { k: "df", name: "Far expiry", min: 30, max: 365, step: 1, fmt: ST.F.days }
+  ],
+  draw(s) {
+    const df = Math.max(s.df, s.dn + 7), w = df - s.dn, D = 0.5, ex = s.dn + 0.5 * w, a = rollPV(100, D, ex, s.dn, df, s.r), b = rollShort(100, D, w, s.r), c = rollSheet(100, D, s.dn, df, s.r), lo = Math.min(0, a) - 0.1, o = Fig(ST.el("cv_v7"), { h: 250, x0: 0, x1: 3, y0: lo, y1: Math.max(0.4, c * 1.25), pad: { l: 50 } });
+    axes(o, v => "", v => ST.num(v, 2), 3, 5);
+    [[a, "--blue"], [b, "--moss"], [c, "--ochre"]].forEach((z, i) => { o.g.fillStyle = C(z[1]); const y0 = o.Y(0), y1 = o.Y(z[0]); o.g.fillRect(o.X(i + 0.25), Math.min(y0, y1), o.X(i + 0.75) - o.X(i + 0.25), Math.max(2, Math.abs(y1 - y0))); });
+    return [["Parity", ST.num(a, 4)], ["Shorthand", ST.num(b, 4)], ["Sheet", ST.num(c, 4)], ["Sheet less parity", ST.sg(c - a, 4)], ["  as a rate", ((c - a) / 100 * 360 / w * 1e4).toFixed(1) + " bp"]];
+  }
+},"v7");
+
+/* ══ 07 — the pin ══ */
+ST.fig("p7", {
+  state: { S: 100, n: 1000 },
+  sliders: [
+    { k: "S", name: "Friday&rsquo;s closing price", min: 99.95, max: 100.05, step: 0.01, fmt: ST.F.usd2 },
+    { k: "n", name: "Long rolls held", min: 10, max: 2000, step: 10, fmt: v => v.toFixed(0) }
+  ],
+  draw(s) {
+    const pin = Math.abs(s.S - 100) < 0.005, N = s.n * 100, o = Fig(ST.el("cv_p7"), { h: 250, x0: 0, x1: 3, y0: -220, y1: 20, pad: { l: 60 } });
+    axes(o, v => "", v => ST.num(v, 0) + "k", 3, 6);
+    [0, 1, 2].forEach(i => { const plan = i === 1; if (!pin && !plan) return; o.g.fillStyle = C(plan ? "--blue" : "--verm"); const y = o.Y(-i * N / 1000), z = o.Y(0); o.g.fillRect(o.X(i + 0.25), z, o.X(i + 0.75) - o.X(i + 0.25), Math.max(2, y - z)); });
+    return [["Near legs", s.S > 100.004 ? "calls assigned" : pin ? "unknown" : "puts exercised"], ["Planned", ST.num(-N, 0)], ["Possible", pin ? "0 to " + ST.num(-2 * N, 0) : ST.num(-N, 0)], ["One day, 1 sd, on the surprise", pin ? "$" + Math.round(N * 100 * 0.3 / Math.sqrt(252)).toLocaleString("en-US") : "$0"]];
+  }
+},"p7");
+
+/* ══ 08B — a bet on the cut ══ */
+const betEV = (jr, p) => (1 - p) * (0.25 - jr) + p * (0.75 - jr);
+ST.fig("b8", {
+  state: { jr: 0.3, p: 0.1 },
+  sliders: [
+    { k: "jr", name: "Roll price", min: 0.25, max: 0.7, step: 0.01, fmt: v => v.toFixed(2) },
+    { k: "p", name: "Chance of suspension, your view", min: 0, max: 1, step: 0.01, fmt: ST.F.pct }
+  ],
+  draw(s) {
+    const o = Fig(ST.el("cv_b8"), { h: 270, x0: 0, x1: 1, y0: -50, y1: 50, pad: { l: 58 } });
+    axes(o, v => (v * 100).toFixed(0) + "%", v => ST.num(v, 0) + "k", 5, 4);
+    clip(o, () => { line(o, [0, 1], [0, 0], C("--grey"), 1); ST.curve(o, p => betEV(s.jr, p) * 100, C("--blue"), 3); }); vline(o, s.p, C("--ochre"), "your view");
+    return [["Dividend implied", "$" + (0.75 - s.jr).toFixed(2)], ["Market&rsquo;s chance of a cut", ((s.jr - 0.25) / 0.5 * 100).toFixed(0) + "%"], ["If it is paid", ST.sg((0.25 - s.jr) * 100, 0) + "k"], ["If it is suspended", ST.sg((0.75 - s.jr) * 100, 0) + "k"], ["Expected, 1,000 rolls", ST.sg(betEV(s.jr, s.p) * 100, 1) + "k"]];
+  }
+},"b8");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

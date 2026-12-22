@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Conversion and reversal — a loan with an option chain around it</title>
+<meta name="description" content="Stock, a put and a short call add up to a loan. How one package price gives you the rate, the borrow or the dividend, why American strikes misread the rate, what an early assignment before a dividend costs, and why the losses are all outside the formula.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Conversion and reversal — a loan with an option chain around it">
+<meta property="og:description" content="Stock, a put and a short call add up to a loan. How one package price gives you the rate, the borrow or the dividend, why American strikes misread the rate, what an early assignment before a dividend costs, and why the losses are all outside the formula.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+ <div class="in">
+ <a class="home" href="index.html">&larr; Options, visually</a>
+ <span class="num">No. 09.19 &middot; Conversion and reversal</span>
+ </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+ <a href="#c0"><span>The other side</span><i></i></a>
+ <a href="#c1"><span>Build</span><i></i></a>
+ <a href="#c2"><span>Bounds</span><i></i></a>
+ <a href="#c3"><span>Spot and time</span><i></i></a>
+ <a href="#c4"><span>Greeks</span><i></i></a>
+ <a href="#c5"><span>Surface</span><i></i></a>
+ <a href="#c6"><span>Hedged</span><i></i></a>
+ <a href="#c7"><span>Desk</span><i></i></a>
+ <a href="#c8"><span>Scenarios</span><i></i></a>
+ <a href="#c9"><span>Traps</span><i></i></a>
+</nav>
+
+<div class="hero">
+ <canvas id="heroCv" aria-hidden="true"></canvas>
+ <div class="heroInner">
+ <div class="eyebrow">A structure page &middot; No. 09.19</div>
+ <h1>A loan, with <em>options</em> around it</h1>
+ <p class="sub">Buy the stock, buy the put, sell the call at the same strike. You will deliver at the strike whatever happens, so you have paid cash today for a fixed amount later. The only thing to argue about is the rate. The ways to lose money are in the small print.</p>
+ </div>
+ <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient glance">
+<h2>At a glance</h2>
+<p><b>Base market, extended for this page:</b> S = 100, σ = 30%, 30 calendar days, European Black–Scholes for option values. Money is <b>4.50% ACT/360</b>, read the desk way: interest on the strike is K × r × days/360, so 0.375 on the 100 strike over 30 days. Where stated: a <b>$0.50 dividend</b> going ex on day 20 (10 days before expiry), a <b>borrow fee b</b> in % a year ACT/360 on the stock value, and commission of $0.25 an option (0.005 a share for the two legs). Funding benchmarks follow the site: a converter lends against <b>EFFR − 25 bp = 4.25%</b>, a reverser borrows against <b>EFFR + 25 bp = 4.75%</b>, with EFFR = 4.50%. The 4.50% ACT/360 desk read differs from the 4.5% continuous of the other structure pages on purpose: the package table prices options at the continuous rate that makes K − PV(K) exactly 0.375 (4.571%); the early-exercise numbers (sections 2, 3, 5, 7) use the base 4.5% continuous, where interest on the 100 strike would be 0.369.</p>
+<p>The desk package price, the site's r/c, is call minus put less stock plus strike:</p>
+<div class="mline">r/c = (C &minus; P) &minus; (S &minus; K) = K r d/360 &minus; D &minus; S b d/360</div>
+<p class="mread">Reads as: the interest on the strike, less the dividend, less the borrow fee.</p>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>100 strike, 30 days</th><th>Call</th><th>Put</th><th>C − P</th><th>Package r/c</th><th>Implied rate</th></tr>
+<tr><td>No dividend, easy borrow</td><td>3.614</td><td>3.239</td><td>+0.375</td><td>+0.375</td><td>4.50%</td></tr>
+<tr><td>$0.50 dividend inside</td><td>3.353</td><td>3.478</td><td>−0.125</td><td>−0.125</td><td>4.50%</td></tr>
+<tr><td>No dividend, 20% borrow</td><td>2.788</td><td>4.080</td><td>−1.292</td><td>−1.292</td><td>−15.50% (implied borrow 20%)</td></tr></table></div>
+<p>One basis point on the 100 strike over 30 days is <b>0.00083 a share, $0.083 a contract, $83 per 1,000 contracts</b>. That is the unit the whole business competes in.</p>
+<p>A conversion lends cash at the rate the package implies, and a reversal borrows it: no bet on the stock or on vol, only on that rate beating your funding.</p>
+<div class="tblwrap"><table class="wtab txt">
+<tr><td>Build</td><td>Conversion: long 1 share, long 1 × 100 put, short 1 × 100 call (30 days). Reversal: the mirror</td></tr>
+<tr><td>Cost / credit</td><td>Converter pays 99.625 today (S + P − C) and gets 100 at expiry: package +0.375. With the $0.50 dividend, −0.125 (the converter pays 0.125); at 20% borrow, −1.292</td></tr>
+<tr><td>Max gain / max loss</td><td>Locked under European parity: (implied rate − funding) × K × days/360, +0.0208 a share for 25 bp. The losses sit outside the formula: early call assignment before the ex-date (0.354 at the 90 strike), a dividend cut (−0.50 to the converter), borrow doubling (−1.111 to the reverser)</td></tr>
+<tr><td>Breakevens at expiry</td><td>None in price: the payoff is the same at every expiry price</td></tr>
+<tr><td>What it earns / breakeven</td><td>Rate: no dividend, easy borrow, the package earns 4.50%; the converter breaks even at 4.25% funding, the reverser at 4.75%. Dividend: with the $0.50 inside, the converter pays at most 0.141 and the reverser needs at least 0.109 (after commission). Borrow: −1.292 implies a 20% fee; the reverser breaks even if its fee averages 20% to expiry</td></tr>
+<tr><td>Twin</td><td>Conversion = buy-write + long put. Conversion at K₁ + reversal at K₂ = box; across two expiries = jelly roll</td></tr></table></div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Delta</th><th>Gamma</th><th>Vega (per vol pt)</th><th>Theta (per day)</th><th>Vanna (Δ per vol pt)</th></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>+0.0125</td><td>0</td></tr></table></div>
+<p>No gamma, no vega, collects theta that is only interest (K × r / 360 on the 100 strike); delta 0 under European parity, about −0.016 per share as American with the dividend. The real risk lines: rate −0.083 per +1%, dividend +1.00 per $1, borrow −0.083 per +1% (reverser).</p>
+<ul><li><b>Wins when (converter):</b> the implied rate beats your funding; rates fall after you trade; the dividend is raised; the borrow fee rises (you lend the shares at the new fee).</li><li><b>Loses when (converter):</b> the short call is assigned the day before ex with spot above the critical level; the dividend is cut; a pin at exactly 100 leaves an unknown Monday position. The reverser loses on a borrow spike or recall.</li><li><b>Who's usually on the other side:</b> stock lenders and borrowers, and market makers hedging puts on hard-to-borrow names: someone short funding, borrow or a dividend.</li><li><b>The trap:</b> "A revcon is riskless": it has no market risk under European parity, but assignment, recall, dividend and pin risk are not in the formula.</li></ul>
+<p>This page assumes <a href="parity.html">page 03</a>, where the package, the implied rate and the desk&rsquo;s cases are worked, <a href="early-exercise.html">page 04</a> for the dividend rule, and the <a href="st-synthetic.html">synthetic, page 09.07</a>, which is this trade without the stock. Each "check yourself" asks for a prediction before the figure or text that answers it.</p>
+</div>
+
+<section class="chapter" id="c0">
+<div class="chead">
+<div class="cnum">00</div>
+<h2>Short funding, short borrow, or short a dividend</h2>
+<p class="dek">Whoever is on the other side needs one of the three. Work out which.</p>
+</div>
+<div class="prose">
+<p class="lead">Revcons are traded between people who need money or stock for a term and people who have it. The counterparty's reason is almost always funding, borrow or a dividend, so the question to ask of a print is which of the three they're short.</p>
+</div>
+
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Who</th><th>Side</th><th>Why they do it</th><th>What it means if you take the other side</th></tr>
+<tr><td>Stock lenders and borrowers using listed options</td><td>Lender converts; borrower reverses</td><td>A revcon is "an established method of creating a term synthetic loan," OCC-cleared, with economics "almost identical to a term stock loan." In Hertz in May 2020, a single June revcon traded 350,000 shares at a 30-cent borrow fee while the screen was 76 cents wide (<a href="https://www.securitiesfinancetimes.com/specialistfeatures/specialistfeature.php?specialist_id=405" target="_blank" rel="noopener">Securities Finance Times / Delta One</a>).</td><td>Price the fee, not the screen. The other side knows the borrow better than the quote does. A reverser in a name like that is locking term borrow before it gets worse.</td></tr>
+<tr><td>Market makers short puts on hard-to-borrow names</td><td>Reverse (short stock to hedge the put)</td><td>Put sellers hedge by shorting stock and "price sensitive market makers will account for those costs in the price of the puts" (<a href="https://ibkrcampus.eu/traders-insight/securities/options/puts-on-hard-to-borrow-stocks-are-not-a-free-lunch/" target="_blank" rel="noopener">IBKR, Sosnick, Apr 2024</a>).</td><td>Rich puts on an HTB name are borrow, not vol. Converting against them pays only if you can lend the shares at the fee the options imply.</td></tr>
+<tr><td>Short-constrained stocks generally</td><td>Options price the constraint</td><td>Parity violations "are asymmetric in the direction of short sales constraints" and their size tracks the rebate-rate spread (<a href="https://www.nber.org/papers/w9423" target="_blank" rel="noopener">Ofek, Richardson, Whitelaw, NBER w9423</a>). The gap between option-implied and realized borrow fees, the risk premium for fee uncertainty, is small (<a href="https://ideas.repec.org/a/bla/jfinan/v77y2022i3p1787-1828.html" target="_blank" rel="noopener">Muravyev, Pearson, Pollet, JF 2022</a>).</td><td>A revcon that looks like free money on an HTB name is almost always the borrow fee, correctly priced.</td></tr>
+<tr><td>Dividend players (market makers)</td><td>Long and short deep ITM calls into ex-date</td><td>Holders who fail to exercise before ex-dividend left over $491 million on the table from 1996 to 2006, and professional arbitrageurs "capture virtually all" of it (<a href="https://news.vanderbilt.edu/retail" target="_blank" rel="noopener">Vanderbilt on Pool, Stoll, Whaley</a>). When AAPL and about 80 other stocks went ex in late 2019, their volume ran 236% above year-to-date average (<a href="https://nyse.com/data-insights/market-share-distortion-the-dividend-spread-trade" target="_blank" rel="noopener">NYSE</a>).</td><td>If you're short the call leg of a conversion into an ex-date, these are the people exercising against you, and they do it right.</td></tr>
+<tr><td>Exchange fee programs</td><td>Both</td><td>Exchanges cap fees on "reversal and conversion strategies" (Phlx: $750, cut to $700 in 2013) and separately on dividend, merger and short-stock-interest strategies (<a href="https://www.federalregister.gov/documents/2013/05/02/2013-10352/self-regulatory-organizations-nasdaq-omx-phlx-llc-notice-of-filing-and-immediate-effectiveness-of" target="_blank" rel="noopener">Federal Register, Phlx</a>). Cboe's C1 exchange began auto-identifying conversions, reversals and jelly rolls as fee-cap-eligible in October 2022 (<a href="https://fxnewsgroup.com/forex-news/exchanges/cboe-options-trade-entry-tool-to-identify-reversal-conversion-and-jelly-roll-strategies/" target="_blank" rel="noopener">FX News Group</a>).</td><td>Capped fees make size cheap, so the edge is cents on large lots. Ops has to tag strategy IDs correctly or the cap doesn't apply.</td></tr>
+<tr><td>Funds and desks financing through options</td><td>Convert to lend cash, reverse to borrow it</td><td>The package fixes a rate to expiry with OCC as counterparty.</td><td>Competition is on funding cost and balance sheet: whoever's money is cheapest sets the price.</td></tr></table></div>
+<div class="prose">
+<p>The four questions to ask of any print live on the <a href="st-straddle.html">straddle page</a>.</p>
+</div>
+<aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+</section>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>One equation with three unknowns</h2>
+<p class="dek">Fix any two of rate, borrow and dividend, and the package tells you the third.</p>
+</div>
+<div class="prose">
+<p class="lead">A <span class="term" data-t="Conversion" data-def="Long stock, long put, short call at one strike: a loan in disguise.">conversion</span> is long stock, long a put and short a call at one strike and expiry; a reversal is the mirror. Whatever the stock does, the converter delivers the shares at K at expiry, so the trade is cash out today, K back later.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">100 strike, 30 days, money at 4.5%, a $0.50 dividend inside. What is the fair package, and who pays?</p>
+<div class="opts">
+<button>+0.375, the reverser pays</button>
+<button>&minus;0.50, the converter pays</button>
+<button data-ok="1">&minus;0.125, the converter pays</button>
+<button>&minus;0.125, the reverser pays</button>
+</div>
+<div class="ans"><b>&minus;0.125, and the converter pays it.</b> Interest of 0.375 less the 0.50 the converter will collect on the stock.</div>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">No dividend, 30 days, and the package trades at &minus;1.292 on the 100 strike. What borrow fee is in it?</p>
+<div class="opts">
+<button>1.3%</button>
+<button>15.5%</button>
+<button data-ok="1">20%</button>
+<button>It is an arbitrage</button>
+</div>
+<div class="ans"><b>20%.</b> (0.375 + 1.292) / 100 &times; 12.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>One package, three readings</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Implied rate, if you know the rest</span><span><i class="swl" style="background:var(--ochre)"></i>Convert above 4.25%</span><span><i class="swl" style="background:var(--verm)"></i>Reverse below 4.75%</span></span></div>
+<canvas id="cv_f1" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The quote</h4>
+<div id="ctl_f1"></div>
+<div class="kv" style="margin-top:20px" id="kv_f1"></div>
+</div>
+</div>
+<figcaption>Each readout assumes you are sure of the other two. If the implied rate looks absurd, you were wrong about the borrow or the dividend.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Set the package to &minus;1.29. <b>Predict</b> whether it is free money.</p>
+<div class="btnrow"><button class="act ghost" data-preset="f1" data-patch='{"p":0.375,"D":0,"b":0}' data-focus="cv_f1">Easy borrow</button><button class="act ghost" data-preset="f1" data-patch='{"p":-0.125,"D":0.5,"b":0}' data-focus="cv_f1">With a dividend</button><button class="act ghost" data-preset="f1" data-patch='{"p":-1.29,"D":0,"b":0.2}' data-focus="cv_f1">Hard to borrow</button></div>
+</div>
+<div class="mline">Conversion = +S + P(K) &minus; C(K), &nbsp;&nbsp; Reversal = &minus;S &minus; P(K) + C(K)</div>
+<p class="mread">Reads as: own the stock and a synthetic short at the same strike, or the other way round.</p>
+<div class="mline">C &minus; P = S &minus; PV(K) &minus; PV(D) &minus; PV(borrow) &nbsp;&hArr;&nbsp; C &minus; P = S + r/c &minus; K</div>
+<p class="mread">Reads as: the option market's forward is the stock less the dividends a holder collects and the fee a lender earns, and the package r/c is what's left of the interest after both.</p>
+<div class="prose">
+<p><b>One equation, three unknowns.</b> Rearranged, the package gives you any one of rate, dividend or borrow once you fix the other two:</p>
+</div>
+<div class="mline">i = (r/c + D &minus; comm)/K &times; 360/d, &nbsp; b = (K r d/360 &minus; D &minus; r/c)/S &times; 360/d, &nbsp; D = K r d/360 &minus; S b d/360 &minus; r/c</div>
+<p class="mread">Reads as: implied rate if you know the dividend and the borrow is easy; implied borrow if you know the rate and the dividend; implied dividend if you know the rate and the borrow. The 20% HTB row in the lead: (0.375 − 0 + 1.292) / 100 × 12 = <b>20.0%</b>.</p>
+<div class="prose">
+<p><b>Cash and stock are two sides of one loan.</b> The converter pays cash today and holds stock: it has lent cash against stock collateral, which in securities-lending terms is borrowing the stock. The reverser is the opposite: it borrows cash and, if it already owns the shares, has lent them. That's why the <a href="https://www.securitiesfinancetimes.com/specialistfeatures/specialistfeature.php?specialist_id=405" target="_blank" rel="noopener">Delta One write-up</a> has a stock lender selling shares into a long synthetic (a reversal against owned stock) and a borrower buying shares into a short synthetic (a conversion). A reversal needs a borrow only if you don't own the stock.</p>
+<p><b>The twins a desk uses:</b></p>
+<ul><li><b>Conversion = buy-write + long put.</b> The covered call is already a synthetic short put; the long put cancels it. That's how a buy-write book turns into a conversion book when someone buys the puts.</li><li><b>Conversion = married put − call.</b> Long stock plus long put is a synthetic long call; selling the call leaves cash.</li><li><b>Conversion at K₁ + reversal at K₂, same expiry = box spread.</b> The stock cancels and what's left pays K₂ − K₁ at expiry. See the <a href="st-box.html">box page</a>.</li><li><b>Conversion in one expiry + reversal in another, same strike = jelly roll.</b> The stock cancels and what's left is the carry between the two expiries. See the <a href="st-jelly-roll.html">jelly roll page</a>.</li><li><b>The site's buy-write identity</b> C − (S − K) = P + r/c, with S − K signed, is the conversion read at one leg (<a href="parity.html">parity.html chapter 04</a>).</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>European: a number. American: a band</h2>
+<p class="dek">And the American put bends the rate you read off the screen.</p>
+</div>
+<div class="prose">
+<p class="lead">European <span class="term" data-t="Parity" data-def="Call minus put equals stock minus the present value of the strike. It ties any option to its twin.">parity</span> pins the package to one number. American exercise turns it into a band: on the 100 strike with the $0.50 dividend inside, anywhere from −0.50 to +0.375, implied rates 0% to 10.5%. Where the market sits inside that band is the early-exercise premia.</p>
+</div>
+
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Bound (100 strike, 30 days)</th><th>European</th><th>American</th><th>Base market</th></tr>
+<tr><td>C − P, no dividend</td><td>= S − PV(K)</td><td>S − K ≤ C − P ≤ S − PV(K)</td><td>0 to +0.375</td></tr>
+<tr><td>C − P, $0.50 dividend</td><td>= S − PV(K) − PV(D)</td><td>S − D − K ≤ C − P ≤ S − PV(K)</td><td>−0.50 to +0.375</td></tr>
+<tr><td>Implied rate, $0.50 dividend</td><td>4.50%</td><td>0% to 10.5%</td><td>4.50% fair</td></tr>
+<tr><td>Converter's P&amp;L</td><td>(i − funding) × K × d/360</td><td>same if held to expiry</td><td>25 bp edge = 0.0208 a share, $2.08 a contract</td></tr>
+<tr><td>Converter breakeven</td><td>i = 4.25%</td><td>same</td><td>with the $0.50 dividend, pays up to 0.141 for the package (after 0.005 commission)</td></tr>
+<tr><td>Reverser breakeven</td><td>i = 4.75%</td><td>same</td><td>with the $0.50 dividend, receives at least 0.109 (commission counted as a cost to the reverser)</td></tr></table></div>
+<details class="derive"><summary>Derivation &mdash; the two edges of the band</summary><div class="body">
+<p><b>Upper bound proof (American, any dividends).</b> If C − P &gt; S − PV(K): sell the call, buy the put, buy the stock, borrow PV(K). If the call is <span class="term" data-t="Assignment" data-def="The short option holder being made to deliver on the contract.">assigned</span> early at t, deliver the stock and receive K, more than the loan has grown to; keep the put. Held to expiry, you deliver at K and repay K. Either way the initial credit is profit.</p>
+<p><b>Lower bound proof.</b> If C − P &lt; S − D − K: buy the call, sell the put, short the stock, lend K + D. If the put is assigned early, buy stock at K from the lent cash and close the short; the dividend is covered by the D you set aside. Held to expiry, exercise the call or be assigned on the put, either way buying at K.</p>
+<p><b>Where it breaks.</b> A borrow fee. Both proofs treat the stock as free to short. On a <span class="term" data-t="Hard to borrow" data-def="A stock with few shares to lend, so shorting it costs a fee.">hard-to-borrow</span> name the lower edge moves down by the fee, and what looks like a violation is the cost of the short.</p>
+</div></details>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The rate a screen reads at each strike</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Read from American prices</span><span><i class="swl" style="background:var(--grey)"></i>The true rate</span></span></div>
+<canvas id="cv_s2" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The chain</h4>
+<div id="ctl_s2"></div>
+<div class="kv" style="margin-top:20px" id="kv_s2"></div>
+</div>
+</div>
+<figcaption>Funding is the same at every strike and the reading is not. As the put goes into the money its early-exercise value grows, and a European formula calls that a lower rate.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Read the 110 strike. <b>Predict</b> how far from 4.5% it is.</p>
+<div class="btnrow"><button class="act ghost" data-preset="s2" data-patch='{"K":100,"days":30}' data-focus="cv_s2">100 strike</button><button class="act ghost" data-preset="s2" data-patch='{"K":110,"days":30}' data-focus="cv_s2">110 strike</button><button class="act ghost" data-preset="s2" data-patch='{"K":110,"days":90}' data-focus="cv_s2">110, 90 days</button></div>
+</div>
+<div class="prose">
+<p><b>The American put biases the screen.</b> With no dividend, the American put's early-exercise right makes the put dearer and the package cheaper than European parity says. At 30 days and 30 vol that premium is 0.025 on the 100 put, 30 <b>bp of implied rate</b>; on the 110 put it's 0.130, <b>142 bp</b>. A screen that backs a rate out of American prices with the European formula shows ITM-put strikes as cheap to reverse and dear to convert. The converter owns that right and earns it back only if it exercises when optimal; the reverser is short it.</p>
+<p><b>Why the American bounds matter on a desk:</b> the package isn't one number per expiry. Each strike carries its own call and put early-exercise premia, so the implied rate varies across strikes even when funding doesn't. Quote and compare at strikes where both premia are small: near the money, and away from the dividend.</p>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>Flat, until somebody exercises</h2>
+<p class="dek">The line breaks on one night: the one before the stock goes ex.</p>
+</div>
+<div class="prose">
+<p class="lead">Under European parity every line is flat at zero: the conversion earns its locked carry on every path. With American calls and a dividend, the converter loses the dividend net of the interest floor and the put wherever the call holder should exercise. The closer the ex-date sits to expiry, the lower the critical spot (104.93 with 20 days left, 100.34 with 10, 96.93 with 3) and the bigger the loss, up to D minus the interest floor: 0.27, 0.38 and 0.46. Time to expiry alone changes nothing; the ex-date's position does.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Stock at 100, you are short the 90 call against a conversion, a $0.50 dividend goes ex tomorrow and 10 days are left after it. Will the call be exercised tonight?</p>
+<div class="opts">
+<button data-ok="1">Yes</button>
+<button>No: it still has time value</button>
+<button>Only if the stock rises</button>
+</div>
+<div class="ans"><b>Yes.</b> The holder gives up 0.111 of interest and 0.035 of put to collect 0.50.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>What the converter loses the night before ex</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Loss, by stock price</span><span><i class="swl" style="background:var(--grey)"></i>Most it can be</span><span><i class="swl" style="background:var(--ochre)"></i>Exercise starts here</span></span></div>
+<canvas id="cv_c3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The ex-date</h4>
+<div id="ctl_c3"></div>
+<div class="kv" style="margin-top:20px" id="kv_c3"></div>
+</div>
+</div>
+<figcaption>Below the ochre line the holder keeps the call. Above it the call is exercised and the dividend goes with the shares. The closer the ex-date is to expiry the less there is to stop them.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Go from 20 days left after the ex-date to 3. <b>Predict</b> which way the line moves.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"K":95,"tau":20}' data-focus="cv_c3">20 days</button><button class="act ghost" data-preset="c3" data-patch='{"K":95,"tau":10}' data-focus="cv_c3">10 days</button><button class="act ghost" data-preset="c3" data-patch='{"K":95,"tau":3}' data-focus="cv_c3">3 days</button></div>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>No option greeks, three other ones</h2>
+<p class="dek">Rate, dividend and borrow. A normal risk report shows none of them.</p>
+</div>
+<div class="prose">
+<p class="lead">Under European parity a conversion has no delta, gamma, vega, <span class="term" data-t="Vanna" data-def="How delta changes when implied vol moves.">vanna</span> or <span class="term" data-t="Volga" data-def="How vega changes when implied vol moves: exposure to the vol of vol.">volga</span> at all, exactly, at every spot and tenor. Its risk report is a different set of lines: rate, dividend, borrow, and the American exercise features that parity ignores.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">What is one basis point worth on 1,000 conversions at the 100 strike with 90 days to go?</p>
+<div class="opts">
+<button>$83</button>
+<button data-ok="1">$250</button>
+<button>$1,000</button>
+<button>$2,500</button>
+</div>
+<div class="ans"><b>$250.</b> 100 &times; 0.0001 &times; 90/360 a share, on 100,000 shares.</div>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Days left (100 strike, converter)</th><th>Delta</th><th>Gamma</th><th>Vega</th><th>Theta / day</th><th>Rate, per +1%</th><th>Dividend, per +$1</th><th>Borrow, per +1% (reverser)</th></tr>
+<tr><td>90</td><td>0</td><td>0</td><td>0</td><td>+0.0125</td><td>−0.250</td><td>+1.00</td><td>−0.250</td></tr>
+<tr><td>30</td><td>0</td><td>0</td><td>0</td><td>+0.0125</td><td>−0.083</td><td>+1.00</td><td>−0.083</td></tr>
+<tr><td>7</td><td>0</td><td>0</td><td>0</td><td>+0.0125</td><td>−0.019</td><td>+1.00</td><td>−0.019</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>0</td><td>+0.0125</td><td>−0.003</td><td>+1.00</td><td>−0.003</td></tr></table></div>
+<div class="prose">
+<p>Per share; × 100 a contract. The dividend column applies while an ex-date is still inside the expiry.</p>
+<p><b>Theta is interest.</b> The conversion is worth PV(K) + PV(dividends to come): it accretes K × r / 360 = 0.0125 a calendar day, whatever the tenor. Under Black–Scholes the two option thetas net to the same thing: θc − θp = −rKe^(−rT).</p>
+<p><b>Rate.</b> The converter has lent at a fixed rate, so it loses when rates rise: K × d/360 per unit of rate. On 1,000 contracts at 90 days, a 25 bp move is $6,250.</p>
+<p><b>Dividend.</b> The converter is long the stock and collects the dividend; the package was priced with the expected one. Any change lands one-for-one: <a href="carry.html">page 06</a> chapter 03 has the two-year version, where halving a $0.60 quarterly dividend costs a conversion $225 a contract at every strike (<a href="carry.html">page 06</a>).</p>
+<p><b>Borrow.</b> The reverser is short stock and pays the fee every day; the package was fixed on the day of the trade. A rise in the fee is a straight loss of S × Δb × days left / 360. The converter is long the shares and can lend them at the new fee.</p>
+<p><b>The greeks American exercise adds back.</b> Near an ex-date, an ITM short call makes the conversion behave like a small short-delta position. The 95-strike conversion with 10 days left after the ex-date loses nothing below 100.34 and 0.33 at 105 (chapter 03): an effective delta of about −0.07 across that range, which no Black–Scholes greek shows. On the reversal, a deep ITM short put does the same through interest: the 120 put with 30 days left should be exercised at once (chapter 07).</p>
+</div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>If the two vols differ, the forward is wrong</h2>
+<p class="dek">A gap between call and put vol at one strike is a borrow fee or a dividend.</p>
+</div>
+<div class="prose">
+<p class="lead">Vol drops out of a European revcon completely: the call and put at one strike must carry the same implied vol once the forward is right. When they don't, the forward is wrong, and the gap is a borrow or dividend reading, not a vol opinion.</p>
+</div>
+
+<div class="prose">
+<ul><li><b>Level.</b> No exposure under European parity. Through the American features there is a little: higher vol raises the put the call holder gives up, so calls get exercised later. The 95-strike critical spot the day before ex (10 days left) is 97.93 at 20 vol, 100.34 at 30, 103.08 at 40. The ATM put's early-exercise premium is 0.027 at 20 vol and 0.024 at 40 (32 bp and 29 bp of implied rate).</li><li><b>Call IV minus put IV is the borrow gauge.</b> If you back out vols with the wrong forward, an HTB name shows put vols above call vols at every strike. The authors of one study put it plainly: "The gap between the two implied volatilities reveals the borrow fee" (<a href="https://giesbusiness.illinois.edu/news/2026/01/07/study--borrowing-fee-is-the-variable-that-debunks-theory-that-options-predict-future-stock-returns" target="_blank" rel="noopener">Gies</a>). Fix the forward from the revcon market first, then read the smile (<a href="surface.html">page 07</a>).</li><li><b><span class="term" data-t="Skew" data-def="The way implied vol differs by strike. On most stocks low strikes carry more vol than high ones.">Skew</span>.</b> None at one strike. Across strikes, the implied rate should be flat; where it isn't, it's early-exercise premia (chapter 02) or a stale leg.</li><li><b>Term: the carry curve.</b> Line up the package at each expiry and you get the market's dividend forecast and borrow curve. A squeeze the market expects to pass shows as an inverted curve: in <a href="carry.html">page 06</a>'s example, 12% borrow easing to 2% reads 10.5% to thirty days and 5.6% to two years (<a href="carry.html">carry.html chapter 01</a>). Revcons in the front of an HTB name are a borrow trade; in the back, a rate trade.</li><li><b>Vol-of-vol and crush.</b> Nothing. An earnings crush moves calls and puts by the same amount at each strike, and the package doesn't move.</li></ul>
+<h3>Skew regimes and moneyness</h3>
+<p>Skew barely matters for a European revcon. Under the standard skew, σ(K) = 0.30 − s·ln(K/100), the call and put at one strike share one vol, so parity holds strike by strike: the European conversion is worth PV(K) + PV(D) and has zero delta, gamma, vega and volga in every regime. What skew and placement do change is the American layer: early-exercise premia, the implied rate a screen reads, and who gets assigned.</p>
+<p>Placement is the strike against spot 100: <b>90</b> (call 10 in the money, put out), <b>100</b> (at the money), <b>110</b> (put 10 in the money). Converter (long stock, long put, short call), American options, 30 days, $0.50 dividend ex on day 20, 4.5% continuous, CRR tree with escrowed dividend (1,500/1,501-step average); greeks by bumping spot ±1, vol ±1 pt, one calendar day. European values: 90.167 / 100.130 / 110.093. Rate misread = how far an implied rate backed out of American prices with the European formula sits from the true rate, (call EEP − put EEP) / K × 360/30.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Skew</th><th>Strike (vol)</th><th>Conversion value</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Theta / day</th><th>Call EEP</th><th>Put EEP</th><th>Rate misread</th></tr>
+<tr><td>Flat</td><td>90 (30.0)</td><td>89.913</td><td>−0.020</td><td>+0.002</td><td>+0.009</td><td>+0.009</td><td>0.256</td><td>0.002</td><td>+338 bp</td></tr>
+<tr><td>Flat</td><td>100 (30.0)</td><td>100.101</td><td>−0.016</td><td>−0.001</td><td>+0.001</td><td>+0.014</td><td>0.053</td><td>0.024</td><td>+34 bp</td></tr>
+<tr><td>Flat</td><td>110 (30.0)</td><td>110.173</td><td>−0.007</td><td>−0.001</td><td>−0.003</td><td>+0.014</td><td>0.003</td><td>0.083</td><td>−88 bp</td></tr>
+<tr><td>Regular</td><td>90 (33.2)</td><td>89.938</td><td>−0.019</td><td>+0.001</td><td>+0.008</td><td>+0.010</td><td>0.231</td><td>0.003</td><td>+304 bp</td></tr>
+<tr><td>Regular</td><td>100 (30.0)</td><td>100.101</td><td>−0.016</td><td>−0.001</td><td>+0.001</td><td>+0.014</td><td>0.053</td><td>0.024</td><td>+34 bp</td></tr>
+<tr><td>Regular</td><td>110 (27.1)</td><td>110.181</td><td>−0.008</td><td>−0.001</td><td>−0.003</td><td>+0.014</td><td>0.002</td><td>0.090</td><td>−96 bp</td></tr>
+<tr><td>Inverse</td><td>90 (26.8)</td><td>89.884</td><td>−0.020</td><td>+0.002</td><td>+0.009</td><td>+0.009</td><td>0.284</td><td>0.001</td><td>+376 bp</td></tr>
+<tr><td>Inverse</td><td>100 (30.0)</td><td>100.101</td><td>−0.016</td><td>−0.001</td><td>+0.001</td><td>+0.014</td><td>0.053</td><td>0.024</td><td>+34 bp</td></tr>
+<tr><td>Inverse</td><td>110 (32.9)</td><td>110.166</td><td>−0.007</td><td>0.000</td><td>−0.002</td><td>+0.014</td><td>0.003</td><td>0.077</td><td>−80 bp</td></tr></table></div>
+<div class="prose">
+<ul><li><b>The ITM-call strike (90) is a dividend trade.</b> The short call is worth 0.23–0.28 more as an American, because its holder will exercise the day before ex. The converter is short that right, so the 90 conversion is worth 0.23–0.28 less than European, and a screen reading American mids with the European formula shows 300–380 bp of phantom rate.</li><li><b>The ITM-put strike (110) is an interest trade.</b> The long put carries 0.08–0.09 of early-exercise value that the converter owns; the reverser is short it and will be assigned once the dividend is paid. The screen misreads the rate by 80–96 bp the other way.</li><li><b>ATM is the clean read.</b> Both premia are small (0.05 call, 0.02 put), the misread is 34 bp, and skew cannot touch it because the ATM vol is 30 in every regime. Quote and compare rates here.</li><li><b>Regular skew lowers the 90 strike's call premium and raises the 110's put premium.</b> At 90 the put vol rises to 33.2, which raises the put the call holder gives up (the exercise hurdle goes 0.146 → 0.176), so fewer calls go early. At 110 vol drops to 27.1, so the put is relatively deeper and earlier to exercise. Inverse skew does the reverse. With no dividend, the 110 put premium is 0.130 flat, 0.153 regular, 0.114 inverse.</li><li><b>The American greeks are small but real.</b> Delta about −0.02 at 90, −0.016 ATM, −0.007 at 110 per share: on 1,000 conversions at 90 that is 2,000 shares short that no European risk report shows. Vega is under 0.01 per point, the only vol exposure a revcon has.</li><li><b>Assignment risk follows placement.</b> Converter at 90: expect early assignment on the call the day before ex when spot is above the critical level. Reverser at 110: expect early assignment on the put after the ex-date. At 100: assignment risk is mostly a pin at expiry.</li><li><b>Desk takeaway.</b> Skew is not a revcon risk; the exercise map is. Back implied rates and borrow out of ATM strikes, price ITM strikes with an American model, and size the dividend-day and post-ex assignment residuals.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c6">
+<div class="chead">
+<div class="cnum">06</div>
+<h2>Hedged already</h2>
+<p class="dek">It earns the spread between two rates, on the strike, every day.</p>
+</div>
+<div class="prose">
+<p class="lead">A conversion is already hedged: there's no delta to rebalance and no gamma to scalp. Its daily P&amp;L is the spread between the locked rate and the cost of money, accrued on the strike.</p>
+</div>
+
+<div class="mline">dP&amp;L = (i &minus; f) K dt/360 + &Delta;D &minus; early-exercise losses</div>
+<p class="mread">Reads as: rate spread accrued daily, plus any dividend change, minus whatever assignment took. There is no realized-vol term.</p>
+<div class="prose">
+<ul><li><b>What it earns.</b> At 4.50% against 4.25% funding, 25 bp on the 100 strike is 0.00069 a share a day, $2.08 a contract over 30 days. The edge per contract is tiny; the business is size, balance sheet and capped fees (chapter 00).</li><li><b>What you hedge instead of delta.</b> Rate exposure (0.25 a share per 1% at 90 days) with your funding desk or rate futures; borrow by locking a term stock loan for the reversal's tenor; dividends by reading the implied dividend before an announcement (<a href="carry.html">carry.html chapter 02</a>).</li><li><b>Path matters only through exercise.</b> The European payoff is the same on every path (<a href="parity.html">parity.html chapter 03</a>). An American conversion's path matters on one day: the day before an ex-date, when spot above the critical level takes the dividend away.</li></ul>
+<p><b>Two rulers.</b> There is no distribution in the payoff, so the average move and the variance have nothing to measure.</p>
+</div>
+</section>
+
+<section class="chapter" id="c7">
+<div class="chead">
+<div class="cnum">07</div>
+<h2>Date it, rate it, and check the calendar</h2>
+<p class="dek">The arithmetic takes a minute. The money is lost on ex-dates, recalls and Fridays.</p>
+</div>
+<div class="prose">
+<p class="lead">Quote it as a rate, date it settle-to-settle, and run the ex-date and expiry screens every time. The pricing is arithmetic; the losses are operational.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The stock closes at exactly 100.00 on expiry Friday and you have 1,000 conversions at that strike. What is your position on Monday?</p>
+<div class="opts">
+<button>Flat</button>
+<button>Long 100,000 shares</button>
+<button data-ok="1">You don&rsquo;t know</button>
+</div>
+<div class="ans"><b>You don&rsquo;t know:</b> anywhere from flat to 100,000 shares, depending on how many calls are assigned and what you did with the puts.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Friday&rsquo;s close and Monday&rsquo;s shares</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Shares you know about</span><span><i class="swl" style="background:var(--verm)"></i>Shares you don&rsquo;t</span></span></div>
+<canvas id="cv_p7" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Expiry</h4>
+<div id="ctl_p7"></div>
+<div class="kv" style="margin-top:20px" id="kv_p7"></div>
+</div>
+</div>
+<figcaption>One cent either side of the strike the position closes itself. At the strike it depends on other people&rsquo;s decisions, and you hear about them over the weekend.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Settle at 100.00. <b>Predict</b> the size of one ordinary day&rsquo;s move on it.</p>
+<div class="btnrow"><button class="act ghost" data-preset="p7" data-patch='{"S":99.99,"n":1000}' data-focus="cv_p7">99.99</button><button class="act ghost" data-preset="p7" data-patch='{"S":100,"n":1000}' data-focus="cv_p7">100.00</button><button class="act ghost" data-preset="p7" data-patch='{"S":100.01,"n":1000}' data-focus="cv_p7">100.01</button></div>
+</div>
+<div class="prose">
+<ul><li><b>Signs.</b> The package r/c is negative when the dividend outweighs the interest (−0.125 here) and on hard-to-borrow names (−1.292 at 20% borrow), positive otherwise. The implied rate formula is the same for both sides; what changes is the benchmark (4.25% converting, 4.75% reversing). Commission is a cost to both: it lowers the rate a converter earns and raises the rate a reverser pays, so it subtracts on one side and adds on the other.</li><li><b>Dates.</b> Interest runs from trade settlement to expiry settlement, ACT/360. A Friday trade settles Monday; a holiday adds a day. On the 100 strike, one day is 1.25 cents a share at 4.5% (<a href="parity.html">parity.html chapter 05</a>).</li><li><b>Rate convention.</b> The site's simple rate, interest / K × 360 / days, is a discount-basis rate. EFFR is a money-market rate on the amount lent, interest / (K − interest) × 360 / days. At 4.5% the first reads lower by 1.7 bp at 30 days and 5.1 bp at 90. Compare like with like.</li><li><b>Early assignment of the conversion's short call.</b> The holder exercises the day before ex when D &gt; K(1 − e^(−rτ)) + p(S − D), τ being the time left after the ex-date (<a href="early-exercise.html">page 04</a>). With the $0.50 dividend and 10 days left, the interest floor on the 100 strike is 0.123. At S = 100 the 90 call clears the hurdle (0.146) and gets exercised: the converter loses the dividend net of interest and the put, <b>0.354 a share, $35 a contract</b>. The 95 call misses (hurdle 0.553) but flips at 100.34.</li><li><b>Assignment is random.</b> "OCC randomly assigns exercise notices to its clearing members," who allocate to customers by their own method, and an assigned call writer "must deliver the stock plus the dividend" even if notice arrives after the ex-date (<a href="https://www.optionseducation.org/referencelibrary/faq/options-exercise" target="_blank" rel="noopener">OIC</a>). Your fraction is a binomial draw; size the residual, don't assume the mean.</li><li><b>Early assignment of the reversal's short put.</b> Puts run on interest. The 120 put with 30 days left is worth exactly its 20.00 intrinsic as an American option against 19.62 European: exercise now. The reverser is assigned, buys back its short at 120, keeps a call worth 0.06, and gives up <b>0.378</b> of value the European model counted. Exchanges cap fees on this "short stock interest strategy" because market makers run it systematically.</li><li><b>Pin.</b> Equity options are exercised by exception at $0.01 in the money, and exercise notices are due by 5:30 p.m. ET, earlier at most brokers (<a href="https://www.optionseducation.org/referencelibrary/faq/options-exercise" target="_blank" rel="noopener">OIC</a>). Settle at exactly 100.00 on 1,000 conversions and your Monday position is anywhere from flat to 100,000 shares, depending on assignment and on whether you exercised your puts. One trading day at 30 vol is a 1.89% move: <b>$189,000 a standard deviation</b>. Close or roll before the bell.</li><li><b>Borrow.</b> The reverser's fee floats while the package is fixed. A recall forces a buy-in at market and turns a financing trade into a directional one (<a href="parity.html">parity.html chapter 09</a>). The converter is on the other side: long the shares, it can lend them at the new fee.</li><li><b>Special dividends.</b> A special declared after you trade changes r/c one-for-one, and OCC may or may not adjust the contracts depending on size; read the memo before assuming you're covered.</li><li><b>Margin.</b> Under the standard strategy-based rule (Cboe Margin Manual): a conversion pays for the put in full, has no requirement on the short call, and 50% on the stock, about <b>$4,963 a contract</b> initial here (50.00 + 3.239 − 3.614 call proceeds); maintenance is 10% of the exercise price, <b>$1,000</b>. A reverse conversion pays for the call, carries the short sale at proceeds plus 50%, and maintains 10% of the strike plus any amount the put is in the money (<a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf" target="_blank" rel="noopener">Cboe Margin Manual</a>). Portfolio margin sees a flat scan and charges close to its minimum, which is why these trades run in size (later: <a href="capital.html">page 24</a>).</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c8">
+<div class="chead">
+<div class="cnum">08</div>
+<h2>Thirteen basis points, a doubled fee, a cut dividend</h2>
+<p class="dek">Compare the size of the edge with the size of the accidents.</p>
+</div>
+<div class="prose">
+<p class="lead"><b>A. Dividend-dominant conversion, 1,000 lots.</b> 100 strike, 30 days, $0.50 dividend inside. You convert paying 0.13 for the package.</p>
+</div>
+
+<div class="mline">i = (&minus;0.13 + 0.50 &minus; 0.005)/100 &times; 360/30 = 4.38%</div>
+<p class="mread">Reads as: the package, plus the dividend you will collect, less commission, as a rate on the strike.</p>
+<div class="prose">
+<p>Against 4.25% short funding that's <b>+13 bp</b>, worth 13 × $83.33 = <b>$1,083</b> on 1,000 contracts if nothing else happens. Pay 0.14 instead and it's 4.26%, one basis point. A penny of package is 12 bp of rate on this strike and tenor.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You are running a reversal in a 20% borrow name and the fee goes to 40% with 20 days left. What does it cost per contract?</p>
+<div class="opts">
+<button>$11</button>
+<button data-ok="1">$111</button>
+<button>$0: you locked the rate</button>
+<button>$1,111</button>
+</div>
+<div class="ans"><b>$111.</b> 100 &times; 0.20 &times; 20/360 = 1.111 a share. You locked the options. The stock loan floats.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>A reversal while the fee moves</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--verm)"></i>Extra borrow, per contract</span><span><i class="swl" style="background:var(--grey)"></i>What the fee in the package paid for</span></span></div>
+<canvas id="cv_b8" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The fee</h4>
+<div id="ctl_b8"></div>
+<div class="kv" style="margin-top:20px" id="kv_b8"></div>
+</div>
+</div>
+<figcaption>The package pays the reverser for the fee on the day of the trade. Every point after that is out of pocket, for as many days as are left.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Let the fee double on day 10. <b>Predict</b> the bill.</p>
+<div class="btnrow"><button class="act ghost" data-preset="b8" data-patch='{"fee":0.4,"day":10}' data-focus="cv_b8">40% from day 10</button><button class="act ghost" data-preset="b8" data-patch='{"fee":0.4,"day":1}' data-focus="cv_b8">40% from day 1</button><button class="act ghost" data-preset="b8" data-patch='{"fee":0.8,"day":10}' data-focus="cv_b8">80% from day 10</button></div>
+</div>
+<div class="prose">
+<p><b>B. HTB reversal, borrow doubles.</b> 20% borrow, no dividend. The fair package is −1.292: the reverser takes in 1.292 a share for the rich put. Ten days in, the fee goes to 40%. The package is fixed; the extra fee for the last 20 days is 100 × 0.20 × 20/360 = <b>1.111 a share, $111 a contract</b>, as much again as the package priced for those days, and against a rate edge measured in basis points. If the shares are recalled instead, the reverser buys in at market and is left long a call and short a put: synthetic long stock, unhedged.</p>
+<p><b>C. Dividend cut before the ex-date.</b> You're long the 100-strike conversion priced with the $0.50 dividend. The company suspends it before day 20 and the stock doesn't move. The package should now be +0.375, not −0.125: the converter loses <b>0.50 a share, $50 a contract</b>, at every strike; the reverser makes it. On the 90 strike there's a second effect: with no dividend, nobody exercises the call early, so the 0.354 assignment loss from chapter 07 goes away. A dividend change moves both the carry and the exercise map.</p>
+</div>
+</section>
+
+<section class="chapter" id="c9">
+<div class="chead">
+<div class="cnum">09</div>
+<h2>What people say, and what is true</h2>
+<p class="dek">Eight sentences about conversions, each with the correction.</p>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>What people say</th><th>What's true</th></tr>
+<tr><td>"A revcon is riskless."</td><td>It has no market risk under European parity. It has assignment, recall, dividend and pin risk, none of them in the formula.</td></tr>
+<tr><td>"A positive implied rate is a good trade."</td><td>The test is against your funding on your side: a 4.38% convert is +13 bp against 4.25%; a 2.96% convert against 3.39% is a pass (<a href="parity.html">page 03</a>).</td></tr>
+<tr><td>"A negative implied rate means the options are broken."</td><td>It's normal on HTB names: −15.5% here is a 20% borrow fee, correctly priced.</td></tr>
+<tr><td>"On an HTB name the converter gets paid."</td><td>The converter pays for the package (rich put, cheap call) and gets paid by lending the shares. The reverser is the one who receives cash from the options.</td></tr>
+<tr><td>"Commission always subtracts."</td><td>It's a cost to both sides: it lowers the converter's rate and raises the reverser's.</td></tr>
+<tr><td>"The implied rate is the same at every strike."</td><td>Only European. American put and call early-exercise premia move it: 30 bp at the 100 put, 142 bp at the 110 put, 30 days out.</td></tr>
+<tr><td>"Dividends before the trade settles matter."</td><td>Only ex-dates between trade settlement and expiry settlement count.</td></tr>
+<tr><td>"The conversion's short call won't be exercised: it still has time value."</td><td>It's exercised when the dividend beats interest floor plus put, not when time value is zero. The 90 call at 100 clears it by 0.35.</td></tr></table></div>
+</section>
+
+</main>
+
+<footer>
+ <p class="n">Interest is 4.50% ACT/360 on the strike, the way page 03 reads it, and the package table uses the continuous rate that gives the same number. Early-exercise figures use 4.5% continuous. Dividends and borrow fees are not discounted. The funding benchmarks are EFFR 4.50% less and plus 25 basis points. The American table comes from a 1,500-step tree with the dividend taken off the stock until it is paid. The early-assignment loss assumes the holder exercises exactly when it is worth it. Margin is the generic strategy-based rule, not any firm&rsquo;s. </p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+
+const CONV = [ST.stock(1), ST.legP(100, 1), ST.legC(100, -1)];
+window.drawHero = ST.hero(CONV, { lo: 75, hi: 125, offset: 1 });
+
+/* ══ 01 — one equation ══  strike and stock 100, money 4.5% ACT/360 */
+const impRate = (p, D, b, K, d) => (p + D + 100 * b * d / 360) / K * 360 / d, impBorrow = (p, D, K, d) => (K * 0.045 * d / 360 - D - p) / 100 * 360 / d, impDiv = (p, b, K, d) => K * 0.045 * d / 360 - 100 * b * d / 360 - p;
+ST.fig("f1", {
+  state: { p: 0.375, D: 0, b: 0, d: 30 },
+  sliders: [
+    { k: "p", name: "Package r/c", min: -2.5, max: 1, step: 0.005, fmt: v => ST.sg(v, 3) },
+    { k: "D", name: "Dividend you expect", min: 0, max: 1, step: 0.05, fmt: ST.F.usd2 },
+    { k: "b", name: "Borrow fee you can lend or pay", min: 0, max: 0.4, step: 0.01, fmt: ST.F.pct },
+    { k: "d", name: "Days", min: 7, max: 90, step: 1, fmt: ST.F.days }
+  ],
+  draw(s) {
+    const o = Fig(ST.el("cv_f1"), { h: 280, x0: -2.5, x1: 1, y0: -30, y1: 30, pad: { l: 50 } });
+    axes(o, v => ST.num(v, 1), v => ST.num(v, 0) + "%", 7, 6);
+    clip(o, () => { line(o, [-2.5, 1], [4.25, 4.25], C("--ochre"), 1.6, [6, 4]); line(o, [-2.5, 1], [4.75, 4.75], C("--verm"), 1.6, [6, 4]); ST.curve(o, p => impRate(p, s.D, s.b, 100, s.d) * 100, C("--blue"), 3); });
+    vline(o, s.p, C("--grey"), "package");
+    const i = impRate(s.p, s.D, s.b, 100, s.d) * 100; return [["Rate, given dividend and fee", ST.num(i, 2) + "%"], ["Borrow, given 4.5% and dividend", ST.num(impBorrow(s.p, s.D, 100, s.d) * 100, 2) + "%"], ["Dividend, given 4.5% and fee", ST.num(impDiv(s.p, s.b, 100, s.d), 3)], ["Trade", i > 4.25 + 1e-9 ? (i < 4.75 - 1e-9 ? "either side, thinly" : "convert") : "reverse"], ["1 bp, per 1,000 contracts", "$" + (100 * 1e-4 * s.d / 360 * 1e5).toFixed(0)]];
+  }
+},"f1");
+
+/* ══ 02 — what the American put does to the reading ══ */
+const eep = (K, d, v, n) => { const T = d / 365, m = n || 150; return (ST.crr(100, K, T, v, 0.045, false, m) + ST.crr(100, K, T, v, 0.045, false, m + 1)) / 2 - bs(100, K, T, v, 0.045, 0, false).price; };
+const misread = (K, d, v, n) => -eep(K, d, v, n) / K * 360 / d * 1e4;
+ST.fig("s2", {
+  state: { K: 100, days: 30, v: 0.3 },
+  sliders: [
+    { k: "K", name: "Strike", min: 85, max: 115, step: 1, fmt: ST.F.usd },
+    { k: "days", name: "Days", min: 10, max: 120, step: 5, fmt: ST.F.days },
+    { k: "v", name: "Vol", min: 0.15, max: 0.6, step: 0.05, fmt: ST.F.pct }
+  ],
+  draw(s) {
+    const o = Fig(ST.el("cv_s2"), { h: 270, x0: 85, x1: 115, y0: 0, y1: 5, pad: { l: 50 } }), xs = [], ys = []; for (let K = 85; K <= 115; K += 2) { xs.push(K); ys.push(4.5 + misread(K, s.days, s.v) / 100); }
+    axes(o, ST.F.usd, v => v.toFixed(0) + "%", 6, 5);
+    clip(o, () => { line(o, [85, 115], [4.5, 4.5], C("--grey"), 1.8, [6, 4]); line(o, xs, ys, C("--blue"), 3); }); vline(o, s.K, C("--ochre"), "strike " + s.K);
+    const e = eep(s.K, s.days, s.v), m = misread(s.K, s.days, s.v); return [["Early-exercise value in the put", e.toFixed(3)], ["Rate read", (4.5 + m / 100).toFixed(2) + "%"], ["Off by", ST.sg(m, 0) + " bp"], ["Owned by", "the converter"]];
+  }
+},"s2");
+
+/* ══ 03 — the night before ex ══ */
+const hurdle = (S, K, tau, D, v) => K * (1 - Math.exp(-0.045 * tau / 365)) + bs(S - D, K, tau / 365, v || 0.3, 0.045, 0, false).price;
+const taken = (S, K, tau, D, v) => Math.max(0, D - hurdle(S, K, tau, D, v)), critical = (K, tau, D, v) => { const f = S => hurdle(S, K, tau, D, v) - D; return ST.root(f, K * 0.7, K * 1.6); };
+ST.fig("c3", {
+  state: { K: 95, tau: 10, D: 0.5 },
+  sliders: [
+    { k: "K", name: "Strike of the short call", min: 85, max: 105, step: 1, fmt: ST.F.usd },
+    { k: "tau", name: "Days from ex-date to expiry", min: 1, max: 45, step: 1, fmt: ST.F.days },
+    { k: "D", name: "Dividend", min: 0.1, max: 1.5, step: 0.05, fmt: ST.F.usd2 }
+  ],
+  draw(s) {
+    const o = Fig(ST.el("cv_c3"), { h: 270, x0: 85, x1: 120, y0: 0, y1: Math.max(0.6, s.D * 1.1), pad: { l: 50 } }), most = Math.max(0, s.D - s.K * (1 - Math.exp(-0.045 * s.tau / 365))), c = critical(s.K, s.tau, s.D);
+    axes(o, ST.F.usd, v => v.toFixed(1), 7, 5);
+    clip(o, () => { line(o, [85, 120], [most, most], C("--grey"), 1.6, [6, 4]); ST.curve(o, S => taken(S, s.K, s.tau, s.D), C("--blue"), 3); }); if (c > 85 && c < 120) vline(o, c, C("--ochre"), c.toFixed(2));
+    return [["Exercised above", isNaN(c) ? "never" : c.toFixed(2)], ["Interest the holder gives up", (s.K * (1 - Math.exp(-0.045 * s.tau / 365))).toFixed(3)], ["Loss with the stock at 100", taken(100, s.K, s.tau, s.D).toFixed(3)], ["Loss with the stock at 110", taken(110, s.K, s.tau, s.D).toFixed(3)], ["Most it can be", most.toFixed(3)]];
+  }
+},"c3");
+
+/* ══ 07 — the pin ══ */
+ST.fig("p7", {
+  state: { S: 100, n: 1000 },
+  sliders: [
+    { k: "S", name: "Friday&rsquo;s closing price", min: 99.95, max: 100.05, step: 0.01, fmt: ST.F.usd2 },
+    { k: "n", name: "Conversions held", min: 10, max: 2000, step: 10, fmt: v => v.toFixed(0) }
+  ],
+  draw(s) {
+    const pin = Math.abs(s.S - 100) < 0.005, N = s.n * 100, o = Fig(ST.el("cv_p7"), { h: 240, x0: 99.945, x1: 100.055, y0: 0, y1: 220, pad: { l: 56 } });
+    axes(o, v => v.toFixed(2), v => v.toFixed(0) + "k", 5, 4);
+    for (let i = -5; i <= 5; i++) { const x = 100 + i / 100, y = i ? 2 : N / 1000; o.g.fillStyle = C(i ? "--blue" : "--verm"); o.g.globalAlpha = Math.abs(x - s.S) < 0.005 ? 1 : 0.35; o.g.fillRect(o.X(x) - 8, o.Y(y), 16, o.Y(0) - o.Y(y)); } o.g.globalAlpha = 1;
+    return [["What happens", s.S > 100.004 ? "calls assigned, puts expire" : pin ? "nobody can tell you" : "puts exercised, calls expire"], ["Shares on Monday", pin ? "0 to " + N.toLocaleString("en-US") : "0"], ["One day, 1 sd, on all of them", pin ? "$" + Math.round(N * 100 * 0.3 / Math.sqrt(252)).toLocaleString("en-US") : "$0"]];
+  }
+},"p7");
+
+/* ══ 08B — the fee moves ══ */
+const extraFee = (fee, day, d) => 100 * (fee - 0.2) * ((d || 30) - day) / 360;
+ST.fig("b8", {
+  state: { fee: 0.4, day: 10 },
+  sliders: [
+    { k: "fee", name: "New borrow fee", min: 0.2, max: 1, step: 0.01, fmt: ST.F.pct },
+    { k: "day", name: "Day it changes", min: 0, max: 30, step: 1, fmt: v => v.toFixed(0) }
+  ],
+  draw(s) {
+    const o = Fig(ST.el("cv_b8"), { h: 260, x0: 0, x1: 30, y0: 0, y1: 500, pad: { l: 54 } });
+    axes(o, v => "d" + v.toFixed(0), v => "$" + v.toFixed(0), 6, 5);
+    clip(o, () => { ST.curve(o, t => 100 * 100 * 0.2 * t / 360, C("--grey"), 1.8, [6, 4]); ST.curve(o, t => 100 * Math.max(0, 100 * (s.fee - 0.2) * (t - s.day) / 360), C("--verm"), 3); });
+    const e = extraFee(s.fee, s.day); return [["Package at the trade", "−1.292"], ["Extra fee, a share", e.toFixed(3)], ["  a contract", "$" + (100 * e).toFixed(0)], ["Edge you were working for, 25 bp", "$" + (100 * 100 * 0.0025 * 30 / 360).toFixed(2)], ["Edges lost", (e / 0.0208333).toFixed(0)]];
+  }
+},"b8");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

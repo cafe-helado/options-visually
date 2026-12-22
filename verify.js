@@ -1526,6 +1526,16 @@ PAGES["st-straddle"] = () => {
     yes("no crush brings both breakevens in", M.eventCase(0.40, 0.40).up < e.up && M.eventCase(0.40, 0.40).dn > e.dn); }
 };
 
+/* a table of tree prices: each printed cell against a 1,500-step value, allowing
+   half the last printed digit plus the noise of the shorter tree (nz per column) */
+const treeGrid = (label, t, nz, rowFn) => t.slice(1).forEach(r => { const w = rowFn(r); w.forEach((x, i) => { const s = r[r.length - w.length + i], v = parseFloat(s.replace("−", "-").replace(/[%+]/g, "")), d = (s.split(".")[1] || "").replace("%", "").length; eq(label + " / " + r[0] + " " + r[1] + " / " + t[0][r.length - w.length + i], x, v, 0.5 * Math.pow(10, -d) + nz[i]); }); });
+/* American option on a tree, the dividend D (paid at tD, in years) taken off the
+   stock until it goes ex; the mean of n and n + 1 steps. Written apart from the
+   engine's own tree so the two can disagree. */
+const amTree = (S, K, T, v, r, cp, n, D, tD) => {
+  const one = m => { const dt = T / m, u = Math.exp(v * Math.sqrt(dt)), p = (Math.exp(r * dt) - 1 / u) / (u - 1 / u), df = Math.exp(-r * dt), has = D && tD > 0 && tD <= T, S0 = S - (has ? D * Math.exp(-r * tD) : 0), W = new Float64Array(2 * m + 1), V = new Float64Array(m + 1), s = cp ? 1 : -1; for (let i = 0; i <= 2 * m; i++) W[i] = S0 * Math.exp((i - m) * v * Math.sqrt(dt)); for (let i = 0; i <= m; i++) V[i] = Math.max(0, s * (W[2 * i] - K)); for (let j = m - 1; j >= 0; j--) { const t = j * dt, e = has && t < tD ? D * Math.exp(-r * (tD - t)) : 0; for (let i = 0; i <= j; i++) { const h = df * (p * V[i + 1] + (1 - p) * V[i]), x = s * (W[2 * i - j + m] + e - K); V[i] = x > h ? x : h; } } return V[0]; };
+  return (one(n) + one(n + 1)) / 2;
+};
 PAGES["st-long-options"] = () => {
   /* 09.01. Tables are read off the page and recomputed cell by cell. */
   const pg = "st-long-options.html", M = load(pg, ["ST", "thetaSplit", "C100", "P100", "C105", "P95", "bs", "ncdf"]), { ST } = M;
@@ -2122,6 +2132,79 @@ PAGES["st-lizards"] = () => {
   { const w = M.credit(M.jade(98, 102, 112)); says(P, "adds 8 of width and {} of credit ({} to {}): the floor goes from {} to {}", [w - c, c, w, c - 2, w - 10]); }
 };
 
+PAGES["st-conversion"] = () => {
+  /* 09.19 */
+  const pg = "st-conversion.html", M = load(pg, ["ST", "CONV", "impRate", "impBorrow", "impDiv", "eep", "misread", "hurdle", "taken", "critical", "extraFee", "bs"]), { ST, bs } = M;
+  const T = tablesOf(pg), P = proseOf(pg), T0 = 30 / 365, rc = -Math.log(1 - 0.00375) / T0, leg = (S, cp) => bs(S, 100, T0, 0.3, rc, 0, cp).price, C0 = leg(100, true), P0 = leg(100, false);
+  says(P, "at the continuous rate that makes K − PV(K) exactly {} ({}%)", [100 * (1 - Math.exp(-rc * T0)), rc * 100]); says(P, "interest on the 100 strike would be {}", 100 * (1 - Math.exp(-0.045 * T0)));
+  grid("package", tableAt(T, ["100 strike, 30 days", "Call"]), (r, i) => { const S = [100, 99.5, 100 * (1 - 0.2 * 30 / 360)][i], c = leg(S, true), p = leg(S, false), rcp = c - p; return [c, p, c - p, rcp, i === 2 ? [100 * M.impRate(rcp, 0, 0, 100, 30), 100 * M.impBorrow(rcp, 0, 100, 30)] : 100 * M.impRate(rcp, i ? 0.5 : 0, 0, 100, 30)]; });
+  says(P, "is {} a share, {} a contract, {} per 1,000 contracts", [100 * 1e-4 / 12, 1e4 * 1e-4 / 12, 1e7 * 1e-4 / 12]);
+  { const c = ST.at(M.CONV, 100, 0); yes("no delta, gamma, vega, vanna or volga", ["delta", "gamma", "vega", "vanna", "volga"].every(k => Math.abs(c[k]) < 1e-10)); yes("  at any spot or tenor", [70, 130].every(S => Math.abs(ST.at(M.CONV, S, 12).gamma) < 1e-10)); }
+  says(P, "Converter pays {} today", 100 + P0 - C0); eq("25 bp is 0.0208 a share", 0.0025 * 100 / 12, 0.0208, 0.0001); eq("interest a day, 0.0125", 100 * 0.045 / 360, 0.0125, 1e-9);
+  { const conv = -(4.25 / 100 * 100 / 12 - 0.5 + 0.005), rev = -(4.75 / 100 * 100 / 12 - 0.5 - 0.005); eq("the converter pays up to 0.141", conv, 0.141, 0.0005); eq("the reverser receives at least 0.109", rev, 0.109, 0.0005); }
+  says(P, "(0.375 − 0 + 1.292) / 100 × 12 = {}%", 20);
+  const e = (K, v) => amTree(100, K, T0, v || 0.3, 0.045, false, 1500) - bs(100, K, T0, v || 0.3, 0.045, 0, false).price, bp = (K, v) => e(K, v) / K * 12e4;
+  says(P, "that premium is {} on the 100 put, {} bp of implied rate; on the 110 put it's {}, {} bp", [e(100), bp(100), e(110), bp(110)]); eq("  the page's own tree agrees at 110", M.eep(110, 30, 0.3), e(110), 0.002); says(P, "is {} at 20 vol and {} at 40 ({} bp and {} bp", [e(100, 0.2), e(100, 0.4), bp(100, 0.2), bp(100, 0.4)]);
+  says(P, "({} with 20 days left, {} with 10, {} with 3)", [20, 10, 3].map(t => M.critical(95, t, 0.5))); says(P, "up to D minus the interest floor: {}, {} and {}", [20, 10, 3].map(t => 0.5 - 95 * (1 - Math.exp(-0.045 * t / 365)))); says(P, "is {} at 20 vol, {} at 30, {} at 40", [0.2, 0.3, 0.4].map(v => M.critical(95, 10, 0.5, v)));
+  says(P, "and {} at 105 (chapter 03): an effective delta of about {} across", [M.taken(105, 95, 10, 0.5), -M.taken(105, 95, 10, 0.5) / (105 - M.critical(95, 10, 0.5))]);
+  grid("greeks", tableAt(T, ["Days left (100 strike, converter)", "Delta"]), r => { const d = +r[0]; return [0, 0, 0, 0.0125, -d / 360, 1, -d / 360]; }); says(P, "On 1,000 contracts at 90 days, a 25 bp move is {}", 100 * 0.0025 * 0.25 * 1e5);
+  { const D = 0.5, R = 0.045, val = (S, K, v, day) => { const T1 = (30 - day) / 365, tD = (20 - day) / 365, c = amTree(S, K, T1, v, R, true, 1500, D, tD), p = amTree(S, K, T1, v, R, false, 1500, D, tD); return { c, p, x: S + p - c }; };
+    grid("American", tableAt(T, ["Skew", "Strike (vol)"]), r => { const K = +r[1].split(" ")[0], v = ST.vol(K, 100, { skew: REG[r[0].toLowerCase()] }), s = 100 - D * Math.exp(-R * 20 / 365), a = val(100, K, v, 0), u = val(101, K, v, 0).x, d = val(99, K, v, 0).x, ec = a.c - bs(s, K, T0, v, R, 0, true).price, ep = a.p - bs(s, K, T0, v, R, 0, false).price; shown("  vol", r[1].match(/\(([\d.]+)/)[1], v * 100); return [null, a.x, (u - d) / 2, u - 2 * a.x + d, (val(100, K, v + 0.01, 0).x - val(100, K, v - 0.01, 0).x) / 2, val(100, K, v, 1).x - a.x, ec, ep, (ec - ep) / K * 12e4]; });
+    eq("European value at 100", (100 + 0) * Math.exp(-R * T0) + D * Math.exp(-R * 20 / 365), 100.130, 0.0006); says(P, "the 110 put premium is {} flat, {} regular, {} inverse", [0, 0.3, -0.3].map(k => e(110, ST.vol(110, 100, { skew: k })))); }
+  says(P, "the interest floor on the 100 strike is {}. At S = 100 the 90 call clears the hurdle ({})", [100 * (1 - Math.exp(-0.045 * 10 / 365)), M.hurdle(100, 90, 10, 0.5)]); says(P, "the dividend net of interest and the put, {} a share", M.taken(100, 90, 10, 0.5)); says(P, "The 95 call misses (hurdle {}) but flips at {}", [M.hurdle(100, 95, 10, 0.5), M.critical(95, 10, 0.5)]);
+  { const E = bs(100, 120, T0, 0.3, 0.045, 0, false).price; says(P, "exactly its {} intrinsic as an American option against {} European", [amTree(100, 120, T0, 0.3, 0.045, false, 1500), E]); says(P, "keeps a call worth {}, and gives up {} of value", [bs(100, 120, T0, 0.3, 0.045, 0, true).price, 20 - E]); }
+  says(P, "One trading day at 30 vol is a {}% move: {} a standard deviation", [30 / Math.sqrt(252), Math.round(1e5 * 100 * 0.3 / Math.sqrt(252) / 1000) * 1000]); says(P, "reads lower by {} bp at 30 days and {} bp at 90", [30, 90].map(d => { const i = 0.045 * d / 360; return (i / (1 - i) * 360 / d - 0.045) * 1e4; }));
+  says(P, "about {} a contract initial here", 100 * (50 + P0 - C0)); says(P, "360/30 = {}% Reads as", 100 * M.impRate(-0.13 - 0.005, 0.5, 0, 100, 30)); says(P, "worth 13 × $83.33 = {} on 1,000", 13 * 1000 / 12); says(P, "Pay 0.14 instead and it's {}%", 100 * M.impRate(-0.145, 0.5, 0, 100, 30));
+  says(P, "= {} a share, $111 a contract, as much again", M.extraFee(0.4, 10)); eq("a cut dividend moves the package from −0.125 to +0.375", 0.375 - (0.375 - 0.5), 0.5, 1e-9);
+};
+
+PAGES["st-box"] = () => {
+  /* 09.20 */
+  const pg = "st-box.html", M = load(pg, ["ST", "BOX", "boxPV", "contRate", "boxRate", "dv01", "amBox", "halves", "readRate", "pennyBp", "bs"]), { ST, bs } = M;
+  const T = tablesOf(pg), P = proseOf(pg), T0 = 30 / 365, rc = M.contRate(30), eu = (S, K, cp, d, v) => bs(S, K, (d || 30) / 365, v || 0.3, M.contRate(d || 30), 0, cp).price, pv = M.boxPV;
+  says(P, "option legs use the equivalent continuous rate, {}%", 100 * rc); says(P, "would price this box at {}, {} bp of rate apart; the 4.5% continuous of the other structure pages would give {}", [10 * (1 - 0.045 / 12), (M.boxRate(10, 9.9625, 30) - 0.045) * 1e4, 10 * Math.exp(-0.045 * T0)]);
+  const box = pv(10, 0.045, 30), cs = eu(100, 95, true) - eu(100, 105, true), ps = eu(100, 105, false) - eu(100, 95, false);
+  grid("base", tableAt(T, ["Long 95/105 box, 30 days", "Value"]), (r, i) => [[eu(100, 95, true), -eu(100, 105, true), eu(100, 105, false), -eu(100, 95, false), cs, ps, box, 1e5 / 1.00375, null, [M.dv01(10, 0.045, 30), M.dv01(1e5, 0.045, 30)]][i]]);
+  eq("the two spreads add to the discounted width", cs + ps, box, 1e-9); yes("no delta, gamma, vega or vanna", ["delta", "gamma", "vega", "vanna"].every(k => [80, 100, 120].every(S => Math.abs(ST.at(M.BOX, S, 0)[k]) < 1e-10))); eq("theta a day", pv(10, 0.045, 29) - box, 0.00124, 0.00001);
+  yes("pays 10 at every price", [0, 90, 95, 100, 105, 300].every(S => { const v = Math.max(0, S - 95) - Math.max(0, S - 105) + Math.max(0, 105 - S) - Math.max(0, 95 - S); return Math.abs(v - 10) < 1e-12 && Math.abs(M.halves(S)[0] + M.halves(S)[1] - 10) < 1e-12; }));
+  const am = (S, a, b, d, v1, v2) => { const t = d / 365, r = M.contRate(d); return eu(S, a, true, d, v1) - eu(S, b, true, d, v2) + amTree(S, b, t, v2 || 0.3, r, false, 1500) - amTree(S, a, t, v1 || 0.3, r, false, 1500); }, B = (S, d, v) => am(S, 95, 105, d, v || 0.3, v || 0.3);
+  grid("bounds", tableAt(T, ["Bound", "European"]), (r, i) => i >= 1 && i <= 3 ? [pv(10, 0.045, i === 3 ? 90 : 30), [B(100, 30), B(90, 30), B(80, 90)][i - 1], null] : [null, null, i === 0 ? box : i === 4 || i === 5 ? 10 - box : null]);
+  eq("the page's short tree agrees at 90", M.amBox(90, 95, 105, 30, 0.3, 0.3), B(90, 30), 0.003);
+  { const t = 90 / 365, r = M.contRate(90); says(P, "is worth its {} intrinsic, the short 95 put {} (still {} above intrinsic, not yet worth exercising), the call spread {}: 25.00 − 15.30 + 0.70 = {}", [amTree(80, 105, t, 0.3, r, false, 1500), amTree(80, 95, t, 0.3, r, false, 1500), amTree(80, 95, t, 0.3, r, false, 1500) - 15, eu(80, 95, true, 90) - eu(80, 105, true, 90), B(80, 90)]); }
+  says(P, "with 7 days, {} at 94", B(94, 7)); says(P, "With 30 days left it peaks at {} near 86", Math.max(...[84, 85, 86, 87, 88].map(S => B(S, 30)))); says(P, "({} against {} at 110, 30 days)", [B(110, 30), box]);
+  grid("greeks", tableAt(T, ["Days left (95/105, European)", "Value"]), r => { const d = +r[0]; return [pv(10, 0.045, d), 0, 0, 0, pv(10, 0.045, d - 1) - pv(10, 0.045, d), -M.dv01(10, 0.045, d), -M.dv01(1e8, 0.045, d)]; }); says(P, "At 90 days, 25 bp on 1,000 SPX boxes is about {}", Math.round(25 * M.dv01(1e8, 0.045, 90) / 1000) * 1000);
+  says(P, "goes from {} at S = 110 to {} at 100 and {} at 90: an effective delta of about {}", [B(110, 30), B(100, 30), B(90, 30), (B(100, 30) - B(90, 30)) / 10]); says(P, "the box is {} at 20 vol, {} at 30, {} at 40", [0.2, 0.3, 0.4].map(v => B(100, 30, v))); says(P, "(at S = 90: {} / {} / {})", [0.2, 0.3, 0.4].map(v => B(90, 30, v))); says(P, "(S = 80: {} / {} / {})", [0.2, 0.3, 0.4].map(v => B(80, 30, v))); says(P, "short vol near the strikes (about {} per vol point", (B(100, 30, 0.31) - B(100, 30, 0.29)) / 2);
+  treeGrid("American", tableAt(T, ["Skew", "Placement (vols)"]), [2e-4, 2e-4, 4e-4, 2e-4, 3e-4, 2e-4, 0.03], r => { const m = r[1].match(/(\d+)\/(\d+)/), a = +m[1], b = +m[2], v = K => ST.vol(K, 100, { skew: REG[r[0].toLowerCase()] }), va = v(a), vb = v(b), r0 = rc, f = (S, dv, d) => { const t = d / 365; return bs(S, a, t, va + dv, r0, 0, true).price - bs(S, b, t, vb + dv, r0, 0, true).price + amTree(S, b, t, vb + dv, r0, false, 1500) - amTree(S, a, t, va + dv, r0, false, 1500); }, x = f(100, 0, 30), u = f(101, 0, 30), w = f(99, 0, 30), q = r[1].match(/\(([\d.]+)\/([\d.]+)\)/); shown("  vol", q[1], va * 100); shown("  vol", q[2], vb * 100); return [x, (u - w) / 2, u - 2 * x + w, (f(100, 0.01, 30) - f(100, -0.01, 30)) / 2, f(100, 0, 29) - x, x - box, 100 * M.boxRate(10, x, 30)]; });
+  { const D = 0.5, tD = 20 / 365, c = K => amTree(100, K, T0, 0.3, rc, true, 1500, D, tD) - bs(100 - D * Math.exp(-rc * tD), K, T0, 0.3, rc, 0, true).price, p = K => amTree(100, K, T0, 0.3, rc, false, 1500, D, tD) - bs(100 - D * Math.exp(-rc * tD), K, T0, 0.3, rc, 0, false).price; says(P, "the below-spot 85/95 box gains {} of early-exercise value", c(85) - c(95) + p(95) - p(85)); }
+  says(P, "saves 19 bp: on $100 million for 30 days, about {}", Math.round(1e8 * 0.0019 / 12 / 100) * 100); eq("a penny on a 10-wide box, bp", M.pennyBp(10, 0.045, 30), 120, 1); eq("a dollar on a 1,000-point box, bp", M.pennyBp(1000, 0.045, 30), 1.2, 0.01);
+  says(P, "A 30-day SPX box at 4.30% is {}; at 4.61% (31 bp over) {}. The {} difference", [pv(1e5, 0.043, 30), pv(1e5, 0.0461, 30), pv(1e5, 0.043, 30) - pv(1e5, 0.0461, 30)]); says(P, "Selling 100 boxes raises {}", 100 * pv(1e5, 0.0461, 30)); says(P, "Interest: {}, fixed today", 100 * (1e5 - pv(1e5, 0.0461, 30)));
+  says(P, "at 4.50% for {} each", pv(1e5, 0.045, 90)); says(P, "The box is worth {} against {} on the unchanged-rate path: {} a box, {} on 1,000", [pv(1e5, 0.0425, 60), pv(1e5, 0.045, 60), pv(1e5, 0.0425, 60) - pv(1e5, 0.045, 60), 1000 * (pv(1e5, 0.0425, 60) - pv(1e5, 0.045, 60))]);
+  says(P, "the American 105 put is worth exactly its {} intrinsic", amTree(80, 105, 20 / 365, 0.3, M.contRate(20), false, 1500)); says(P, "after 10 days: {}% annualized", 100 * M.boxRate(10, box, 10)); says(P, "short the 95/105 call spread ({} now)", eu(80, 95, true, 20) - eu(80, 105, true, 20));
+};
+
+PAGES["st-jelly-roll"] = () => {
+  /* 09.21 */
+  const pg = "st-jelly-roll.html", M = load(pg, ["ST", "mmPV", "contR", "rollPV", "rollShort", "rollSheet", "amRoll", "impliedDiv", "betEV", "bs"]), { ST, bs } = M, pv = (x, d) => M.mmPV(x, 0.045, d);
+  const T = tablesOf(pg), P = proseOf(pg), near = 100 - pv(100, 30), far = 100 - pv(100, 90) - pv(0.5, 60), jr = M.rollPV(100, 0.5, 60, 30, 90, 0.045), sheet = M.rollSheet(100, 0.5, 30, 90, 0.045), short = M.rollShort(100, 0.5, 60, 0.045);
+  const syn = (d, S) => { const r = M.contR(d); return bs(S, 100, d / 365, 0.3, r, 0, true).price - bs(S, 100, d / 365, 0.3, r, 0, false).price; }; eq("parity against Black–Scholes", syn(90, 100 - pv(0.5, 60)) - syn(30, 100), jr, 1e-9);
+  says(P, "would give {}, and the 4.5% continuous of the other structure pages {}", [100 * 0.045 * 60 / 360 - 0.5 + (0.254 - 0.25) * 1, 100 * (Math.exp(-0.045 * 30 / 365) - Math.exp(-0.045 * 90 / 365)) - 0.5 * Math.exp(-0.045 * 60 / 365)]); eq("  interest on the strike, dividend discounted the same way", 0.75 - 0.5 * (1 - 0.045 / 6), 0.254, 0.0005);
+  grid("base", tableAt(T, ["100 strike, 30d / 90d", "Value"]), (r, i) => [[near, far, jr, short, sheet, 100 * 1e-4 / 6, null, 0][i]]);
+  eq("the three prices differ by 1.3 cents", sheet - jr, 0.013, 0.0001); says(P, "The 1.3-cent spread is {} bp", (sheet - jr) / 100 * 6 * 1e4);
+  grid("bounds", tableAt(T, ["Bound (100 strike, 30d / 90d)", "European"]), (r, i) => [i === 2 ? jr : null, null, i === 0 ? [0, 0.375] : i === 1 ? [-0.5, 100 - pv(100, 90)] : i === 2 ? [-0.5 - 0.375, 100 - pv(100, 90)] : i === 3 ? 0.5 : i === 5 ? 0.5 : null]);
+  says(P, "lifts the 100-strike roll from {} to {}; a suspension takes it to {}", [0.5, 0.25, 0].map(D => M.rollShort(100, D, 60, 0.045))); eq("slope per dollar of strike", M.rollShort(101, 0.5, 60, 0.045) - short, 0.0075, 1e-9);
+  grid("window", tableAt(T, ["Window (100 strike, long roll)", "Rate, per +1%"]), r => { const m = r[0].match(/(\d+)d → (\d+)d/), w = +m[2] - +m[1]; return [w / 360, 1e5 * 100 * 1e-4 * w / 360, -0.1, -w / 360]; });
+  says(P, "A 10% fee over the 60-day window is {} a share, which would take the roll from +0.25 to {}", [100 * 0.1 / 6, M.rollShort(100, 0.5, 60, 0.045, 0.1)]);
+  { const D = 0.5, tD = 60 / 365, rn = M.contR(30), rf = M.contR(90), val = (S, K, v, day) => { const tn = (30 - day) / 365, tf = (90 - day) / 365, x = (60 - day) / 365; return { fc: amTree(S, K, tf, v, rf, true, 1500, D, x), fp: amTree(S, K, tf, v, rf, false, 1500, D, x), nc: bs(S, K, tn, v, rn, 0, true).price, np: amTree(S, K, tn, v, rn, false, 1500) }; }, sum = z => z.fc - z.fp - z.nc + z.np, eu = K => M.rollPV(K, D, 60, 30, 90, 0.045);
+    says(P, "European roll is {} / {} / {} at the 90 / 100 / 110 strikes", [90, 100, 110].map(eu));
+    treeGrid("American", tableAt(T, ["Skew", "Strike (vol)"]), [3e-4, 2e-4, 5e-4, 2e-4, 4e-4, 3e-4, 5e-4, 2e-4, 3e-4], r => { const K = +r[1].split(" ")[0], v = ST.vol(K, 100, { skew: REG[r[0].toLowerCase()] }), z = val(100, K, v, 0), a = sum(z), u = sum(val(101, K, v, 0)), d = sum(val(99, K, v, 0)), s = 100 - D * Math.exp(-rf * tD); shown("  vol", r[1].match(/\(([\d.]+)/)[1], v * 100); return [a, (u - d) / 2, u - 2 * a + d, (sum(val(100, K, v + 0.01, 0)) - sum(val(100, K, v - 0.01, 0))) / 2, sum(val(100, K, v, 1)) - a, z.fc - bs(s, K, 90 / 365, v, rf, 0, true).price, z.fp - bs(s, K, 90 / 365, v, rf, 0, false).price, z.np - bs(100, K, 30 / 365, v, rn, 0, false).price, (eu(K) - a) * 1.0075]; });
+    eq("the page's short tree reads the same dividend at 100", M.impliedDiv(100, 0, 100) - 0.5, 0.044, 0.002);
+    says(P, "charged as uncovered: {} + 20% × 100 = {}, about {} a contract", [bs(100 - pv(0.5, 60), 100, 90 / 365, 0.3, rf, 0, false).price, 20 + bs(100 - pv(0.5, 60), 100, 90 / 365, 0.3, rf, 0, false).price, Math.round(100 * (20 + bs(100 - pv(0.5, 60), 100, 90 / 365, 0.3, rf, 0, false).price))]); }
+  { const fl = 100 * (1 - Math.exp(-0.045 * 30 / 365)), S = solve(x => fl + bs(x - 0.5, 100, 30 / 365, 0.3, 0.045, 0, false).price - 0.5, 100, 140); says(P, "the interest floor is {} and the call flips above S = {}", [fl, S]); }
+  says(P, "{} a one-day standard deviation at 30 vol", Math.round(1e5 * 100 * 0.3 / Math.sqrt(252) / 1000) * 1000); says(P, "= (0.25 + 0.50)/100 × 360/60 = {}%", 4.5); says(P, "100 × 0.0025 × 60/360 × 100 × 1,000 = {}", 1e5 * 100 * 0.0025 / 6);
+  says(P, "so the market implies 0.75 − 0.30 = {}", 0.45); grid("bet", tableAt(T, ["Outcome", "Fair roll"]), (r, i) => { const f = M.rollShort(100, i ? 0 : 0.5, 60, 0.045); return [f, f - 0.3, (f - 0.3) * 1e5]; }); eq("the bet is fair at 10%", M.betEV(0.3, 0.1), 0, 1e-12); yes("  and pays above it", M.betEV(0.3, 0.2) > 0 && M.betEV(0.3, 0.05) < 0);
+  says(P, "The roll goes from +0.25 to −1.42: {} a share, {}. You'll", [-100 / 60, -Math.round(1e5 / 60 / 1) * 100 / 1]);
+};
+
 PAGES["workbook"] = () => {
   /* every numeric answer is a function; evaluate them all, and pin a sample
      to values that are independently checked elsewhere in this file */
@@ -2135,6 +2218,9 @@ PAGES["workbook"] = () => {
     W.every((e, i) => !e.n.includes(".") || W[i - 1].n.split(".")[0] === e.n.split(".")[0]));
   /* answers to the numeric problems of page 09's sub-pages, by section */
   const SUB = {
+    "09.21": [[0.25, 1e-9], [0.2, 1e-9], [0.016666667, 1e-8]],
+    "09.20": [[49.48046, 0.0005], [0.0453401, 0.000005], [30.2267, 0.005]],
+    "09.19": [[0.075, 1e-9], [0.042, 1e-9], [0.221, 1e-9]],
     "09.17": [[2.7273, 0.0005], [122.2727, 0.0005], [6, 1e-9]],
     "09.18": [[2.18698, 0.0005], [0.18698, 0.0005], [0.05, 1e-9]],
     "09.16": [[2.28915, 0.0001], [117.71085, 0.0001], [0, 1e-9]],

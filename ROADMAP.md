@@ -151,9 +151,9 @@ greeks per option, per share.
 | 09.16 | st-ratio.html | Ratio & backspread | ✅ live |
 | 09.17 | st-ladder.html | Ladder / Christmas tree | ✅ live |
 | 09.18 | st-lizards.html | Lizards | ✅ live |
-| 09.19 | st-conversion.html | Conversion / reversal | planned |
-| 09.20 | st-box.html | Box | planned |
-| 09.21 | st-jelly-roll.html | Jelly roll | planned |
+| 09.19 | st-conversion.html | Conversion / reversal | ✅ live |
+| 09.20 | st-box.html | Box | ✅ live |
+| 09.21 | st-jelly-roll.html | Jelly roll | ✅ live |
 
 ---
 

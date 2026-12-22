@@ -151,9 +151,9 @@
     <p class="hubDek">Premium collected against a condition, or a rate locked in with no view on the stock.</p>
     <ul class="hubGrid">
       <li class="hubE" data-page="st-lizards.html"><span class="n">09.18</span><a class="t" href="st-lizards.html">Lizards</a><p>A short strangle with one wing bought back. The side is protected only if the credit beats the spread's width.</p></li>
-      <li class="hubE" data-page="st-conversion.html"><span class="n">09.19</span><span class="st">page to come</span><span class="t">Conversion / reversal</span><p>Lends or borrows cash at the rate the package implies: a bet only on that rate against your funding.</p></li>
-      <li class="hubE" data-page="st-box.html"><span class="n">09.20</span><span class="st">page to come</span><span class="t">Box</span><p>A zero-coupon bond made of four options: lending or borrowing at the rate its price implies.</p></li>
-      <li class="hubE" data-page="st-jelly-roll.html"><span class="n">09.21</span><span class="st">page to come</span><span class="t">Jelly roll</span><p>Locks the carry between two expiries: a bet on the dividend in that window and on easy borrow.</p></li>
+      <li class="hubE" data-page="st-conversion.html"><span class="n">09.19</span><a class="t" href="st-conversion.html">Conversion / reversal</a><p>Lends or borrows cash at the rate the package implies: a bet only on that rate against your funding.</p></li>
+      <li class="hubE" data-page="st-box.html"><span class="n">09.20</span><a class="t" href="st-box.html">Box</a><p>A zero-coupon bond made of four options: lending or borrowing at the rate its price implies.</p></li>
+      <li class="hubE" data-page="st-jelly-roll.html"><span class="n">09.21</span><a class="t" href="st-jelly-roll.html">Jelly roll</a><p>Locks the carry between two expiries: a bet on the dividend in that window and on easy borrow.</p></li>
     </ul>
   </div>
 </section>
@@ -1307,12 +1307,12 @@ const FG=[
   why:"Run by financing desks and market makers to lend or borrow through the options market at the implied rate.",
   win:"Wins when the implied rate beats your funding (conversion) or undercuts it (reversal).",
   pit:"Borrow recalls on the reversal side, early assignment and unexpected dividends (page 03).",
-  how:"Compare against the correct side's funding rate, and monitor borrow as closely as rate.",pg:["parity.html","Page 03"]},
+  how:"Compare against the correct side's funding rate, and monitor borrow as closely as rate.",pg:["st-conversion.html","Page 09.19"]},
  {n:"Box spread",c:"arb",l:[["c",0.95,1],["c",1.05,-1],["p",1.05,1],["p",0.95,-1]],v:"No market view — a synthetic loan.",
   why:"A bull call spread plus a bear put spread on the same strikes pays the width at expiry no matter what: a zero-coupon bond. Institutions use European index boxes to borrow or lend.",
   win:"Its price implies an interest rate; it wins only if that rate beats your alternative.",
-  pit:"On American-style single-stock options the short legs can be assigned early, turning a riskless box into a large unhedged position — the classic way this 'riskless' trade blows up.",
-  how:"Use European-style, cash-settled index options, and compare the implied rate with your funding.",pg:["parity.html","Page 03"]}
+  pit:"On American-style single-stock options the short legs can be assigned early, turning a riskless box into a large unhedged position — the classic way this 'riskless' trade blows up. The loss is not capped at the width either: a 10-wide American box is worth about 10.16 with the stock at 90.",
+  how:"Use European-style, cash-settled index options, and compare the implied rate with your funding.",pg:["st-box.html","Page 09.20"]}
 ];
 const FGCAT={all:"All",dir:"Directional",income:"Income",vol:"Volatility",hedge:"Hedging",arb:"Financing"};
 let FGSEL="all";

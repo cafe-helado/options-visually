@@ -614,6 +614,7 @@
       <button class="act ghost" data-jr="d">Corner case · near expires today · JR 1.4975</button>
     </div>
     <p style="margin-top:14px">The last one is worth loading. When the near leg expires on the trade date, <code>dNear = 0</code>, the near leg prices to exactly zero, and the jelly roll collapses to the far leg alone. No special case is needed — the formula does it on its own, which is a decent test of whether a pricer was written correctly.</p>
+    <p>One caution about using the sheet on listed options. It accrues interest forward to each expiry, while you pay for the roll today. For a 100 strike at 4.5% with expiries at 30 and 90 days and a $0.50 dividend between them, the sheet says 0.256 and parity in today's dollars says 0.243. Quote on the sheet if your counterparty does, but a rate you back out of option prices with it reads about 8 basis points low.</p>
   </div>
 
   <div class="check">
