@@ -154,6 +154,7 @@
       <p><b>Where it breaks.</b> The second argument is the fragile one, and it is fragile in practice rather than in theory. It requires shorting the share, which requires borrowing it, which costs a fee that is not the risk-free rate and can spike without warning. On a hard-to-borrow name the lower arbitrage stops working and the forward can sit persistently below the formula — the difference <em>is</em> the borrow cost, which is how the market quotes it. <a href="parity.html#c9" style="color:var(--blue)">Page 03</a> trades that gap directly. The other assumptions are milder: financing at a single rate rather than a bid and an ask, dividends known rather than estimated, and no cost to holding the share, which is false for physical commodities and is where convenience yield comes from.</p>
     </div>
   </details>
+<div data-prob="div-forward"></div>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -686,6 +687,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -1293,6 +1296,7 @@ function fhStats(N, beta, seeds){ let a = 0, b = 0; for (let k = 0; k < seeds; k
 })();
 
 function drawAll(){draw1();drawFH();draw2();draw3();draw4();draw5();draw6();draw7();drawDrill();}
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

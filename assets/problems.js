@@ -121,7 +121,7 @@ function sibling(q){ for (let k = 1; k < 60; k++){ const s = make(q.id, (q.seed 
 /* a sheet: the set's own problems, then two from earlier sets picked by the seed */
 function sheet(set, seed){
   const own = BANK.filter(t => t.set === set).map(t => ({ id: t.id, seed: (seed + hash(t.id)) | 0, rev: false }));
-  const old = rng(Math.imul(seed | 0, 31) ^ (set * 7919)).shuffle(BANK.filter(t => t.set < set)), rev = [];
+  const old = rng(Math.imul(seed | 0, 31) ^ (set * 7919)).shuffle(BANK.filter(t => t.set && t.set < set)), rev = [];
   for (const t of old){ if (rev.length === 2) break; if (!rev.some(q => BY[q.id].set === t.set) || set === 2) rev.push({ id: t.id, seed: (seed + hash("rev" + t.id)) | 0, rev: true }); }
   return own.concat(rev);
 }

@@ -184,6 +184,7 @@
 <div class="prose">
 <p><b>Breakevens are ±3.87%,</b> inside the straddle's ±6.85%: the seller gives up the tails to keep the middle. The win zone is narrower and the loss is capped; chapter 06 shows what that does to the hit rate.</p>
 </div>
+<div data-prob="iron-fly"></div>
 </section>
 
 <section class="chapter" id="c3">
@@ -582,6 +583,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -634,6 +637,7 @@ ST.crush("e8", { legs: IF },"e8");
 }
 
 function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

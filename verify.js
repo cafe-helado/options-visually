@@ -3734,7 +3734,26 @@ const PROBLEM_CLAIMS = {
   "skill": g => { const t = g.y * g.s / Math.sqrt(g.y), q = 1 - PN(t); let none = 1; for (let i = 0; i < g.nT; i++) none *= 1 - q; return [t, PSOLVE(y => g.s * y - 2 * Math.sqrt(y), 0.01, 1000), 100 * q, 100 * (1 - none)]; },
   "stress-cut": g => { let gm = 0; for (let i = 0; i < 400; i++) gm += g.G * g.x * (i + 0.5) / 400 * g.x / 400; const L = gm + g.V * g.y; let n = 0; while (L + n * 100 * (g.W - g.c) < -g.lim - 1e-6) n++; return [L, 100 * PSOLVE(k => (1 - k) * -L - g.lim, 0, 1), n, n * g.c * 100]; },
   "exit": g => { const ev = ((100 - g.p) * g.P1 + g.p * (g.P1 - g.B)) / 100; return [100 * (g.P0 - g.P1) / g.P0, ev, ev * 100 * g.N, 100 * ev * 100 / g.M * 365 / g.d]; },
-  "fx-line": g => { const N = g.M * 1e6, end = (N + g.pl) * g.S1, st = N * g.S0, a = N * g.S1 - st, b = (N + g.pl) * g.S0 - st; return [end - st, a, b, end - st - a - b]; }
+  "fx-line": g => { const N = g.M * 1e6, end = (N + g.pl) * g.S1, st = N * g.S0, a = N * g.S1 - st, b = (N + g.pl) * g.S0 - st; return [end - st, a, b, end - st - a - b]; },
+  /* 0: inside the chapters */
+  "fly": g => { const pay = s => pp(s - 100 + g.w) - 2 * pp(s - 100) + pp(s - 100 - g.w), x = g.C[0] + g.C[2] - g.C[1] * 2; let area = 0, mx = 0; for (let s = 70; s < 130; s += 0.01) { area += pay(s + 0.005) * 0.01; mx = Math.max(mx, pay(s)); } return [x, Math.max(mx, pay(100)) - x, PSOLVE(s => pay(s) - x, 100, 100 + g.w), 100 * x / area]; },
+  "iron-fly": g => { const c = g.a[0] + g.a[1] - g.a[2] - g.a[3], pl = s => c - pp(100 - s) - pp(s - 100) + pp(100 - g.w - s) + pp(s - 100 - g.w); return [c, -Math.min(pl(0), pl(300)), PSOLVE(pl, 100, 100 + g.w) - 100, g.w / Math.exp(0.045 * g.d / 365) - c]; },
+  "strangle": g => { const c = g.P + g.C, pl = s => c - pp(100 - g.k - s) - pp(s - 100 - g.k), lo = PSOLVE(pl, 1, 100), hi = PSOLVE(pl, 100, 300), T = g.d / 365; return [lo, hi, 100 * PLN(100 * Math.exp(0.045 * T), g.v / 100 * Math.sqrt(T), s => pl(s) > 0 ? 1 : 0, 24000), -1000 * pl(120)]; },
+  "call-lever": g => { let n = 0; while ((n + 1) * g.C * 100 <= g.B + 1e-6) n++; return [100 * (g.D * 1) / g.C, PSOLVE(s => pp(s - g.K) - g.C, g.K, 200), n * 100 * pp(g.X - g.K) - n * 100 * g.C, PSOLVE(n => n * g.D * 100 - g.B / 100, 0, 1e4)]; },
+  "floor": g => { const pl = s => (s - 100 + pp(g.K - s) - g.P) * 100 * g.N; let mn = 1e9; for (let s = 0; s < 200; s++) mn = Math.min(mn, pl(s)); return [-mn, pl(g.X) - (g.X - 100) * 100 * g.N, g.P + 100 - g.K / Math.exp(0.045 * g.d / 365), 100 * g.P / g.d * 365 / 100]; },
+  "synthetic": g => { const G = Math.exp(0.045 * g.d / 365), F = 100 * G; return [g.C - g.P, PSOLVE(f => (f - g.K) / G - (g.C - g.P), 1, 400), g.C2 - (g.P + (F - g.K) / G)]; },
+  "roll": g => { const z = d => 1 / Math.exp(0.045 * d / 365), val = q => (100 - q * z(g.d1 + g.dv) - g.K * z(g.d2)) - (100 - g.K * z(g.d1)), q = PSOLVE(q => val(q) - g.px, -1, 9); return [val(0), q, 1e4 * (val(g.q2) - g.px)]; },
+  "diagonal": g => { const db = g.L - g.s; return [db, (1e6 - g.K1) - (1e6 - g.K2) - db, g.LX - pp(g.X - g.K2) - db]; },
+  "ladder": g => { const x = g.C[0] - g.C[1] - g.C[2], pl = s => pp(s - g.A) - pp(s - g.B) - pp(s - g.D) - x; return [x, pl((g.B + g.D) / 2), PSOLVE(pl, g.D, 500), 2000 * pl(g.X)]; },
+  "lizard": g => { const c = g.P + g.c1 - g.c2, pl = s => c - pp(95 - s) - pp(s - 105) + pp(s - 105 - g.w); return [c, pl(1e4), PSOLVE(pl, 1, 96), 1000 * pl(80)]; },
+  "seagull": g => { const x = g.p1 - g.p2 - g.c1, pl = s => s - 100 + pp(g.kH - s) - pp(g.kL - s) - pp(s - g.kC) - x; return [x, pl((g.kH + g.kL) / 2), pl(g.Y), 100 * (pl(g.Y) - (g.Y - 100)) / (100 - g.Y)]; },
+  "parity-head": g => { const i = g.K * (1 - Math.exp(-g.rt / 100 * g.d / 365)); return [i, g.P + g.S - g.K + i, (g.S - g.q) - g.S]; },
+  "outright-or-spread": g => { const a = s => g.B * (pp(s - 100) / g.C) - g.B, b = s => g.B / g.D * (pp(s - 100) - pp(s - 100 - g.w)) - g.B; return [(g.B / g.D) / (g.B / g.C), b(100 + g.w), a(100 + g.w), PSOLVE(s => a(s) - b(s), 100 + g.w, 400)]; },
+  "convert": g => { const p = g.cr * g.S; return [p, PSOLVE(x => p * (1 + x / 100) - g.PB, -50, 200), PSOLVE(c => g.fl + g.cr * c - g.PB, 0, 200), g.D / (1 / g.cr)]; },
+  "lev-path": g => { const I = 1 + g.m / 100, f = 100 * (1 + g.L * (I - 1)) * (1 + g.L * (1 / I - 1)), n = 20000, s = g.v / 100 / Math.sqrt(n); let y = 0; y = n / 2 * (Math.log(1 + g.L * (Math.exp(s) - 1)) + Math.log(1 + g.L * (Math.exp(-s) - 1))); return [100 * (1 - 1 / I), f, 100 * Math.exp(y)]; },
+  "touch": g => { const w = g.v / 100 * Math.sqrt(g.d / 365), z = Math.log(g.B / 100) / w; /* a walk with an absorbing wall, solved forward on a fine grid */ const m = 40, n = Math.round((m / z) * (m / z)), z2 = m / Math.sqrt(n); let q = new Map([[0, 1]]), hit = 0; let a = new Float64Array(2 * n + 3); a[n + 1] = 1; for (let i = 0; i < n; i++) { const b = new Float64Array(2 * n + 3); for (let j = 1; j < n + 1 + m; j++) if (a[j]) { b[j + 1] += a[j] / 2; b[j - 1] += a[j] / 2; } hit += b[n + 1 + m]; b[n + 1 + m] = 0; a = b; } return [z, 100 * (1 - PN(z)), 100 * hit, hit * g.pay]; },
+  "asian": g => { const av = x => { let s = 0; for (let i = 0; i < g.nF; i++) s += i < g.nF - g.k ? g.avg : x; return s / g.nF; }; return [PSOLVE(x => av(x) - 100, -500, 900), pp(av(g.S) - 100), av(g.S + 1) - av(g.S)]; },
+  "spread-vol": g => { const sv = c => { /* split the second future into the part that follows the first and the rest */ const x = g.a - c * g.b, y = g.b * Math.sqrt(1 - c * c); return Math.sqrt(x * x + y * y); }, s = sv(g.c1) * Math.sqrt(g.d / 365); let m = 0; for (let z = -8; z < 8; z += 0.002) m += Math.abs(z + 0.001) * s * Math.exp(-((z + 0.001) ** 2) / 2) / Math.sqrt(2 * Math.PI) * 0.002; return [sv(g.c0), sv(g.c1), 100 * (sv(g.c1) / sv(g.c0) - 1), m]; }
 };
 PAGES["problems"] = () => {
   const { PROB: M } = load("problems.html", ["PROB"]), strip = h => h.replace(/<[^>]+>/g, ""), SEEDS = 150;
@@ -3792,7 +3811,7 @@ PAGES["problems"] = () => {
 };
 
 /* the second route, one entry per set so that they can run side by side */
-for (let k = 1; k <= 12; k++) PAGES["problems-set-" + k] = () => {
+for (let k = 0; k <= 12; k++) PAGES["problems-set-" + k] = () => {
   const { PROB: M } = load("problems.html", ["PROB"]), SEEDS = 80;
   M.BANK.filter(t => t.set === k && PROBLEM_CLAIMS[t.id]).forEach(t => { const bad = [];
     for (let s = 1; s <= SEEDS; s++) { const q = M.make(t.id, s * 977 + 13), got = PROBLEM_CLAIMS[t.id](q.g), ns = q.parts.filter(p => p.t === "num");

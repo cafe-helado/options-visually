@@ -207,6 +207,7 @@
     </div>
     <div class="ans"><b>Neither is wrong; they answer different questions.</b> Greeks are derivatives evaluated at a point and their accuracy decays with distance from that point — chapter 03 measures how fast. Treating a disagreement as a reconciliation break rather than as expected behavior is a common and expensive misunderstanding, because the fix people reach for is to "correct" the matrix.</div>
   </div>
+<div data-prob="greek-pain"></div>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -492,6 +493,7 @@
     </div>
     <div class="ans"><b>The book is convex, and that is what the two limits are for.</b> They are not redundant controls that should agree — they are deliberately different instruments measuring different regions, and the whole reason for running both is that a book can pass one and fail the other. If they always agreed, one of them would be pointless.</div>
   </div>
+<div data-prob="stress-cut"></div>
 </section>
 
 <!-- ══════════ 07 ══════════ -->
@@ -790,6 +792,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -1436,6 +1440,7 @@ function lmBest(){ let best = null;
 })();
 
 function drawAll(){drawLM();draw1();draw2();draw3();draw4();drawIdx();draw5();draw6();drawPnl();drawFld();}
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

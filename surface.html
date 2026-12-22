@@ -191,6 +191,7 @@
       <p><b>Where it breaks.</b> Strikes are discrete, so you get a finite difference rather than a derivative and the estimate is noisy where strikes are sparse. The tails are worse: the density beyond the lowest and highest listed strike is unobserved and has to be extrapolated, and chapter 06 shows how badly that can go.</p>
     </div>
   </details>
+<div data-prob="read-density"></div>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -667,6 +668,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -1236,6 +1239,7 @@ function mkCalArb(p){ const bad = []; for (let i = 0; i < MK.Ks.length; i++) for
 })();
 
 function drawAll(){drawMK();draw1();draw3();draw4();draw5();draw6();drawFit();}
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

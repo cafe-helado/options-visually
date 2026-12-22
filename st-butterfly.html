@@ -157,6 +157,7 @@
 <p>The twins a desk uses:</p>
 <ul><li><b>Call fly = put fly.</b> With equal spacing the forwards in <span class="term" data-t="Parity" data-def="Call minus put equals stock minus the present value of the strike. It ties any option to its twin.">parity</span> cancel (+1 − 2 + 1), so the 95/100/105 put fly is also 1.12. If they differ, someone has an early-exercise or dividend assumption in one of them.</li><li><b>A spread of spreads.</b> Long the 95/100 call spread (3.06), short the 100/105 (1.94). That's how it's often quoted and legged.</li><li><b>Long fly = long strangle − straddle + PV(width).</b> 3.00 − 6.85 + 4.98 = 1.12. Equivalently, long call fly = PV(5) − the short iron fly's credit (3.86). Iron fly and call fly are the same risk plus a box (see the <a href="st-iron-butterfly.html">iron butterfly page</a>).</li><li><b>Broken wing = fly + short vertical.</b> The 95/100/110 call fly is the 95/100/105 fly minus the 105/110 call spread: 1.12 − 1.01 = 0.11. You've sold a call spread to pay for the fly. Above 110 you lose 5.11; below 95 you lose only the 0.11. Push the top wing to 110.90 and it costs nothing.</li><li><b>Stack flies and you get a condor.</b> A 90/95/105/110 condor is the sum of the 90/95/100, 95/100/105 and 100/105/110 flies (see the <a href="st-iron-condor.html">iron condor page</a>).</li></ul>
 </div>
+<div data-prob="fly"></div>
 </section>
 
 <section class="chapter" id="c2">
@@ -601,6 +602,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -654,6 +657,7 @@ ST.crush("e8", { legs: FLY },"e8");
 }
 
 function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

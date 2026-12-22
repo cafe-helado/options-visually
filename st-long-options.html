@@ -596,6 +596,7 @@
 <div class="prose">
 <p><i>Ask the desk: &ldquo;Is this position a stock substitute or a bet, and does the size match?&rdquo;</i></p>
 </div>
+<div data-prob="call-lever"></div>
 </section>
 
 </main>
@@ -606,6 +607,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -677,6 +680,7 @@ ST.crush("c8", { legs: C105, x: 0.03 },"c8");
 }
 
 function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

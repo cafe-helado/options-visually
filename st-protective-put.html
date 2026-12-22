@@ -139,6 +139,7 @@
 <p><b>The twins a desk uses:</b></p>
 <ul><li><b>Protective put = long call + T-bills.</b> Stock replacement in reverse: an investor who owns the stock and buys the put holds what the call buyer holds, with the strike's cash parked in bills instead of in the stock. What differs is dividends (the stock holder gets them), borrow (the stock holder can lend), and tax and voting.</li><li><b>Protective put = <span class="term" data-t="Conversion" data-def="Long stock, long put, short call at one strike: a loan in disguise.">conversion</span> − short call.</b> A conversion is long stock, long put, short call, and earns the financing rate. Buy back its call and you're left with the protective put. To a revcon desk, the hedger is a conversion that has bought back its call.</li><li><b>Protective put + short OTM call = collar.</b> Sell upside to pay for the floor; a zero-cost collar is a protective put financed by a covered call. See the <a href="st-collar.html">collar page</a>.</li><li><b>Protective put + short lower put = put-spread protection.</b> Buy the 95, sell the 85: cheaper, with the floor gone below 85. The disaster case comes back.</li><li><b>Protective put vs long put alone.</b> Same put; the stock leg adds +1 delta and nothing else. The hedge changes direction, never the volatility position (later: <a href="atlas.html">page 19</a>).</li><li><b>Deep in-the-money protective put = a T-bill.</b> Long stock with a 120 put: 100 + P(120) is about PV(120) plus a small call. You've locked in a sale at 120 and own the residual upside above it.</li></ul>
 </div>
+<div data-prob="floor"></div>
 </section>
 
 <section class="chapter" id="c2">
@@ -585,6 +586,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -686,6 +689,7 @@ ST.fig("v8", {
 }
 
 function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

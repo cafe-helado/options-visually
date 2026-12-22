@@ -321,6 +321,7 @@
     </div>
     <div class="ans"><b>Almost nothing.</b> Matching delta matches the first derivative at one point — which is exactly <a href="book.html#c3" style="color:var(--blue)">page 23's</a> lesson about how fast a local approximation stops describing a position. These five agree on the first penny of movement and disagree by tens of thousands of dollars on the outcome.</div>
   </div>
+<div data-prob="outright-or-spread"></div>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -688,6 +689,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -1344,6 +1347,7 @@ function lvMany(n){ const best = NAMES.map(() => 0), sum = NAMES.map(() => 0);
 })();
 
 function drawAll(){drawLV();draw1();draw2();draw3();draw4();draw5();draw6();draw7();drawDrill();}
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

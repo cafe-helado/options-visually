@@ -262,6 +262,7 @@
       </div>
     </details>
   </div>
+<div data-prob="strip-event"></div>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -420,6 +421,7 @@
     </div>
     <div class="ans"><b>Six losses in eight is the base case.</b> At a fair price the win rate is about a third, so losing six of eight is close to the mode of the outcome distribution and carries almost no information about whether you are being charged too much. Judging this strategy needs the <em>sum</em> of P&amp;L over a large sample, not the hit rate — and the sample has to be large because the payoff is dominated by rare large wins. The fourth answer is the trap: it is exactly the inference that a 67% loss rate invites, and it puts you short a tail you have just watched not happen.</div>
   </div>
+<div data-prob="crush"></div>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -599,6 +601,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -1100,6 +1104,7 @@ const printPnL = (r, pick) => (pick === "buy" ? 1 : pick === "sell" ? -1 : 0) * 
 })();
 
 function drawAll(){drawPR();draw1();draw2();draw3();draw4();draw5();draw6();}
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

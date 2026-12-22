@@ -150,6 +150,7 @@
 <p><b>The twins a desk uses:</b></p>
 <ul><li><b>Covered call = cash-secured put, same strike.</b> One row printed twice in <a href="atlas.html">page 19</a> chapter 02; the 100-strike pair agrees greek for greek to twelve decimals. What differs: the covered writer collects dividends and can lend the stock; the put writer collects T-bill interest.</li><li><b>Covered call = <span class="term" data-t="Conversion" data-def="Long stock, long put, short call at one strike: a loan in disguise.">conversion</span> + short put.</b> A conversion is long stock, long put, short call, and earns the financing rate. Take its put away and you are left with the covered call. To a revcon desk, an overwriter is a conversion that has sold its put.</li><li><b>Covered call vs naked short call.</b> Every greek is identical except delta; stock carries delta and nothing else. "Covered" changes your direction, not your volatility (later: <a href="atlas.html">page 19</a>).</li><li><b>Synthetic covered call.</b> Long call + short put at one strike (synthetic stock) plus a short higher call. YieldMax-style funds run this on single stocks with Treasuries as collateral (chapter 00). Same payoff, plus the borrow and financing embedded in the synthetic.</li><li><b>Covered call + long put = collar.</b> Buy a put with the call premium and the floor is bought with the cap. See the <a href="st-collar.html">collar page</a>.</li><li><b>Deep in-the-money covered call = a T-bill.</b> Write the 80 call against stock: 100 − 20.31 = 79.69, which is PV(80) = 79.70 less a 0.01 short put. You've sold the stock forward at 80. You hold a T-bill until expiry, and an early-<span class="term" data-t="Assignment" data-def="The short option holder being made to deliver on the contract.">assignment</span> candidate on any ex-date.</li></ul>
 </div>
+<div data-prob="covered-call"></div>
 </section>
 
 <section class="chapter" id="c2">
@@ -563,6 +564,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -644,6 +647,7 @@ ST.fig("c8", {
 }
 
 function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

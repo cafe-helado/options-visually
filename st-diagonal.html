@@ -217,6 +217,7 @@
 <p><b>Diagonals with K₁ &gt; K₂ are a different animal.</b> Long a 90-day 110 call against a short 30-day 105: on a rally the position converges to 105 − 110e^(−rτ) &lt; 0. The floor is gone, and the margin rule charges for it (chapter 07).</p>
 <p><b>Covered call for scale.</b> Same short call, stock instead of the deep call: breakeven 98.33 (98.70 with 30 days of stock financing), max gain +6.67 at 105 or above, max loss 98.33.</p>
 </div>
+<div data-prob="diagonal"></div>
 </section>
 
 <section class="chapter" id="c3">
@@ -571,6 +572,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -641,6 +644,7 @@ ST.hedge("c6", { legs: PM, intro: "Day 0: long the diagonal, short 58 shares aga
 }
 
 function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

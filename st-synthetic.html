@@ -143,6 +143,7 @@
 <div class="prose">
 <ul><li><b>Off-strike synthetics</b> are the same stock exposure with cash attached. The 90 combo is 10.33 = 100 − PV(90); the 110 is −9.59. Same delta of 1. Choosing the strike chooses how much of the purchase you prepay. A deep-ITM-call synthetic is a stock purchase mostly paid upfront.</li><li><b>Combo = risk reversal at one strike.</b> Pull a risk reversal's strikes together and you get this (<a href="st-collar.html">collar page</a>). The collar collapses to a <span class="term" data-t="Conversion" data-def="Long stock, long put, short call at one strike: a loan in disguise.">conversion</span>.</li><li><b>Long stock + long put = long call + bond.</b> The married put and the protective put are the call, financed. Short stock + long call = long put minus a bond.</li><li><b>Straddle twin.</b> C + P = 2C − combo: a straddle is two calls with one synthetic sold, which is why the <a href="st-straddle.html">straddle page</a> calls it two calls, short 100 shares.</li></ul>
 </div>
+<div data-prob="synthetic"></div>
 </section>
 
 <section class="chapter" id="c2">
@@ -542,6 +543,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -653,6 +656,7 @@ ST.fig("v8", {
 }
 
 function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

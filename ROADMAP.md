@@ -14,7 +14,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 1. Problem engine and `problems.html`: **done**.
 2. Problem sheets, one per course block: **done**. Twelve sheets of six in `assets/problem-sets.js`, claims in `PROBLEM_CLAIMS` (`verify.js`).
 3. `study.html`, the course page: **done**. Days in `assets/study.js`, goals, reading order and chapter links in `assets/course.js`.
-4. Problems inside chapters (`<div data-prob="id">`): to do.
+4. Problems inside chapters: **done**. 46 pages carry `<div data-prob="id">` and call `PROB.embed()`; templates in set 0 live only inside chapters.
 5. More teaching: worked examples and missing topics: to do.
 6. Finish: index start-here order, `CLAUDE.md`, this file: to do.
 7. A harder second sheet per block: multi-step cases ending in a decision.

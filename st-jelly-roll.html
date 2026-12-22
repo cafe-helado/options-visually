@@ -327,6 +327,7 @@
 <div class="prose">
 <ul><li><b>At 90 the roll is a dividend-capture trade.</b> The long far call is 10 in the money and worth exercising the day before ex, so the long roll owns 0.04–0.055 of dividend-capture value. A screen reading the roll with the European formula sees the dividend 2–4 cents too low.</li><li><b>At 100 and 110 the short far put dominates.</b> The long roll is short the far put's early-exercise right (0.077 ATM, 0.17–0.19 at 110) and long the near put's (0.025, 0.12–0.16). Net, the American roll is 4–5 cents below European, and an implied dividend read off it comes out 0.54–0.55 instead of 0.50: a phantom dividend-raise signal.</li><li><b>Skew moves the ITM strikes only.</b> Regular skew raises the 90 strike's vol to 33.2, which delays the call's dividend exercise and trims its premium (0.047 → 0.040); it lowers the 110 strike's vol to 27.1, which brings put exercise forward on both expiries. Inverse skew does the reverse. ATM vol is 30 in every regime, so the ATM row never moves.</li><li><b>The American greeks are tiny.</b> Delta −0.010 to +0.008 and vega under 0.005 per point per share: on 1,000 rolls that is up to 1,000 shares of delta nobody's European report shows, mostly from the in-the-money legs.</li><li><b>Assignment risk follows placement.</b> At 90, the short roll's far call gets exercised against it the day before ex and it loses the dividend it was paid for. At 110, the long roll's short far put can be exercised early for interest once the dividend is out of the way, turning the forward-starting reversal into stock early.</li><li><b>Desk takeaway.</b> Skew is not a jelly-roll risk; strike placement is. Read implied dividends and forward borrow off at-the-money rolls priced with an American model, and treat ITM-strike rolls as carrying exercise optionality worth several cents.</li></ul>
 </div>
+<div data-prob="roll"></div>
 </section>
 
 <section class="chapter" id="c6">
@@ -542,6 +543,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -658,6 +661,7 @@ ST.fig("b8", {
 }
 
 function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

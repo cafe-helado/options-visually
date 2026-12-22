@@ -191,6 +191,7 @@
       <p><b>Where it breaks.</b> Two outcomes and two instruments is a square system, which is why it has a unique solution. Add a third possible outcome — a jump, a gap, a takeover at a different price — and you have three equations and two unknowns, no exact replication, and no single arbitrage-free price. The market is then said to be <span class="term" data-t="Incomplete market" data-def="One where not every payoff can be manufactured from the traded instruments. Prices become a range rather than a point, and the gap is where a dealer's risk appetite lives.">incomplete</span>, and prices become a band whose width is somebody's risk appetite. Everything on this page assumes the world stays square.</p>
     </div>
   </details>
+<div data-prob="one-step"></div>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -707,6 +708,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -1352,6 +1355,7 @@ function repState(){
 })();
 
 function drawAll(){draw1();drawR();draw2();draw3();draw4();draw5();draw6();draw7();drawDrill();}
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

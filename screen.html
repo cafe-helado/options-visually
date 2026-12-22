@@ -225,6 +225,7 @@
     </div>
     <div class="ans"><b>About one sigma per strike.</b> Which tells you immediately that there are perhaps three strikes worth quoting in that expiry, that a one-strike-wide spread there is a very different animal from a one-strike-wide spread on an index, and that the delta will move in large jumps as you walk down the column. All from one multiplication done before you looked at any prices.</div>
   </div>
+<div data-prob="distance"></div>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -666,6 +667,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -1251,6 +1254,7 @@ function scanChain(n){ return withSeed(2200 + n, () => {
 function drawAll(){drawSC();
   drawHero();draw1();draw2();draw3();draw4();draw5();drawFwd();draw6();drawDrill();
 }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

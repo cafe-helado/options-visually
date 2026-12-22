@@ -175,6 +175,7 @@
 <div class="prose">
 <p><b>American.</b> With no dividend the calls are never exercised early, so the call spread is unchanged. The puts are: the short 110 put in the bull put spread is 10 in the money, and a 1,500-step tree puts the American credit at 7.119 against 7.013 European. Debit + credit is then 10.07, not 9.963. Credit = debit up to interest is a European statement; on single-stock American puts the credit seller is also short 0.106 of early-exercise value. The site says the same in its "where it breaks" note (later: <a href="spreading.html">page 10</a>).</p>
 </div>
+<div data-prob="vertical"></div>
 </section>
 
 <section class="chapter" id="c3">
@@ -367,6 +368,7 @@
 <div class="prose">
 <ul><li><b>ATM, regular skew: you buy the rich strike and sell the cheap one.</b> The 95/105 costs 5.288 against 4.999 flat; debit / width goes from 0.500 to 0.529 and the breakeven moves up from 100.02 to 100.31. Inverse skew does the reverse: 4.711, breakeven 99.73.</li><li><b>OTM, the two skew effects cancel.</b> On a regular smile both legs sit on lower vols, which lowers the odds of reaching 110, while the short leg is cheaper still. Net: 1.424 against 1.451 flat. A 105/115 is a cheap tail bet: 14% of width, about a one-in-seven hit rate, long gamma and vega.</li><li><b>ITM is a short-vol position with a high hit rate.</b> The 85/95 is worth 87% of its width, short gamma and vega, and earns theta. It loses on a sell-off through 95, and is mostly a bet that nothing big happens.</li><li><b>Vanna is a placement story.</b> −0.013 at the money in every regime: vol up pushes probability past both strikes. Near zero when both strikes are on the same side.</li><li><b>Hidden delta flips with the regime.</b> Regular skew: the long-vega OTM spread hedges with 0.023 fewer shares than its BS delta (0.246, not 0.269); the short-vega ITM spread needs 0.020 more. Inverse skew flips both signs (+0.017 OTM, −0.024 ITM).</li><li><b>Desk takeaway.</b> Read debit / width as a probability. Skew moves the ATM spread's price by three points of probability; it barely moves the OTM spread's price but changes its hedge ratio by a tenth.</li></ul>
 </div>
+<div data-prob="skew-digital"></div>
 </section>
 
 <section class="chapter" id="c6">
@@ -598,6 +600,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -668,6 +672,7 @@ ST.fig("v8", {
 }
 
 function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

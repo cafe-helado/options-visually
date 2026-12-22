@@ -150,6 +150,7 @@
     </div>
     <div class="ans"><b>Convert it to vol first.</b> Five cents on an option with a vega of roughly 0.014 per point is about 3.5 vol points, which sounds wide and is only a few ticks from the tightest market the grid allows — a single penny on that vega is still 0.7 of a vol point, twenty times what it is on a six-month at-the-money option, and further out the wing it runs to tens of points. The percentage-of-premium framing is the least useful one available, because the denominator is tiny by construction. The last answer is not wrong that delta matters, but it is vega, not delta, that sets the conversion.</div>
   </div>
+<div data-prob="tick-vol"></div>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -195,6 +196,7 @@
     </div>
   </div>
 
+<div data-prob="informed"></div>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -689,6 +691,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 const stat=a=>{const n=a.length,m=a.reduce((x,y)=>x+y,0)/n;
@@ -1206,6 +1210,7 @@ function qmMany(half, skew, n){ let a = 0; for (let k = 0; k < n; k++) a += qmRu
 })();
 
 function drawAll(){drawQM();draw1();draw2();draw3();draw4();draw5();drawInv();drawAl();}
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

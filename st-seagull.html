@@ -204,6 +204,7 @@
 <p>Hold the stock at 86 and run the days down. <b>Predict</b> whether the band&rsquo;s protection grows or fades.</p>
 <div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":30,"S":86}' data-focus="cv_c3">Seagull at 86, 30 days</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":0,"S":86}' data-focus="cv_c3">Seagull at 86, expiry</button><button class="act ghost" data-preset="c3" data-patch='{"set":1,"days":0,"S":75}' data-focus="cv_c3">Collar at 75, expiry</button></div>
 </div>
+<div data-prob="seagull"></div>
 </section>
 
 <section class="chapter" id="c4">
@@ -558,6 +559,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -644,6 +647,7 @@ ST.fig("g8", {
 }
 
 function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

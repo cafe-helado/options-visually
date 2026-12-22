@@ -278,6 +278,7 @@
       <p><b>Where it breaks.</b> Real portfolio margin also offsets correlated underlyings, applies a minimum per contract, adds charges for concentrated or illiquid positions, and treats indexes with a narrower range than single stocks. It does not shock volatility in the standard scan, which is why chapter 02 has to add the vol move by hand. Firms that clear their own trades are bound by net-capital haircuts instead, a third calculation with its own schedule. None of these is a model of what you can lose; each is a rule about what you must post.</p>
     </div>
   </details>
+<div data-prob="margin"></div>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -442,6 +443,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -791,6 +794,7 @@ function drawBars(on){
 }
 
 function drawAll(){ window.draw1(); window.draw2(); window.draw3(); window.draw4(); }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

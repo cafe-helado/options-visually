@@ -221,6 +221,7 @@
     </div>
     <div class="ans"><b>Possibly neither.</b> Implied correlation is a derived quantity, not an observed one, and the derivation has at least three free choices in it. The practical rule is that a correlation number is only comparable with another number built the same way — which is why desks track their own series rather than a published one, and why cross-desk arguments about "the level of correlation" are usually arguments about methodology.</div>
   </div>
+<div data-prob="implied-corr"></div>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -450,6 +451,7 @@
     </div>
     <div class="ans"><b>It is short the thing that defines a crash.</b> A crash <em>is</em> a correlation event — that is close to what the word means at portfolio level. So a short-correlation position is not merely unlucky in those episodes, it is structurally aligned with them, and its returns look wonderful right up until the day they explain themselves. Sizing it as though its historical volatility described its risk is the specific mistake.</div>
   </div>
+<div data-prob="dispersion-pl"></div>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -611,6 +613,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -1086,6 +1090,7 @@ function dbRun(rhoI){ const R = dbReturns(), Kc = 900, KI = 900 * (rhoI + (1 - r
 })();
 
 function drawAll(){drawDB();draw1();draw2();draw3();draw4();draw5();drawWt();}
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

@@ -111,6 +111,7 @@
 <p><i>Ask the desk: &ldquo;When we quote the levered fund off the index surface, which risk do we keep, and who warehouses it?&rdquo;</i></p>
 <p class="hint">Further reading: <a href="https://moontower.ai/blog/option-on-levered-etfs-part-1" rel="noopener">Options on levered ETFs, part 1</a> &middot; <a href="https://moontower.ai/blog/options-on-levered-etfs-part-2" rel="noopener">part 2</a> &middot; <a href="https://moontower.ai/blog/the-gamma-of-levered-etfs" rel="noopener">The gamma of levered ETFs</a></p>
 </div>
+<div data-prob="lev-path"></div>
 </section>
 
 <section class="chapter" id="c2">
@@ -156,6 +157,7 @@
 <p><i>Ask the desk: &ldquo;Which do you trust for forward vol, the SPX calendar or the VIX future, and what would make the gap a trade?&rdquo;</i></p>
 <p class="hint">Further reading: <a href="https://moontower.ai/blog/vix-futures-vs-vix-synthetic-futures" rel="noopener">VIX futures and synthetic futures</a> &middot; <a href="https://moontower.ai/blog/path-vix-hit-rates-vs-expectancy" rel="noopener">Path: hit rates against expectancy</a></p>
 </div>
+<div data-prob="vix-forward"></div>
 </section>
 
 <section class="chapter" id="c3">
@@ -197,6 +199,7 @@
 <p><i>Ask the desk: &ldquo;Do you set stops by the chance of touching or the chance of finishing?&rdquo;</i></p>
 <p class="hint">Further reading: <a href="https://moontower.ai/blog/one-touch" rel="noopener">One-touch</a></p>
 </div>
+<div data-prob="touch"></div>
 </section>
 
 <section class="chapter" id="c4">
@@ -237,6 +240,7 @@
 <p><i>Ask the desk: &ldquo;What else on our book has an averaging or closing-window settlement, and does the risk system know?&rdquo;</i></p>
 <p class="hint">Further reading: <a href="https://moontower.ai/blog/asian-options" rel="noopener">Asian options</a></p>
 </div>
+<div data-prob="asian"></div>
 </section>
 
 <section class="chapter" id="c5">
@@ -271,6 +275,7 @@
 <p><i>Ask the desk: &ldquo;What is the commodity trade that looks like free money to an equity vol trader?&rdquo;</i></p>
 <p class="hint">Further reading: <a href="https://moontower.ai/blog/what-the-widowmaker-can-teach-us-about-trade-prospecting-and-fools-gold" rel="noopener">What the widowmaker can teach us</a> &middot; <a href="https://moontower.ai/blog/oil-options-and-the-raw-gamma-paradox" rel="noopener">Oil options and the raw gamma paradox</a></p>
 </div>
+<div data-prob="spread-vol"></div>
 </section>
 
 <section class="chapter" id="c6">
@@ -614,6 +619,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 const nf = (x, d) => x.toFixed(d), pc = (x, d) => (100 * x).toFixed(d || 0) + "%", P0 = (S, K, d, v, cp) => bs(S, K, d / 365, v, 0.045, 0, cp);
@@ -698,6 +705,7 @@ ST.plot("s14", { state: { x: 4.9 }, x: [2, 7], xf: v => nf(v, 0), yf: v => ST.nu
   curves: () => [[() => 0, "--grey", 1.2], [x => 5 - x, "--blue"], [x => x - 10 / 3, "--ochre"]], at: s => [s.x, "price"], read: s => [["You, on average", ST.sg(5 - s.x, 2) || "0.00"], ["You, on a bad day", ST.num(-s.x, 2)], ["The seller, either way", ST.sg(s.x - 10 / 3, 2)]] },"s14");
 
 function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

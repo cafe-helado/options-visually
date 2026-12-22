@@ -193,6 +193,7 @@
     </div>
     <div class="ans"><b>6.27%.</b> And the difference matters for more than pedantry: at 5% you expect a breach 31.7% of the time and get 42.5%. Any comparison between a straddle-implied move and a historical standard deviation has to convert one to the other first, or it is off by a quarter before it starts.</div>
   </div>
+<div data-prob="straddle-ruler"></div>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -528,6 +529,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -1071,6 +1074,7 @@ function drawAll() {
   drawRT();
   drawHero(); draw1(); draw2(); draw3(); draw4(); draw5(); drawDrill();
 }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

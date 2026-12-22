@@ -238,6 +238,7 @@
 <p>Take the back vol from 30 to 25. <b>Predict</b> what happens to the best case.</p>
 <div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"days":0,"v":0.3,"S":100}' data-focus="cv_c3">Back at 30</button><button class="act ghost" data-preset="c3" data-patch='{"days":0,"v":0.25,"S":100}' data-focus="cv_c3">Back at 25</button><button class="act ghost" data-preset="c3" data-patch='{"days":0,"v":0.35,"S":100}' data-focus="cv_c3">Back at 35</button></div>
 </div>
+<div data-prob="calendar"></div>
 </section>
 
 <section class="chapter" id="c4">
@@ -481,6 +482,7 @@
 <p><b><span class="term" data-t="Pin risk" data-def="Not knowing, at the close on expiry day, whether a short option at the money will be assigned.">Pin risk</span> is at the max-profit point.</b> The calendar pays most with the stock at 100 at front expiry, which is exactly where you don't know whether the short call will be assigned. Close or roll the short leg before the close; don't carry it into the weekend.</p>
 <p><b>Margin.</b> Under the standard strategy-based rule a calendar counts as a spread only if the short expires on or before the long (<a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf" target="_blank" rel="noopener">Cboe Margin Manual</a>). Long calendar: pay the debit, <b>$286 a contract</b>, nothing more. Reverse calendar: the short back call outlives the long front, so it is margined as naked: 6.47 + 20% × 100 = <b>$2,647 a contract</b>, and the long front call is paid for in full ($361). Portfolio margin is far less for both.</p>
 </div>
+<div data-prob="forward-vol"></div>
 </section>
 
 <section class="chapter" id="c8">
@@ -635,6 +637,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -725,6 +729,7 @@ ST.fig("e8", {
 }
 
 function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

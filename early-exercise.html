@@ -323,6 +323,7 @@
       <p><b>Where it breaks.</b> The exactness rests on there being no further dividend after this one, which is false for most of the year on most dividend payers — with two ex-dates left the option is not European after the first, and the honest version is a tree. In practice the rule stays close because the second dividend's effect on the surviving call is small compared with the first decision, but "close" is not "exact" and the distinction matters at the boundary. The other soft spot is <b>D</b> itself: you are using an announced dividend for a date that has not happened, and the stock does not always drop by the full amount on the ex-date. Tax treatment, index rebalancing and simple noise all move it, and the drop is only <em>on average</em> the dividend.</p>
     </div>
   </details>
+<div data-prob="exercise"></div>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -1013,6 +1014,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -1952,6 +1955,7 @@ function drawAll() {
   drawNG();
   draw1(); draw2(); draw3(); draw4(); draw5(); draw6(); draw7(); draw8(); draw9(); drawEx(); drawDrill();
 }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

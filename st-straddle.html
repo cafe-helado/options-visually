@@ -519,6 +519,7 @@
       <li><b>Choose your ruler by how you will manage it.</b> Don't sell on a MAD view and then hedge, or you have swapped bets without meaning to.</li>
     </ul>
   </div>
+<div data-prob="hedged-week"></div>
 </section>
 
 <!-- ══════════ 07 ══════════ -->
@@ -688,6 +689,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -1048,6 +1051,7 @@ function eventCase(pre, post) {
 function drawAll() {
   ST.drawAll(); drawHero(); draw3(); draw5(); draw6(); draw7(); draw8();
 }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

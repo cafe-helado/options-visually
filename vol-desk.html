@@ -155,6 +155,7 @@
 <p><i>Ask the desk: &ldquo;When you say skew is rich here, rich against what: its history, how its vol moves with the stock, or the names around it?&rdquo;</i></p>
 <p class="hint">Further reading: <a href="https://moontowermeta.com/my-aversion-to-trading-implied-skew/" rel="noopener">My aversion to trading implied skew</a> &middot; <a href="https://moontowermeta.com/a-sense-of-proportion-around-skew/" rel="noopener">A sense of proportion around skew</a></p>
 </div>
+<div data-prob="norm-skew"></div>
 </section>
 
 <section class="chapter" id="c3">
@@ -195,6 +196,7 @@
 <p><i>Ask the desk: &ldquo;What vol beta is in the delta on my screen, and who set it?&rdquo;</i></p>
 <p class="hint">Further reading: <a href="https://moontower.ai/blog/embedding-spot-vol-correlation-in-option-deltas" rel="noopener">Embedding spot&ndash;vol correlation in option deltas</a> &middot; <a href="https://moontower.ai/blog/sticky-vs-floating-strike" rel="noopener">Sticky and floating strike</a> &middot; <a href="https://moontowermeta.com/when-we-realized-our-deltas-were-wrong/" rel="noopener">When we realized our deltas were wrong</a></p>
 </div>
+<div data-prob="skew-delta"></div>
 </section>
 
 <section class="chapter" id="c4">
@@ -284,6 +286,7 @@
 <p><i>Ask the desk: &ldquo;Which sampling does our realized-vol number use, and does it match how we hedge?&rdquo;</i></p>
 <p class="hint">Further reading: <a href="https://moontowermeta.com/volatility-depends-on-the-resolution/" rel="noopener">Volatility depends on the resolution</a> &middot; <a href="https://moontowermeta.com/how-a-high-implied-vol-can-be-cheap/" rel="noopener">How a high implied vol can be cheap</a></p>
 </div>
+<div data-prob="sampling"></div>
 </section>
 
 <section class="chapter" id="c6">
@@ -429,6 +432,7 @@
 <p><i>Ask the desk: &ldquo;What event is in this expiry, and what chance is the market putting on it?&rdquo;</i></p>
 <p class="hint">Further reading: <a href="https://moontower.ai/blog/earnings-iv-glide-path" rel="noopener">Earnings IV glide path</a> &middot; <a href="https://moontower.ai/blog/links-between-options-and-event-prediction-markets" rel="noopener">Options and event prediction markets</a></p>
 </div>
+<div data-prob="maybe-event"></div>
 </section>
 
 <section class="chapter" id="c9">
@@ -562,6 +566,7 @@
 <p><i>Ask the desk: &ldquo;Which of these flows is big enough to matter in the names we trade?&rdquo;</i></p>
 <p class="hint">Further reading: <a href="https://moontower.ai/blog/the-gamma-of-levered-etfs" rel="noopener">The gamma of levered ETFs</a> &middot; <a href="https://moontower.ai/blog/the-price-of-a-halted-stock" rel="noopener">The price of a halted stock</a> &middot; <a href="https://moontower.ai/blog/dispersion-trading-for-the-uninitiated" rel="noopener">Dispersion trading for the uninitiated</a></p>
 </div>
+<div data-prob="levered-flow"></div>
 </section>
 
 <section class="chapter" id="c12">
@@ -603,6 +608,8 @@
 <p><i>Ask the desk: &ldquo;How do you separate a bad fill from bad luck, and how long does it take before you know?&rdquo;</i></p>
 <p class="hint">Further reading: <a href="https://moontower.ai/blog/understanding-edge" rel="noopener">Understanding edge</a> &middot; <a href="https://moontower.ai/blog/deducing-the-market-makers-fair-value" rel="noopener">Deducing the market maker&rsquo;s fair value</a> &middot; <a href="https://moontower.ai/blog/sizing-directional-option-trades" rel="noopener">Sizing directional option trades</a></p>
 </div>
+<div data-prob="fill-value"></div>
+<div data-prob="ruin"></div>
 </section>
 
 </main>
@@ -613,6 +620,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 const STR = d => [ST.legC(100, 1, d), ST.legP(100, 1, d)], A30 = ST.at(STR(30), 100), A90 = ST.at(STR(90), 100);
@@ -709,6 +718,7 @@ ST.plot("k13", { state: { f: 8, p: 0.35 }, x: [0, 25], xf: v => v.toFixed(0) + "
   read: s => [["Kelly bet", kelly(s.p).toFixed(1) + "%"], ["Growth per bet", (ST.sg(grow(s.f, s.p), 2) || "0") + "%"], ["If the truth is 29%", (ST.sg(grow(s.f, 0.29), 2) || "0") + "%"], ["Needed to break even", (10 * SPD).toFixed(1) + "%"]] },"k13");
 
 function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

@@ -352,6 +352,7 @@
     </div>
     <div class="ans"><b>K is the financed amount.</b> The synthetic obliges you to pay K at expiry, so the present-value calculation discounts K — that is what appears in parity as PV(K), and the difference between K and PV(K) is the interest term. Using S instead would be a different trade, and on a strike far from spot it would be wrong by a lot. It also explains why the implied rate divides interest by K.</div>
   </div>
+<div data-prob="parity-head"></div>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -852,6 +853,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -1602,6 +1605,7 @@ function boardValue(m){
 })();
 
 function drawAll(){draw1();drawBD();draw2();draw3();draw4();drawBw();draw5();draw7();drawConv();draw9();}
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

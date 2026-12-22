@@ -138,6 +138,7 @@
     </div>
     <div class="ans"><b>A dividend in a short window.</b> Before blaming borrow, subtract the dividends you know about. What is left is the borrow curve, and on this stock it is flat at 1%. The first answer is what the same picture would mean on a stock that pays nothing.</div>
   </div>
+<div data-prob="borrow"></div>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -328,6 +329,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -539,6 +542,7 @@ function rollEdge(r){ const fair = r.D0 * (1 - r.p * (1 - r.cutTo)); return fair
 })();
 
 function drawAll(){ drawRL(); window.draw1(); window.draw2(); window.draw3(); }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

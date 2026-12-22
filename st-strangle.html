@@ -166,6 +166,7 @@
 <div class="prose">
 <p><b>Breakevens are ±8.0%,</b> 1.17 times the 6.85% straddle-implied move and 0.93 of a one-sigma move (8.60%). A strangle needs a bigger move than the straddle, for less money.</p>
 </div>
+<div data-prob="strangle"></div>
 </section>
 
 <section class="chapter" id="c3">
@@ -580,6 +581,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -638,6 +641,7 @@ ST.crush("e8", { legs: SG },"e8");
 }
 
 function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

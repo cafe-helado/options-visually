@@ -204,6 +204,7 @@
 <p><b>Why the tree's right side is steep.</b> Between 105 and 110 the payoff is 220 − 2S, falling two points per point, from +7.02 at 105 to −2.98 at 110. The tent is lopsided: 7.02 points wide on the left, 3.51 on the right.</p>
 <p><b>American.</b> The bounds hold; the risk is <span class="term" data-t="Assignment" data-def="The short option holder being made to deliver on the contract.">assignment</span> on the short calls into a dividend, and on the tree, three short 105s against one long 95 and two long 110s at expiry pin.</p>
 </div>
+<div data-prob="ladder"></div>
 </section>
 
 <section class="chapter" id="c3">
@@ -617,6 +618,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -689,6 +692,7 @@ ST.fig("e8", {
 }
 
 function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

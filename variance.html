@@ -282,6 +282,7 @@
     </div>
     <div class="ans"><b>The curvature is matched exactly, once.</b> A payoff decomposed into options by its own second derivative is not an approximation that decays — the identity holds at every spot and every time, so the basket is bought and left. This is what "static replication" means and it is the genuinely new machinery on this page. The third answer describes something that would be very convenient and does not exist: the weights are fixed at inception.</div>
   </div>
+<div data-prob="strip"></div>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -408,6 +409,7 @@
     </div>
     <div class="ans"><b>It is a statement about the surface's shape, not its level.</b> This is the single most common misreading of a variance quote, and it has a real consequence: comparing a variance strike to an at-the-money volatility and calling the difference "the variance risk premium" double-counts the skew. Strip the skew contribution out first, or you are measuring the smile and calling it a forecast.</div>
   </div>
+<div data-prob="var-swap"></div>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -713,6 +715,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -1321,6 +1325,7 @@ function vsStep(){ if (VS.day >= VS.T) return; VS.day++; const m = vsMark(VS.day
 })();
 
 function drawAll(){drawVS();draw1();draw2();draw3();draw4();draw5();draw6();draw7();drawMtm();}
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

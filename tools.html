@@ -191,6 +191,7 @@
   <p class="mread">Reads as: <b>bet your edge divided by the odds; growth is the probability-weighted log of what happens to your bankroll.</b></p>
   <p class="xlink"><span class="lab">The statistics underneath</span><a href="https://cafe-helado.github.io/stats-trading/ev.html" target="_blank" rel="noopener">Expectation and bet sizing ↗</a>, in Chance, visually, derives the Kelly fraction this calculator uses.</p>
 
+<div data-prob="kelly"></div>
 </section>
 
 <!-- ══════════ 05 ══════════ -->
@@ -221,6 +222,7 @@
   </figure>
   <div class="mline">growth ≈ μ − σ²/2   ·   L× daily reset: Lμ − L²σ²/2</div>
   <p class="mread">Reads as: <b>volatility costs half its square in growth, and leverage multiplies the return by L but the cost by L².</b> Continuous rebalancing and lognormal returns are assumed; fees and financing make it worse.</p>
+<div data-prob="drag"></div>
 </section>
 
 </main>
@@ -231,6 +233,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -448,6 +452,7 @@ window.letf=(mu,v,L)=>({one:mu-v*v/2,lev:L*mu-L*L*v*v/2,naive:L*(mu-v*v/2),drag:
 })();
 
 function drawAll(){draw1();draw2();draw3();draw4();draw5();}
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

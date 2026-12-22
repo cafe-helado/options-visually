@@ -494,6 +494,7 @@
 <div class="prose">
 <ul><li>Sold at 20 implied: 0.50 premium, delta 0.16. Fair at 25 realized is 0.89, so the seller gives away about 0.39.</li><li>Sold at 45 implied after a spike: 2.78 premium, delta 0.31, breakeven 92.21. Against the same 0.89, the expected edge is about 1.89.</li><li>The tail is the same strike either way, so the calm-market seller takes the same crash risk for a fifth of the premium. Systematic writers who sell on a calendar get both; the edge is in sizing up after spikes and down in calm.</li></ul>
 </div>
+<div data-prob="exit"></div>
 </section>
 
 <section class="chapter" id="c9">
@@ -571,6 +572,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -657,6 +660,7 @@ ST.fig("v8", {
 }
 
 function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

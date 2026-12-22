@@ -160,6 +160,7 @@
 <p><b>The twins a desk uses:</b></p>
 <ul><li><b>Two revcons.</b> A long box is a reversal at K₁ plus a <span class="term" data-t="Conversion" data-def="Long stock, long put, short call at one strike: a loan in disguise.">conversion</span> at K₂: long C(K₁) − P(K₁) is synthetic long stock, short C(K₂) − P(K₂) is synthetic short; the shares cancel. That's why the box keeps the revcon's rate and loses its dividend and borrow terms.</li><li><b>Long synthetic at K₁, short synthetic at K₂.</b> Same thing, read as two combos: (C − P at K₁) − (C − P at K₂) = PV(K₂) − PV(K₁).</li><li><b>Long box = lending; short box = borrowing.</b> The buyer pays 9.9626 and receives 10.00; the seller takes 9.9626 now and owes 10.00.</li><li><b>A box with a jelly roll.</b> Boxes are one expiry and two strikes; jelly rolls are one strike and two expiries. The box trades the rate to one date, the roll trades carry between two dates.</li><li><b>Iron butterfly = call butterfly minus a box.</b> Short the 100 straddle, long the 95 put and 105 call: by <span class="term" data-t="Parity" data-def="Call minus put equals stock minus the present value of the strike. It ties any option to its twin.">parity</span> it's worth the 95/100/105 call fly less PV(5). The credit you take on an iron fly is partly a 5-wide loan, which is why iron flies and call flies on the same strikes differ by exactly the discounted <span class="term" data-t="Wing" data-def="The far out-of-the-money strikes on either side.">wing</span> width.</li></ul>
 </div>
+<div data-prob="box"></div>
 </section>
 
 <section class="chapter" id="c2">
@@ -507,6 +508,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -599,6 +602,7 @@ ST.fig("s8", {
 }
 
 function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

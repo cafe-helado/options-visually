@@ -145,6 +145,7 @@
 <div class="prose">
 <ul><li><b>A collar is a call spread plus a bond.</b> Long stock + 95 put = 95 call + PV(95). Short the 105 call on top and you hold PV(95) in cash plus the 95/105 call spread. A holder who collars is economically out of the stock and into a vertical (see the <a href="st-verticals.html">verticals page</a>).</li><li><b>A risk reversal is a synthetic long minus a call spread.</b> Long 95 combo (C − P at 95, delta +1) with the 95/105 call spread sold. Between the strikes it is flat; outside them it is stock.</li><li><b>Same strike = synthetic.</b> Collapse K<sub>p</sub> = K<sub>c</sub> = K and the risk reversal becomes C(K) − P(K), the combo; the collar becomes a <span class="term" data-t="Conversion" data-def="Long stock, long put, short call at one strike: a loan in disguise.">conversion</span>. The <a href="parity.html">parity glossary</a> calls the same-strike combo "the risk reversal at the same strike". A conversion book is this page with both strikes in the same place.</li><li><b>Covered call + protective put.</b> The collar is the two retail building blocks stacked. Covered call ≡ short put (later: <a href="atlas.html">page 19</a>), so a collar is also short the 105 put, long the 95 put, plus PV(105): a short put spread plus a bond.</li><li><b>Put-spread collar = seagull.</b> Sell a lower put to cheapen the floor and you have the <a href="st-seagull.html">seagull</a>.</li></ul>
 </div>
+<div data-prob="collar"></div>
 </section>
 
 <section class="chapter" id="c2">
@@ -591,6 +592,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/structures.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -683,6 +686,7 @@ ST.fig("g8", {
 }
 
 function drawAll() { drawHero(); ST.drawAll(); }
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

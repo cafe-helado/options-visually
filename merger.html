@@ -564,6 +564,7 @@
     </div>
     <div class="ans"><b>Puts below the market's floor.</b> You have no view on the odds, only on the failure price, so you want an instrument that is insensitive to the odds and sensitive to the floor. The at-the-money put pays mostly on whether the trial fails, which is the market's question, not yours. The straddle bets on movement the market has already priced. The short sale makes money on any failure and loses on success, which is a bet on the odds.</div>
   </div>
+<div data-prob="two-prices"></div>
 </section>
 
 <!-- ══════════ quiz ══════════ -->
@@ -661,6 +662,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 
@@ -1089,6 +1092,7 @@ function dlHold(seed){ const p = dlPath(seed), S0 = dlPrice("A", 0), end = p[p.l
 })();
 
 function drawAll(){drawDL();draw1();draw2();draw3();draw4();draw5();draw6();draw7();}
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

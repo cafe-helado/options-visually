@@ -155,6 +155,7 @@
     </div>
     <div class="ans"><b>It rises.</b> The optimum sits where the marginal cost of one more rebalance equals the marginal risk it removes. Cheapen the marginal cost and you can afford to buy more risk reduction before it stops being worth it. Only at exactly zero cost does it run to infinity — which is page 01's continuous limit, and the reason that result is a theorem about a frictionless market rather than advice.</div>
   </div>
+<div data-prob="hedge-cost"></div>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -582,6 +583,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 const stat=a=>{const n=a.length,m=a.reduce((x,y)=>x+y,0)/n;
@@ -974,6 +977,7 @@ function exStats(sched, n){ let a = 0, b = 0; for (let k = 0; k < n; k++) { cons
 })();
 
 function drawAll(){drawEX();draw1();draw2();draw4();draw5();draw6();}
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>
