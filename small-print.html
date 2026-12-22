@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>The Small Print — same view, different contract</title>
+<meta name="description" content="Index against ETF options, dividends that follow the stock, exercising a hard-to-borrow call, wings nobody quotes, and hedging a vol swap with a variance swap.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Small Print — same view, different contract">
+<meta property="og:description" content="Index against ETF options, dividends that follow the stock, exercising a hard-to-borrow call, wings nobody quotes, and hedging a vol swap with a variance swap.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">No. 21.06 &middot; The Small Print</span>
+  </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>Two contracts</span><i></i></a>
+  <a href="#c2"><span>The dividend</span><i></i></a>
+  <a href="#c3"><span>The fee</span><i></i></a>
+  <a href="#c4"><span>The wing</span><i></i></a>
+  <a href="#c5"><span>The vol swap</span><i></i></a>
+</nav>
+
+<div class="hero">
+  <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="heroInner">
+    <div class="eyebrow">An interactive companion &middot; No. 21.06</div>
+    <h1>The small <em>print</em></h1>
+    <p class="sub">Two trades with the same view can end in different places. The difference is in the contract, or in a guess that nobody wrote down.</p>
+  </div>
+  <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient">
+<h2>Start here</h2>
+<p class="lede">Five places where a correct price in one model is the wrong price for the thing you hold.</p>
+<p>You need American exercise from <a href="early-exercise.html">page 04</a>, forwards from <a href="forwards.html">page 05</a> and variance swaps from <a href="variance.html">page 11</a>. Interest is 4.5% unless you move it, and days are calendar days on a 365-day year.</p>
+</div>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>An index option or an ETF option?</h2>
+<p class="dek">The same 500 stocks, the same strike, the same day. One of the two contracts holds something extra.</p>
+</div>
+<div class="prose">
+<p class="lead">You want calls on the big index. You can buy one contract on the index at 5,000, or ten contracts on a fund that tracks it at 500. The exposure is the same, $500,000. The contracts are not.</p>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th></th><th>Index option</th><th>ETF option</th></tr>
+<tr><td>Exercise</td><td>On the last day only</td><td>On any day</td></tr>
+<tr><td>You receive</td><td>Cash</td><td>Shares of the fund</td></tr>
+<tr><td>One contract at these prices</td><td>$500,000 of stock</td><td>$50,000 of stock</td></tr>
+<tr><td>If you are short</td><td>You are never assigned early</td><td>You may be, on a night the holder chooses</td></tr>
+<tr><td>After the last close</td><td>Nothing is left</td><td>You may own or owe shares until Monday</td></tr>
+</table></div>
+<div class="prose">
+<p>The ETF pays its dividend once a quarter, on one day, and the last one often falls just before the options expire. That is the night when the right to exercise is worth money. The figure prices the ETF option twice, with the right and without it, and draws the difference.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>What the right to exercise is worth</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Call</span><span><i class="swl" style="background:var(--verm)"></i>Put</span></span></div>
+<canvas id="cv_p1" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>The ETF option</h4>
+<div id="ctl_p1"></div>
+<div class="kv" style="margin-top:16px" id="kv_p1"></div>
+</div>
+</div>
+<figcaption>Dollars for one contract of 100 shares, by strike. The dividend is paid two days before expiry. Calls in the money carry the most. With no dividend, the call’s line lies on zero, as page 04 says it must.</figcaption>
+</figure>
+<div class="prose">
+<p>A 480 call with 30 days left is worth about $125 more on the ETF than it would be with the index rules. So ten ETF calls cost about $1,250 more than one index call at 4,800. That gap is not a mistake in the market, and selling the ETF calls against the index call does not lock it in. You have sold a right. You keep the $1,250 only if the people who own it forget to use it.</p>
+</div>
+<details class="drop how">
+<summary>The night before the dividend</summary>
+<ol>
+<li>Two days are left. The ETF is at 500, it pays $1.80 tomorrow, and you are short the 480 call.</li>
+<li>If the holder exercises, they get the dividend: $1.80. They pay the strike two days early, which costs 480 × 4.5% × 2 ÷ 365 = <b data-e="480*0.045*2/365">$0.12</b>.</li>
+<li>They also give up the option not to buy. That is worth the 480 put after the dividend: <b data-e="put(498.2,480,2,16)">$0.00</b>.</li>
+<li>They gain <b data-e="1.8-480*0.045*2/365-put(498.2,480,2,16)">$1.68</b> a share, so they exercise. For ten contracts you lose <b data-e="1000*(1.8-480*0.045*2/365-put(498.2,480,2,16))">$1,680</b> that you would have kept if they had slept.</li>
+<li>Your index call does not help. It has no owner’s right to a dividend, and nobody can exercise it early.</li>
+</ol>
+</details>
+<aside class="lens">
+<span class="lab">Trader&rsquo;s lens</span>
+<p>People choose between the two by habit. A desk goes through the list: who can end this trade early, what do I hold after the close, and which one trades tighter in my size.</p>
+<ul>
+<li>Short a spread in the ETF, look at every short call in the money on the night before the dividend.</li>
+<li>Long the ETF call in the money, put the same date in your own diary.</li>
+<li>Taxes may differ too. See <a href="corners.html#c7">taxes change who does what</a>.</li>
+</ul>
+<p class="rule"><b>Rule of thumb:</b> if you are short options and do not want to be woken up by an assignment, use the contract that cannot be exercised early.</p>
+</aside>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">An ETF call costs more than the matching index call. You sell the ETF call and buy the index call. What have you done?</p>
+<div class="opts">
+<button>Locked in a profit</button>
+<button data-ok="1">Sold the right to exercise early, at a price that may be fair</button>
+<button>Bought volatility</button>
+</div>
+<div class="ans"><b>Sold a right.</b> The views cancel and the exercise right does not. You make money if holders use it badly and lose if they use it well.</div>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>The dividend is not a number</h2>
+<p class="dek">Your model says $1 a quarter. The company will decide later.</p>
+</div>
+<div class="prose">
+<p class="lead">A conversion is long stock, long a put and short a call. It has no delta in the model, and it earns the dividends. <a href="carry.html#c3">Page 06</a> showed what it loses if the dividend is cut while the stock holds still. Now let the stock move, and let the dividend follow it.</p>
+<p>The stock is at 100 and pays $1 a quarter. Eight dividends fall before expiry. The next two are announced. The other six are a guess. The first slider says how far that guess follows the stock: 0% means it never moves, and 100% means that a stock at half the price pays half the dividend.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>A conversion with “no delta”</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Your dividends follow the stock</span><span><i class="swl" style="background:var(--grey)"></i>The model’s view</span></span></div>
+<canvas id="cv_p2" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>The dividends</h4>
+<div id="ctl_p2"></div>
+<div class="kv" style="margin-top:16px" id="kv_p2"></div>
+</div>
+</div>
+<figcaption>Profit on 1,000 conversions, which is 100,000 shares, when the stock jumps and the guess changes with it. The flat line is what a model with fixed cash dividends shows on the risk report.</figcaption>
+</figure>
+<div class="prose">
+<p>The line slopes up. The position is long stock, by about 5,700 shares, and no report shows it. If the stock falls 40%, the book loses about $227,000 on a trade that everybody calls riskless.</p>
+<p>Both simple models are wrong in some year. A dividend that is already announced behaves like cash. A dividend three years away behaves more like a share of the price. In a real crisis companies cut by more than the stock falls, or stop paying. Push the slider to 150% for that. Desks often use cash for the near ones and a share of the price for the far ones, and change over in between.</p>
+</div>
+<div class="mline">hidden delta = how closely dividends follow × PV of uncertain dividends ÷ stock price</div>
+<p class="mread">Reads as: <b>the part of the price that is really a promise about later moves with the stock too.</b></p>
+<details class="drop how">
+<summary>Find the hidden shares</summary>
+<ol>
+<li>The first uncertain dividend comes in 45 days plus two quarters, and there are six. At 4.5% they are worth <b data-e="exp(-0.045*(45/365+0.5))*(1-exp(-0.045*1.5))/(1-exp(-0.045/4))">$5.67</b> today.</li>
+<li>If they follow the stock one for one, they lose 1% when the stock loses 1%. On a $100 stock that is <b data-e="0.01*exp(-0.045*(45/365+0.5))*(1-exp(-0.045*1.5))/(1-exp(-0.045/4))">$0.057</b> for each $1.</li>
+<li>So one conversion on 100 shares hides <b data-e="exp(-0.045*(45/365+0.5))*(1-exp(-0.045*1.5))/(1-exp(-0.045/4))">5.67</b> shares, and 1,000 of them hide <b data-e="1000*exp(-0.045*(45/365+0.5))*(1-exp(-0.045*1.5))/(1-exp(-0.045/4))">5,673</b>.</li>
+<li>A fall of 40% costs <b data-e="40*1000*exp(-0.045*(45/365+0.5))*(1-exp(-0.045*1.5))/(1-exp(-0.045/4))">$226,932</b>. To hedge, you would sell those shares. If the stock then rises and the dividend stays where it was, the short shares lose money. So the hedge is a view.</li>
+</ol>
+</details>
+<aside class="lens">
+<span class="lab">Trader&rsquo;s lens</span>
+<p>Dealers who sell notes to the public often end up long dividends years away, all of them on the same few indexes. When the market falls they all try to sell the same dividends. That is why far dividends can fall by more than the stocks do. <a href="notes.html">Notes the public buys</a> shows where the position comes from.</p>
+<ul>
+<li>Ask which dividend model a delta comes from before you compare two books.</li>
+<li>Split the dividend risk by year. The near years and the far years are different trades.</li>
+<li>A long-dated put bought for protection is also short dividends in some models. The delta differs by the same few percent.</li>
+</ul>
+<p class="rule"><b>Rule of thumb:</b> treat what is announced as cash and what is far away as a share of the price.</p>
+</aside>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Two desks hold the same two-year synthetic long at the same price. One models cash dividends, the other a dividend yield. Who sells more stock to hedge?</p>
+<div class="opts">
+<button data-ok="1">The one with cash dividends</button>
+<button>The one with the yield</button>
+<button>Both the same, since the price is the same</button>
+</div>
+<div class="ans"><b>The one with cash dividends.</b> With fixed dividends the synthetic moves dollar for dollar with the stock. With a yield, part of each move goes into the dividends, which the holder of the synthetic does not receive. So its delta is lower.</div>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>Exercise tonight, or wait one more night?</h2>
+<p class="dek">The ledger compares exercising with holding to the end. Holding to the end is not your best alternative.</p>
+</div>
+<div class="prose">
+<p class="lead">A stock is hard to borrow. Short sellers pay 50% a year. You are long a call, short the stock against it, and you pay that fee every night. Exercising the call gives you the shares, closes the short and stops the fee. <a href="early-exercise.html#c10">Page 04</a> put this on one ledger: fees saved against interest and insurance given up.</p>
+<p>That ledger is a good first screen, and it is too eager. It asks whether exercising beats holding <em>until expiry</em>. You can also hold for one night and ask again tomorrow. The figure draws both.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Exercise now, against two ways to wait</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Wait, and decide again each night</span><span><i class="swl" style="background:var(--verm)"></i>Hold to expiry</span><span><i class="swl" style="background:var(--grey)"></i>Exercise now</span></span></div>
+<canvas id="cv_p3" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>The call, strike 100</h4>
+<div id="ctl_p3"></div>
+<div class="kv" style="margin-top:16px" id="kv_p3"></div>
+</div>
+</div>
+<figcaption>Dollars a share compared with exercising today. Where the red line is below zero the ledger says exercise. Where the blue line is still above zero, waiting is better. Between the two crossings the ledger is wrong.</figcaption>
+</figure>
+<div class="prose">
+<p>The stock is at 120, with 60 days left, at 60 vol. Holding to expiry is $3.24 worse than exercising, so the ledger says exercise. Waiting with your eyes open is worth $0.36 more than exercising. The ledger turns at about 112, and the right place to turn is about 125.</p>
+<p>The gap is the value of changing your mind. It is large when vol is high and the fee is moderate. It narrows as the fee grows, because then every night costs too much to wait.</p>
+</div>
+<div class="mline">exercise when &nbsp; tonight’s fee on the stock &gt; tonight’s interest on the strike + tonight’s insurance</div>
+<p class="mread">Reads as: <b>compare one night with one night, and ask again tomorrow.</b></p>
+<details class="drop how">
+<summary>One night, at 125</summary>
+<ol>
+<li>The fee on the short stock tonight: 125 × 50% ÷ 365 = <b data-e="125*0.5/365">$0.171</b>.</li>
+<li>Interest on the strike if you pay it a night later: 100 × 4.5% ÷ 365 = <b data-e="100*0.045/365">$0.012</b>.</li>
+<li>So waiting costs <b data-e="125*0.5/365-100*0.045/365">$0.159</b> for the night. It buys you the right to walk away if the stock is below 100 at the end. When that right loses less than this overnight, exercise.</li>
+<li>The same sum for a holder who owns no short stock but could lend the shares out, and gets half the fee: <b data-e="125*0.25/365-100*0.045/365">$0.073</b>. Less than half. They should wait longer.</li>
+</ol>
+</details>
+<div class="prose">
+<p>So the right moment depends on who holds the call. The figure’s fee slider is <em>your</em> fee. A short seller saves all of it and turns at about 125. Somebody who would lend the shares and receive half turns at about 136. Somebody who cannot lend at all should never exercise. They should sell the call, which is worth more alive to one of the others.</p>
+</div>
+<aside class="lens">
+<span class="lab">Trader&rsquo;s lens</span>
+<p>On a hard-to-borrow name the short calls you are assigned on do not come at random. The first holders to exercise are the ones who pay the fee. If you are short calls against long stock that you lend out, an assignment also takes away your lending income.</p>
+<ul>
+<li>Ask what your broker pays you for lending. Without that number you cannot make this decision.</li>
+<li>Fees change overnight. A fee that may be gone next week argues for exercising tonight, if tonight’s sum says so, and not because of the total to expiry.</li>
+<li>Before you exercise, check the bid. If it is above the value of exercising, sell instead.</li>
+</ul>
+<p class="rule"><b>Rule of thumb:</b> exercise for tonight’s fee, never for the fee until expiry.</p>
+</aside>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">A ledger says holding this call to expiry is $2 worse than exercising it now. What do you know?</p>
+<div class="opts">
+<button>You should exercise tonight</button>
+<button data-ok="1">Only that you should not plan to hold it to expiry</button>
+<button>That the call is overpriced</button>
+</div>
+<div class="ans"><b>Only that.</b> You must also compare tonight with tomorrow night. Near the turning point it often pays to wait a little, since the stock may fall and the call lets you walk away.</div>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>The strikes nobody quotes</h2>
+<p class="dek">Your model has a vol for every strike. The market gave you some of them.</p>
+</div>
+<div class="prose">
+<p class="lead">A one-year index chain has good quotes down to the 75 strike. You are short 5,000 of the 50 puts, which last traded a month ago. Tonight they need a mark. Your fit passes through every quote you have, and so does your neighbor’s. Below 75 you are each on your own.</p>
+<p>The slider sets how steeply vol keeps rising below the last quote. At 100% the wing goes on in a straight line. At 0% it stops rising and goes flat. Every setting fits the market equally well.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>One market, many wings</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Your vol, by strike</span><span><i class="swl" style="background:var(--ochre)"></i>The last quote</span></span></div>
+<canvas id="cv_p4" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>Below the last quote</h4>
+<div id="ctl_p4"></div>
+<div class="kv" style="margin-top:16px" id="kv_p4"></div>
+</div>
+</div>
+<figcaption>Implied vol against strike. Everything to the right of the marker is quoted. Everything to the left is your model.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Wing</th><th>Vol at 50</th><th>The 50 put</th><th>5,000 contracts</th><th>Variance strike</th></tr>
+<tr><td>Flat</td><td>28.75</td><td><b data-e="put(100,50,365,28.75)">0.032</b></td><td>$16,000</td><td>21.5</td></tr>
+<tr><td>Half as steep</td><td>33.13</td><td><b data-e="put(100,50,365,33.125)">0.102</b></td><td>$51,000</td><td>22.0</td></tr>
+<tr><td>Straight on</td><td>37.50</td><td><b data-e="put(100,50,365,37.5)">0.236</b></td><td>$118,000</td><td>22.8</td></tr>
+<tr><td>Half as steep again</td><td>41.88</td><td><b data-e="put(100,50,365,41.875)">0.446</b></td><td>$223,000</td><td>24.4</td></tr>
+</table></div>
+<div class="prose">
+<p>The same position is marked at $16,000 or at $223,000, by two people who agree on every price they can see. Anything built from the whole chain feels it too. The fair strike of a variance swap moves by almost three points, because the far puts are a large part of <a href="variance.html#c4">the strip</a>.</p>
+<p>One of these wings can be ruled out. If vol stops rising at once at 75, the curve has a corner there. A tight butterfly around 75 then has a negative price: about −$0.052 for one dollar of width on each side. You could buy it, be paid for it, and never owe anything. That is a proof that the flat wing is wrong, and not only a taste. The straight wing passes the test at every strike. So does the steeper one, and no test chooses between those two.</p>
+</div>
+<details class="drop how">
+<summary>What the guess is worth</summary>
+<ol>
+<li>The 50 put with the wing straight on: vol 20 + 0.35 × 50 = <b data-e="20+0.35*50">37.5</b>, price <b data-e="put(100,50,365,37.5)">0.236</b>.</li>
+<li>With the wing half as steep: vol 28.75 + 0.175 × 25 = <b data-e="28.75+0.175*25">33.1</b>, price <b data-e="put(100,50,365,33.125)">0.102</b>.</li>
+<li>On 5,000 contracts the difference is 500,000 × <b data-e="put(100,50,365,37.5)-put(100,50,365,33.125)">0.134</b> = <b data-e="500000*(put(100,50,365,37.5)-put(100,50,365,33.125))">$67,075</b>.</li>
+<li>Hold that much back as a reserve against the model. If you cannot afford to, the position is too big for what you know.</li>
+</ol>
+</details>
+<div class="mline">model reserve = position × (price with the wing you fear − price with the wing you use)</div>
+<p class="mread">Reads as: <b>write down what your guess is worth before somebody else does.</b></p>
+<aside class="lens">
+<span class="lab">Trader&rsquo;s lens</span>
+<p>A short position in unquoted options shows a smooth profit, because the seller chooses the mark. Risk managers look for this. They ask for a price from outside once a month, and they compare the wing a desk uses for its shorts with the wing it uses for its longs.</p>
+<ul>
+<li>Use one wing for the whole book. If the longs and the shorts are marked on different wings, somebody is making it up.</li>
+<li>Ask for a real two-way price in the far strike, even a wide one. A wide quote is worth more than a good fit.</li>
+<li>Check the corner where quotes end. Most bad wings break there.</li>
+</ul>
+<p class="rule"><b>Rule of thumb:</b> if a number depends on a strike nobody trades, report a range.</p>
+</aside>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Two models fit every quoted option exactly. They differ by a factor of three on a far put you are short. Which is right?</p>
+<div class="opts">
+<button>The one with the better fit</button>
+<button>The one the vendor uses</button>
+<button data-ok="1">The quotes cannot tell you</button>
+</div>
+<div class="ans"><b>The quotes cannot tell you.</b> They hold no information below the last strike, apart from ruling out shapes that give a free butterfly. The choice is a view, so it needs a reserve.</div>
+</div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>Hedging a vol swap with a variance swap</h2>
+<p class="dek">It is almost the same thing. What is left over is a straddle on volatility.</p>
+</div>
+<div class="prose">
+<p class="lead">A client buys a volatility swap from you: $100,000 for each point that realized vol finishes above 20. A variance swap is easy to hedge with a strip of options, so you buy one to cover. The variance swap costs more, 21, for the reason <a href="variance.html#c1">page 11</a> gives. You size it so that both move by $100,000 a point near the strike.</p>
+<p>Guess the shape of what remains before you look.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Short the vol swap, long the variance swap</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>The two together</span><span><i class="swl" style="background:var(--grey)"></i>Vol swap you sold</span><span><i class="swl" style="background:var(--moss)"></i>Variance swap you bought</span></span></div>
+<canvas id="cv_p5" height="290"></canvas>
+</div>
+<div class="rail panel">
+<h4>The hedge</h4>
+<div id="ctl_p5"></div>
+<div class="kv" style="margin-top:16px" id="kv_p5"></div>
+</div>
+</div>
+<figcaption>Profit at the end, in thousands of dollars, against the vol that was realized. The blue line is the sum of the other two.</figcaption>
+</figure>
+<div class="prose">
+<p>The sum loses a little in the middle and wins on both sides. The worst case is −$100,000, at 21. You make money below 14.5 and above 27.5. That is a long straddle, and the thing it is written on is volatility itself.</p>
+<p>So the one point between the two strikes is a premium. It is what the market charges for uncertainty about vol. If you think realized vol will be close to 21, you overpaid. If you think it could be 15 or 35, you got it cheap.</p>
+</div>
+<div class="mline">what is left = notional × ( (realized − K<sub>var</sub>)² ÷ 2K<sub>var</sub> − (K<sub>var</sub> − K<sub>vol</sub>) )</div>
+<p class="mread">Reads as: <b>you win with the square of the surprise, and you pay the gap between the strikes for it.</b></p>
+<details class="drop how">
+<summary>What does a gap of one point expect?</summary>
+<ol>
+<li>You break even when (realized − 21)² ÷ 42 equals the gap of 1. So the surprise must be √42 = <b data-e="sqrt(42)">6.5</b> points.</li>
+<li>That gives <b data-e="21-sqrt(42)">14.5</b> and <b data-e="21+sqrt(42)">27.5</b>.</li>
+<li>Averaged over many trades, you break even when the standard deviation of realized vol around 21 is about 6.5 points, or <b data-e="100*sqrt(42)/21">31%</b> of its level.</li>
+<li>Check it at 40: the variance swap pays (1,600 − 441) ÷ 42 = <b data-e="(1600-441)/42">27.6</b> points and the vol swap costs 20. You keep <b data-e="(1600-441)/42-20">7.6</b> points, or <b data-e="100000*((1600-441)/42-20)">$759,524</b>.</li>
+</ol>
+</details>
+<div class="prose">
+<p>The size does not stay right by itself. As the days go by, some of the variance is already known, and what matters is the vol the whole period is heading for. If it is heading for 30, a vol swap of $100,000 needs $100,000 ÷ 60 of variance for each point squared, not $100,000 ÷ 42. So you sell variance after vol goes up and buy it after vol goes down. You sell high and buy low, and that income is what the gap was paying for. The seller of the variance swap who hedges with vol swaps does the opposite, every time.</p>
+</div>
+<aside class="lens">
+<span class="lab">Trader&rsquo;s lens</span>
+<p>The caps matter. Most variance swaps on single stocks stop paying at 2.5 times the strike. With a cap, your hedge stops growing at the moment when the vol swap you sold keeps going. The straddle on volatility then has a hole on the upside.</p>
+<ul>
+<li>Compare the gap between the strikes with how much realized vol has moved from its forecast in the past.</li>
+<li>Look for a cap on one side and not on the other.</li>
+<li>Hedge toward the vol the whole period is heading for, not toward today’s implied vol.</li>
+</ul>
+<p class="rule"><b>Rule of thumb:</b> the gap between a variance strike and a vol strike is about the variance of vol divided by twice the strike.</p>
+</aside>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You are short a vol swap and long a variance swap of matching size. Realized vol comes in exactly where the variance swap was struck. What happens?</p>
+<div class="opts">
+<button>You make the gap between the strikes</button>
+<button data-ok="1">You lose the gap between the strikes</button>
+<button>You break even</button>
+</div>
+<div class="ans"><b>You lose the gap.</b> The variance swap pays nothing, and the vol swap costs you one point. It is the middle of the straddle: nothing surprised anybody, and you paid for a surprise.</div>
+</div>
+<div class="prose">
+<p>Next: <a href="case-vol.html">February 2018</a> is a day when vol of vol was the whole story. For the strip itself go back to <a href="variance.html#c3">building it from options</a>.</p>
+</div>
+</section>
+
+</main>
+
+<footer>
+  <p class="n">American prices come from a binomial tree with one cash dividend or a steady borrow fee. The skew, the dividends, the fee, the lending share and the strikes of the swaps are assumptions. Contract terms are given in outline for the largest US index and its fund: check the exchange’s specification before you trade. Tax is mentioned only to point to it, and nothing here is advice.</p>
+</footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+const nf = (x, d) => (x < 0 && Math.abs(x) >= 0.5 * 10 ** -d ? "−" : "") + Math.abs(x).toFixed(d), usd = x => (x <= -0.5 ? "−$" : "$") + Math.abs(Math.round(x)).toLocaleString("en-US"), usd2 = x => (x <= -0.005 ? "−$" : "$") + Math.abs(x).toFixed(2), com = x => (x <= -0.5 ? "−" : "") + Math.abs(Math.round(x)).toLocaleString("en-US");
+window.drawHero = ST.hero([ST.legC(100, 1, 1), ST.legP(100, -1, 1)], { lo: 80, hi: 120 });
+/* American and European prices on one tree. q is a continuous yield (a borrow fee), D a cash dividend paid exDay days from now. Rates and vols as fractions, days on a 365-day year. */
+function tree(S, K, days, v, r, q, call, amer, D, exDay, n) {
+  n = n || 200; const T = days / 365, dt = T / n, u = Math.exp(v * Math.sqrt(dt)), p = (Math.exp((r - q) * dt) - 1 / u) / (u - 1 / u), df = Math.exp(-r * dt), tx = D ? exDay / 365 : 0, S0 = D ? S - D * Math.exp(-r * tx) : S, sg = call ? 1 : -1, V = new Float64Array(n + 1);
+  for (let j = 0; j <= n; j++) V[j] = Math.max(0, sg * (S0 * Math.pow(u, 2 * j - n) - K));
+  for (let i = n - 1; i >= 0; i--) { const t = i * dt, add = D && t < tx - 1e-12 ? D * Math.exp(-r * (tx - t)) : 0; for (let j = 0; j <= i; j++) { let x = df * (p * V[j + 1] + (1 - p) * V[j]); if (amer) x = Math.max(x, sg * (S0 * Math.pow(u, 2 * j - i) + add - K)); V[j] = x; } }
+  return V[0];
+}
+/* 1: the value of the right to exercise, dollars per contract; the dividend falls two days before expiry */
+const right1 = (K, s, call) => 100 * (tree(500, K, s.d, s.v / 100, s.r / 100, 0, call, true, s.D, s.d - 2, 180) - tree(500, K, s.d, s.v / 100, s.r / 100, 0, call, false, s.D, s.d - 2, 180));
+const grid1 = Array.from({ length: 25 }, (_, i) => 440 + 5 * i);
+ST.fig("p1", { state: { K: 480, d: 30, D: 1.8, v: 16, r: 4.5 }, sliders: [{ k: "K", name: "Strike", min: 440, max: 560, step: 5, fmt: v => nf(v, 0) }, { k: "d", name: "Days to expiry", min: 5, max: 90, step: 1, fmt: v => nf(v, 0) }, { k: "D", name: "Dividend, two days before expiry", min: 0, max: 4, step: 0.1, fmt: v => "$" + nf(v, 2) }, { k: "v", name: "Volatility", min: 8, max: 50, step: 1, fmt: v => nf(v, 0) + "%" }, { k: "r", name: "Interest rate", min: 0, max: 8, step: 0.5, fmt: v => nf(v, 1) + "%" }],
+  draw(s) {
+    const c = grid1.map(K => right1(K, s, true)), p = grid1.map(K => right1(K, s, false)), o = Fig(document.getElementById("cv_p1"), { h: 290, x0: 440, x1: 560, y0: 0, y1: Math.max(50, ...c, ...p) * 1.12, pad: { l: 54 } });
+    axes(o, v => nf(v, 0), v => usd(v), 6, 4); line(o, grid1, p, C("--verm"), 2.4); line(o, grid1, c, C("--blue"), 2.8); vline(o, s.K, C("--ochre"), "strike " + s.K);
+    const a = right1(s.K, s, true), e = tree(500, s.K, s.d, s.v / 100, s.r / 100, 0, true, false, s.D, s.d - 2, 180);
+    return [["Call, index rules", usd2(e)], ["Call, ETF rules", usd2(e + a / 100)], ["The right, one ETF call", usd(a)], ["Ten calls", usd(10 * a)], ["The right, one ETF put", usd(right1(s.K, s, false))]];
+  } },"p1");
+
+/* 2: six uncertain dividends of $1, and how far they follow the stock */
+const pvD = s => { let t = 0; for (let i = s.n; i < 8; i++) t += Math.exp(-0.045 * (45 / 365 + i / 4)); return t; };
+const conv2 = (S, s) => 100000 * pvD(s) * Math.max(-1, s.f / 100 * (S / 100 - 1));
+ST.plot("p2", { state: { f: 100, n: 2, S: 60 }, x: [40, 140], y: [-600000, 400000], xf: v => "$" + nf(v, 0), yf: v => (v < 0 ? "−$" : "$") + Math.abs(v / 1000).toFixed(0) + "k", l: 60,
+  sliders: [{ k: "f", name: "How far dividends follow the stock", min: 0, max: 200, step: 10, fmt: v => nf(v, 0) + "%" }, { k: "n", name: "Dividends already certain, of eight", min: 0, max: 8, step: 1, fmt: v => nf(v, 0) }, { k: "S", name: "Stock after the move", min: 40, max: 140, step: 1, fmt: v => "$" + nf(v, 0) }],
+  curves: s => [[() => 0, "--grey", 1.8, [5, 4]], [S => conv2(S, s), "--blue"]], at: s => [s.S, "$" + s.S],
+  read: s => [["Uncertain dividends, value today", usd2(pvD(s))], ["Shares nobody reports", com(1000 * pvD(s) * s.f / 100)], ["Stock move", nf(s.S - 100, 0) + "%"], ["“Riskless” book", usd(conv2(s.S, s))]] },"p2");
+
+/* 3: compared with exercising now */
+const wait3 = (S, s) => tree(S, 100, s.d, s.v / 100, 0.045, s.f / 100, true, true, 0, 0, 160) - (S - 100), hold3 = (S, s) => bs(S, 100, s.d / 365, s.v / 100, 0.045, s.f / 100, true).price - (S - 100);
+const turn3 = s => { let a = 100, b = 400; if (s.f < 0.1) return Infinity; for (let i = 0; i < 16; i++) { const m = (a + b) / 2; wait3(m, s) > 1e-6 * m ? a = m : b = m; } return b > 399 ? Infinity : b; };
+const ledger3 = s => { let a = 60, b = 400; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; hold3(m, s) > 0 ? a = m : b = m; } return b > 399 ? Infinity : b; };
+const xs3 = Array.from({ length: 61 }, (_, i) => 100 + i);
+ST.fig("p3", { state: { S: 120, f: 50, v: 60, d: 60 }, sliders: [{ k: "S", name: "Stock", min: 100, max: 160, step: 1, fmt: v => "$" + nf(v, 0) }, { k: "f", name: "Your fee, a year", min: 0, max: 150, step: 5, fmt: v => nf(v, 0) + "%" }, { k: "v", name: "Volatility", min: 20, max: 150, step: 5, fmt: v => nf(v, 0) + "%" }, { k: "d", name: "Days to expiry", min: 2, max: 120, step: 1, fmt: v => nf(v, 0) }],
+  draw(s) {
+    const a = xs3.map(S => wait3(S, s)), h = xs3.map(S => hold3(S, s)), o = Fig(document.getElementById("cv_p3"), { h: 290, x0: 100, x1: 160, y0: Math.max(-14, Math.min(-4, ...h)), y1: Math.max(4, Math.min(20, a[0] * 1.1)), pad: { l: 50 } });
+    axes(o, v => "$" + nf(v, 0), v => usd2(v).replace(/\.00$/, ""), 6, 5); clip(o, () => { line(o, [100, 160], [0, 0], C("--grey"), 1.6); line(o, xs3, h, C("--verm"), 2.2); line(o, xs3, a, C("--blue"), 2.8); }); vline(o, s.S, C("--ochre"), "$" + s.S);
+    const t = turn3(s), l = ledger3(s), w = wait3(s.S, s), z = hold3(s.S, s), say = x => x === Infinity ? "never" : x <= 100.01 ? "any price above 100" : "above $" + nf(x, 0);
+    return [["Exercise now", usd2(s.S - 100)], ["Holding to expiry", (z < 0 ? "" : "+") + nf(z, 2)], ["Waiting, night by night", "+" + nf(w, 2)], ["Ledger says exercise", say(l)], ["Best to exercise", say(t)], ["Tonight’s fee", "$" + nf(s.S * s.f / 36500, 3)]];
+  } },"p3");
+
+/* 4: quotes end at 75; w is the slope of the wing below it, 1 = straight on */
+const vol4 = (K, w) => K >= 75 ? Math.max(14, 20 + 0.35 * (100 - K) * (K > 100 ? 0.5 : 1)) : 28.75 + w * 0.35 * (75 - K), put4 = (K, w) => bs(100, K, 1, vol4(K, w) / 100, 0.045, 0, false).price;
+const fly4 = w => { let m = Infinity, k = 0; for (let K = 25; K < 100; K += 1) { const f = put4(K - 1, w) - 2 * put4(K, w) + put4(K + 1, w); if (f < m) { m = f; k = K; } } return { m, k }; };
+const var4 = w => { const F = 100 * Math.exp(0.045); let t = 0; for (let K = 5.1; K < 350; K += 0.2) t += bs(100, K, 1, vol4(K, w) / 100, 0.045, 0, K >= F).price / K / K * 0.2; return 100 * Math.sqrt(2 * Math.exp(0.045) * t); };
+ST.plot("p4", { state: { w: 100, K: 50 }, x: [30, 120], y: [10, 60], xf: v => nf(v, 0), yf: v => nf(v, 0) + "%", l: 48,
+  sliders: [{ k: "w", name: "Slope of the wing, against the last quotes", min: 0, max: 200, step: 10, fmt: v => nf(v, 0) + "%" }, { k: "K", name: "The put you are short", min: 30, max: 100, step: 5, fmt: v => nf(v, 0) }],
+  curves: s => [[K => K < 75 ? vol4(K, 1) : NaN, "--grey", 1.6, [5, 4]], [K => K < 75 ? vol4(K, 0) : NaN, "--grey", 1.6, [5, 4]], [K => vol4(K, s.w / 100), "--blue"]], at: () => [75, "last quote"],
+  read: s => { const w = s.w / 100, f = fly4(w); return [["Vol you use at " + s.K, nf(vol4(s.K, w), 1)], ["Price of the put", "$" + nf(put4(s.K, w), 3)], ["5,000 contracts", usd(5e5 * put4(s.K, w))], ["Between flat and straight", usd(5e5 * (put4(s.K, 1) - put4(s.K, 0)))], ["Fair variance strike", nf(var4(w), 1)], ["Cheapest $1 butterfly", (f.m < 0 ? "−$" : "$") + nf(Math.abs(f.m), 3) + (f.m < 0 ? " at " + f.k : "")]]; } },"p4");
+
+/* 5: thousands of dollars at the end */
+const varL = (x, s) => (x * x - s.kv * s.kv) / (2 * s.kv) * 100 * s.m / 100, volS = x => -100 * (x - 20), both5 = (x, s) => varL(x, s) + volS(x);
+ST.plot("p5", { state: { x: 30, kv: 21, m: 100 }, x: [5, 45], y: [-1500, 1500], xf: v => nf(v, 0), yf: v => (v < 0 ? "−$" : "$") + Math.abs(v).toFixed(0) + "k", l: 60,
+  sliders: [{ k: "x", name: "Vol realized", min: 5, max: 45, step: 1, fmt: v => nf(v, 0) }, { k: "kv", name: "Strike of the variance swap", min: 20, max: 24, step: 0.25, fmt: v => nf(v, 2) }, { k: "m", name: "Size of the hedge", min: 0, max: 150, step: 5, fmt: v => nf(v, 0) + "%" }],
+  curves: s => [[() => 0, "--grey", 1], [volS, "--grey", 1.8, [5, 4]], [x => varL(x, s), "--moss", 1.8], [x => both5(x, s), "--blue"]], at: s => [s.x, "realized " + s.x],
+  read: s => { const g = s.kv - 20, h = Math.sqrt(2 * s.kv * g); return [["Vol swap you sold", usd(1000 * volS(s.x))], ["Variance swap you bought", usd(1000 * varL(s.x, s))], ["Together", usd(1000 * both5(s.x, s))]].concat(s.m === 100 ? [["Break-even", nf(s.kv - h, 1) + " and " + nf(s.kv + h, 1)]] : []); } },"p5");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

@@ -2322,6 +2322,7 @@ PAGES["workbook"] = () => {
     W.every((e, i) => !e.n.includes(".") || W[i - 1].n.split(".")[0] === e.n.split(".")[0]));
   /* answers to the numeric problems of page 09's sub-pages, by section */
   const SUB = {
+    "21.06": [[1.65, 1e-3], [0.136986, 1e-5], [6.707459, 1e-5]],
     "SM": [[3149.704, 0.001], [0.8, 1e-9], [1650, 1e-9]],
     "24.02": [[400, 1e-9], [33.33333, 1e-4], [0.2, 1e-9]],
     "24.03": [[0.03, 1e-9], [1.8, 1e-9], [0.333333, 1e-5]],
@@ -3497,6 +3498,7 @@ PAGES["exam"] = () => {
   /* 8 · the questions page */
   chk("weighted vega: dollars made when each vol moves by the root-time rule", "n-hbcal", (x, q, p) => { const move = d => Math.sqrt(30 / d); return within(100 * q.n * (q.vb * move(q.d2) - q.vf * move(30)), p[0], 0.01) && q.d2 > 30; });
   chk("a day's explain: the delta path averaged over the move, plus vega and rent", "n-hbday", (x, q, p) => { let s = 0; for (let i = 0; i < 1000; i++) s += (q.dl + q.g * q.m * (i + 0.5) / 1000) * q.m / 1000; return Math.abs(s + q.v * q.dv + q.th - p[0].ans) < 1e-6; });
+  chk("one more night: a year of nights, divided", "sp-night", (x, q, p) => { let fee = 0, int = 0; for (let i = 0; i < 365; i++) { fee += q.S * q.f / 365; int += q.K * 4.5 / 365; } return Math.abs((fee - int) / 365 - p[0].ans) < 1e-9; });
   chk("cash owed on a forward: the loss on each euro, added a cent at a time", "sm-cash", (x, q, p) => { let t = 0; for (let c = Math.round(q.s0 * 100); c < Math.round(q.s1 * 100); c++) t += q.n * 10; return Math.abs(t - p[0].ans) < 1e-6; });
   chk("condor buying power is the worst point of the expiry payoff", "n-hbcondor", (x, q, p) => { let w = 0; for (let s = 60; s <= 140; s += 0.5) w = Math.min(w, q.cr - Math.min(q.wp, Math.max(95 - s, 0)) - Math.min(q.wc, Math.max(s - 105, 0))); return Math.abs(-100 * w - p[0].ans) < 1e-6; });
   chk("call spread cap: deep in the money at no vol it is worth the discounted width", "n-csmax", (x, q, p) =>
@@ -3662,6 +3664,39 @@ PAGES["last-day"] = () => {
     const q = a => { const s = [...a].sort((x, y) => x - y); return [s.reduce((x, y) => x + y, 0) / 1000, s.filter(x => x > 0).length / 10, s[0]]; }; grid("a thousand days", t, (r, i) => q(run(i ? .8 : 9, 0)));
     const paid = q(run(.8, .05))[0]; yes("with a cost of 0.05 the average is negative", paid < -.03); eq("the page's own average", M.sumUp(M.DAYS.map(p => M.dayPL(p, .8, .05))).avg, paid, 1e-4); yes("both averages are within two standard errors of zero", Math.abs(q(run(9, 0))[0]) < 2 * .603 / Math.sqrt(1000) && Math.abs(q(run(.8, 0))[0]) < .04); }
   for (const [m, x, n, t] of [[.3, 5, 300, 120], [-.5, 10, 200, 30], [.3, 100, 300, 120]]) eq(`hedge flow ${m}% ${x}%`, M.flow6(m, { x, n, t }), (WK.dw(100 + m, 100, Math.sqrt(t / 390) / (100 + m)) - .5) * n * 1000 * x / 100 * 5e5 / 1e9, .01);
+};
+
+/* ═══ small-print.html ═══
+   Early exercise is checked without the page's tree: calls by one integral over the price on the
+   night before the dividend, the rest on a three-way grid in the logarithm of the price. */
+PAGES["small-print"] = () => {
+  const M = load("small-print.html", ["tree", "right1", "pvD", "conv2", "wait3", "hold3", "turn3", "ledger3", "vol4", "put4", "fly4", "var4", "varL", "both5"]), P = proseOf("small-print.html"), T = tablesOf("small-print.html").filter(t => t.length);
+  const px = (S, K, d, v, q, c, r = .045) => { const t = d / 365, w = v / 100 * Math.sqrt(t), F = S * Math.exp((r - q) * t), a = Math.log(F / K) / w + w / 2, D = Math.exp(-r * t); return c ? D * (F * PN(a) - K * PN(a - w)) : D * (K * PN(w - a) - F * PN(-a)); };
+  /* with one dividend a call is exercised only on the night before it */
+  const amCall = (S, K, d, v, D, r = .045) => { const x = (d - 2) / 365, S0 = S - D * Math.exp(-r * x), w = v / 100 * Math.sqrt(x); return Math.exp(-r * x) * PLN(S0 * Math.exp(r * x), w, s => Math.max(s + D - K, px(s, K, 2, v, 0, true, r)), 4000); };
+  for (const [K, d, D, v] of [[480, 30, 1.8, 16], [500, 30, 1.8, 16], [490, 60, 3, 25]]) eq(`right to exercise, ${K} call, ${d} days`, M.right1(K, { d, D, v, r: 4.5 }, true), 100 * (amCall(500, K, d, v, D) - px(500 - D * Math.exp(-.045 * (d - 2) / 365), K, d, v, 0, true)), 4);
+  { const R = 100 * (amCall(500, 480, 30, 16, 1.8) - px(500 - 1.8 * Math.exp(-.045 * 28 / 365), 480, 30, 16, 0, true)); eq("about $125 more", R, 125, 1); says(P, "is worth about ${} more on the ETF", 125); eq("ten of them", 10 * R, 1250, 10); }
+  eq("no dividend, no right", M.right1(480, { d: 30, D: 0, v: 16, r: 4.5 }, true), 0, 1e-9);
+  { const c = [440, 460, 480, 500, 520, 540].map(K => amCall(500, K, 30, 16, 1.8) - px(500 - 1.8 * Math.exp(-.045 * 28 / 365), K, 30, 16, 0, true)); yes("calls in the money carry the most", c.every((x, i) => !i || x < c[i - 1])); }
+  /* the grid: three branches in ln S, price rolled back with the choice to exercise */
+  const grd = (S, K, d, v, q, sg, n) => { const t = d / 365 / n, dx = v / 100 * Math.sqrt(3 * t), m = .045 - q - v * v / 2e4, a = v * v / 1e4 * t / dx / dx / 2, b = m * t / dx / 2, D = Math.exp(-.045 * t), N = n + 2; let V = Array.from({ length: 2 * N + 1 }, (_, j) => Math.max(0, sg * (S * Math.exp((j - N) * dx) - K))); for (let i = n - 1; i >= 0; i--) { const W = V.slice(); for (let j = N - i; j <= N + i; j++) W[j] = Math.max(sg * (S * Math.exp((j - N) * dx) - K), D * ((a + b) * V[j + 1] + (1 - 2 * a) * V[j] + (a - b) * V[j - 1])); V = W; } return V[N]; };
+  for (const [S, f, v, d] of [[120, 50, 60, 60], [110, 50, 60, 60], [130, 20, 60, 60], [120, 100, 100, 60], [115, 25, 40, 30]]) { const s = { f, v, d }; eq(`waiting, ${S} fee ${f} vol ${v}`, M.wait3(S, s), grd(S, 100, d, v, f / 100, 1, 260) - (S - 100), .025); eq(`holding, ${S} fee ${f} vol ${v}`, M.hold3(S, s), px(S, 100, d, v, f / 100, true) - (S - 100), 2e-4); }
+  { const s = { f: 50, v: 60, d: 60 }, w = S => grd(S, 100, 60, 60, .5, 1, 260) - (S - 100); says(P, "Holding to expiry is ${} worse than exercising", 20 - px(120, 100, 60, 60, .5, true)); eq("waiting is worth $0.36 more", w(120), .36, .012); says(P, "is worth ${} more than exercising", .36);
+    yes("the right place to turn is about 125", w(122.5) > 2e-3 && w(127) < 1e-6 && Math.abs(M.turn3(s) - 125) < 1); yes("half the fee turns at about 136", Math.abs(M.turn3({ f: 25, v: 60, d: 60 }) - 136) < 1.2 && (() => { const z = S => grd(S, 100, 60, 60, .25, 1, 260) - (S - 100); return z(133) > 2e-3 && z(139) < 1e-6; })());
+    const h = S => px(S, 100, 60, 60, .5, true) - S + 100; yes("the ledger turns at about 112", h(111) > 0 && h(112) < 0 && Math.abs(M.ledger3(s) - 112) < 1); yes("with no fee, never", M.turn3({ f: 0, v: 60, d: 60 }) === Infinity);
+    const gap = f => M.turn3({ f, v: 60, d: 60 }) - M.ledger3({ f, v: 60, d: 60 }); yes("the gap narrows as the fee grows", gap(10) > gap(25) && gap(25) > gap(50) && gap(50) > gap(100)); }
+  /* dividends one by one */
+  { const pv = n => { let t = 0; for (let i = n; i < 8; i++) t += Math.exp(-.045 * (45 + 91.25 * i) / 365); return t; }; for (const n of [0, 2, 5, 8]) eq("uncertain dividends from " + n, M.pvD({ n }), pv(n), 1e-9); says(P, "by about {} shares, and no report", 100 * Math.round(10 * pv(2))); says(P, "the book loses about ${} on a trade", 1000 * Math.round(.4 * 100 * pv(2)));
+    /* reprice stock − call + put by parity, before and after */
+    const conv = (S, f) => S - (S - pv(2) * (1 + f * (S / 100 - 1)) - pv(0) + pv(2) - 100 * Math.exp(-.09)); for (const [S, f] of [[60, 1], [130, 1], [60, 1.5], [60, 0]]) eq(`conversions at ${S}, follow ${f}`, M.conv2(S, { n: 2, f: 100 * f }), 1e5 * (conv(S, f) - conv(100, f)), .01); }
+  /* wings */
+  { const vol = (K, w) => K >= 75 ? 20 + .35 * (100 - K) : 28.75 + .35 * w * (75 - K), put = (K, w) => px(100, K, 365, vol(K, w), 0, false), W = [0, .5, 1, 1.5], F = 100 * Math.exp(.045);
+    const vs = w => { let t = 0; const h = .05; for (let K = 4; K < 420; K += h) { const v = K <= 100 ? vol(K, w) : Math.max(14, 20 - .175 * (K - 100)); t += h * px(100, K, 365, v, 0, K >= F) / K / K; } return 100 * Math.sqrt(2 * Math.exp(.045) * t); }, V = W.map(vs);
+    grid("four wings", tableAt(T, ["Wing"]), (r, i) => [vol(50, W[i]), put(50, W[i]), 1000 * Math.round(500 * put(50, W[i])), V[i]]); W.forEach((w, i) => { eq("page variance strike, wing " + w, M.var4(w), V[i], .02); eq("page 50 put, wing " + w, M.put4(50, w), put(50, w), 1e-4); });
+    says(P, "is marked at ${} or at ${}", [1000 * Math.round(500 * put(50, 0)), 1000 * Math.round(500 * put(50, 1.5))]); yes("almost three points", V[3] - V[0] > 2.7 && V[3] - V[0] < 3); const fly = (K, w, h) => put(K - h, w) - 2 * put(K, w) + put(K + h, w); says(P, "has a negative price: about {} for one dollar", fly(75, 0, 1)); eq("the page finds it", M.fly4(0).m, fly(75, 0, 1), 1e-4); eq("at 75", M.fly4(0).k, 75, 0);
+    yes("the straight and the steep wing pass everywhere", [1, 1.5].every(w => { for (let K = 25; K < 100; K++) if (fly(K, w, 1) <= 0) return false; return true; })); yes("a factor of three on a far put", put(50, 1) / put(50, .5) > 2 && put(50, 1.5) / put(50, .5) > 4); }
+  /* the vol swap */
+  { const s = { kv: 21, m: 100 }, net = x => 100 * ((x * x - 441) / 42 - (x - 20)); for (const x of [10, 14.5, 21, 27.5, 40]) eq("together at " + x, M.both5(x, s), net(x), 1e-9); eq("the worst case, at 21", net(21), -100, 1e-9); yes("nothing is worse", [...Array(400).keys()].every(i => net(5 + i / 10) >= -100 - 1e-9)); eq("break-even below", net(21 - Math.sqrt(42)), 0, 1e-9); says(P, "You make money below {} and above {}.", [21 - Math.sqrt(42), 21 + Math.sqrt(42)]); }
 };
 
 /* ═══ simulators.html ═══

@@ -192,7 +192,7 @@ const PAGE = {
   "st-ratio": [3, "09.16", "Ratios and backspreads"],
   "st-conversion": [3, "09.19", "Conversion and reversal"],
   "st-box": [3, "09.20", "The box"],
-  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"], "notes": [6, "21.04", "Notes the public buys"], "last-day": [6, "21.05", "The last day"], "hedging": [7, "24.01", "Hedging a portfolio"], "case-vol": [7, "24.02", "Everyone had to buy"], "case-franc": [7, "24.03", "The floor that broke"], "case-oil": [7, "24.04", "Below zero"], "case-squeeze": [7, "24.05", "The squeeze"], "simulators": [7, "SM", "The simulators"]
+  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"], "notes": [6, "21.04", "Notes the public buys"], "last-day": [6, "21.05", "The last day"], "hedging": [7, "24.01", "Hedging a portfolio"], "case-vol": [7, "24.02", "Everyone had to buy"], "case-franc": [7, "24.03", "The floor that broke"], "case-oil": [7, "24.04", "Below zero"], "case-squeeze": [7, "24.05", "The squeeze"], "simulators": [7, "SM", "The simulators"], "small-print": [6, "21.06", "The small print"]
 };
 /* chapter titles, for the "where this is taught" link under each answer */
 const CH = {
@@ -205,6 +205,7 @@ const CH = {
   "st-conversion": { c4: "No option greeks, three other ones" },
   "st-box": { c2: "The width is a cap only in Europe" },
   "notes": { c1: "The coupon is a premium", c4: "The bank is long your put" }, "last-day": { c3: "Collecting pennies by the hour", c5: "After the bell" }, "hedging": { c2: "The part an index cannot hedge", c3: "What a year of protection costs" },
+  "small-print": { c1: "An index option or an ETF option?", c2: "The dividend is not a number", c3: "Exercise tonight, or wait one more night?", c4: "The strikes nobody quotes", c5: "Hedging a vol swap with a variance swap" },
   "simulators": { c1: "How often should you hedge?", c2: "Quote to people who may know more", c3: "Cut a book while vol is rising", c4: "Roll a currency hedge for a year" },
   "case-vol": { c2: "Opposite bets, the same trade" }, "case-franc": { c2: "What is a put worth when a price is pinned?", c4: "A stop is an order, not a price" }, "case-oil": { c4: "The most you can lose was a guess" }, "case-squeeze": { c4: "Do option hedgers push the price up?", c5: "Right about the fall, and still no money" },
   "smile-vega": { c2: "The picture moves too", c3: "A hill that grows with time" }, "greeks-story": { c1: "What moved the price today" }, "fx": { c5: "A stock option book in another currency", c8: "Quantos: when the exchange rate is fixed", c9: "Hedging money you may not receive" }, "corners": { c2: "VIX: the option is not on the number you see", c3: "Touching is easier than finishing", c14: "Right about the odds, wrong about the price" }, "vol-desk": { c4: "Your hedge vol is a view on the path", c7: "Clocks: weekends and the last day", c8: "Events: the glide and the maybe" },
@@ -1208,6 +1209,26 @@ mc("hd-less", "hedging", "c3", 2,
   "An investor is nervous, has no loan and no rule about losses, and expects an ordinary year. Puts or fewer stocks?",
   ["Fewer stocks: it costs less in the ordinary cases, which are most of them", "Puts, since they cap the loss", "Puts, since they cost nothing if the market falls", "Neither can reduce a loss"],
   "<b>Fewer stocks.</b> Puts are worth their price to someone who needs the crash case covered. For a general unease, owning less is usually cheaper.");
+mc("sp-etf", "small-print", "c1", 2,
+  "An ETF call in the money costs more than the matching European index call. The fund pays a dividend just before expiry. What is the extra?",
+  ["The value of exercising before the dividend", "A mistake you can lock in", "Higher implied vol in the fund", "Payment for smaller contracts"],
+  "<b>The value of exercising before the dividend.</b> If you sell one and buy the other you have sold that right. You keep the money only if the holders forget to use it.");
+mc("sp-div", "small-print", "c2", 3,
+  "A conversion over three years is marked with fixed cash dividends. In truth the far dividends fall when the stock falls. What does the risk report miss?",
+  ["The position is long stock", "The position is short stock", "The position is long gamma only", "Nothing: a conversion has no delta"],
+  "<b>It is long stock.</b> A conversion collects the dividends. If they fall with the stock, the position loses when the stock falls.");
+mc("sp-wing", "small-print", "c4", 2,
+  "Two vol curves fit every quoted strike. They give very different prices for a far put you are short, and neither allows a free butterfly. What do you do?",
+  ["Hold a reserve for the difference", "Use the one with the lower price, since it fits", "Average them and move on", "Mark it at the last trade"],
+  "<b>Hold a reserve.</b> The quotes hold no information about that strike. The size of the gap is what you do not know, in dollars.");
+mc("sp-vs", "small-print", "c5", 3,
+  "You are short a vol swap and long a variance swap of the same size near the strike. Which outcome hurts?",
+  ["Realized vol close to the variance strike", "Realized vol far above it", "Realized vol far below it", "None: the hedge is exact"],
+  "<b>Close to the strike.</b> What is left is a long straddle on volatility. You paid the gap between the strikes, and only a surprise pays it back.");
+num("sp-night", "small-print", "c3", 2, () => {
+  const S = pick([60, 80, 110, 125, 150]), K = pick([40, 50, 55]), f = pick([20, 30, 50, 80]);
+  return { stem: `You are long a ${K} call against short stock at $${S}. The borrow fee is ${f}% a year and interest is 4.5%, both on 365 days. Leaving aside the value of the option’s protection, what does waiting one more night cost, in cents a share?`, ans: 100 * (S * f / 100 - K * 0.045) / 365, tol: Math.max(0.1, (S * f / 100 - K * 0.045) / 365), unit: "cents", q: { S, K, f }, why: `The fee is ${S} × ${f}% ÷ 365. You save the interest on ${K} for a night, which is ${K} × 4.5% ÷ 365. Exercise when the difference is more than the night’s protection is worth.` };
+});
 mc("sm-band", "simulators", "c1", 2,
   "You hedge a long straddle with a band: leave the delta alone inside it, flatten it outside. The cost of trading the stock triples. What do you do?",
   ["Make the band wider", "Make the band narrower, to waste no trades", "Keep it: the band depends only on gamma", "Stop hedging until the cost falls"],

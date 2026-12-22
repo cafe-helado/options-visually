@@ -4,7 +4,7 @@ An interactive series on options theory. Static HTML, no framework, no build ste
 Open any file directly in a browser and it runs.
 
 The reading order is on `index.html`: seven ideas, twenty-five numbered pages, the
-structure pages (09.01 to 09.21) and a few longer looks (18.01, 19.01, 21.01 to 21.05,
+structure pages (09.01 to 09.21) and a few longer looks (18.01, 19.01, 21.01 to 21.06,
 24.01). Around them sit the course (`study.html`), the problem sheets (`problems.html`),
 the simulators (`simulators.html`),
 the program, the workbook, the exam and the toolkit. `ROADMAP.md` lists every page with

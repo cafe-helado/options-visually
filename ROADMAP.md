@@ -20,7 +20,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 7. A harder second sheet per block: **done**. Sets 13 to 24, three cases each, shown as “Cases 1” to “Cases 12”; they never appear as review.
 8. Case studies on documented market events: **done** (24.02 to 24.05). Facts sit in chapter 01 with links; everything after is our own model.
 9. Practice simulators: **done** (`simulators.html`): hedging a straddle, quoting against informed flow, a vol spike, a currency roll. Scored on the bill for the decisions, not on the result.
-10. Specialist gaps: autocallables and 0DTE **done** (21.04, 21.05); check variance and vol swaps, hard-to-borrow American options, index against ETF options, dividend risk, wing model error.
+10. Specialist gaps: **done**. Autocallables and 0DTE (21.04, 21.05); index against ETF options, dividends that follow the stock, hard-to-borrow exercise, wing model error and vol swaps against variance swaps (21.06).
 11. Audit of the older numbered pages.
 
 ---
@@ -801,6 +801,15 @@ Seven chapters, five live figures. One-day standard deviation 1%. The intraday
 shares (30% first hour, 20% last), the cost of a stop and the one-sided share of
 open interest are assumptions on sliders. A one-sd strangle is worth 0.167; a 10%
 edge on it takes about seven years to tell from luck.
+
+## 21.06 · The small print  ✅ live (small-print.html)
+
+Five chapters: the exercise right in an ETF call ($125 at the 480 strike, $1.80 dividend two
+days before a 30-day expiry), a conversion with 5,673 hidden shares per 1,000 when six of
+eight dividends follow the stock, the exercise point of a call at a 50% fee (the hold-to-expiry
+ledger turns at 112, the true one at 125, at 136 for a holder who gets half the fee), a one-year
+50 put worth 0.03 to 0.45 by wing slope with a free butterfly on the flat wing, and the vol
+straddle left by a variance hedge (break-even 14.5 and 27.5 for strikes of 20 and 21).
 
 ## 22 · Convertibles  ✅ live (converts.html)
 

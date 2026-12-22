@@ -198,7 +198,7 @@ tutor steps still apply.
 
 **Other sub-pages.** `smile-vega.html` is 18.01 (after page 18) and
 `greeks-story.html` is 19.01 (after page 19). `vol-desk.html`, `corners.html`,
-`fx.html`, `notes.html` and `last-day.html` are 21.01 to 21.05, and `hedging.html`
+`fx.html`, `notes.html`, `last-day.html` and `small-print.html` are 21.01 to 21.06, and `hedging.html`
 is 24.01. The case studies `case-vol.html`, `case-franc.html`, `case-oil.html` and
 `case-squeeze.html` are 24.02 to 24.05: facts and sources in chapter 01 only, our own model after it. Each has its own entry on the
 index and in the route. The story page sets only stock, vol, borrow and day per
