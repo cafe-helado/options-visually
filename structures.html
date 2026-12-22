@@ -119,7 +119,7 @@
     <h3>Hedges and synthetics</h3>
     <p class="hubDek">Stock exposure reshaped, bought forward, or capped at both ends.</p>
     <ul class="hubGrid">
-      <li class="hubE" data-page="st-collar.html"><span class="n">09.05</span><span class="st">page to come</span><span class="t">Collar &amp; risk reversal</span><p>One trade with the sign flipped, and a bet on skew either way. Collar = stock − risk reversal.</p></li>
+      <li class="hubE" data-page="st-collar.html"><span class="n">09.05</span><a class="t" href="st-collar.html">Collar &amp; risk reversal</a><p>One trade with the sign flipped, and a bet on skew either way. Collar = stock − risk reversal.</p></li>
       <li class="hubE" data-page="st-verticals.html"><span class="n">09.06</span><span class="st">page to come</span><span class="t">Verticals</span><p>A bet the stock finishes past a strike range, priced as the market's odds of getting there.</p></li>
       <li class="hubE" data-page="st-synthetic.html"><span class="n">09.07</span><span class="st">page to come</span><span class="t">Synthetic long / short</span><p>Stock bought or sold forward through options. Against real stock, a bet on financing, dividends and borrow.</p></li>
       <li class="hubE" data-page="st-seagull.html"><span class="n">09.08</span><span class="st">page to come</span><span class="t">Seagull</span><p>A collar that sells back the crash: protected from 95 to 85, and a bet the stock won't fall through 85.</p></li>
@@ -1217,7 +1217,7 @@ const FG=[
   why:"Corporate treasurers and concentrated holders protecting a position on a budget. Banks offer it as a product, and the flow is persistent and one-sided.",
   win:"The collar holder is buying skew: on a steep surface the zero-cost call strike comes in closer to the money (chapter 03). It wins as insurance; economically the holder pays the skew premium to the dealer.",
   pit:"Zero premium is not zero cost. A steep skew means giving up more upside for the same floor. Tax and accounting treatment can dominate the economics.",
-  how:"Compare zero-cost strikes across expiries and on a put-spread collar before choosing. Collar when skew is flat, not after a sell-off.",pg:["structures.html","Chapter 03"]},
+  how:"Compare zero-cost strikes across expiries and on a put-spread collar before choosing. Collar when skew is flat, not after a sell-off.",pg:["st-collar.html","Page 09.05"]},
  {n:"Bull call spread",c:"dir",l:[["c",1.00,1],["c",1.10,-1]],v:"Up, to a target.",
   why:"A directional bet with much less vega and theta than an outright call. The workhorse of directional option trading at funds and desks.",
   win:"Needs the stock to reach the short strike by expiry. Its edge comes from strike selection: the short leg should sit where you think the move stops, so you sell the upside you did not expect to keep.",
@@ -1237,7 +1237,7 @@ const FG=[
   why:"How FX desks quote skew and how equity funds get bullish exposure cheaply: sell the expensive downside put to buy the cheap upside call.",
   win:"Wins on a rally, and wins on the skew if downside vol falls relative to upside. It is the fund's side of the corporate's collar.",
   pit:"Short a put: a crash costs like owning the stock, without having paid for it. Margin on the short leg. Selling skew just before it steepens.",
-  how:"Trade it when skew is historically steep and you are already willing to own the stock lower. Size as if you own the shares.",pg:["structures.html","Chapter 03"]},
+  how:"Trade it when skew is historically steep and you are already willing to own the stock lower. Size as if you own the shares.",pg:["st-collar.html","Page 09.05"]},
  {n:"Long straddle",c:"vol",l:[["c",1.00,1],["p",1.00,1]],v:"A large move either way; or realized vol above implied.",
   why:"The purest long-volatility position. Vol funds buy it delta-hedged to own realized volatility; event traders buy it into catalysts.",
   win:"Delta-hedged, it earns the gap between realized and implied variance, weighted by when the movement happens (page 25, chapter 07). Into an event it wins if the move beats the straddle-implied move by more than the vol crush costs.",

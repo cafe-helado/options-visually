@@ -137,7 +137,7 @@ greeks per option, per share.
 | 09.02 | st-short-put.html | Short put | ✅ live |
 | 09.03 | st-covered-call.html | Covered call | ✅ live |
 | 09.04 | st-protective-put.html | Protective put | ✅ live |
-| 09.05 | st-collar.html | Collar & risk reversal | planned |
+| 09.05 | st-collar.html | Collar & risk reversal | ✅ live |
 | 09.06 | st-verticals.html | Verticals | planned |
 | 09.07 | st-synthetic.html | Synthetic long / short | planned |
 | 09.08 | st-seagull.html | Seagull | planned |

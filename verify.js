@@ -1701,6 +1701,53 @@ PAGES["st-protective-put"] = () => {
   { const y = M.yearOf(120, 85); yes("after a rally and a fall the monthly floor paid nothing or less than its cost: neither policy is free", y.cost > y.c1 && y.S[6] === 120 && y.S[12] === 85); }
 };
 
+PAGES["st-collar"] = () => {
+  /* 09.05 */
+  const pg = "st-collar.html", M = load(pg, ["ST", "rr", "RR", "COL", "zeroCost", "carry", "breakR", "gap", "sheet", "G0"]), { ST } = M;
+  const T = tablesOf(pg), P = proseOf(pg), DF = Math.exp(-0.045 * 30 / 365), c = ST.leg({ k: "C", K: 105 }, 100, 0), p = ST.leg({ k: "P", K: 95 }, 100, 0), a = ST.at(M.RR, 100, 0), b = ST.at(M.COL, 100, 0);
+  const SK = { skew: 0.3, rule: 1 }, g = ST.at(M.RR, 100, 0, SK), w = -(c.vega + p.vega) / 2, at = (S, gone, o) => ST.at(M.RR, S, gone || 0, o);
+  grid("base", tableAt(T, ["Quantity", "Risk reversal (+105C −95P)"]), (r, i) => [[c.price, null], [p.price, null], [a.price, -a.price * -1], [a.price, b.price], [a.delta, b.delta], [a.gamma, b.gamma], [a.vega, b.vega], [a.theta, b.theta], [a.vanna, b.vanna], [w, -w]][i]);
+  yes("collar + risk reversal is one share, on every greek", ["gamma", "vega", "theta", "vanna", "volga"].every(k => Math.abs(a[k] + b[k]) < 1e-12) && Math.abs(a.delta + b.delta - 1) < 1e-12 && Math.abs(a.price + b.price - 100) < 1e-9);
+  byHead(ST, "glance", tableAt(T, ["Structure", "Delta"]), (r) => ({ legs: /^Risk/.test(r[0]) ? M.RR : M.COL }));
+  { const t = tableAt(T, ["", "Risk reversal", "Collar"]); shown("glance: RR cost, skewed", t[2][1].split("(")[1], g.price); shown("glance: RR max loss", t[3][1].split("/")[1], 95 + a.price); shown("glance: collar gain", t[3][2], 5 + a.price); shown("glance: collar loss", t[3][2].split("/")[1], 5 - a.price); shown("glance: RR breakeven", t[4][1], 105 + a.price); shown("glance: collar breakeven", t[4][2], 100 - a.price); }
+  { const L = 95 * DF, U = 105 * DF; says(P, "whatever the vol: {} to {} here", [L, U]); says(P, "S − PV(Kc) and S − PV(Kp): {} to {}. The live prices, {} and {}", [100 - U, 100 - L, b.price, a.price]);
+    grid("bounds", tableAt(T, ["Bound", "European"]), (r, i) => [null, null, [U, L, 100 - L, 100 - U, -(5 - a.price), 5 + a.price, 100 - a.price, -(95 + a.price), null, 105 + a.price][i]]); }
+  const z0 = v => ST.root(S => at(S, 0, v)["gamma"], 96, 101);
+  eq("gamma flips below 99.1 at flat vol", z0(), 99.14, 0.01); eq("  and below 98.7 on the skew", z0({ skew: 0.3 }), 98.67, 0.01);
+  says(P, "it converges on stock: {} at 120, {} at 80", [at(120).price, at(80).price]);
+  byHead(ST, "tenor", tableAt(T, ["Days left", "RR value"]), r => ({ legs: M.rr(95, 105, +r[0]), x: { "RR value": ST.at(M.rr(95, 105, +r[0]), 100, 0).price } }));
+  byHead(ST, "spots", tableAt(T, ["Spot", "RR value"]), r => ({ legs: M.RR, S: +r[0], x: { "RR value": at(+r[0]).price } }));
+  says(P, "Δc(105) − Δp(95) = {} + {}", [c.delta, -p.delta]);
+  says(P, "delta bleeds toward zero as expiry nears, {} a day now and {} a day in the last week", [a.charm, at(100, 23).charm]);
+  { const rV = 0.045 * a.price / 365, rD = -0.045 * 100 * a.delta / 365, G = -0.5 * 0.09 * 1e4 * a.gamma / 365; says(P, "&Gamma; = {} − {} − {} = {} a day", [rV, -rD, -G, rV + rD + G]); eq("  which is theta", rV + rD + G, a.theta, 1e-6); yes("  and more than half of it is carry", rD / a.theta > 0.5);
+    says(P, "a 3% day pays {} a share, a flat day costs {}", [0.5 * a.gamma * 1e4 * 0.0009 + G, G]); }
+  says(P, "95 at {}, 105 at {}, about 0.3 vol point", [ST.vol(95, 100, SK) * 100, ST.vol(105, 100, SK) * 100]);
+  says(P, "the risk reversal drops from {} to {}. The collar holder gets {} less", [a.price, g.price, a.price - g.price]); says(P, "the risk reversal loses {}. Three points of skew × {} = {}", [-w, -w, -3 * w]);
+  eq("  and the finite difference agrees", (at(100, 0, { skew: 0.05 }).price - a.price) / ((ST.vol(95, 100, { skew: 0.05 }) - ST.vol(105, 100, { skew: 0.05 })) * 100), -0.096, 0.002);
+  { const t = tableAt(T, ["Floor (put)", "Tenor"]); grid("zero cost", t, r => { const K = +r[0], d = +r[1].split(" ")[0], x = M.zeroCost(K, d, 0), y = M.zeroCost(K, d, 0.3); return [null, x, y, +x.toFixed(2) - +y.toFixed(2)] /* the difference a reader takes */; }); }
+  says(P, "this model reproduces {} at r = 4.5%", M.zeroCost(90, 45, 0));
+  says(P, "it is {} × (−0.3) = {} at spot", [a.vega, a.vega * -0.3]); { const x = at(95); says(P, "at S = 95 the vega is {}, so the correction is {}", [x.vega, x.vega * -0.3]); }
+  { const L = { OTM: [95, 105], ATM: [100, 100], ITM: [105, 95] }; byHead(ST, "regimes", tableAt(T, ["Skew", "Placement"]), r => { const [kp, kc] = L[r[1].slice(0, 3)], o = { skew: REG[r[0].toLowerCase()], rule: 1 }, x = ST.at(M.rr(kp, kc), 100, 0, o), s = Math.sign(kc - kp), v = ST.leg({ k: "C", K: 105 }, 100, 0, o).vega, u = ST.leg({ k: "P", K: 95 }, 100, 0, o).vega; return { legs: M.rr(kp, kc), o, x: { "Skew exp. (per pt of σ95 − σ105)": -s * (v + u) / 2, "Hidden delta": x.vega * -o.skew } }; }, 2);
+    yes("vanna follows placement in every regime", [0, 0.3, -0.3].every(k => { const f = q => ST.at(M.rr(...L[q]), 100, 0, { skew: k }).vanna; return Math.abs(f("OTM") - 0.013) < 0.0008 && Math.abs(f("ATM")) < 1e-12 && Math.abs(f("ITM") + 0.013) < 0.0008; })); }
+  says(P, "moves out from {} to {}", [M.zeroCost(95, 30, 0), M.zeroCost(95, 30, -0.3)]);
+  grid("R", tableAt(T, ["R (ATM vol moves R × skew per 1% of spot)"]), r => { const y = M.carry(+r[0], 0.3).pnl; return [null, y, -y]; });
+  says(P, "short {} of the 105 call", M.carry(1, 0.3).n); says(P, "crosses zero at R ≈ {}", M.breakR(0.3)); says(P, "Make, about {} a day per contract", -M.carry(1.3, 0.3).pnl);
+  eq("each unit of R is worth about $0.90 a day", M.carry(2, 0.3).pnl - M.carry(1, 0.3).pnl, 0.90, 0.02); eq("  and doubling the slope leaves the breakeven near 2", M.breakR(0.6), 2.04, 0.01);
+  eq("skew theta: vega × gap / 2T is $0.46 a day", 100 * ST.leg({ k: "P", K: 95 }, 100, 0, SK).vega * (ST.vol(95, 100, SK) - ST.vol(105, 100, SK)) * 100 / 60, 0.46, 0.005);
+  says(P, "Here {} − {} × 3 = {} against {} from the model", [a.price, -w, 0.352 - 0.096 * 3, g.price]);
+  { const dl = (k, K, s) => Math.abs(ST.leg({ k, K }, 100, 0, { skew: s }).delta) - 0.25, k0 = solve(K => dl("C", K, 0), 101, 125), k1 = solve(K => dl("C", K, 0.3), 101, 125), k2 = solve(K => dl("P", K, 0.3), 80, 99);
+    says(P, "25-delta call is the {} strike at flat vol; on the skewed surface the 25-delta call is {} ({} vol) and the 25-delta put {} ({} vol)", [k0, k1, ST.vol(k1, 100, SK) * 100, k2, ST.vol(k2, 100, SK) * 100]); eq("25-delta risk reversal about −3.4", (ST.vol(k1, 100, SK) - ST.vol(k2, 100, SK)) * 100, -3.4, 0.05); }
+  { const f = K => ST.leg({ k: "C", K }, 100, 0, { skew: 0.3 }).price, k = M.zeroCost(95, 30, 0.3), s = f(k - 0.5) - f(k + 0.5); says(P, "the call loses {} of value per strike point (with skew), so a 0.05 edge in the package is about {} of a strike", [s, 0.05 / s]); }
+  eq("early-exercise premium of the 95 put", ST.crr(100, 95, 30 / 365, 0.3, 0.045, false, 1500) - p.price, 0.008, 0.001);
+  { const S = 100 - Math.exp(-0.045 * 15 / 365), sv = k => ({ k, d: 30 }), px = (k, K) => ST.leg({ ...sv(k), K, v: ST.vol(K, 100, SK) }, S, 0).price, q = px("C", 105) - px("P", 95), z = ST.root(K => px("C", K) - px("P", 95), 96, 125);
+    says(P, "by {} (from {} to {} with skew)", [q - g.price, g.price, q]); says(P, "drops from {} to {}. The holder", [M.zeroCost(95, 30, 0.3), z]); says(P, "The same-strike 100 combo moves {} → {}", [100 - 100 * DF, S - 100 * DF]); }
+  says(P, "the long call is paid in full ({})", c.price * 100); says(P, "10% of strike) = 1.32 + max(15.00, 9.50) = {}, or {}", [p.price + 15, (p.price + 15) * 100]);
+  { const t = tableAt(T, ["Stock at expiry", "Unhedged stock"]), u = M.zeroCost(95, 30, 0), v = M.zeroCost(95, 30, 0.3), f = (S, K) => Math.min(Math.max(S, 95), K) - 100; grid("treasurer", t, r => { const S = +r[0]; return [S - 100, f(S, u), f(S, v)]; }); }
+  says(P, "½ × 0.0072 × 15² = {}", M.sheet(85)); says(P, "Actual, sticky strike: {} a share. With vols up 10 points across the board: {}", [M.gap(85, 0), M.gap(85, 0.1)]);
+  { const x = at(110, 10, { skew: 0.3 }).price; says(P, "a rally to 110 over ten days takes it to {}, {}", [x, x - g.price]); }
+  says(P, "Charm alone takes it from {} to {} over the next 23 days", [a.delta, at(100, 23).delta]); says(P, "Gamma is {} at 100 and {} at 95", [a.gamma, at(95).gamma]);
+};
+
 PAGES["workbook"] = () => {
   /* every numeric answer is a function; evaluate them all, and pin a sample
      to values that are independently checked elsewhere in this file */
@@ -1714,6 +1761,7 @@ PAGES["workbook"] = () => {
     W.every((e, i) => !e.n.includes(".") || W[i - 1].n.split(".")[0] === e.n.split(".")[0]));
   /* answers to the numeric problems of page 09's sub-pages, by section */
   const SUB = {
+    "09.05": [[0.264, 0.0015], [-0.088, 0.0005], [109.59, 0.005]],
     "09.04": [[10.40, 0.005], [0.095, 0.0005], [7.36, 0.005]],
     "09.03": [[10.66, 0.005], [10.26, 0.005], [0.607, 0.0005]],
     "09.02": [[16.32, 0.005], [0.275, 0.0005], [2.30, 0.005]],
