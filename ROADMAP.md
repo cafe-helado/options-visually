@@ -12,7 +12,7 @@ One line per item, updated with each commit, so a new session can resume from he
 Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`. Nothing merged to `main`.
 
 1. Problem engine and `problems.html`: **done**.
-2. Problem sheets, one per course block: sheets 1–4 done, 5–12 to write in `assets/problem-sets.js`, claims in `PROBLEM_CLAIMS` (`verify.js`).
+2. Problem sheets, one per course block: sheets 1–8 done, 9–12 to write in `assets/problem-sets.js`, claims in `PROBLEM_CLAIMS` (`verify.js`).
 3. `study.html`, the course page: to do.
 4. Problems inside chapters (`<div data-prob="id">`): to do.
 5. More teaching: worked examples and missing topics: to do.

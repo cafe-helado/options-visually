@@ -3543,12 +3543,43 @@ const PROBLEM_CLAIMS = {
   "ratio": g => { const pay = s => pp(s - g.K1) - 2 * pp(s - g.K2) + g.c; let mx = -1e9; for (let s = 50; s <= 200; s += 0.25) mx = Math.max(mx, pay(s)); return [mx, PSOLVE(pay, g.K2, 400), pay(g.X) * 100]; },
   "covered-call": g => { const pay = s => pp(g.K - s) * -1 + (g.K - g.S + g.C); return [pay(1e4) * 100 * g.N, PSOLVE(pay, 1, g.K), pay(g.Z) * 100 * g.N, 365 * g.C / (g.d * g.S) * 100]; },
   "collar": g => { const pay = s => s - g.S + pp(g.Kp - s) - pp(s - g.Kc) - g.P + g.C; let lo = 1e9, hi = -1e9; for (let s = 40; s <= 200; s += 0.5){ lo = Math.min(lo, pay(s)); hi = Math.max(hi, pay(s)); } return [g.P - g.C, lo * 100 * g.N, hi * 100 * g.N, (pay(g.Z) - (g.Z - g.S)) * 100 * g.N]; },
-  "calendar": g => { const c = v => PLN(g.S, v / 100 * Math.sqrt((g.b - g.a) / 365), s => pp(s - g.S)); const k = g.Cb - g.Cf; return [k, c(g.v), c(g.v) - k, c(g.v - g.dv) - k]; }
+  "calendar": g => { const c = v => PLN(g.S, v / 100 * Math.sqrt((g.b - g.a) / 365), s => pp(s - g.S)); const k = g.Cb - g.Cf; return [k, c(g.v), c(g.v) - k, c(g.v - g.dv) - k]; },
+  /* 5 */
+  "skew-delta": g => { const vol = s => -g.b * (s / g.S - 1) * 100, h = 0.01, v = (vol(g.S + h) - vol(g.S - h)) / (2 * h), val = s => g.D * (s - g.S) + g.V * vol(s), e = (val(g.S + h) - val(g.S - h)) / (2 * h); return [v, e - g.D, e, -e * 100 * g.N]; },
+  "skew-digital": g => { const sp = k => { const c = K => PLN(100, (g.v + k * (K - 100)) / 100 * Math.sqrt(g.d / 365), s => pp(s - K)); return (c(99.5) - c(100.5)) * 100; }; return [sp(-g.s), sp(-g.s) * g.N, sp(g.s)]; },
+  "norm-skew": g => { const a = (g.pA - g.A) + (g.A - g.cA), b = (g.pB - g.B) + (g.B - g.cB); return [a, b, 100 * a / g.A, 100 * b / g.B]; },
+  "smile-moves": g => { const vol = K => 30 + g.k * (100 - K), a = vol(100 - g.x) - vol(100); return [a, a + a, (a + a) * g.V, PSOLVE(R => R * a - g.y, 0, 10)]; },
+  "vanna-rr": g => { const vega = s => g.vn * s * 100 * g.N; const run = (m, y) => { let t = 0; for (let i = 0; i < 100; i++) t += vega(m) * y / 100; return t; }; return [vega(-g.m), run(-g.m, g.y), run(g.m, -g.y)]; },
+  "vol-beta": g => { const c = -g.c / 100, P = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => [g.ss * a, g.sv * (c * a + Math.sqrt(1 - c * c) * b)]); const sxy = P.reduce((s, p) => s + p[0] * p[1], 0), sxx = P.reduce((s, p) => s + p[0] ** 2, 0), syy = P.reduce((s, p) => s + p[1] ** 2, 0), b = sxy / sxx, res = P.reduce((s, p) => s + (p[1] - b * p[0]) ** 2, 0);
+    return [b, g.v + g.v * b * -g.x / 100, (1 - res / syy) * 100, Math.sqrt(res / 4)]; },
+  /* 6 */
+  "forward-vol": g => { const day = v => v * v / 365, front = g.a * day(g.v1); return [PSOLVE(x => front + (g.b - g.a) * day(x) - g.b * day(g.v2), 0, 200), PSOLVE(x => g.b * day(x) - front - (g.b - g.a) * day(g.w), 0, 200), PSOLVE(x => g.b * day(x) - front, 0, 200)]; },
+  "strip-event": g => { const e = PSOLVE(e => g.b * g.b * g.d / 365 + e * e - g.V * g.V * g.d / 365, 0, 100); let m = 0; for (let z = 0.0005; z < 9; z += 0.001) m += 2 * z * Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) * 0.001; return [e, m * e / 100 * g.S, 100 - 100 * g.b * g.b / (g.V * g.V)]; },
+  "crush": g => { const st = (s, v, d) => PLN(s, v / 100 * Math.sqrt(d / 365), x => Math.abs(x - 100)), y = st(100, g.b, g.d - 1); if (Math.abs(st(100, g.V, g.d) - g.X) > 0.012) return [NaN]; return [y, 100 - 100 * y / g.X, (st(100 + g.m, g.b, g.d - 1) - g.X) * 100 * g.N]; },
+  "maybe-event": g => { const o = g.b * g.b * g.d / 365, tot = (g.p * (o + g.e * g.e) + (100 - g.p) * o) / 100; return [tot - o, Math.sqrt(tot * 365 / g.d), Math.sqrt((o + g.e * g.e) * 365 / g.d)]; },
+  "shrink": g => { const est = (g.nq * g.m + g.k * g.g) / (g.nq + g.k), one = g.m * Math.sqrt(Math.PI / 2 - 1); return [100 - 100 * g.k / (g.nq + g.k), est, one / Math.sqrt(g.nq), est - g.im]; },
+  "glide": g => { const w = d => Math.sqrt(d * g.b * g.b / 365 + g.e * g.e), st = d => PLN(100, w(d) / 100, s => Math.abs(s - 100)); return [w(g.a) / Math.sqrt(g.a / 365), w(g.c) / Math.sqrt(g.c / 365), st(g.c) - st(g.a)]; },
+  /* 7 */
+  "hedged-week": g => { const day = x => 0.5 * g.G * Math.pow(g.S * x / 100, 2), e = g.a.reduce((s, x) => s + day(x), 0), r = 5 * day(g.v / Math.sqrt(252)); return [PSOLVE(v => 5 * day(v / Math.sqrt(252)) - e, 0, 300), e, r, e - r]; },
+  "sampling": g => { const run = every => { let pos = 0, last = 0, pl = 0; g.a.forEach((x, i) => { pos += x; if (every || i === 4){ pl += 0.5 * g.G * (pos - last) ** 2; last = pos; } }); return pl; }; return [run(true), run(false), Math.sqrt(run(false) / (0.5 * g.G) * 252 / 5)]; },
+  "hedge-noise": g => { const sd = k => g.V * g.v * Math.sqrt(Math.PI / 4 / k); return [g.V * g.e, sd(g.q), sd(4 * g.q), 4 * sd(g.q) ** 2 / (g.V * g.e) ** 2]; },
+  "hedge-cost": g => { const s = g.v / 100, half = g.k / 2 / 1e4; const w = per => { const sd = s * Math.sqrt(1 / per); let abs = 0; for (let z = 0.0005; z < 9; z += 0.001) abs += 2 * z * Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) * 0.001; const perYear = per * (0.5 * sd * sd + half * sd * abs); return [100 * Math.sqrt(2 * perYear), 2 * perYear / (s * s) - 1]; };
+    return [w(252)[1], w(252)[0], w(50.4)[0], (w(252)[0] - g.v) * g.V]; },
+  "autocorr": g => { const vr = k => { let s = 0; for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) s += i === j ? 1 : Math.abs(i - j) === 1 ? g.c / 100 : 0; return s / k; }; return [vr(2), vr(5), Math.sqrt(vr(5) * g.v * g.v)]; },
+  "renting": g => { let gm = 0; g.a.forEach(m => { for (let i = 0; i < 200; i++) gm += g.G * m * (i + 0.5) / 200 * m / 200; }); const net = gm - g.th * 3, vg = g.V * g.dv; return [gm, net, vg, (net + vg - g.sp) * 100 * g.N]; },
+  /* 8 */
+  "explain": g => { let gm = 0; for (let i = 0; i < 400; i++) gm += g.G * g.m * (i + 0.5) / 400 * g.m / 400; const t = g.D * g.m + gm + g.V * g.dv + g.th; return [g.D * g.m, gm, t, g.act - t]; },
+  "drift-hedge": g => { const dl = (m, y, t) => g.D + g.G * m + g.vn * y + g.ch * t, b = dl(0, 0, 0); return [dl(g.m, 0, 0) - b, dl(0, g.dv, 0) - b, dl(0, 0, g.dd) - b, (dl(g.m, g.dv, g.dd) - b) * 100 * g.N]; },
+  "volga": g => { const run = y => { let s = 0; for (let i = 0; i < 400; i++) s += g.W * y * (i + 0.5) / 400 * y / 400; return s; }; return [g.W * g.y, run(g.y), run(-g.y), PSOLVE(y => Math.abs(g.W) * y - g.L, 0, 1000)]; },
+  "two-expiries": g => { let gm = 0; for (let i = 0; i < 400; i++) gm += g.G * g.m * (i + 0.5) / 400 * g.m / 400; let q = 0; for (let i = 0; i < 5; i++) q += g.th - g.Vf * g.z / 10 - g.Vb * g.z / 5; return [gm + g.Vf * g.x - g.Vb * g.y + g.th, gm, q, g.Vf - g.Vb]; },
+  "residual": g => { const c = (s, v, d) => PLN(s, v / 100 * Math.sqrt(d / 365), x => pp(x - g.K)), a = c(100 + g.m, g.v + g.dv, g.d - 1) - c(100, g.v, g.d), p = c(100.01, g.v, g.d), q = c(99.99, g.v, g.d), o = c(100, g.v, g.d);
+    const f1 = (p - q) / 0.02 * g.m + (c(100, g.v + 0.05, g.d) - c(100, g.v - 0.05, g.d)) / 0.1 * g.dv + (c(100, g.v, g.d - 0.02) - o) / 0.02, f2 = f1 + 0.5 * (c(101, g.v, g.d) - 2 * o + c(99, g.v, g.d)) * g.m * g.m; return [a, f1, f2, a - f2]; },
+  "overlap": g => { const days = g.Y * 12 * 21; return [days, g.m * Math.sqrt(days) / g.s, g.Y * 12, Math.sqrt(g.Y * 12) * g.m / g.s]; }
 };
 PAGES["problems"] = () => {
   const { PROB: M } = load("problems.html", ["PROB"]), strip = h => h.replace(/<[^>]+>/g, ""), SEEDS = 150;
   /* the printed sums, read back by a parser that is not the page's own */
-  const js = x => Function("N", "sqrt", "exp", "ln", "return " + x.replace(/(^|\()-([\d.]+)\^([\d.]+)/g, "$1-($2^$3)").replace(/\^/g, "**"))(PN, Math.sqrt, Math.exp, Math.log);
+  const js = x => Function("pi", "N", "sqrt", "exp", "ln", "return " + x.replace(/(^|\()-([\d.]+)\^([\d.]+)/g, "$1-($2^$3)").replace(/\^/g, "**"))(Math.PI, PN, Math.sqrt, Math.exp, Math.log);
   const bad = {}, flag = (k, s) => { (bad[k] = bad[k] || []).push(s); }; let nNum = 0, nSum = 0, lost = {}, seen = {};
   for (const t of M.BANK) for (let s = 1; s <= SEEDS; s++) {
     let q; try { q = M.make(t.id, s * 977 + 13); } catch (e) { flag("threw", t.id + " " + e.message); break; }

@@ -38,7 +38,7 @@ const unitLabel = u => LABEL[u] !== undefined ? LABEL[u] : u;
 function calc(src, ans){
   src = String(src).trim(); const toks = [], re = /\s*(\d+\.?\d*(?:e[-+]?\d+)?|\.\d+(?:e[-+]?\d+)?|[A-Za-z]+|[-+*/^()×÷−√])/gy; let m, pos = 0;
   if (!src) throw new Error("type something first");
-  src = src.replace(/(\d),(?=\d{3}(?!\d))/g, "$1").replace(/\$/g, "").replace(/√/g, "sqrt");
+  src = src.replace(/(\d),(?=\d{3}(?!\d))/g, "$1").replace(/\$/g, "").replace(/√/g, "sqrt").replace(/π/g, "pi");
   while (pos < src.length){ re.lastIndex = pos; m = re.exec(src); if (!m) throw new Error("cannot read “" + src.slice(pos, pos + 6) + "”"); toks.push(m[1]); pos = re.lastIndex; }
   let i = 0; const eat = t => { if (toks[i] !== t) throw new Error(toks[i] === undefined ? "a bracket is not closed" : "expected " + t + " before “" + toks[i] + "”"); i++; };
   const FN = { sqrt: Math.sqrt, exp: Math.exp, ln: Math.log, N: ncdf };
@@ -62,7 +62,7 @@ function calc(src, ans){
 /* ── building blocks the bank is written with ───────────────────────────
    E("100*0.3*sqrt(30/365)", 2) prints a line of working. The value is what
    the printed line comes to, so a student who retypes it gets the same. */
-const pretty = s => s.replace(/sqrt\(/g, "√(").replace(/\*/g, " × ").replace(/\//g, " ÷ ").replace(/([\d).])\s*\+\s*/g, "$1 + ").replace(/([\d).])\s*-\s*/g, "$1 − ").replace(/(^|[(×÷+−^]\s?)-/g, "$1−");
+const pretty = s => s.replace(/sqrt\(/g, "√(").replace(/\bpi\b/g, "π").replace(/\*/g, " × ").replace(/\//g, " ÷ ").replace(/([\d).])\s*\+\s*/g, "$1 + ").replace(/([\d).])\s*-\s*/g, "$1 − ").replace(/(^|[(×÷+−^]\s?)-/g, "$1−");
 function E(expr, d, u){ const v = calc(expr); return '<span class="pm" data-x="' + expr + '" data-d="' + d + '">' + pretty(expr) + " = <b>" + withUnit(v, d, u) + "</b></span>"; }
 const num = (q, ans, o) => Object.assign({ t: "num", q, ans, d: 2, u: "x", w: [] }, o, { tol: o.tol !== undefined ? o.tol : Math.max(0.6 * Math.pow(10, -(o.d === undefined ? 2 : o.d)), Math.abs(ans) * 0.01) });
 /* the first option is the right one; the engine shuffles. why[i] answers wrong option i+1 */
