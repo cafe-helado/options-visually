@@ -140,8 +140,8 @@
     <h3>Time and ratio</h3>
     <p class="hubDek">Two expiries, or more options sold than bought.</p>
     <ul class="hubGrid">
-      <li class="hubE" data-page="st-calendar.html"><span class="n">09.14</span><span class="st">page to come</span><span class="t">Calendar</span><p>Short front-month gamma, long the forward vol between the two expiries.</p></li>
-      <li class="hubE" data-page="st-diagonal.html"><span class="n">09.15</span><span class="st">page to come</span><span class="t">Diagonal &amp; PMCC</span><p>A leveraged drift up toward the short strike, but not far past it, while the front call decays.</p></li>
+      <li class="hubE" data-page="st-calendar.html"><span class="n">09.14</span><a class="t" href="st-calendar.html">Calendar</a><p>Short front-month gamma, long the forward vol between the two expiries.</p></li>
+      <li class="hubE" data-page="st-diagonal.html"><span class="n">09.15</span><a class="t" href="st-diagonal.html">Diagonal &amp; PMCC</a><p>A leveraged drift up toward the short strike, but not far past it, while the front call decays.</p></li>
       <li class="hubE" data-page="st-ratio.html"><span class="n">09.16</span><span class="st">page to come</span><span class="t">Ratio &amp; backspread</span><p>The 1×2 wants a climb to the short strike that stops there; the backspread wants a big, fast move past it.</p></li>
       <li class="hubE" data-page="st-ladder.html"><span class="n">09.17</span><span class="st">page to come</span><span class="t">Ladder / Christmas tree</span><p>The ladder wants a modest move to a plateau, with an unlimited tail beyond; the tree wants a pin, risk capped.</p></li>
     </ul>
@@ -1277,12 +1277,12 @@ const FG=[
   why:"The way to trade term structure: short the front, long the back. It isolates an event or a front-month dislocation from the overall vol level.",
   win:"Long vega under a parallel shift (about flat if the back moves only √(T₁/T₂) as much as the front, which is the usual pattern), short gamma, collects front theta. Wins when the front decays faster than the back and implied holds — or when an event priced into the front comes in quieter than priced.",
   pit:"A big move early (short front gamma). The back month's implied falling. An event you did not know was inside the front expiry.",
-  how:"Strip events out of the term structure first (page 08). Trade it when forward vol between the expiries looks wrong, not merely when the curve is inverted.",pg:["catalyst.html","Page 08"]},
+  how:"Strip events out of the term structure first (page 08). Trade it when forward vol between the expiries looks wrong, not merely when the curve is inverted.",pg:["st-calendar.html","Page 09.14"]},
  {n:"Diagonal",c:"dir",l:[["c",1.05,-1,1],["c",0.95,1,3]],v:"A calendar with a directional lean.",
   why:"Includes the 'poor man's covered call' — a long-dated in-the-money call standing in for stock, with short-dated calls sold against it.",
   win:"Two trades in one: the directional exposure of the long leg and the term-structure carry of selling the front.",
   pit:"Assuming it behaves like a covered call: the long leg is an option with its own vega and theta. A sharp rally through the short strike.",
-  how:"Analyze the long leg and the short leg separately, then together.",pg:["atlas.html","Page 19"]},
+  how:"Analyze the long leg and the short leg separately, then together.",pg:["st-diagonal.html","Page 09.15"]},
  {n:"Ratio spread (1×2)",c:"vol",l:[["c",1.05,1],["c",1.15,-2]],v:"A moderate rise, financed by selling the wing.",
   why:"Sells wing volatility to finance a directional view. On an equity skew the expensive wing is the puts, so the put 1×2 is the version that sells rich vol; this call version sells the cheap wing, and earns its keep only where the calls are rich (a takeover name, an inverse skew).",
   win:"Wins most at the short strike. Its edge is the wing's richness.",

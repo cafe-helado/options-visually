@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>The calendar spread — the vol between two dates</title>
+<meta name="description" content="Short the near option, long the far one: why a calendar is short gamma and long vega at once, how to read the forward vol it buys, why its vega changes sign with the way the curve moves, which ratio makes it a pure forward-vol trade, and what it does through earnings.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The calendar spread — the vol between two dates">
+<meta property="og:description" content="Short the near option, long the far one: why a calendar is short gamma and long vega at once, how to read the forward vol it buys, why its vega changes sign with the way the curve moves, which ratio makes it a pure forward-vol trade, and what it does through earnings.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+ <div class="in">
+ <a class="home" href="index.html">&larr; Options, visually</a>
+ <span class="num">No. 09.14 &middot; Calendar spread</span>
+ </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+ <a href="#c0"><span>The other side</span><i></i></a>
+ <a href="#c1"><span>Build</span><i></i></a>
+ <a href="#c2"><span>Bounds</span><i></i></a>
+ <a href="#c3"><span>Spot and time</span><i></i></a>
+ <a href="#c4"><span>Greeks</span><i></i></a>
+ <a href="#c5"><span>Surface</span><i></i></a>
+ <a href="#c6"><span>Hedged</span><i></i></a>
+ <a href="#c7"><span>Desk</span><i></i></a>
+ <a href="#c8"><span>Scenarios</span><i></i></a>
+ <a href="#c9"><span>Traps</span><i></i></a>
+</nav>
+
+<div class="hero">
+ <canvas id="heroCv" aria-hidden="true"></canvas>
+ <div class="heroInner">
+ <div class="eyebrow">A structure page &middot; No. 09.14</div>
+ <h1>The vol <em>between</em> two dates</h1>
+ <p class="sub">Sell a one-month option, buy the three-month at the same strike. When the first one expires you own two months of option that you paid for today. So the thing to ask is what the market charges for those two months, and neither quoted vol tells you directly.</p>
+ </div>
+ <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient glance">
+<h2>At a glance</h2>
+<p><b>Base market for every number:</b> S = 100, K = 100, σ = 30% flat, front T₁ = 30 calendar days, back T₂ = 90, r = 4.5%, no dividends, European Black–Scholes. Theta is per calendar day. Prices are per share; × 100 for one contract. Long one 90-day 100 call, short one 30-day 100 call.</p>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Quantity</th><th>30-day call</th><th>90-day call</th><th>Calendar (long back, short front)</th></tr>
+<tr><td>Price</td><td>3.61</td><td>6.47</td><td>2.86 debit</td></tr>
+<tr><td>Delta</td><td>+0.534</td><td>+0.559</td><td>+0.025</td></tr>
+<tr><td>Gamma</td><td>0.0462</td><td>0.0265</td><td>−0.0197</td></tr>
+<tr><td>Vega per vol point</td><td>0.114</td><td>0.196</td><td>+0.082</td></tr>
+<tr><td>Theta per day</td><td>−0.063</td><td>−0.039</td><td>+0.024</td></tr>
+<tr><td>Forward vol, 30→90 days</td><td></td><td></td><td>30.0%</td></tr></table></div>
+<p>A bet that the stock sits near 100 into the front expiry and that the market keeps paying for vol after it: short front-month gamma, long the 30→90 forward vol.</p>
+<div class="tblwrap"><table class="wtab txt">
+<tr><td>Build</td><td>Short 1 × 100 call (30 days), long 1 × 100 call (90 days)</td></tr>
+<tr><td>Cost / credit</td><td>2.86 debit</td></tr>
+<tr><td>Max gain / max loss</td><td>+2.35 with the stock at 100 at front expiry (back vol 30; it moves with the back vol) / the 2.86 debit</td></tr>
+<tr><td>Breakevens at expiry</td><td>94.95 / 106.72 at front expiry (back vol 30)</td></tr>
+<tr><td>Hedged breakeven</td><td>Daily move σ/√365 = 1.57%; short gamma, so it wins on smaller days</td></tr>
+<tr><td>Twin</td><td>Put calendar at 2.13: same greeks, 0.73 cheaper by exactly the jelly roll</td></tr></table></div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Delta</th><th>Gamma</th><th>Vega (per vol pt)</th><th>Theta (per day)</th><th>Vanna (Δ per vol pt)</th></tr>
+<tr><td>+0.025</td><td>−0.0197</td><td>+0.082</td><td>+0.024</td><td>0.0000</td></tr></table></div>
+<p>Short gamma, long vega under a parallel shift, collects theta; delta slightly long at the strike, long below 101.3 and short above.</p>
+<p>Root-time-weighted vega (h = ½, 30-day points): −0.0008, so the 1×1 is flat; with the forward fixed it is −0.048 per front point.</p>
+<ul><li><b>Wins when:</b> the stock is near 100 at front expiry; daily moves stay under 1.57%; the 30→90 forward vol rises; the front vol falls while the back holds.</li><li><b>Loses when:</b> big moves, worst in the last days (gamma −0.222 with 1 day left); the back vol falls (at 25 the peak drops to +1.55); a sell-off where the front spikes and the back lags (−0.29 root-time).</li><li><b>Who's usually on the other side:</b> autocall desks supply the back-month vol you buy; systematic writers (BXM, PUT) sell the same front month you do.</li><li><b>The trap:</b> calling it "long vega": that holds only under a parallel shift; root-time weighted, the 1×1 is flat.</li></ul>
+<p>This page assumes <a href="surface.html">page 07</a>, where total variance is subtracted to get a forward vol, and <a href="catalyst.html">page 08</a>, where an earnings date is stripped out of two expiries. The gamma it is short is the <a href="st-straddle.html">straddle&rsquo;s, page 09.09</a>. Each "check yourself" asks for a prediction before the figure or text that answers it.</p>
+</div>
+
+<section class="chapter" id="c0">
+<div class="chead">
+<div class="cnum">00</div>
+<h2>People who trade one end of the curve on a schedule</h2>
+<p class="dek">Index writers sell the front every month. Structured-product desks sell the back. A calendar touches both.</p>
+</div>
+<div class="prose">
+<p class="lead">Calendar flow comes from people who trade on a schedule at one end of the curve, and from people who want the shape. Name which one sent the print before you price it.</p>
+</div>
+
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Who</th><th>Side</th><th>Why they do it</th><th>What it means if you take the other side</th></tr>
+<tr><td>Retail premium traders</td><td>Long calendar</td><td>Taught as a low-capital, neutral trade, "ordinarily used" when implied vol is at its lowest; the debit is the max loss, and the profit is the front decaying faster than the back (<a href="https://www.tastylive.com/concepts-strategies/calendar-spread" target="_blank" rel="noopener">tastylive</a>).</td><td>They buy back-month vega when it is cheap and sell front gamma. The reverse calendar is long front gamma against them; it pays when the stock chops near the strike or the curve flattens.</td></tr>
+<tr><td>Systematic option writers (BXM, PUT and kin)</td><td>Short front month</td><td>Cboe's benchmark buy-write and put-write indexes sell SPX options every month; BXM writes at-the-money calls (<a href="https://www.cboe.com/insights/posts/benchmark-indices-series-income-generation-and-smoother-returns-with-cboes-bxm-bxmd-put-and-cmbo-indices" target="_blank" rel="noopener">Cboe</a>).</td><td>Front-month index vol is supplied on a calendar, not on price. A long calendar sells into the same flow; a reverse calendar buys from it.</td></tr>
+<tr><td>VIX short-term futures ETPs</td><td>Calendar roll in VIX futures</td><td>The index behind VXX-type products shifts weight from the front VIX future to the second at every close, which keeps a constant 30-calendar-day horizon (<a href="https://www.investing.com/analysis/how-does-vxx’s-daily-roll-work-239024" target="_blank" rel="noopener">Investing.com</a>).</td><td>The same forward-vol trade in futures form: a steady, price-insensitive bid for the second month against the first. It leans on the 30→60-day forward vol of the index.</td></tr>
+<tr><td>Structured-product desks (autocalls)</td><td>Supply of long-dated vol</td><td>Autocall issuers carry long vega that flips to short at "peak vega" (<a href="https://risk.net/derivatives/7505201/autocalls-hit-peak-vega-where-hedging-costs-mount" target="_blank" rel="noopener">Risk.net</a>), and the long side is supplied into the long-dated market. When Japanese and Korean retail issuance collapsed, Risk.net reported it "saps market-makers of long-dated vol supply" (<a href="https://risk.net/node/7961058" target="_blank" rel="noopener">Risk.net</a>).</td><td>Heavy issuance cheapens the back end, so long calendars buy what the desks sell. When issuance stops, the back end loses its seller and richens.</td></tr>
+<tr><td>JPMorgan Hedged Equity Fund</td><td>Quarterly collar, reset at quarter-end</td><td>It resets an SPX put spread and short call once a quarter; the June 2022 roll was about 140,000 contracts, which dealers hedge in futures (<a href="https://ca.finance.yahoo.com/news/explainer-massive-options-trade-jp-195603875.html" target="_blank" rel="noopener">Reuters via Yahoo</a>).</td><td>A known lump of open interest sits on one quarterly expiry and strike. A calendar whose front leg is that expiry carries the pin and dealer-hedging flows around it.</td></tr>
+<tr><td>Event-vol traders</td><td>Short calendar into the print, or long it</td><td>They sell the event-heavy front and buy the back to isolate the event (<a href="catalyst.html">page 08</a> chapter 06).</td><td>An equal-contract calendar is short the event and long the diffusive level at the same time (chapter 05). Ask which of the two they mean to own.</td></tr></table></div>
+<aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+</section>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>Today&rsquo;s price for the time value left over</h2>
+<p class="dek">Call or put, one strike or two, equal contracts or the ratio that takes the gamma out.</p>
+</div>
+<div class="prose">
+<p class="lead">Long the far option, short the near one, same strike, same type. At front expiry you are left holding the time value of a 60-day option struck at K, and nothing else:</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Flat curve. How many 30-day calls do you sell against each 90-day call to have no gamma?</p>
+<div class="opts">
+<button>1</button>
+<button data-ok="1">0.58</button>
+<button>0.33</button>
+<button>1.73</button>
+</div>
+<div class="ans"><b>&radic;(30/90) = 0.577.</b> That ticket is also the pure position in the 30-to-90-day forward vol.</div>
+</div>
+<div class="mline">V(T<sub>1</sub>) = C(S<sub>T1</sub>, K, T<sub>2</sub> &minus; T<sub>1</sub>) &minus; (S<sub>T1</sub> &minus; K)<sup>+</sup></div>
+<p class="mread">Reads as: the calendar buys, today, the time value the back option will have when the front dies. That time value is largest with the stock at the strike, so the calendar is a bet on the stock ending near K and on the vol the market will charge for the remaining 60 days.</p>
+<div class="prose">
+<p><b>Call calendar vs put calendar.</b> <span class="term" data-t="Parity" data-def="Call minus put equals stock minus the present value of the strike. It ties any option to its twin.">Parity</span> at each expiry gives:</p>
+</div>
+<div class="mline">call calendar &minus; put calendar = K(e<sup>&minus;rT<sub>1</sub></sup> &minus; e<sup>&minus;rT<sub>2</sub></sup>) &minus; PV(dividends between T<sub>1</sub> and T<sub>2</sub>)</div>
+<p class="mread">Reads as: the two calendars differ by 60 days of interest on the strike, less any dividend that falls between the expiries. Here 2.86 − 2.13 = 0.73. Delta, gamma, vega and theta are identical. A put calendar that looks 0.73 "cheaper" is the same trade.</p>
+<div class="prose">
+<p><b>The twins a desk uses:</b></p>
+<ul><li><b>The gamma-neutral calendar is the pure forward-vol trade.</b> Short √(T₁/T₂) = 0.577 front calls per back call. At the money, gamma scales with 1/√T, so this ratio cancels it: gamma −0.0002, theta −0.002, vega +0.130, delta +0.25 to hedge with stock. It earns +0.131 per point of 30→90-day forward vol and nothing when the front vol moves alone (chapter 05).</li><li><b>1×1 calendar = forward-vol calendar + 0.423 short front calls.</b> The equal-contract ticket is the pure forward-vol trade plus a naked slice of short front gamma. That slice is where the theta comes from, and where a big move hurts.</li><li><b>Reverse calendar.</b> Short the back, long the front: long gamma, short vega. It is the only way into that corner (later: <a href="atlas.html">page 19</a>).</li><li><b>Double calendar.</b> A 95 put calendar plus a 105 call calendar, which is a short 30-day strangle against a long 90-day strangle. Debit 4.56, vega +0.178, gamma −0.028, theta +0.034. At front expiry it peaks at the two strikes, +2.16 at 105 and +1.24 at 95, and breaks even at 93.32 and 109.11. The tent is wider and flatter than the single calendar's, and it is short more <span class="term" data-t="Volga" data-def="How vega changes when implied vol moves: exposure to the vol of vol.">volga</span> (chapter 04).</li><li><b>Straddle calendar.</b> Calls and puts at one strike, both rolled: twice the single calendar's greeks. It is how a vol desk usually quotes term structure in a name.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>A floor at zero, and a tent drawn in pencil</h2>
+<p class="dek">The loss is known when you buy it. The best case depends on a vol that nobody has quoted yet.</p>
+</div>
+<div class="prose">
+<p class="lead">A European call calendar on a non-dividend stock is worth between 0 and the back option alone. The ceiling is model-free; the max profit and the breakevens are not, because they depend on the vol the back month trades at when the front expires.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The 30-day trades at 35 vol and the 90-day at 30. What vol is the market charging for days 31 to 90?</p>
+<div class="opts">
+<button>30</button>
+<button>27.5</button>
+<button data-ok="1">27.16</button>
+<button>25</button>
+</div>
+<div class="ans"><b>27.16.</b> Subtract total variances: &radic;((0.09 &times; 90 &minus; 0.1225 &times; 30) / 60). Averaging the vols gives 27.5, which is a third of a point wrong.</div>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The 90-day is at 30 vol. How high can the 30-day go before the curve itself is an arbitrage?</p>
+<div class="opts">
+<button>35</button>
+<button>42.4</button>
+<button data-ok="1">51.96</button>
+<button>There is no limit</button>
+</div>
+<div class="ans"><b>51.96</b>, which is 30 &times; &radic;3. Above that the days in between would have negative variance.</div>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Bound</th><th>European</th><th>American</th><th>Base market</th></tr>
+<tr><td>Ceiling on value</td><td>C(K,T₂), and min(S, K·e^(−rT₁))</td><td>same</td><td>6.47</td></tr>
+<tr><td>Floor, call calendar (no dividends, r ≥ 0)</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>Floor, put calendar</td><td>K(e^(−rT₂) − e^(−rT₁)) &lt; 0, deep in the money</td><td>0</td><td>−0.73</td></tr>
+<tr><td>Max loss, held to front expiry</td><td>debit</td><td>debit (calls, no dividend)</td><td>2.86</td></tr>
+<tr><td>Max gain at front expiry, S = K</td><td>C(K, K, 60d, σ<sub>back</sub>) − debit</td><td>same</td><td>+2.35 at 30 vol</td></tr>
+<tr><td>Breakevens at front expiry</td><td>solve C(S, K, 60d) − (S − K)⁺ = debit</td><td>same</td><td>94.95 / 106.72</td></tr></table></div>
+<details class="derive"><summary>Derivation &mdash; the floor, the negative put calendar and the ceiling</summary><div class="body">
+<p><b>Floor proof (calls).</b> At T₁ the back call is worth at least S − K·e^(−r(T₂−T₁)) ≥ S − K, and at least 0. So it covers the front call's payoff (S − K)⁺ in every state, and the calendar can't be worth less than zero today.</p>
+<p><b>Why the put calendar can go negative.</b> Deep in the money a European put is worth about K·e^(−rT) − S, which falls as T grows. At S = 60 the 90-day put is worth 0.73 less than the 30-day: you are paid to own the longer one. American puts can be exercised now, so the longer one is always worth at least as much.</p>
+<p><b>Ceiling proof.</b> At T₁ the calendar holds C₂ − (S − K)⁺. That is at most S (below K) and at most K (above K, since C₂ ≤ S). So it is worth at most min(S, PV(K)) today, 99.63 here. The working ceiling is tighter: the front call is worth ≥ 0, so the calendar is never worth more than the back option alone.</p>
+<p><b>Where it breaks.</b> Dividends and American exercise. A dividend between now and the front expiry can have the short call <span class="term" data-t="Assignment" data-def="The short option holder being made to deliver on the contract.">assigned</span> early, and then the back call no longer covers it.</p>
+</div></details>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Two quoted vols and the one between them</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Quoted vols</span><span><i class="swl" style="background:var(--moss)"></i>Forward vol</span><span><i class="swl" style="background:var(--verm)"></i>Impossible curve</span></span></div>
+<canvas id="cv_f2" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The curve</h4>
+<div id="ctl_f2"></div>
+<div class="kv" style="margin-top:20px" id="kv_f2"></div>
+</div>
+</div>
+<figcaption>The forward is what the back month charges after the front has gone. Raise the front far enough and there is nothing left for those days to charge.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Raise the front from 35 to 52. <b>Predict</b> what the forward does.</p>
+<div class="btnrow"><button class="act ghost" data-preset="f2" data-patch='{"a":35,"b":30}' data-focus="cv_f2">35 / 30</button><button class="act ghost" data-preset="f2" data-patch='{"a":40,"b":32}' data-focus="cv_f2">40 / 32</button><button class="act ghost" data-preset="f2" data-patch='{"a":52,"b":30}' data-focus="cv_f2">52 / 30</button></div>
+</div>
+<div class="prose">
+<p><b>Calendar arbitrage.</b> Total variance can't fall with maturity at fixed moneyness: σ₂²T₂ ≥ σ₁²T₁. With the back at 30, a front above 30 × √3 = 51.96 vol makes the forward variance negative (<a href="surface.html">page 07</a>, chapter 06). The call-calendar floor above is the same rule in price form.</p>
+<p><b>The max gain moves with the back vol.</b> If the 60-day trades at 25 vol when the front expires, the peak is +1.55 and the breakevens close in to 96.82 / 104.14. At 35 vol the peak is +3.15 and they widen to 92.98 / 109.57. A calendar's tent is drawn in pencil.</p>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>The profit arrives in the last ten days</h2>
+<p class="dek">And only near the strike. Move the back month&rsquo;s vol and the whole tent moves.</p>
+</div>
+<div class="prose">
+<p class="lead">The calendar's profit is the front leg dying faster than the back, and most of it arrives in the last ten days, all of it near the strike. Away from 100 the curves barely move with time, and the back call's remaining value keeps the loss short of the full debit even at 80. The height of the expiry peak is set by the back month's vol at that moment, so the tent is drawn in pencil (chapter 02).</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The tent, and the vol that holds it up</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Days left (slider)</span><span><i class="swl" style="background:var(--grey)"></i>At the opening</span><span><i class="swl" style="background:var(--ink)"></i>At front expiry</span></span></div>
+<canvas id="cv_c3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Front month and back vol</h4>
+<div id="ctl_c3"></div>
+<div class="kv" style="margin-top:20px" id="kv_c3"></div>
+</div>
+</div>
+<figcaption>Most of the height arrives in the last ten days. The back vol slider moves the peak and the breakevens after you have paid for them.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Take the back vol from 30 to 25. <b>Predict</b> what happens to the best case.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"days":0,"v":0.3,"S":100}' data-focus="cv_c3">Back at 30</button><button class="act ghost" data-preset="c3" data-patch='{"days":0,"v":0.25,"S":100}' data-focus="cv_c3">Back at 25</button><button class="act ghost" data-preset="c3" data-patch='{"days":0,"v":0.35,"S":100}' data-focus="cv_c3">Back at 35</button></div>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>Short gamma and long vega at the same time</h2>
+<p class="dek">No single expiry can do that. Vega carries a T that gamma does not.</p>
+</div>
+<div class="prose">
+<p class="lead">Short gamma, long vega, long theta, and all three grow as the front expiry nears. The vega grows because the front leg's vega dies first; the gamma grows because the front leg's gamma explodes.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The calendar&rsquo;s greeks across the stock price</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Front days left (slider)</span><span><i class="swl" style="background:var(--grey)"></i>30 days</span></span></div>
+<canvas id="cv_c4" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Greek</h4>
+<div class="seg" id="seg_c4" role="group" aria-label="Which greek" style="margin-bottom:16px"></div>
+<div id="ctl_c4"></div>
+<div class="kv" style="margin-top:20px" id="kv_c4"></div>
+</div>
+</div>
+<figcaption>Compare gamma and vega: opposite signs, which one expiry cannot give you. As the front runs down, gamma turns into a spike and vega keeps growing.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Front days left (back = front + 60)</th><th>Calendar</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Theta / day</th></tr>
+<tr><td>30</td><td>2.86</td><td>+0.025</td><td>−0.0197</td><td>+0.082</td><td>+0.024</td></tr>
+<tr><td>20</td><td>3.15</td><td>+0.028</td><td>−0.0285</td><td>+0.092</td><td>+0.035</td></tr>
+<tr><td>10</td><td>3.61</td><td>+0.032</td><td>−0.0501</td><td>+0.107</td><td>+0.062</td></tr>
+<tr><td>5</td><td>4.00</td><td>+0.036</td><td>−0.0823</td><td>+0.120</td><td>+0.102</td></tr>
+<tr><td>1</td><td>4.62</td><td>+0.043</td><td>−0.2217</td><td>+0.141</td><td>+0.273</td></tr></table></div>
+<div class="prose">
+<p><b>Delta.</b> About +0.025 at the strike, because the back call's d₁ carries more of the rate and σ²/2 drift than the front's. The value peaks, and delta is zero, at S ≈ 101.3. Below that the calendar is long delta, above it short: +0.118 at 95, −0.060 at 105. That is the shape of a short-gamma tent. <span class="term" data-t="Charm" data-def="How delta drifts as a day passes with the stock still.">Charm</span> is +0.0002 a day at the strike.</p>
+<p><b>Gamma and theta are still one thing.</b> Net theta is the rent the front leg collects for the gamma you are short: −½ × (−0.0197) × 100² × 0.09 / 365 = +0.024, matching the column. So the 1.57% flat-vol breakeven move from <a href="atlas.html">page 19</a> holds here too (chapter 06).</p>
+<p><b>Vega is what a single expiry can't give you.</b> Vega carries a T that gamma doesn't (ν = ΓS²σT), so legs at two expiries split them. 30-day: 2.47 vega per unit of gamma; 90-day: 7.40 (exactly S²σT/100, so three times the 30-day). The calendar is +0.082 vega against −0.0197 gamma. But read chapter 05 before you call that +0.082 "long vol": it assumes both expiries move the same number of points.</p>
+<p><b>Off the strike, <span class="term" data-t="Vanna" data-def="How delta changes when implied vol moves.">vanna</span> and volga come back, and the calendar becomes short volga.</b></p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Calendar strike (S = 100)</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Vanna (Δ per vol pt)</th><th>Volga (vega per vol pt)</th></tr>
+<tr><td>90</td><td>−0.101</td><td>−0.0011</td><td>+0.089</td><td>+0.0004</td><td>+0.0002</td></tr>
+<tr><td>95</td><td>−0.063</td><td>−0.0130</td><td>+0.085</td><td>+0.0022</td><td>−0.0002</td></tr>
+<tr><td>100</td><td>+0.025</td><td>−0.0197</td><td>+0.082</td><td>≈ 0</td><td>≈ 0</td></tr>
+<tr><td>105</td><td>+0.114</td><td>−0.0150</td><td>+0.093</td><td>−0.0024</td><td>−0.0005</td></tr>
+<tr><td>110</td><td>+0.158</td><td>−0.0038</td><td>+0.108</td><td>−0.0012</td><td>−0.0007</td></tr></table></div>
+<div class="prose">
+<p>Reads as: a calendar away from spot has less gamma and theta but more vega, because the front leg's vega falls off faster with distance than the back's. Its volga turns negative from 95 up (it is a hair positive at 90): the out-of-the-money front option has more volga per unit of vega than the back. The double calendar (95/105) carries volga −0.0008, so a jump in vol-of-vol hurts it even when the level of vol rises.</p>
+</div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>Its vega depends on how the curve moves</h2>
+<p class="dek">The same ticket is long, flat or short vol. Choose the shock before you quote the greek.</p>
+</div>
+<div class="prose">
+<p class="lead">A calendar's "vega" is not one number. It is long the forward vol between the expiries and short the front vol, and how those net depends on how you think the curve moves. Pick the shock model first; the sign of your vega follows from it.</p>
+</div>
+
+<div class="prose">
+<h3>Forward variance: subtract, don't average</h3>
+<p>Variance adds over time, so the variance the back option charges for the days after the front expires is the difference of the two total variances (<a href="surface.html">page 07</a>, chapter 04):</p>
+</div>
+<div class="mline">&sigma;<sub>f</sub>&sup2;(T<sub>2</sub> &minus; T<sub>1</sub>) = &sigma;<sub>2</sub>&sup2;T<sub>2</sub> &minus; &sigma;<sub>1</sub>&sup2;T<sub>1</sub></div>
+<p class="mread">Reads as: the back month's total variance is the front's total variance plus the forward variance. Flat 30/30 gives a 30.0 forward. Front 35, back 30 gives <b>27.16</b>, not the 27.5 you get by subtracting vols linearly ((90 × 30 − 30 × 35) / 60). The third-of-a-point gap is one of the most common errors on a vol desk (<a href="surface.html">page 07</a>).</p>
+<div class="prose">
+<p>Take the front vol and the forward vol as the two independent coordinates of the curve. Then the back vol moves like this:</p>
+</div>
+<div class="mline">&part;&sigma;<sub>2</sub>/&part;&sigma;<sub>1</sub> = &sigma;<sub>1</sub>T<sub>1</sub> / (&sigma;<sub>2</sub>T<sub>2</sub>) = 1/3, &nbsp; &part;&sigma;<sub>2</sub>/&part;&sigma;<sub>f</sub> = &sigma;<sub>f</sub>(T<sub>2</sub> &minus; T<sub>1</sub>) / (&sigma;<sub>2</sub>T<sub>2</sub>) = 2/3</div>
+<p class="mread">Reads as: at a flat 30/90 curve, a point on the front moves the back a third of a point; a point on the forward moves it two thirds. So the 1×1 calendar makes −0.114 + 0.196/3 = <b>−0.048</b> per front point (forward fixed) and 0.196 × 2/3 = <b>+0.131</b> per forward point (front fixed). The +0.082 "vega" is just their sum under a parallel shift.</p>
+<div class="prose">
+<p><b>The ratio that isolates the forward.</b> Short n front calls per back call, with</p>
+</div>
+<div class="mline">n* &asymp; &sigma;<sub>1</sub>&radic;T<sub>1</sub> / (&sigma;<sub>2</sub>&radic;T<sub>2</sub>)</div>
+<p class="mread">Reads as: at the money, an option's sensitivity to total variance scales like 1/√w, so weight the front by the ratio of the two total vols. The same ratio zeroes the gamma, since ATM gamma also scales like 1/√w. On a flat curve n* = √(T₁/T₂) = <b>0.577</b>. With an event in the front (40/32 below) it is <b>0.72</b>: the event's variance makes the front behave like a longer option.</p>
+<div class="prose">
+<h3>Root-time vega weighting</h3>
+<p>Front vols move more than back vols. The usual desk convention scales each expiry's move by (T<sub>ref</sub>/T)^h with h = ½ (later: <a href="dynamics.html">page 21</a>, chapter 03):</p>
+</div>
+<div class="mline">&nu;<sub>weighted</sub> = &sum; &nu;<sub>i</sub> (T<sub>ref</sub>/T<sub>i</sub>)<sup>&frac12;</sup>, &nbsp; at the money &asymp; S &phi;(d<sub>1</sub>) &radic;T<sub>ref</sub> for every expiry</div>
+<p class="mread">Reads as: ATM vega grows with √T and root-time shocks shrink with √T, so they cancel, leaving S·φ(d₁)·√T<sub>ref</sub> for every expiry. Only φ(d₁) differs. A 1×1 ATM calendar is therefore flat by construction: back 0.196 × √(30/90) = 0.113 against front 0.114, net <b>−0.0008</b> in 30-day points.</p>
+<div class="prose">
+<p>A root-time shock is not a front-only shock. +1 on the front and +0.577 on the back lifts the 30→90 forward to 30.36. The four shock models, side by side:</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The front rises 1 point and the back rises 0.58, the usual square-root pattern. What does the 1&times;1 calendar make?</p>
+<div class="opts">
+<button>+0.08: it is long vega</button>
+<button data-ok="1">About nothing</button>
+<button>&minus;0.08</button>
+</div>
+<div class="ans"><b>About nothing, &minus;0.001.</b> At-the-money vega grows with &radic;T and these shocks shrink with it.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>One point on the front, four ideas about the back</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>1&times;1 calendar</span><span><i class="swl" style="background:var(--moss)"></i>Gamma-neutral, 0.577 : 1</span><span><i class="swl" style="background:var(--ochre)"></i>Your shock</span></span></div>
+<canvas id="cv_s5" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>How the curve moves</h4>
+<div class="seg" id="seg_s5" role="group" aria-label="Shock model" style="margin-bottom:16px"></div>
+<div id="ctl_s5"></div>
+<div class="kv" style="margin-top:20px" id="kv_s5"></div>
+</div>
+</div>
+<figcaption>Read the slope of the blue line as the calendar&rsquo;s vega. It changes sign with the model. The green line follows the forward vol and nothing else.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Switch from parallel to square-root. <b>Predict</b> the slope of the blue line.</p>
+<div class="btnrow"><button class="act ghost" data-preset="s5" data-patch='{"m":0,"d":4}' data-focus="cv_s5">Parallel</button><button class="act ghost" data-preset="s5" data-patch='{"m":1,"d":4}' data-focus="cv_s5">Square-root</button><button class="act ghost" data-preset="s5" data-patch='{"m":2,"d":4}' data-focus="cv_s5">Forward fixed</button><button class="act ghost" data-preset="s5" data-patch='{"m":3,"d":4}' data-focus="cv_s5">Back fixed</button></div>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Shock model (front +1 pt)</th><th>Back moves</th><th>30→90 forward</th><th>1×1 calendar</th><th>Gamma-neutral (0.577 : 1)</th></tr>
+<tr><td>Parallel</td><td>+1.00</td><td>31.00</td><td>+0.082</td><td>+0.130</td></tr>
+<tr><td>Root-time (h = ½)</td><td>+0.58</td><td>30.36</td><td>−0.001</td><td>+0.047</td></tr>
+<tr><td>Forward fixed</td><td>+0.34</td><td>30.00</td><td>−0.048</td><td>+0.000</td></tr>
+<tr><td>Back fixed</td><td>0</td><td>29.49</td><td>−0.114</td><td>−0.066</td></tr></table></div>
+<div class="prose">
+<p>Reads as: the same ticket is long, flat, or short "vol" depending on a modeling choice. The gamma-neutral calendar is the cleaner instrument: it reads straight off the forward column. Estimate h by regressing each tenor's vol change on the reference tenor's, and expect it to rise in a panic, when the front moves and the back barely does.</p>
+<h3>Event stripping</h3>
+<p>An earnings date inside the front is inside the back too. Both quoted vols carry the same lump J², so two expiries solve for it (<a href="catalyst.html">page 08</a>, chapter 03):</p>
+</div>
+<div class="mline">&sigma;<sub>d</sub>&sup2; = (&sigma;<sub>2</sub>&sup2;T<sub>2</sub> &minus; &sigma;<sub>1</sub>&sup2;T<sub>1</sub>) / (T<sub>2</sub> &minus; T<sub>1</sub>), &nbsp; J&sup2; = &sigma;<sub>1</sub>&sup2;T<sub>1</sub> &minus; &sigma;<sub>d</sub>&sup2;T<sub>1</sub></div>
+<p class="mread">Reads as: with the event before T₁, the forward vol is the diffusive vol. Front 40, back 32 gives σ<sub>d</sub> = <b>27.13</b> and J = <b>8.43%</b> (expected absolute move 6.72%).</p>
+<div class="prose">
+<p>The 1×1 calendar holds two bets at once. Per point on σ<sub>d</sub> it makes <b>+0.089</b>; per point off J (8.43 → 7.43%) it makes <b>+0.083</b>. So it is short the event and about as long the diffusive level. The gamma-neutral version (0.72 : 1) drops most of the event exposure and keeps the forward: that is the trade to use when your view is "the 30→90 forward at 27.13 is too low", not "the print is overpriced". Worked through the print in chapter 08, part B.</p>
+<h3>Skew, vol-of-vol, crush</h3>
+<ul><li><b><span class="term" data-t="Skew" data-def="The way implied vol differs by strike. On most stocks low strikes carry more vol than high ones.">Skew</span>: the hidden delta.</b> Assume the fixed-strike vol falls 0.3 vol points per 1% rise in spot (regular skew, s = 0.30, under the <span class="term" data-t="Local vol" data-def="A model where vol depends on where the stock is. Under it a fixed strike&#x27;s implied vol falls as the stock rises.">local-vol</span>-like rule: a fixed strike's vol moves by the skew slope as spot moves). If both expiries carry that slope, the hidden delta is −11.40 × (−0.003) + 19.59 × (−0.003) = <b>−0.025</b>, which cancels the +0.025 Black–Scholes delta. If skew scales like 1/√T (0.17 in the back), the two legs cancel each other instead (+0.0003) and the Black–Scholes delta stands. Which applies is a property of your surface; the hedge depends on it.</li><li><b>Vol-of-vol.</b> Zero at the strike, negative off it: the double calendar is short volga (chapter 04).</li><li><b>Crush.</b> Both legs crush when the event passes, the front by 12.9 vol points and the back by 4.9. The front leg loses 1.47 and the back 0.95 at unchanged spot, so the back gives back 65% of what the front makes.</li></ul>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Hedged with the screen delta, then the stock moves</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>Sticky strike</span><span><i class="swl" style="background:var(--blue)"></i>Your spot&ndash;vol rule</span></span></div>
+<canvas id="cv_k5" height="280"></canvas>
+</div>
+<div class="rail panel">
+<h4>Skew and stickiness</h4>
+<div class="seg" id="seg_k5" role="group" aria-label="Strike" style="margin-bottom:16px"></div>
+<div id="ctl_k5"></div>
+<div class="kv" style="margin-top:20px" id="kv_k5"></div>
+</div>
+</div>
+<figcaption>Because the calendar is long vega it picks up a hidden delta. At the strike, on a regular skew, that delta cancels the one on the screen.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Strike 100, regular skew. <b>Predict</b> the delta you really carry.</p>
+<div class="btnrow"><button class="act ghost" data-preset="k5" data-patch='{"skew":0.3,"rule":1}' data-focus="cv_k5">Regular skew</button><button class="act ghost" data-preset="k5" data-patch='{"skew":-0.3,"rule":1}' data-focus="cv_k5">Inverse skew</button><button class="act ghost" data-preset="k5" data-patch='{"skew":0.3,"rule":0}' data-focus="cv_k5">Sticky strike</button></div>
+</div>
+<div class="prose">
+<h3>Skew regimes and moneyness</h3>
+<p>Call calendar, short 30-day / long 90-day, spot 100. Placement is the strike against spot: OTM = K 110, ATM = K 100, ITM = K 90. Standard skew σ(K) = 0.30 − s·ln(K/100) at both expiries, so each strike's front and back vol are equal and the forward vol at that strike is σ(K). Hidden delta = net vega × the fixed-strike vol move under the local-vol-like rule (−s/S per $1 of spot). Per share, theta per calendar day.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Skew</th><th>Placement (vol at K)</th><th>Price</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Theta / day</th><th>Hidden delta</th></tr>
+<tr><td>Flat</td><td>OTM, K 110 (30.0)</td><td>2.11</td><td>+0.158</td><td>−0.0038</td><td>+0.108</td><td>+0.003</td><td>0</td></tr>
+<tr><td>Flat</td><td>ATM, K 100 (30.0)</td><td>2.86</td><td>+0.025</td><td>−0.0197</td><td>+0.082</td><td>+0.024</td><td>0</td></tr>
+<tr><td>Flat</td><td>ITM, K 90 (30.0)</td><td>2.01</td><td>−0.101</td><td>−0.0011</td><td>+0.089</td><td>+0.003</td><td>0</td></tr>
+<tr><td>Regular</td><td>OTM, K 110 (27.1)</td><td>1.80</td><td>+0.161</td><td>−0.0015</td><td>+0.110</td><td>−0.000</td><td>−0.033</td></tr>
+<tr><td>Regular</td><td>ATM, K 100 (30.0)</td><td>2.86</td><td>+0.025</td><td>−0.0197</td><td>+0.082</td><td>+0.024</td><td>−0.025</td></tr>
+<tr><td>Regular</td><td>ITM, K 90 (33.2)</td><td>2.29</td><td>−0.099</td><td>−0.0028</td><td>+0.089</td><td>+0.006</td><td>−0.027</td></tr>
+<tr><td>Inverse</td><td>OTM, K 110 (32.9)</td><td>2.41</td><td>+0.155</td><td>−0.0054</td><td>+0.106</td><td>+0.006</td><td>+0.032</td></tr>
+<tr><td>Inverse</td><td>ATM, K 100 (30.0)</td><td>2.86</td><td>+0.025</td><td>−0.0197</td><td>+0.082</td><td>+0.024</td><td>+0.025</td></tr>
+<tr><td>Inverse</td><td>ITM, K 90 (26.8)</td><td>1.73</td><td>−0.101</td><td>+0.0013</td><td>+0.088</td><td>+0.000</td><td>+0.026</td></tr></table></div>
+<div class="prose">
+<ul><li><b>Neither leg is rich on this surface.</b> The standard skew has the same slope at every tenor, so skew sets the level a strike's calendar trades at, not the term structure. On a real surface the front skew is steeper (roughly 1/√T), which makes the front leg rich on the put side under regular skew and on the call side under inverse skew.</li><li><b>Cost follows the strike's vol.</b> Regular skew makes the 90 calendar dearer (2.29 vs 2.01 flat) and the 110 cheaper (1.80 vs 2.11). Inverse skew flips both. The ATM price doesn't move: the skew pivots there.</li><li><b>Hidden delta flips with the regime.</b> A calendar is long vega, so it takes on delta equal to vega times the fixed-strike vol move. Regular skew: −0.025 at the strike, which cancels the +0.025 Black–Scholes delta and leaves the ATM calendar truly flat. Inverse skew: +0.025, so the true delta doubles to +0.050. Hedge the sum, not the Black–Scholes number.</li><li><b>ATM is the forward-vol and short-gamma trade.</b> All the gamma (−0.0197) and theta (+0.024) sit there. Ten points away both nearly vanish while vega stays at 0.09–0.11.</li><li><b>Off the strike it is a directional bet with a vega kicker.</b> The 110 call calendar is +0.16 delta: it needs the stock to travel to 110 by front expiry, plus a firm back vol. The 90 is −0.10 delta, a bet on a drift down. ITM and OTM calendars have low hit rates and little theta; they pay when spot arrives on schedule.</li><li><b>Vanna stays small</b> (−0.0006 to −0.0015 above spot, +0.0004 to +0.0010 below). The inverse-skew 90 even turns long gamma (+0.0013) because at 26.8 vol the short 30-day 90 call is deep enough in the money that its gamma drops below the back call's.</li><li><b>Desk takeaway:</b> quote off-strike calendars as the forward vol at that strike, and add the skew term to the hedge. On a regular-skew equity, the ATM calendar's real delta is about zero; on a call-skew name it is twice what the screen shows.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c6">
+<div class="chead">
+<div class="cnum">06</div>
+<h2>Two trades in one hedge</h2>
+<p class="dek">Short the front month&rsquo;s realized vol, long the forward. Delta hedging only touches the first.</p>
+</div>
+<div class="prose">
+<p class="lead">A <span class="term" data-t="Delta-hedge" data-def="Trade stock against the option so a small move in the stock no longer matters.">delta-hedged</span> calendar is two trades: short front realized vol against front implied, day by day, and long the forward vol, marked to market. It makes money on any day the stock moves less than 1.57% and the curve holds.</p>
+</div>
+<p class="simmsg" id="msg_c6" aria-live="polite"></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>A hedged month, one day at a time</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Hedged P&amp;L</span><span><i class="swl" style="background:var(--moss)"></i>Gamma</span><span><i class="swl" style="background:var(--verm)"></i>Theta</span></span></div>
+<canvas id="cv_c6" height="250"></canvas>
+<div class="figtop" style="margin:22px 0 6px"><h3>Each day's move against the 1.57% bar</h3></div>
+<canvas id="cv_c6b" height="150"></canvas>
+</div>
+<div class="rail panel">
+<h4>The month</h4>
+<div id="ctl_c6"></div>
+<div class="btnrow simbtns"><button class="act" id="next_c6">Next day</button><button class="act ghost" id="rest_c6">Rest of month</button><button class="act ghost" id="new_c6">New path</button></div>
+<div class="kv" style="margin-top:20px" id="kv_c6"></div>
+</div>
+</div>
+<figcaption>The front month&rsquo;s gamma against its rent, less what the back month contributes. If the stock is still near 100 at the end the last bars are the big ones.</figcaption>
+</figure>
+<div class="mline">d&Pi; &asymp; &frac12;&Gamma;<sub>net</sub>S&sup2; [ (dS/S)&sup2; &minus; &sigma;&sup2;/365 ] + &nu;<sub>f</sub> d&sigma;<sub>f</sub> + &nu;<sub>1</sub> d&sigma;<sub>1</sub></div>
+<p class="mread">Reads as: the gamma term is the straddle's hedged P&amp;L with the sign flipped and a smaller gamma; the other two are the term exposures from chapter 05 (+0.131 per forward point, −0.048 per front point, forward fixed).</p>
+<div class="prose">
+<p><b>Breakeven move:</b> σ/√365 = 1.57% with calendar-day theta, the same as every flat-vol structure (later: <a href="atlas.html">page 19</a>). Net gamma −0.0197 and theta +0.024 give √(0.024 / (½ × 0.0197)) / 100 = 1.57%.</p>
+<p><b>A 3% day:</b> −½ × 0.0197 × 9 = −0.089 gamma loss, +0.024 theta, <b>−0.064 net</b>. A flat day: <b>+0.024</b>.</p>
+<p><b>Over the front's life:</b> if realized comes in at 40 against 30 implied and the stock stays pinned near 100 (the worst path for this trade), the front leg loses −2.33 and the back leg's gamma earns +0.84: <b>−1.49 a share</b>, $149 a contract, before any change in the curve. Those figures rehedge once a day using each morning's gamma; continuous hedging puts the front loss at −2.67 and the net at −1.82, because the last day's gamma spike is undercounted by a daily sum. On an average path the front's cost is nearer the vega rule: 11.40 × (0.40² − 0.30²) / (2 × 0.30) = −1.33.</p>
+<p><b>Path matters more than for a straddle.</b> Net gamma goes from −0.020 at 30 days to −0.222 at 1 day. A move on the last day costs about eleven times what the same move costs on the first; with five days left, about four times. Moves early that take the stock away from 100 cost little in gamma but leave you holding an off-strike calendar, with less theta and more vega (chapter 04).</p>
+<p><b>The forward leg doesn't hedge.</b> Delta hedging does nothing for the +0.131 per forward point. A vega-hedged calendar (sell some back-month straddle) loses the forward view; the gamma-neutral calendar keeps the forward and drops the gamma. Decide which one you are running.</p>
+<p><b>Two rulers.</b> The calendar's realized-vol leg is a short front gamma position, and the split between average move and variance on the <a href="st-straddle.html">straddle page</a>, chapter 06, applies to it unchanged.</p>
+</div>
+</section>
+
+<section class="chapter" id="c7">
+<div class="chead">
+<div class="cnum">07</div>
+<h2>Quote it as a forward vol</h2>
+<p class="dek">A price hides the carry and the curve in one number.</p>
+</div>
+<div class="prose">
+<p class="lead">Quote the calendar as a forward vol, not a price. The price hides the carry and the term structure in one number; the forward vol tells you what you are buying.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Same strike, same dates: the call calendar costs 2.86 and the put calendar 2.13. Which is cheaper?</p>
+<div class="opts">
+<button>The put calendar</button>
+<button>The call calendar</button>
+<button data-ok="1">Neither</button>
+</div>
+<div class="ans"><b>Neither.</b> The 0.73 is sixty days of interest on the strike. The greeks are identical.</div>
+</div>
+<div class="prose">
+<p><b>Price in your head:</b> 0.4 × σ × S × (√T₂ − √T₁) + ½ × r × K × (T₂ − T₁) = 2.52 + 0.37 = <b>2.89</b>, against 2.86 from the model. The first term is the vol; the second is the carry each ATM call holds, (S − PV(K))/2.</p>
+<p><b>Quoting.</b> The calendar trades as one package in the complex order book. Desks talk in the two vols and the forward between them: "30s and 30s, forward 30" here. A 35/30 curve is a 27.16 forward; that is the number to compare with realized and with your view.</p>
+<p><b>Legging.</b> Sell the front first and you are naked short gamma until the back fills. Buy the back first and you are long premium with the curve able to move against you. Legging a calendar means taking one of those two risks on purpose.</p>
+<p><b>Rolling.</b> At front expiry, sell the next month against the same back option. A rolled calendar is a running short on front-month gamma financed by one long-dated option, and the back option's vega shrinks every roll.</p>
+<p><b>The call-minus-put calendar is a jelly roll.</b> Long the call calendar and short the put calendar is long the synthetic at T₂ and short it at T₁. Its fair value is K(e^(−rT₁) − e^(−rT₂)) less dividends and borrow between the expiries: 0.73 here (<a href="parity.html">page 03</a>, <a href="carry.html">page 06</a>). If the call and put calendars disagree by more than that, the gap is carry, not vol.</p>
+<p><b>Dividends (American).</b> An ex-date between now and T₁ with the front call in the money: the short call can be assigned the day before, leaving you short stock (owing the dividend) and long the back call. An ex-date between T₁ and T₂ cuts the back call by about its delta times the dividend and leaves the front alone, so the call calendar cheapens and the put calendar richens. Read the forward vol only after taking the dividend out of each forward.</p>
+<p><b><span class="term" data-t="Hard to borrow" data-def="A stock with few shares to lend, so shorting it costs a fee.">Hard to borrow</span>.</b> Borrow that is expected to change between the expiries (into a recall, a tender or a merger close) gives each expiry its own forward. Implied vols backed out with one forward then show a fake term structure. Strip the borrow per expiry through parity first.</p>
+<p><b><span class="term" data-t="Pin risk" data-def="Not knowing, at the close on expiry day, whether a short option at the money will be assigned.">Pin risk</span> is at the max-profit point.</b> The calendar pays most with the stock at 100 at front expiry, which is exactly where you don't know whether the short call will be assigned. Close or roll the short leg before the close; don't carry it into the weekend.</p>
+<p><b>Margin.</b> Under the standard strategy-based rule a calendar counts as a spread only if the short expires on or before the long (<a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf" target="_blank" rel="noopener">Cboe Margin Manual</a>). Long calendar: pay the debit, <b>$286 a contract</b>, nothing more. Reverse calendar: the short back call outlives the long front, so it is margined as naked: 6.47 + 20% × 100 = <b>$2,647 a contract</b>, and the long front call is paid for in full ($361). Portfolio margin is far less for both.</p>
+</div>
+</section>
+
+<section class="chapter" id="c8">
+<div class="chead">
+<div class="cnum">08</div>
+<h2>To the front expiry, through earnings, into a sell-off</h2>
+<p class="dek">Three days on which &ldquo;long vega&rdquo; would have told you the wrong thing.</p>
+</div>
+<div class="prose">
+<p class="lead"><b>A. Bought at 2.86, held to front expiry, back vol unchanged at 30.</b> It needs the stock within about −5% / +7% of the strike.</p>
+</div>
+
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Stock at front expiry</th><th>P&amp;L / share</th></tr>
+<tr><td>85</td><td>−2.33</td></tr>
+<tr><td>90</td><td>−1.49</td></tr>
+<tr><td>95</td><td>+0.02</td></tr>
+<tr><td>100</td><td>+2.35</td></tr>
+<tr><td>105</td><td>+0.48</td></tr>
+<tr><td>110</td><td>−0.71</td></tr>
+<tr><td>115</td><td>−1.41</td></tr></table></div>
+<div class="prose">
+<p>The loss never reaches the full 2.86 inside ±15 because the back call keeps time value. The upside is asymmetric (+0.48 at 105 against +0.02 at 95) because an in-the-money call's time value includes 60 days of carry on the strike (0.74) that an out-of-the-money call's lacks. If the back vol drops to 25 by then, the +2.35 becomes +1.55.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Earnings inside the front month</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>P&amp;L the morning after</span><span><i class="swl" style="background:var(--grey)"></i>The move the event priced in</span></span></div>
+<canvas id="cv_e8" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The print</h4>
+<div class="seg" id="seg_e8" role="group" aria-label="Ratio" style="margin-bottom:16px"></div>
+<div id="ctl_e8"></div>
+<div class="kv" style="margin-top:20px" id="kv_e8"></div>
+</div>
+</div>
+<figcaption>The 1&times;1 is a bet on a small move. Weighted at 0.72 and hedged, it hardly notices the print, because what is left is a position in the forward vol.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Take the move to zero. <b>Predict</b> whether the back month helps.</p>
+<div class="btnrow"><button class="act ghost" data-preset="e8" data-patch='{"set":0,"x":0}' data-focus="cv_e8">No move</button><button class="act ghost" data-preset="e8" data-patch='{"set":0,"x":-8.4}' data-focus="cv_e8">Down 8.4%</button><button class="act ghost" data-preset="e8" data-patch='{"set":1,"x":-8.4}' data-focus="cv_e8">Weighted, down 8.4%</button></div>
+</div>
+<div class="prose">
+<p><b>B. Earnings in the front: front 40, back 32.</b> The strip says σ<sub>d</sub> = 27.13, J = 8.43%, expected absolute move 6.72%. Buy the 1×1 calendar at 2.11. The print lands; the next morning both legs reprice at 27.13 with 29 and 89 days left.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Overnight move</th><th>1×1 calendar</th><th>Gamma-neutral 0.72 : 1, delta-hedged</th></tr>
+<tr><td>−10%</td><td>−0.63</td><td>−0.14</td></tr>
+<tr><td>−8.43% (one J)</td><td>−0.37</td><td>−0.10</td></tr>
+<tr><td>−5%</td><td>+0.14</td><td>+0.01</td></tr>
+<tr><td>0</td><td><b>+0.53</b></td><td>+0.11</td></tr>
+<tr><td>+5%</td><td>+0.41</td><td>+0.03</td></tr>
+<tr><td>+8.43%</td><td>+0.11</td><td>−0.07</td></tr>
+<tr><td>+10%</td><td>−0.05</td><td>−0.12</td></tr></table></div>
+<div class="prose">
+<p>The 1×1 breaks even at <b>−6.0% / +9.5%</b>. At no move the front leg makes +1.52 and the back gives back −0.99: the back crushes too. The gamma-neutral version barely cares about the print, which is the point: it is a position in the 27.13 forward, and its P&amp;L comes later, if the 30→90 forward reprices.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You are long the 1&times;1 calendar. The stock drops 5%, the front jumps 6 vol points and the back rises 3.5. Do you make or lose?</p>
+<div class="opts">
+<button>Make: vol went up</button>
+<button data-ok="1">Lose</button>
+<button>Break even</button>
+</div>
+<div class="ans"><b>Lose: &minus;0.29 as it stands, &minus;0.16 with the delta hedged.</b> The gain shows up only if the back moves the full 6.</div>
+</div>
+<div class="prose">
+<p><b>C. A sell-off: stock −5% in a day, front vol +6 points.</b> What the calendar makes depends on what the back does. Delta-hedged (the +0.025 delta earns +0.12 back):</p>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Back month moves</th><th>Why</th><th>1×1 calendar, unhedged</th><th>Delta-hedged</th></tr>
+<tr><td>+6.00 (parallel)</td><td>The risk report's assumption</td><td>+0.18</td><td>+0.31</td></tr>
+<tr><td>+3.46 (root-time)</td><td>Desk convention</td><td>−0.29</td><td>−0.16</td></tr>
+<tr><td>+2.12 (forward fixed)</td><td>Panic: the front moves, the back barely does</td><td>−0.53</td><td>−0.41</td></tr></table></div>
+<div class="prose">
+<p>The risk report says long vega, so a vol spike should help. Under the two realistic shock models it loses. Spot and a day of time cost −0.35 in every row; the vol part ranges from +0.53 to −0.18.</p>
+</div>
+</section>
+
+<section class="chapter" id="c9">
+<div class="chead">
+<div class="cnum">09</div>
+<h2>What people say, and what is true</h2>
+<p class="dek">Eight sentences about calendars, each with the correction.</p>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>What people say</th><th>What's true</th></tr>
+<tr><td>"A calendar is long vega."</td><td>Only under a parallel shift. Root-time weighted, the 1×1 ATM calendar is flat (−0.0008); with the forward fixed it is short (−0.048 per front point).</td></tr>
+<tr><td>"The front is inverted, so the front is expensive."</td><td>An event or a stress date makes the front carry a lump J² over a short T. Strip it and compare the forward vol (27.13 at 40/32) with what you expect, not the two quoted vols.</td></tr>
+<tr><td>"Forward vol is the weighted average of the vols."</td><td>Subtract total variances. 35/30 gives a 27.16 forward, not 27.5.</td></tr>
+<tr><td>"Selling the front against the back isolates the event."</td><td>The 1×1 is short the event and long the diffusive level, about equally (+0.083 vs +0.089 a point). The gamma-neutral ratio σ₁√T₁ / (σ₂√T₂) isolates the forward instead.</td></tr>
+<tr><td>"Max loss is the debit, so it's safe."</td><td>True for a call calendar held to front expiry with no dividend. A reverse calendar is margined as a naked back call, $2,647 a contract here, and an early assignment into a dividend leaves you short stock.</td></tr>
+<tr><td>"The put calendar is cheaper."</td><td>By exactly the jelly roll, 0.73 here. Same greeks, same trade.</td></tr>
+<tr><td>"Calendars are neutral."</td><td>Delta-neutral near the strike only. +0.118 at 95, −0.060 at 105: it is a short-gamma tent, and the tent's height depends on the back vol at front expiry.</td></tr>
+<tr><td>"Theta is free money."</td><td>The +0.024 a day is rent on −0.0197 of gamma, the same 1.57% breakeven as any flat-vol structure. By the last day the rent and the risk are both about eleven times larger.</td></tr></table></div>
+</section>
+
+</main>
+
+<footer>
+ <p class="n">Every number is European Black&ndash;Scholes at stock 100, 30% vol, 30 calendar days, a 4.5% continuous rate and no dividend unless the text says otherwise, with theta per calendar day. The skew tables use &sigma;(K) = 0.30 &minus; s&middot;ln(K/100) with s = 0, 0.30 or &minus;0.30, and the hidden delta assumes a fixed strike&rsquo;s vol moves by the skew slope when the stock moves. The hedged month assumes daily hedging at the close with no costs. Margin is the generic strategy-based rule, not any firm&rsquo;s. The calendar is short the 30-day and long the 90-day. Both legs sit at 30 vol except where a curve is given. The event falls before the front expiry, and both legs reprice at the stripped vol the next morning. Square-root shocks scale each expiry&rsquo;s move by &radic;(30/T).</p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+
+const cal = (K, n, k, a, b) => [ST[k || "legC"](K, -(n || 1), a || 30), ST[k || "legC"](K, 1, b || 90)], CAL = cal(100), NEUTRAL = Math.sqrt(30 / 90);
+window.drawHero = ST.hero(CAL, { lo: 78, hi: 122 });
+const withVols = (n, v1, v2) => [Object.assign(ST.legC(100, -n, 30), { v: v1 }), Object.assign(ST.legC(100, 1, 90), { v: v2 })];
+/* vol of the days between two expiries, in the units it is given */
+const fwd = (a, b, T1, T2) => { const w = (b * b * (T2 || 90) - a * a * (T1 || 30)) / ((T2 || 90) - (T1 || 30)); return w < 0 ? NaN : Math.sqrt(w); };
+
+/* ══ 02 — the curve ══ */
+ST.fig("f2", {
+  state: { a: 35, b: 30 },
+  sliders: [
+    { k: "a", name: "30-day vol", min: 15, max: 70, step: 1, fmt: v => v.toFixed(0) },
+    { k: "b", name: "90-day vol", min: 15, max: 50, step: 1, fmt: v => v.toFixed(0) }
+  ],
+  draw(s) {
+    const o = Fig(ST.el("cv_f2"), { h: 280, x0: 0, x1: 100, y0: 0, y1: 75, pad: { l: 46 } }), f = fwd(s.a, s.b), ok = !isNaN(f);
+    axes(o, v => v.toFixed(0) + "d", v => v.toFixed(0), 5, 5);
+    clip(o, () => {
+      line(o, [0, 30], [s.a, s.a], C(ok ? "--blue" : "--verm"), 3); line(o, [0, 90], [s.b, s.b], C(ok ? "--blue" : "--verm"), 1.6, [6, 4]);
+      if (ok) line(o, [30, 90], [f, f], C("--moss"), 3);
+    });
+    return [["30-day", s.a + " vol"], ["90-day", s.b + " vol"], ["Forward, days 31 to 90", ok ? f.toFixed(2) : "impossible"], ["Averaging the vols says", ((90 * s.b - 30 * s.a) / 60).toFixed(2)], ["Highest front this back allows", (s.b * Math.sqrt(3)).toFixed(2)], ["Fronts per back, no gamma", (s.a * Math.sqrt(30) / s.b / Math.sqrt(90)).toFixed(2)]];
+  }
+},"f2");
+
+/* ══ 03 — the tent ══ */
+const COST = ST.px(CAL, 100, 0), tent = (S, left, v) => ST.px(withVols(1, 0.3, v), S, 30 - left) - COST;
+ST.fig("c3", {
+  state: { days: 10, v: 0.3, S: 100 },
+  sliders: [
+    { k: "days", name: "Front days left", min: 0, max: 30, step: 1, fmt: ST.F.days },
+    { k: "v", name: "Back month&rsquo;s vol", min: 0.2, max: 0.4, step: 0.01, fmt: ST.F.pct },
+    { k: "S", name: "Read at stock price", min: 80, max: 120, step: 0.5, fmt: ST.F.usd1 }
+  ],
+  draw(s) {
+    const o = Fig(ST.el("cv_c3"), { h: 300, x0: 80, x1: 120, y0: -3.2, y1: 4.2, pad: { l: 50 } });
+    axes(o, ST.F.usd, v => ST.num(v, 0), 5, 7);
+    clip(o, () => { ST.curve(o, x => tent(x, 30, 0.3), C("--grey"), 1.6, [5, 4]); ST.curve(o, x => tent(x, 0, s.v), C("--ink"), 1.6); ST.curve(o, x => tent(x, s.days, s.v), C("--blue"), 3); });
+    vline(o, s.S, C("--ochre"), "stock " + s.S.toFixed(0));
+    const be = ST.zeros(x => tent(x, 0, s.v), 70, 140, 300);
+    return [["Paid", COST.toFixed(2)], ["P&L now", ST.sg(tent(s.S, s.days, s.v), 2)], ["Best case, at 100", ST.sg(tent(100, 0, s.v), 2)], ["Breakevens at front expiry", be.length ? be.map(b => b.toFixed(2)).join(" / ") : "none"]];
+  }
+},"c3");
+ST.greeks("c4", { legs: CAL, greek: 1, maxDays: 60, daysName: "Front days left" },"c4");
+
+/* ══ 05 — four shocks ══ the front moves d points; what does the back do? */
+const backMove = [d => d, d => d * NEUTRAL, d => Math.sqrt(((30 + d) ** 2 * 30 + 900 * 60) / 90) - 30, () => 0];
+const shock = (n, m, d) => ST.px(withVols(n, (30 + d) / 100, (30 + backMove[m](d)) / 100), 100, 0) - ST.px(withVols(n, 0.3, 0.3), 100, 0);
+ST.fig("s5", {
+  state: { m: 0, d: 4 }, seg: ["Parallel", "Square-root", "Forward fixed", "Back fixed"], segKey: "m",
+  sliders: [{ k: "d", name: "Front vol moves, points", min: -10, max: 15, step: 0.5, fmt: v => ST.sg(v, 1) }],
+  draw(s) {
+    const o = Fig(ST.el("cv_s5"), { h: 280, x0: -10, x1: 15, y0: -1.8, y1: 2, pad: { l: 50 } }), b = 30 + backMove[s.m](s.d);
+    axes(o, v => ST.sg(v, 0), v => ST.num(v, 1), 5, 6);
+    clip(o, () => { ST.curve(o, d => shock(NEUTRAL, s.m, d), C("--moss"), 2.4); ST.curve(o, d => shock(1, s.m, d), C("--blue"), 3); });
+    vline(o, s.d, C("--ochre"), "front " + (30 + s.d).toFixed(1));
+    const f = fwd(30 + s.d, b); return [["Front", (30 + s.d).toFixed(1)], ["Back", b.toFixed(2)], ["Forward, days 31 to 90", f.toFixed(2)], ["1×1 calendar", ST.sg(shock(1, s.m, s.d), 2)], ["Gamma-neutral", ST.sg(shock(NEUTRAL, s.m, s.d), 2)]];
+  }
+},"s5");
+ST.skew("k5", { sets: [{ n: "90", legs: cal(90) }, { n: "100", legs: CAL }, { n: "110", legs: cal(110) }] },"k5");
+ST.hedge("c6", { legs: CAL, intro: "Day 0: long the calendar, short 2 or 3 shares against it. Press Next day." },"c6");
+
+/* ══ 08B — the print ══ */
+const SD = fwd(0.4, 0.32), JUMP = Math.sqrt((0.16 - SD * SD) * 30 / 365), WT = 0.4 * Math.sqrt(30) / (0.32 * Math.sqrt(90));
+const printPnl = (n, x, hedged) => { const pre = ST.at(withVols(n, 0.4, 0.32), 100, 0); return ST.px(withVols(n, SD, SD), 100 * (1 + x), 1) - pre.price - (hedged ? pre.delta * 100 * x : 0); };
+ST.fig("e8", {
+  state: { set: 0, x: -5 }, seg: ["1×1", "0.72 : 1, hedged"],
+  sliders: [{ k: "x", name: "Overnight move", min: -15, max: 15, step: 0.1, fmt: v => ST.sg(v, 1) + "%" }],
+  draw(s) {
+    const f = x => printPnl(s.set ? WT : 1, x / 100, s.set), o = Fig(ST.el("cv_e8"), { h: 280, x0: -15, x1: 15, y0: -1.5, y1: 1, pad: { l: 50 } });
+    axes(o, v => ST.sg(v, 0) + "%", v => ST.num(v, 1), 6, 5);
+    clip(o, () => { ST.curve(o, x => -1.5 + npdf(x / 100 / JUMP) * 2.8, C("--grey"), 1.3); ST.curve(o, f, C("--blue"), 3); });
+    vline(o, s.x, C("--ochre"), ST.sg(s.x, 1) + "%");
+    const n = s.set ? WT : 1, a = ST.legC(100, 1, 30), z = ST.legC(100, 1, 90), S = 100 + s.x;
+    return [["Priced-in move, 1 sd", (JUMP * 100).toFixed(2) + "%"], ["Vol after the print", (SD * 100).toFixed(2)], ["Front leg", ST.sg(n * (ST.px([a], 100, 0, { v: 0.4 }) - ST.px([a], S, 1, { v: SD })), 2)], ["Back leg", ST.sg(ST.px([z], S, 1, { v: SD }) - ST.px([z], 100, 0, { v: 0.32 }), 2)], ["Total" + (s.set ? ", with the hedge" : ""), ST.sg(f(s.x), 2)]];
+  }
+},"e8");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

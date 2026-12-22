@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>The diagonal — a covered call on borrowed money</title>
+<meta name="description" content="A far-dated call against a near-dated one at another strike: why it is a calendar plus a vertical, why the poor man&#x27;s covered call is a covered call with a loan and a put inside it, the debit above which a rally loses money, and what to do when you are assigned before a dividend.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The diagonal — a covered call on borrowed money">
+<meta property="og:description" content="A far-dated call against a near-dated one at another strike: why it is a calendar plus a vertical, why the poor man&#x27;s covered call is a covered call with a loan and a put inside it, the debit above which a rally loses money, and what to do when you are assigned before a dividend.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+ <div class="in">
+ <a class="home" href="index.html">&larr; Options, visually</a>
+ <span class="num">No. 09.15 &middot; Diagonal and poor man's covered call</span>
+ </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+ <a href="#c0"><span>The other side</span><i></i></a>
+ <a href="#c1"><span>Build</span><i></i></a>
+ <a href="#c2"><span>Bounds</span><i></i></a>
+ <a href="#c3"><span>Spot and time</span><i></i></a>
+ <a href="#c4"><span>Greeks</span><i></i></a>
+ <a href="#c5"><span>Surface</span><i></i></a>
+ <a href="#c6"><span>Hedged</span><i></i></a>
+ <a href="#c7"><span>Desk</span><i></i></a>
+ <a href="#c8"><span>Scenarios</span><i></i></a>
+ <a href="#c9"><span>Traps</span><i></i></a>
+</nav>
+
+<div class="hero">
+ <canvas id="heroCv" aria-hidden="true"></canvas>
+ <div class="heroInner">
+ <div class="eyebrow">A structure page &middot; No. 09.15</div>
+ <h1>A covered call on <em>borrowed</em> money</h1>
+ <p class="sub">Buy a deep three-month call in place of the stock and sell a one-month call against it. It costs 15 where the covered call costs 98, and the usual explanation stops there. The other 84 is a loan, the interest is inside the option&rsquo;s price, and you have also bought a put.</p>
+ </div>
+ <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient glance">
+<h2>At a glance</h2>
+<p><b>Base market for every number:</b> S = 100, σ = 30% flat (unless discussing skew), r = 4.5%, no dividends, European Black–Scholes. Theta is per calendar day. Prices are per share; × 100 for one contract. Front = 30 days, back = 90 days. PMCC: long 90-day 85 call, short 30-day 105 call. Generic diagonal (the field guide's): long 90-day 95 call, short 30-day 105 call. Covered call for comparison: long stock, short 30-day 105 call.</p>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Quantity</th><th>PMCC (85/105)</th><th>Diagonal (95/105)</th><th>Covered call</th></tr>
+<tr><td>Cash outlay</td><td>15.08</td><td>7.60</td><td>98.33</td></tr>
+<tr><td>Delta</td><td>+0.577</td><td>+0.374</td><td>+0.685</td></tr>
+<tr><td>Gamma</td><td>−0.0289</td><td>−0.0176</td><td>−0.0413</td></tr>
+<tr><td>Vega per vol point</td><td>−0.010</td><td>+0.074</td><td>−0.102</td></tr>
+<tr><td>Theta per day</td><td>+0.030</td><td>+0.018</td><td>+0.055 (before 0.012 a day of stock financing)</td></tr>
+<tr><td>Vanna (Δ per vol pt)</td><td>−0.013</td><td>−0.011</td><td>−0.007</td></tr></table></div>
+<p>The 30-day 105 call is 1.67 with delta 0.315. The 90-day 85 call is 16.76 with delta 0.893; its 1.76 of "extrinsic" is 0.94 of interest on the strike and only 0.82 of vol.</p>
+<p>A leveraged bet that the stock drifts up toward 105, but not much past it, while the front-month call you sold decays.</p>
+<div class="tblwrap"><table class="wtab txt">
+<tr><td>Build</td><td>Long 1 × 85 call (90 days), short 1 × 105 call (30 days)</td></tr>
+<tr><td>Cost / credit</td><td>15.08 debit</td></tr>
+<tr><td>Max gain / max loss</td><td>+5.71 with the stock at 105 at front expiry / the 15.08 debit (stock to 0)</td></tr>
+<tr><td>Breakevens at expiry</td><td>98.96 at front expiry; no upper breakeven (a big rally still makes +5.54)</td></tr>
+<tr><td>Hedged breakeven</td><td>Daily move σ/√365 = 1.57%, counting interest on the hedge (theta alone gives a wrong 1.45%); short gamma, so it wins on smaller days</td></tr>
+<tr><td>Twin</td><td>A covered call bought with 84.06 borrowed plus a 90-day 85 put; or short 105 put + long 85 put + 20.55 of bonds</td></tr></table></div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Delta</th><th>Gamma</th><th>Vega (per vol pt)</th><th>Theta (per day)</th><th>Vanna (Δ per vol pt)</th></tr>
+<tr><td>+0.577</td><td>−0.0289</td><td>−0.010</td><td>+0.030</td><td>−0.013</td></tr></table></div>
+<p>Short gamma, about flat vega on a parallel shift but short front vol (−0.049 per front point root-time), collects theta; delta long and growing each day the stock stays below 105 (charm +0.005).</p>
+<ul><li><b>Wins when:</b> the stock rises to about 105 by front expiry; daily moves stay under 1.57%; the front vol falls or crushes after an event.</li><li><b>Loses when:</b> the stock falls below 98.96 at front expiry; a fast rally through 105 near front expiry; a front-month vol spike.</li><li><b>Who's usually on the other side:</b> dealers and vol desks buying the front-month upside that income sellers (retail PMCC, YieldMax, BXM) supply on a schedule.</li><li><b>The trap:</b> treating it as "a covered call for less money": it is a covered call on 84.06 of borrowed money plus an 85 put, with the interest hidden in the call's price.</li></ul>
+<p>This page assumes the <a href="st-calendar.html">calendar, page 09.14</a>, for the two expiries, and the <a href="st-covered-call.html">covered call, page 09.03</a>, for the trade this one imitates. The vertical inside it is on <a href="st-verticals.html">page 09.06</a>. Each "check yourself" asks for a prediction before the figure or text that answers it.</p>
+</div>
+
+<section class="chapter" id="c0">
+<div class="chead">
+<div class="cnum">00</div>
+<h2>Income sellers, in different legs</h2>
+<p class="dek">The short front call is the part that trades against someone. The long call is there to save capital.</p>
+</div>
+<div class="prose">
+<p class="lead">Most diagonal flow is income selling dressed in different legs. The short front call is the part that trades against you; the long back leg is usually there for capital, not for vol.</p>
+</div>
+
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Who</th><th>Side</th><th>Why they do it</th><th>What it means if you take the other side</th></tr>
+<tr><td>Retail PMCC traders</td><td>Long deep ITM back call, short near OTM call</td><td>A covered call "with much less capital"; tastylive's rules are a short call worth at least the long call's extrinsic value and a total debit no more than 75% of the strike width (<a href="https://www.tastylive.com/concepts-strategies/poor-man-covered-call" target="_blank" rel="noopener">tastylive</a>).</td><td>They sell 30–60-day upside on a schedule. Buying those calls is buying upside from a seller with no vol view. Their rules are price filters, and at 4.5% rates the "extrinsic" filter is mostly interest (chapter 02).</td></tr>
+<tr><td>Single-stock income ETFs (YieldMax)</td><td>Synthetic long 6–12 months, short calls one month or less</td><td>The prospectus: buy ATM calls and sell ATM puts with "six-month to one-year terms", and write calls "approximately 5%-15% above" spot that expire in a month or less (<a href="https://www.sec.gov/Archives/edgar/data/1924868/000183988223009719/aply-497k_112122.htm" target="_blank" rel="noopener">SEC, APLY</a>). MSTY alone grew to $4.8 billion (<a href="https://www.etf.com/sections/features/msty-5b-covered-call-etf-rides-income-strategy-mania" target="_blank" rel="noopener">etf.com</a>).</td><td>A diagonal in legs, a covered call in greeks: the synthetic long (call minus put, same strike) has no vega. The vol they sell is all front-month upside, month after month, in single names such as MSTR.</td></tr>
+<tr><td>Systematic overwriters (BXM and kin)</td><td>Long stock, short monthly calls</td><td>Cboe's benchmark indexes sell SPX options every month; BXM writes at-the-money calls (<a href="https://www.cboe.com/insights/posts/benchmark-indices-series-income-generation-and-smoother-returns-with-cboes-bxm-bxmd-put-and-cmbo-indices" target="_blank" rel="noopener">Cboe</a>).</td><td>The PMCC's twin with stock as the long leg. Same short front call, same supply on a calendar.</td></tr>
+<tr><td>Earnings diagonal traders</td><td>Long a 1–2 month call, short the event-week call</td><td>One published example buys a 44-day call for 2.28 and sells a 2-day call for 0.60 ahead of earnings, expecting the inflated short-dated premium to go to zero (<a href="https://www.tastylive.com/news-insights/How-to-Use-Diagonal-Spreads-for-Earnings-Announcements" target="_blank" rel="noopener">tastylive</a>).</td><td>They are short the event and long the diffusive vol of the back leg (<a href="st-calendar.html">calendar page</a>, chapter 05). The back leg crushes too.</td></tr></table></div>
+<aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+</section>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>Two ways to take it apart</h2>
+<p class="dek">A calendar plus a vertical. Or a covered call, a crash put and a loan.</p>
+</div>
+<div class="prose">
+<p class="lead">Long the far option at K₁, short the near option at K₂, same type. Every diagonal splits two ways, and each split isolates one of its two bets.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>What is inside 15.08</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Adds to the cost</span><span><i class="swl" style="background:var(--verm)"></i>Takes away</span></span></div>
+<canvas id="cv_b1" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The strikes</h4>
+<div id="ctl_b1"></div>
+<div class="kv" style="margin-top:20px" id="kv_b1"></div>
+</div>
+</div>
+<figcaption>Read it left to right: buy the stock, borrow against the long strike, buy a put at that strike, sell the front call. What is left is the debit.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Bring the long strike up to 95. <b>Predict</b> which block grows.</p>
+<div class="btnrow"><button class="act ghost" data-preset="b1" data-patch='{"a":85,"b":105}' data-focus="cv_b1">85 / 105</button><button class="act ghost" data-preset="b1" data-patch='{"a":95,"b":105}' data-focus="cv_b1">95 / 105</button><button class="act ghost" data-preset="b1" data-patch='{"a":75,"b":105}' data-focus="cv_b1">75 / 105</button></div>
+</div>
+<div class="prose">
+<p><b>Split 1: a calendar plus a back-month vertical.</b></p>
+</div>
+<div class="mline">C(K<sub>1</sub>, T<sub>2</sub>) &minus; C(K<sub>2</sub>, T<sub>1</sub>) = [C(K<sub>2</sub>, T<sub>2</sub>) &minus; C(K<sub>2</sub>, T<sub>1</sub>)] + [C(K<sub>1</sub>, T<sub>2</sub>) &minus; C(K<sub>2</sub>, T<sub>2</sub>)]</div>
+<p class="mread">Reads as: the PMCC is a 105 calendar (2.65) plus a long 90-day 85/105 call spread (12.44), 15.08 in all. The calendar carries the term-structure bet; the call spread carries the direction. A diagonal with K₁ &lt; K₂ is bullish because of the vertical, not because of the calendar.</p>
+<div class="prose">
+<p><b>Split 2: <span class="term" data-t="Parity" data-def="Call minus put equals stock minus the present value of the strike. It ties any option to its twin.">parity</span> turns the PMCC into a covered call with a put bolted on.</b> Write the deep call as stock plus a put minus a loan, C(85,T₂) = S − 85e^(−rT₂) + P(85,T₂):</p>
+</div>
+<div class="mline">PMCC = [S &minus; C(105, T<sub>1</sub>)] + P(85, T<sub>2</sub>) &minus; 85e<sup>&minus;rT<sub>2</sub></sup></div>
+<p class="mread">Reads as: a PMCC is a covered call bought with 84.06 of borrowed money and a 90-day 85 put (0.82) for protection. That is why its max loss is 15.08, not 98.33, and why it pays interest you don't see: the loan is inside the call's price.</p>
+<div class="prose">
+<p><b>The twins a desk uses:</b></p>
+<ul><li><b>Covered call ≡ short put</b> (later: <a href="atlas.html">page 19</a>), so the PMCC ≡ a short 30-day 105 put, a long 90-day 85 put, and 20.55 of riskless bonds (105e^(−rT₁) − 85e^(−rT₂)). Same delta, gamma, vega and <span class="term" data-t="Vanna" data-def="How delta changes when implied vol moves.">vanna</span> to the last decimal: 20.55 − 6.29 + 0.82 = 15.08. The risk you carry is the short 105 put, cushioned by the 85 put.</li><li><b>Generic diagonal (95/105)</b> is the same split with a shallower long leg: a 105 calendar plus a 95/105 back-month call spread. Less delta (+0.374), more vega (+0.074), less of a stock substitute.</li><li><b>Poor man's covered put.</b> The mirror: long a deep in-the-money back put, short a near out-of-the-money put. Bearish, and its long leg carries no interest (a deep put's time value is a call minus interest).</li><li><b><span class="term" data-t="Delta-hedge" data-def="Trade stock against the option so a small move in the stock no longer matters.">Delta-hedged</span> diagonal</b> is a calendar at an off-center strike plus a residual vertical. Its vol behavior is chapter 05; its direction is gone.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>One inequality decides whether a rally can hurt you</h2>
+<p class="dek">Pay less than the strikes are worth at the front expiry and the top is safe. The bottom is still the whole debit.</p>
+</div>
+<div class="prose">
+<p class="lead">The PMCC can lose at most its 15.08 debit and, at front expiry, makes at least +5.54 anywhere above the short strike, because the debit is below K₂ − K₁e^(−r(T₂−T₁)) = 20.63. That inequality is the structure's defining condition, the way credit ≥ width defines a jade lizard (<a href="structures.html">page 09</a>).</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Long the 90-day 85 call, short the 30-day 105 call. Above what debit does a big rally lose money at the front expiry?</p>
+<div class="opts">
+<button>15.00</button>
+<button>20.00</button>
+<button data-ok="1">20.63</button>
+<button>16.76</button>
+</div>
+<div class="ans"><b>20.63.</b> With the stock far above, the short call costs you S &minus; 105 and the long one is worth S less the present value of 85. The difference is 105 &minus; 84.37.</div>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The 90-day 85 call costs 16.76 with the stock at 100, so 1.76 of it is time value. How much of that is vol?</p>
+<div class="opts">
+<button>1.76</button>
+<button>0.94</button>
+<button data-ok="1">0.82</button>
+<button>None</button>
+</div>
+<div class="ans"><b>0.82, the price of the 85 put.</b> The other 0.94 is interest on the strike, which a stock buyer would also pay.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>What a big rally leaves you</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>P&amp;L far above the short strike</span><span><i class="swl" style="background:var(--ochre)"></i>Long strike you choose</span></span></div>
+<canvas id="cv_v3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The condition</h4>
+<div id="ctl_v3"></div>
+<div class="kv" style="margin-top:20px" id="kv_v3"></div>
+</div>
+</div>
+<figcaption>As long as the line is above zero, a rally cannot lose. Raise the long strike toward the short one, or sell a call with less in it, and it crosses.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Slide the long strike up to 100. <b>Predict</b> the sign.</p>
+<div class="btnrow"><button class="act ghost" data-preset="v3" data-patch='{"a":85,"b":105}' data-focus="cv_v3">85</button><button class="act ghost" data-preset="v3" data-patch='{"a":95,"b":105}' data-focus="cv_v3">95</button><button class="act ghost" data-preset="v3" data-patch='{"a":100,"b":105}' data-focus="cv_v3">100</button></div>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Bound</th><th>European</th><th>American</th><th>PMCC, base market</th></tr>
+<tr><td>Ceiling on value</td><td>C(K₁, T₂)</td><td>same</td><td>16.76</td></tr>
+<tr><td>Floor on value (K₁ ≤ K₂)</td><td>max(0, S − K₁e^(−rT₂) − C(K₂, T₁))</td><td>same with S − K₁</td><td>14.26</td></tr>
+<tr><td>Max loss</td><td>debit (stock to 0)</td><td>debit</td><td>15.08</td></tr>
+<tr><td>Value at front expiry, big rally</td><td>K₂ − K₁e^(−r(T₂−T₁))</td><td>≥ K₂ − K₁</td><td>20.63 (P&amp;L +5.54)</td></tr>
+<tr><td>Max gain at front expiry</td><td>at S = K₂: C(K₂, K₁, 60d) − debit</td><td>same</td><td>+5.71</td></tr>
+<tr><td>Breakeven at front expiry</td><td>solve C(S, K₁, 60d) − (S − K₂)⁺ = debit</td><td>same</td><td>98.96 (no upper breakeven)</td></tr></table></div>
+<details class="derive"><summary>Derivation &mdash; the floor and the rally condition</summary><div class="body">
+<p><b>Floor proof (K₁ ≤ K₂).</b> At T₁, above K₂ the back call is worth at least S − K₁e^(−rτ) ≥ S − K₂, which covers the short call. Below K₂ the short call is worthless. So the diagonal is worth ≥ 0 at T₁ and today. The 14.26 floor uses only the long call's lower bound and the short call's market price: the PMCC's 15.08 is just 0.82 above it. That 0.82 is the whole vol content of the long leg.</p>
+<p><b>The rally condition.</b> As S → ∞ at T₁ the back call is worth S − K₁e^(−rτ) and the short call S − K₂, so the position converges to K₂ − K₁e^(−rτ) = 105 − 84.37 = 20.63. Pay more than that and a big rally loses money. tastylive's rule of thumb, debit ≤ 75% of the width, is a safety margin on this: 15.00 here, and the 85/105 at 15.08 fails it by 0.08.</p>
+<p><b>Where it breaks.</b> A long strike above the short one, as two paragraphs below: the floor is gone. And a dividend, which can have the short call exercised while the long one still has time to run.</p>
+</div></details>
+<div class="prose">
+<p><b>The extrinsic filter at 4.5% rates.</b> tastylive also asks for the short call's premium to be at least the long call's extrinsic value. Here 1.67 against 1.76, so it fails. But that 1.76 is 0.94 of interest on the 85 strike plus 0.82 of put value. The interest is financing you would pay on stock anyway; only the 0.82 is vol you are buying. Compare the short premium with P(K₁, T₂), not with the extrinsic: 1.67 against 0.82.</p>
+<p><b>Diagonals with K₁ &gt; K₂ are a different animal.</b> Long a 90-day 110 call against a short 30-day 105: on a rally the position converges to 105 − 110e^(−rτ) &lt; 0. The floor is gone, and the margin rule charges for it (chapter 07).</p>
+<p><b>Covered call for scale.</b> Same short call, stock instead of the deep call: breakeven 98.33 (98.70 with 30 days of stock financing), max gain +6.67 at 105 or above, max loss 98.33.</p>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>The covered call&rsquo;s top, with a floor</h2>
+<p class="dek">About a point worse above, and much better below.</p>
+</div>
+<div class="prose">
+<p class="lead">Above the short strike the PMCC tracks the covered call about a point lower; below 95 it peels away and flattens toward its 15.08 floor while the covered call keeps falling. Before front expiry the curves are smoother and lower near 105, because the short call still has time value to lose. The gap at the top is the interest and the 85 put you paid for inside the deep call.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>P&amp;L across the stock price, beside the covered call</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Days left (slider)</span><span><i class="swl" style="background:var(--grey)"></i>At the opening</span><span><i class="swl" style="background:var(--ink)"></i>At front expiry</span><span><i class="swl" style="background:var(--ochre)"></i>Covered call at front expiry</span></span></div>
+<canvas id="cv_c3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Which diagonal</h4>
+<div class="seg" id="seg_c3" role="group" aria-label="Long strike" style="margin-bottom:16px"></div>
+<div id="ctl_c3"></div>
+<div class="kv" style="margin-top:20px" id="kv_c3"></div>
+</div>
+</div>
+<figcaption>Above 105 the two run side by side, a point apart. Below 90 the covered call keeps falling and this one flattens out toward the debit.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Put the stock at 80 at the front expiry. <b>Predict</b> the gap to the covered call.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":0,"S":80}' data-focus="cv_c3">Stock 80</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":0,"S":105}' data-focus="cv_c3">Stock 105</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":0,"S":115}' data-focus="cv_c3">Stock 115</button></div>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>Which leg is in charge today</h2>
+<p class="dek">Gamma and vega both change sign with the stock and with time.</p>
+</div>
+<div class="prose">
+<p class="lead">The PMCC is long delta and short gamma, and its vega and gamma both change sign with time and spot. It is not one exposure; it is whichever leg is dominating today.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The 85/105&rsquo;s greeks across the stock price</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Front days left (slider)</span><span><i class="swl" style="background:var(--grey)"></i>30 days</span></span></div>
+<canvas id="cv_c4" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Greek</h4>
+<div class="seg" id="seg_c4" role="group" aria-label="Which greek" style="margin-bottom:16px"></div>
+<div id="ctl_c4"></div>
+<div class="kv" style="margin-top:20px" id="kv_c4"></div>
+</div>
+</div>
+<figcaption>Gamma crosses zero near 93 and vega near 99. Below those prices you hold a long call with a cheap short call attached, above them a covered call.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Front days left (back = front + 60), S = 100</th><th>PMCC</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Theta / day</th></tr>
+<tr><td>30</td><td>15.08</td><td>+0.577</td><td>−0.0289</td><td>−0.010</td><td>+0.030</td></tr>
+<tr><td>20</td><td>15.42</td><td>+0.637</td><td>−0.0345</td><td>+0.004</td><td>+0.037</td></tr>
+<tr><td>10</td><td>15.82</td><td>+0.739</td><td>−0.0401</td><td>+0.026</td><td>+0.042</td></tr>
+<tr><td>5</td><td>16.02</td><td>+0.833</td><td>−0.0337</td><td>+0.044</td><td>+0.033</td></tr>
+<tr><td>1</td><td>16.06</td><td>+0.925</td><td>+0.0093</td><td>+0.057</td><td>−0.021</td></tr></table></div>
+<div class="prose">
+<p><b>Sign flips with time.</b> Vega turns positive at 22 days left as the short call's vega dies. On the last day the 105 call, 5 points out, has almost no gamma left, so the long call's gamma wins: gamma +0.009, theta −0.021. A PMCC that sits through the last week with the stock below the short strike is a long call paying its own decay.</p>
+<p><b>Delta and <span class="term" data-t="Charm" data-def="How delta drifts as a day passes with the stock still.">charm</span>.</b> +0.577 today, against +0.685 for the covered call. Charm is +0.005 a day: with the stock below 105, the short call's delta bleeds away and the position gets longer every day without a trade.</p>
+<p><b>Across spot (30 days left):</b></p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Stock</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Theta / day</th><th>Vanna (Δ per vol pt)</th></tr>
+<tr><td>90</td><td>+0.659</td><td>+0.0138</td><td>+0.131</td><td>−0.020</td><td>−0.010</td></tr>
+<tr><td>95</td><td>+0.674</td><td>−0.0084</td><td>+0.065</td><td>+0.003</td><td>−0.015</td></tr>
+<tr><td>100</td><td>+0.577</td><td>−0.0289</td><td>−0.010</td><td>+0.030</td><td>−0.013</td></tr>
+<tr><td>105</td><td>+0.407</td><td>−0.0365</td><td>−0.059</td><td>+0.047</td><td>−0.006</td></tr>
+<tr><td>110</td><td>+0.235</td><td>−0.0305</td><td>−0.066</td><td>+0.045</td><td>+0.002</td></tr></table></div>
+<div class="prose">
+<p>Reads as: below about 93 the PMCC is long gamma (and below about 99 long vega), a long call with a cheap short call attached. At and above the short strike it is short gamma and short vega, a covered call. The crossing is where the two legs' gammas match.</p>
+<p><b>Gamma and theta.</b> At 100: −0.0289 of gamma against +0.030 of theta. The theta looks thin next to the covered call's +0.055 because the deep call's theta includes the interest it is paying, 85 × 4.5% × N(d₂) a year. The covered call pays the same interest as stock financing, outside its theta (0.012 a day).</p>
+<p><b>Vanna and <span class="term" data-t="Volga" data-def="How vega changes when implied vol moves: exposure to the vol of vol.">volga</span>.</b> Vanna −0.013: a vol rise of one point cuts delta by 0.013, from both legs (the deep call loses delta, the short out-of-the-money call gains it). With equity spot-vol correlation negative, that is helpful: the position gets shorter as the market falls and vol rises. Volga +0.003, from the deep call's <span class="term" data-t="Wing" data-def="The far out-of-the-money strikes on either side.">wing</span> exposure.</p>
+</div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>Flat vega on the report, short front vol in fact</h2>
+<p class="dek">And on an equity skew you buy the dear strike and sell the cheap one.</p>
+</div>
+<div class="prose">
+<p class="lead">The PMCC is short front-month vol and pays for the put <span class="term" data-t="Skew" data-def="The way implied vol differs by strike. On most stocks low strikes carry more vol than high ones.">skew</span>. The generic diagonal is a calendar with a lean. Both statements need the term-shock model from the <a href="st-calendar.html">calendar page</a>, chapter 05.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Front vols usually move more than back vols. Counting that, is the 85/105 long or short vega?</p>
+<div class="opts">
+<button>Long</button>
+<button>Flat, as the report says</button>
+<button data-ok="1">Short</button>
+</div>
+<div class="ans"><b>Short, 0.049 per front point.</b> The deep call has 0.092 of vega and its vol moves only 0.58 as much, which does not cover the short call&rsquo;s 0.102.</div>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Put an equity skew on the surface, 0.3 points of vol per 1% of strike. Does the 85/105 get cheaper or dearer?</p>
+<div class="opts">
+<button>Cheaper</button>
+<button data-ok="1">Dearer</button>
+<button>No change</button>
+</div>
+<div class="ans"><b>Dearer: 15.08 becomes 15.73.</b> You buy the 85 strike at 34.9 vol and sell the 105 at 28.5.</div>
+</div>
+<div class="prose">
+<p><b>Level and term.</b> Using the same four shock models (front +1 point):</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Shock model</th><th>PMCC (85/105)</th><th>Diagonal (95/105)</th></tr>
+<tr><td>Parallel (back +1.00)</td><td>−0.010</td><td>+0.074</td></tr>
+<tr><td>Root-time (back +0.58)</td><td>−0.049</td><td>−0.001</td></tr>
+<tr><td>Forward fixed (back +0.34)</td><td>−0.071</td><td>−0.043</td></tr>
+<tr><td>Forward +1, front fixed</td><td>+0.062</td><td>+0.118</td></tr></table></div>
+<div class="prose">
+<p>Reads as: the risk report says the PMCC is vega-flat (−0.010). Root-time weighted it is short 0.049 per 30-day point, because its long leg is deep in the money and carries little vega (0.092) against the short call's 0.102. The 95/105 diagonal has enough back-month vega (0.175) to be root-time flat, like the 1×1 ATM calendar.</p>
+</div>
+<div class="mline">&nu;<sub>weighted</sub> = &nu;<sub>90</sub>&radic;(30/90) &minus; &nu;<sub>30</sub> = 0.0918 &times; 0.577 &minus; 0.1019 = &minus;0.049</div>
+<p class="mread">Reads as: a PMCC is a short front-vol position with a stock substitute. A front-month vol spike costs it about as much as it costs a covered call on half the size.</p>
+<div class="prose">
+<p><b>Skew: the PMCC buys the expensive strike and sells the cheap one.</b> Put the standard regular skew on the surface, σ(K) = 0.30 − 0.30·ln(K/100), about 0.3 vol points per 1% of strike near the money. The 85 call prices at 34.9 vol and the 105 call at 28.5, and the debit rises from 15.08 to <b>15.73</b> (+0.64). If the back month's slope is root-time scaled (85 at 32.8), it is <b>15.51</b>. Most of the extra cost is the crash put inside the deep call: P(85, 90d) goes from 0.82 to 1.31. The rest is the short 105, which sells at 28.5 vol for 1.53 instead of 1.67. The covered call avoids the put but takes the same cut on the short call.</p>
+<p><b>Hidden delta.</b> Under a <span class="term" data-t="Local vol" data-def="A model where vol depends on where the stock is. Under it a fixed strike&#x27;s implied vol falls as the stock rises.">local-vol</span>-like surface (fixed-strike vol falls 0.003 per $1 rise in spot), on the standard regular skew, the extra delta is −10.95 × 0.003 (long leg, vega per unit of vol at 34.9) + 10.04 × 0.003 (short leg, at 28.5) = <b>−0.003</b>, and +0.012 with a root-time scaled back slope. On flat vols (9.18 against 10.19) it would be +0.003. Small next to +0.577: the PMCC's delta is mostly real.</p>
+<p><b>Vol-of-vol.</b> Volga +0.003, from the deep call. A minor long.</p>
+<p><b>Crush.</b> An earnings date inside the front helps: the short call carries the event and the deep call barely has vega to lose. With the front at 40 and the back at 32, crushed to 27.13 the next morning, the PMCC makes <b>+0.93</b> with no move, and −4.98 / +4.78 on a one-J (8.43%) gap down or up. Direction dominates; the crush is a tailwind, not the trade.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Hedged with the screen delta, then the stock moves</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>Sticky strike</span><span><i class="swl" style="background:var(--blue)"></i>Your spot&ndash;vol rule</span></span></div>
+<canvas id="cv_k5" height="280"></canvas>
+</div>
+<div class="rail panel">
+<h4>Skew and stickiness</h4>
+<div class="seg" id="seg_k5" role="group" aria-label="Short strike" style="margin-bottom:16px"></div>
+<div id="ctl_k5"></div>
+<div class="kv" style="margin-top:20px" id="kv_k5"></div>
+</div>
+</div>
+<figcaption>The hidden delta is small here. What the skew really changes is the price of the put inside the deep call.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Out of the money, regular skew. <b>Predict</b> whether the debit rises.</p>
+<div class="btnrow"><button class="act ghost" data-preset="k5" data-patch='{"skew":0.3,"rule":1}' data-focus="cv_k5">Regular skew</button><button class="act ghost" data-preset="k5" data-patch='{"skew":-0.3,"rule":1}' data-focus="cv_k5">Inverse skew</button><button class="act ghost" data-preset="k5" data-patch='{"skew":0.3,"rule":0}' data-focus="cv_k5">Sticky strike</button></div>
+</div>
+<div class="prose">
+<h3>Skew regimes and moneyness</h3>
+<p>PMCC shape held fixed (long 90-day call 20 points below the short 30-day call), spot 100. Placement is the short strike against spot: OTM = 85/105 (the base trade), ATM = 80/100, ITM = 75/95. Standard skew σ(K) = 0.30 − s·ln(K/100), same at both expiries. Hidden delta = vega × the fixed-strike vol move under the local-vol-like rule (−s/S per $1). Rally P&amp;L = K₂ − K₁e^(−r·60/365) − debit, what a big rally leaves you at front expiry. Per share, theta per calendar day.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Skew</th><th>Placement (long / short vol)</th><th>Debit</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Theta / day</th><th>Hidden delta</th><th>Rally P&amp;L</th></tr>
+<tr><td>Flat</td><td>OTM, 85/105 (30.0 / 30.0)</td><td>15.08</td><td>+0.577</td><td>−0.0289</td><td>−0.010</td><td>+0.030</td><td>0</td><td>+5.54</td></tr>
+<tr><td>Flat</td><td>ATM, 80/100 (30.0 / 30.0)</td><td>17.60</td><td>+0.416</td><td>−0.0393</td><td>−0.063</td><td>+0.046</td><td>0</td><td>+2.99</td></tr>
+<tr><td>Flat</td><td>ITM, 75/95 (30.0 / 30.0)</td><td>19.26</td><td>+0.229</td><td>−0.0337</td><td>−0.068</td><td>+0.041</td><td>0</td><td>+1.29</td></tr>
+<tr><td>Regular</td><td>OTM, 85/105 (34.9 / 28.5)</td><td>15.73</td><td>+0.557</td><td>−0.0301</td><td>+0.009</td><td>+0.022</td><td>−0.003</td><td>+4.90</td></tr>
+<tr><td>Regular</td><td>ATM, 80/100 (36.7 / 30.0)</td><td>18.03</td><td>+0.381</td><td>−0.0377</td><td>−0.037</td><td>+0.039</td><td>+0.011</td><td>+2.56</td></tr>
+<tr><td>Regular</td><td>ITM, 75/95 (38.6 / 31.5)</td><td>19.44</td><td>+0.208</td><td>−0.0303</td><td>−0.042</td><td>+0.038</td><td>+0.013</td><td>+1.12</td></tr>
+<tr><td>Inverse</td><td>OTM, 85/105 (25.1 / 31.5)</td><td>14.54</td><td>+0.602</td><td>−0.0288</td><td>−0.034</td><td>+0.039</td><td>−0.010</td><td>+6.09</td></tr>
+<tr><td>Inverse</td><td>ATM, 80/100 (23.3 / 30.0)</td><td>17.35</td><td>+0.447</td><td>−0.0423</td><td>−0.091</td><td>+0.051</td><td>−0.027</td><td>+3.24</td></tr>
+<tr><td>Inverse</td><td>ITM, 75/95 (21.4 / 28.5)</td><td>19.30</td><td>+0.235</td><td>−0.0373</td><td>−0.085</td><td>+0.041</td><td>−0.026</td><td>+1.25</td></tr></table></div>
+<div class="prose">
+<ul><li><b>Regular skew: you buy the rich strike and sell the cheap one.</b> The deep call carries the crash put at 34.9 vol; the 105 sells at 28.5. The debit rises 0.64, theta falls from +0.030 to +0.022, and the rally cushion shrinks from +5.54 to +4.90. The vega even flips to slightly long (+0.009) because the deep call's vega grows at the higher vol.</li><li><b>Inverse skew is the PMCC's friendly surface.</b> The deep call is cheap (25.1 vol) and the short call rich (31.5): debit 14.54, theta +0.039, cushion +6.09. The catch is that call skew lives in squeeze and takeover names, where the short call is rich for a reason.</li><li><b>Hidden delta is small but flips sign.</b> At the base strikes it is −0.003 under regular skew and −0.010 under inverse. Once the short call nears the money the position is net short vega, so regular skew adds delta (+0.011 to +0.013: vol falls as spot rises, which pays a short-vega book) and inverse skew takes it away (−0.026 to −0.027).</li><li><b>Placement decides what you own.</b> With the short call OTM the trade is mostly a leveraged long (+0.58 delta) with a capped top. Move the short call to the money or in it and the delta falls to +0.42 and +0.23 while short gamma and theta peak: it becomes a short-vol position that collects rent and has little upside left (rally cushion +1.29 at 75/95).</li><li><b>The rally condition tightens as the short strike falls.</b> The cushion is the short strike's distance above the loan, less the debit; ITM placements pay almost the full width up front, so the floor on a rally is thin under every regime.</li><li><b>Desk takeaway:</b> on a regular-skew equity, price the PMCC's long leg as stock less a loan plus a put at the 85 vol, not the ATM vol. That put is the real cost of the floor, and skew makes it about 60% dearer (0.82 to 1.31).</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c6">
+<div class="chead">
+<div class="cnum">06</div>
+<h2>The breakeven that looks wrong until you count the interest</h2>
+<p class="dek">Theta alone says 1.45%. The bar is 1.57%, as it is for everything else here.</p>
+</div>
+<div class="prose">
+<p class="lead">Delta-hedged, a PMCC is a small short-gamma book that breaks even on a 1.57% daily move, the same as every flat-vol structure, once you count the interest on the hedge. Count theta alone and you'll compute 1.45% and think the PMCC is different. It isn't.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Delta-hedged, this position has theta +0.030 and gamma &minus;0.0289. What daily move breaks even?</p>
+<div class="opts">
+<button>1.45%</button>
+<button data-ok="1">1.57%</button>
+<button>It depends on the strikes</button>
+</div>
+<div class="ans"><b>1.57%.</b> Theta alone gives 1.45%. The hedge leaves you holding cash that earns 0.0053 a day, and with it the answer is the usual one.</div>
+</div>
+<p class="simmsg" id="msg_c6" aria-live="polite"></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>A hedged month, one day at a time</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Hedged P&amp;L</span><span><i class="swl" style="background:var(--moss)"></i>Gamma</span><span><i class="swl" style="background:var(--verm)"></i>Theta</span></span></div>
+<canvas id="cv_c6" height="250"></canvas>
+<div class="figtop" style="margin:22px 0 6px"><h3>Each day's move against the 1.57% bar</h3></div>
+<canvas id="cv_c6b" height="150"></canvas>
+</div>
+<div class="rail panel">
+<h4>The month</h4>
+<div id="ctl_c6"></div>
+<div class="btnrow simbtns"><button class="act" id="next_c6">Next day</button><button class="act ghost" id="rest_c6">Rest of month</button><button class="act ghost" id="new_c6">New path</button></div>
+<div class="kv" style="margin-top:20px" id="kv_c6"></div>
+</div>
+</div>
+<figcaption>Hardly anyone hedges this trade. Doing it on paper shows how small the vol part is: the P&amp;L you see in practice is direction and the front call&rsquo;s decay.</figcaption>
+</figure>
+<div class="mline">&theta; + r(&Delta;S &minus; V) = &minus;&frac12;&Gamma;S&sup2;&sigma;&sup2; &nbsp;&rArr;&nbsp; 0.0304 + 0.0053 = 0.0357 a day</div>
+<p class="mread">Reads as: the Black–Scholes equation says theta plus the carry on the hedged book equals the gamma rent. Short 57.7 shares against a 15.08 long leaves 42.65 of cash earning 4.5%, 0.0053 a day. Add it to the 0.0304 theta and the breakeven is √(0.0357 / (½ × 0.0289)) / 100 = 1.57%.</p>
+<div class="prose">
+<p><b>Why it matters here and not for the calendar.</b> A deep in-the-money call carries a large rate term in its theta (−rK·e^(−rT)·N(d₂)). The calendar's hedged book is nearly cash-neutral, so the correction is under 0.0001 a day; the PMCC's is 17% of its theta.</p>
+<p><b>A 3% day, hedged:</b> −½ × 0.0289 × 9 = −0.130 gamma, +0.036 theta and interest, <b>−0.094 net</b>. A flat day: <b>+0.036</b>.</p>
+<p><b>Unhedged, it is a delta trade.</b> +0.577 per $1, rising with charm. Nobody runs a PMCC hedged; the point of the hedged view is that the vol piece of the trade is small, so the P&amp;L is almost all direction plus the front call's decay.</p>
+<p><b>Path matters through the sign flips.</b> Below about 93 the position turns long gamma, and below about 99 long vega (chapter 04). A drift down early leaves a long call with a short call that no longer pays; a rally into 105 near front expiry is where the short gamma bites hardest.</p>
+<p><b>Two rulers.</b> The vol content is the short front call, so the split between average move and variance on the <a href="st-straddle.html">straddle page</a>, chapter 06, covers it.</p>
+</div>
+</section>
+
+<section class="chapter" id="c7">
+<div class="chead">
+<div class="cnum">07</div>
+<h2>Stock, less a loan, plus a put</h2>
+<p class="dek">How to price the deep leg, roll the short one, and what to do when assigned.</p>
+</div>
+<div class="prose">
+<p class="lead">Price the deep leg as stock minus a loan plus a put, and the PMCC stops being mysterious: 15.08 = (100 − 84.06) + 0.82 − 1.67.</p>
+</div>
+
+<div class="prose">
+<p><b>Price in your head.</b> Deep call ≈ S − PV(K₁) + P(K₁, T₂). The put is small and on the skew; the loan is the strike discounted. Subtract the short call. For the 95/105 diagonal the put is no longer small (the 90-day 95 put is worth 3.23), so price it as a calendar plus a vertical (chapter 01).</p>
+<p><b>Quoting and legging.</b> It trades as one spread in the complex book. Retail usually legs it: buy the long-dated call once, then sell a front call every month. Each short is a separate fill against market makers who see a 0.30-delta call seller with no vol view.</p>
+<p><b>Rolling.</b> When the stock runs through 105, the usual fix is to buy back the short and sell a higher, later call. That locks the loss on the old short and resets the cap. Run the rally condition (chapter 02) again after every roll: rolling up the short raises K₂ − K₁e^(−rτ) and is safe; rolling the long leg down raises the debit and can break it.</p>
+<p><b>Early exercise and <span class="term" data-t="Assignment" data-def="The short option holder being made to deliver on the contract.">assignment</span> (American).</b> With no dividend, the short call won't be exercised early; the holder would throw away its time value. With a dividend it will, and the rule is <a href="parity.html">page 03</a>'s: a call is exercised the day before the ex-date when the dividend exceeds the put plus the interest on the strike. Worked in chapter 08, part C.</p>
+<p><b>If you're assigned without a dividend</b> (near expiry, deep in the money): you are short 100 shares and long the 85 call, which is a synthetic long put. Don't exercise the 85 call to cover; that throws away its put value and the interest. Sell it and buy the shares, or keep the synthetic put if you want it.</p>
+<p><b>Dividends.</b> The PMCC holder doesn't receive them; the covered-call holder does. The call is priced off a forward that already subtracts expected dividends, so neither side gets a free lunch. The mechanics differ: the deep 85 call becomes worth exercising before an ex-date whenever the dividend exceeds its 0.82 put value plus interest, and then the PMCC turns into a covered call overnight.</p>
+<p><b><span class="term" data-t="Hard to borrow" data-def="A stock with few shares to lend, so shorting it costs a fee.">Hard to borrow</span>.</b> Borrow lowers the forward, so deep calls look cheap against stock. That isn't edge. The covered-call holder can lend the shares and earn the fee; the PMCC holder can't. Compare the two through parity, with the borrow in the forward (<a href="carry.html">page 06</a>).</p>
+<p><b><span class="term" data-t="Pin risk" data-def="Not knowing, at the close on expiry day, whether a short option at the money will be assigned.">Pin risk</span>.</b> Stock at 105 at front expiry: you don't know if you'll be assigned. Close or roll the short before the close.</p>
+<p><b>Margin.</b> Under the standard strategy-based rule, a long call that expires on or after the short and has a strike at or below it makes a spread (<a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf" target="_blank" rel="noopener">Cboe Margin Manual</a>): pay the debit, <b>$1,508 a contract</b>, nothing more. Flip the strikes (long 110, short 105) and the short is margined at the lesser of its naked requirement and the spread's max loss, here the $500 strike difference, on top of the paid-for long. The covered call needs the stock: 50% under Reg T, $5,000 less the $167 premium, or $9,833 in a cash account.</p>
+</div>
+</section>
+
+<section class="chapter" id="c8">
+<div class="chead">
+<div class="cnum">08</div>
+<h2>To the front expiry, a fast rally, and a dividend</h2>
+<p class="dek">The day an unexercised call costs you a dollar.</p>
+</div>
+<div class="prose">
+<p class="lead"><b>A. Held to front expiry, back vol unchanged: PMCC against covered call.</b> Per share; the covered call excludes 0.37 of stock financing over the month.</p>
+</div>
+
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Stock at front expiry</th><th>PMCC</th><th>Covered call</th></tr>
+<tr><td>70</td><td>−14.83</td><td>−28.33</td></tr>
+<tr><td>80</td><td>−12.91</td><td>−18.33</td></tr>
+<tr><td>90</td><td>−7.46</td><td>−8.33</td></tr>
+<tr><td>95</td><td>−3.51</td><td>−3.33</td></tr>
+<tr><td>100</td><td>+0.95</td><td>+1.67</td></tr>
+<tr><td>105</td><td>+5.71</td><td>+6.67</td></tr>
+<tr><td>115</td><td>+5.56</td><td>+6.67</td></tr></table></div>
+<div class="prose">
+<p>The PMCC gives up about 1 point of upside (0.6 after the covered call's financing) for a floor at −15.08. Near 95 the two are within 0.2 of each other; below 90 the crash put inside the deep call takes over.</p>
+<p><b>B. Fast rally: stock to 115 in 10 days (20 days left on the front).</b> PMCC <b>+5.23</b>, covered call +6.09 (+5.96 after 10 days of financing). Both are now nearly flat delta, +0.075 and +0.086: the short call has eaten the upside. On 15.08 of capital the PMCC's +5.23 is 35%; on 98.33 the covered call's is 6%. That ratio is the whole sales pitch, and it is leverage, not edge.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Stock at 110, two days left on the short 105 call, and a $1.00 dividend tomorrow. What happens tonight?</p>
+<div class="opts">
+<button>Nothing: early exercise is a mistake</button>
+<button data-ok="1">You are assigned</button>
+<button>The call is exercised only if the stock rises</button>
+</div>
+<div class="ans"><b>You are almost surely assigned.</b> The call has 0.04 of time value to lose and a dollar to gain. Your own 85 call, with 0.71 left, should be exercised too.</div>
+</div>
+<div class="prose">
+<p><b>C. A dividend before front expiry (American).</b> Stock at 110, two days left, $1.00 dividend going ex tomorrow. The short 105 call's time value is its put value plus interest, <b>0.04</b>: far below the dividend, so expect assignment tonight. The long 85 call (62 days) has time value <b>0.71</b>, also below $1.00. The right move is to exercise the 85 call and deliver the shares: you give up 0.71 of time value and avoid owing the $1.00 dividend on a short stock position. Do nothing and you wake up short 100 shares over the ex-date. The short stock's gain on the ex-date drop only pays the dividend you owe, while the long 85 call (delta 0.99) drops about a dollar: a cost of about 1.00 against 0.71 for exercising.</p>
+</div>
+</section>
+
+<section class="chapter" id="c9">
+<div class="chead">
+<div class="cnum">09</div>
+<h2>What people say, and what is true</h2>
+<p class="dek">Eight sentences about diagonals, each with the correction.</p>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>What people say</th><th>What's true</th></tr>
+<tr><td>"A PMCC is a covered call for less money."</td><td>It is a covered call bought with 84.06 of borrowed money plus a 90-day 85 put (chapter 01). The interest is inside the call's price, and the put is priced on the skew.</td></tr>
+<tr><td>"The long call is a stock substitute."</td><td>Delta 0.89, not 1, and it moves: vanna −0.007, charm, and early exercise into a dividend. Below about 93 the position turns long gamma, and below about 99 long vega.</td></tr>
+<tr><td>"Sell a short call worth more than the long call's extrinsic."</td><td>At 4.5% rates, 0.94 of the 1.76 extrinsic is interest. Compare the short premium with P(K₁, T₂), 0.82.</td></tr>
+<tr><td>"Debit under 75% of the width and you're safe."</td><td>The exact condition is debit &lt; K₂ − K₁e^(−r(T₂−T₁)), 20.63 here. The 75% rule is a cushion, and it says nothing about the downside, where the 15.08 lives.</td></tr>
+<tr><td>"It's vega-neutral."</td><td>−0.010 on a parallel shift; root-time weighted, −0.049 a front point. It is short front vol.</td></tr>
+<tr><td>"The theta is lower than a covered call's, so it earns less."</td><td>The covered call's theta excludes the 0.012 a day of stock financing; the deep call's includes its interest. Hedged, both break even at 1.57%.</td></tr>
+<tr><td>"Assignment ruins it."</td><td>Without a dividend it is a synthetic put; sell the long call, don't exercise it. With a dividend, exercise the long call when its time value is below the dividend.</td></tr>
+<tr><td>"A diagonal is a calendar."</td><td>Only with K₁ = K₂. Otherwise it is a calendar plus a back-month vertical, and the vertical carries most of the risk.</td></tr></table></div>
+</section>
+
+</main>
+
+<footer>
+ <p class="n">Every number is European Black&ndash;Scholes at stock 100, 30% vol, 30 calendar days, a 4.5% continuous rate and no dividend unless the text says otherwise, with theta per calendar day. The skew tables use &sigma;(K) = 0.30 &minus; s&middot;ln(K/100) with s = 0, 0.30 or &minus;0.30, and the hidden delta assumes a fixed strike&rsquo;s vol moves by the skew slope when the stock moves. The hedged month assumes daily hedging at the close with no costs. Margin is the generic strategy-based rule, not any firm&rsquo;s. The front month is 30 days and the back month 90. Covered-call figures leave out the cost of financing the stock unless the text includes it. The dividend case uses Black&ndash;Scholes time values without a dividend, as a quick check rather than an American price. The stock&rsquo;s margin is Reg T&rsquo;s 50%.</p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+
+const diag = (a, b, d1, d2) => [ST.legC(a, 1, d2 || 90), ST.legC(b, -1, d1 || 30)], PM = diag(85, 105), DG = diag(95, 105);
+window.drawHero = ST.hero(PM, { lo: 70, hi: 125 });
+const parts = (a, b) => ({ stock: 100, loan: a * Math.exp(-0.045 * 90 / 365), put: ST.leg({ k: "P", K: a, d: 90 }, 100, 0).price, call: ST.leg({ k: "C", K: b, d: 30 }, 100, 0).price });
+
+/* ══ 01 — what is inside the debit ══ */
+ST.fig("b1", {
+  state: { a: 85, b: 105 },
+  sliders: [
+    { k: "a", name: "Long strike, 90 days", min: 70, max: 100, step: 1, fmt: ST.F.usd },
+    { k: "b", name: "Short strike, 30 days", min: 100, max: 120, step: 1, fmt: ST.F.usd }
+  ],
+  draw(s) {
+    const p = parts(s.a, s.b), o = Fig(ST.el("cv_b1"), { h: 280, x0: 0, x1: 5, y0: 0, y1: 110, pad: { l: 46 } }), steps = [["stock", p.stock], ["loan", -p.loan], ["put", p.put], ["short call", -p.call]];
+    axes(o, () => "", v => v.toFixed(0), 5, 5); let y = 0; const w = o.pw / 5 * 0.7;
+    const bar = (i, y0, y1, col, name) => { const a = Math.max(y0, y1), b = Math.min(y0, y1); o.g.fillStyle = col; o.g.fillRect(o.X(i + 0.15), o.Y(a), w, Math.max(2, o.Y(b) - o.Y(a))); o.g.fillStyle = C("--ink"); o.g.font = "12px sans-serif"; o.g.textAlign = "center"; o.g.fillText(name, o.X(i + 0.5), o.Y(a) - 6); };
+    steps.forEach(([n, v], i) => { bar(i, y, y + v, C(v > 0 ? "--blue" : "--verm"), n); y += v; }); bar(4, 0, y, C("--grey"), "debit");
+    return [["Stock", "100.00"], ["Borrowed", ST.sg(-p.loan, 2)], ["Put at " + s.a, ST.sg(p.put, 2)], ["Short call at " + s.b, ST.sg(-p.call, 2)], ["Debit", y.toFixed(2)], ["Interest inside it, 90 days", (s.a - p.loan).toFixed(2)]];
+  }
+},"b1");
+
+/* ══ 02 — the rally condition ══ */
+const rally = (a, b, o) => b - a * Math.exp(-0.045 * 60 / 365) - ST.px(diag(a, b), 100, 0, o);
+ST.fig("v3", {
+  state: { a: 85, b: 105 },
+  sliders: [
+    { k: "a", name: "Long strike, 90 days", min: 70, max: 104, step: 1, fmt: ST.F.usd },
+    { k: "b", name: "Short strike, 30 days", min: 100, max: 115, step: 1, fmt: ST.F.usd }
+  ],
+  draw(s) {
+    const o = Fig(ST.el("cv_v3"), { h: 260, x0: 70, x1: 105, y0: -6, y1: 16, pad: { l: 50 } });
+    axes(o, ST.F.usd, v => ST.num(v, 0), 7, 5);
+    clip(o, () => { line(o, [70, 105], [0, 0], C("--ink"), 1); ST.curve(o, a => rally(a, s.b), C("--blue"), 3); }); vline(o, s.a, C("--ochre"), "strike " + s.a);
+    const d = ST.px(diag(s.a, s.b), 100, 0), l = s.b - s.a * Math.exp(-0.045 * 60 / 365), z = ST.root(a => rally(a, s.b), 70, 105);
+    return [["Debit", d.toFixed(2)], ["Most you can pay", l.toFixed(2)], ["Rally leaves", ST.sg(l - d, 2)], ["Debit as a share of the width", s.b > s.a ? (d / (s.b - s.a) * 100).toFixed(0) + "%" : "&mdash;"], ["Crosses zero at strike", isNaN(z) ? "none" : z.toFixed(1)]];
+  }
+},"v3");
+
+/* ══ 03 — beside the covered call ══ */
+const CCV = ST.leg({ k: "C", K: 105, d: 30 }, 100, 0).price, ccAt = S => Math.min(S, 105) - 100 + CCV;
+ST.fig("c3", {
+  state: { set: 0, days: 15, S: 100 }, seg: ["85 / 105", "95 / 105"],
+  sliders: [
+    { k: "days", name: "Front days left", min: 0, max: 30, step: 1, fmt: ST.F.days },
+    { k: "S", name: "Read at stock price", min: 70, max: 125, step: 1, fmt: ST.F.usd }
+  ],
+  draw(s) {
+    const L = s.set ? DG : PM, c = ST.px(L, 100, 0), f = d => x => ST.px(L, x, 30 - d) - c, o = Fig(ST.el("cv_c3"), { h: 300, x0: 70, x1: 125, y0: -29, y1: 10, pad: { l: 50 } });
+    axes(o, ST.F.usd, v => ST.num(v, 0), 6, 6);
+    clip(o, () => { ST.curve(o, ccAt, C("--ochre"), 1.8, [6, 4]); ST.curve(o, f(30), C("--grey"), 1.4, [4, 3]); ST.curve(o, f(0), C("--ink"), 1.6); ST.curve(o, f(s.days), C("--blue"), 3); });
+    vline(o, s.S, C("--ochre"), "stock " + s.S);
+    return [["Paid", c.toFixed(2)], ["P&L now", ST.sg(f(s.days)(s.S), 2)], ["At front expiry", ST.sg(f(0)(s.S), 2)], ["Covered call then", ST.sg(ccAt(s.S), 2)], ["Difference", ST.sg(f(0)(s.S) - ccAt(s.S), 2)]];
+  }
+},"c3");
+ST.greeks("c4", { legs: PM, greek: 1, daysName: "Front days left" },"c4");
+ST.skew("k5", { sets: [{ n: "105", legs: PM }, { n: "100", legs: diag(80, 100) }, { n: "95", legs: diag(75, 95) }] },"k5");
+ST.hedge("c6", { legs: PM, intro: "Day 0: long the diagonal, short 58 shares against it. Press Next day." },"c6");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>
