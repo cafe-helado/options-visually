@@ -130,10 +130,10 @@
     <p class="hubDek">Direction stripped out. What is left is a view on how much the stock moves, and on what vol does.</p>
     <ul class="hubGrid">
       <li class="hubE" data-page="st-straddle.html"><span class="n">09.09</span><a class="t" href="st-straddle.html">Straddle</a><p>A bet the stock moves more, either way, than implied vol charges for.</p></li>
-      <li class="hubE" data-page="st-strangle.html"><span class="n">09.10</span><span class="st">page to come</span><span class="t">Strangle</span><p>A move past one of the strikes by more than the premium, plus a view on vol-of-vol.</p></li>
-      <li class="hubE" data-page="st-butterfly.html"><span class="n">09.11</span><span class="st">page to come</span><span class="t">Butterfly</span><p>Pays for the probability of the stock finishing in the tent near the body strike.</p></li>
-      <li class="hubE" data-page="st-iron-butterfly.html"><span class="n">09.12</span><span class="st">page to come</span><span class="t">Iron butterfly</span><p>A short straddle with wings bought: the butterfly's greeks, entered for a credit.</p></li>
-      <li class="hubE" data-page="st-iron-condor.html"><span class="n">09.13</span><span class="st">page to come</span><span class="t">Iron condor &amp; condor</span><p>A range bet: the stock finishes between the inner strikes. Same greeks for a debit or a credit.</p></li>
+      <li class="hubE" data-page="st-strangle.html"><span class="n">09.10</span><a class="t" href="st-strangle.html">Strangle</a><p>A move past one of the strikes by more than the premium, plus a view on vol-of-vol.</p></li>
+      <li class="hubE" data-page="st-butterfly.html"><span class="n">09.11</span><a class="t" href="st-butterfly.html">Butterfly</a><p>Pays for the probability of the stock finishing in the tent near the body strike.</p></li>
+      <li class="hubE" data-page="st-iron-butterfly.html"><span class="n">09.12</span><a class="t" href="st-iron-butterfly.html">Iron butterfly</a><p>A short straddle with wings bought: the butterfly's greeks, entered for a credit.</p></li>
+      <li class="hubE" data-page="st-iron-condor.html"><span class="n">09.13</span><a class="t" href="st-iron-condor.html">Iron condor &amp; condor</a><p>A range bet: the stock finishes between the inner strikes. Same greeks for a debit or a credit.</p></li>
     </ul>
   </div>
   <div class="hubFam">
@@ -1252,7 +1252,7 @@ const FG=[
   why:"Cheaper long vol with long vol-of-vol: the wings gain vega as volatility explodes, which is why strangles outperform in genuine regime changes.",
   win:"Needs a move past either strike plus the premium, or a rise in implied — especially of the wings.",
   pit:"Low win rate; theta on two legs; the wings are often the most expensive part of the surface.",
-  how:"Use when you expect a regime change rather than ordinary movement. Compare against a straddle on the same vega.",pg:["atlas.html","Page 19"]},
+  how:"Use when you expect a regime change rather than ordinary movement. Compare against a straddle on the same vega.",pg:["st-strangle.html","Page 09.10"]},
  {n:"Short straddle / strangle",c:"vol",l:[["c",1.10,-1],["p",0.90,-1]],v:"The stock stays in a range; implied is too high.",
   why:"The direct way to harvest the variance risk premium. Vol funds, market makers and systematic short-vol products run it, usually delta-hedged.",
   win:"Implied has historically exceeded subsequent realized vol on most indices most of the time; the seller collects that gap. The premium is largest just after a spike.",
@@ -1262,17 +1262,17 @@ const FG=[
   why:"The most popular income structure among retail traders because of its high win rate and capped loss.",
   win:"A short strangle with tail insurance bought back: it wins when the premium collected exceeds the expected loss, including the cost of the wings.",
   pit:"The win-rate illusion (chapter check above). Short gamma between the short strikes, where the stock usually is. Adjusting repeatedly, paying spreads on four legs every time.",
-  how:"Price the wings as insurance you are buying, not as decoration. Compare to the short strangle plus separate tail protection. Take profits early rather than holding into gamma.",pg:["atlas.html","Page 19"]},
+  how:"Price the wings as insurance you are buying, not as decoration. Compare to the short strangle plus separate tail protection. Take profits early rather than holding into gamma.",pg:["st-iron-condor.html","Page 09.13"]},
  {n:"Butterfly",c:"vol",l:[["c",0.95,1],["c",1.00,-2],["c",1.05,1]],v:"The stock pins near one price.",
   why:"Cheap, defined-risk bets on a precise outcome — an expected pin at expiry, or a takeout price in a cash deal.",
   win:"Wins when the stock finishes near the body. Its edge comes from knowing where the stock is likely to end, which in deal situations (page 15) is sometimes knowable.",
   pit:"Low probability; three strikes and wide spreads; short gamma at the body as expiry approaches.",
-  how:"Center it on a level with a reason to attract the price — open interest, a deal price. Use broken-wing versions to shift the risk to the side you are comfortable with.",pg:["merger.html","Page 15"]},
+  how:"Center it on a level with a reason to attract the price — open interest, a deal price. Use broken-wing versions to shift the risk to the side you are comfortable with.",pg:["st-butterfly.html","Page 09.11"]},
  {n:"Iron butterfly",c:"vol",l:[["p",0.90,1],["p",1.00,-1],["c",1.00,-1],["c",1.10,1]],v:"A short straddle with wings.",
   why:"Captures most of a short straddle's premium with a capped loss; popular for selling event vol with defined risk.",
   win:"Wins if the stock stays near the strike and implied is rich.",
   pit:"Near expiry, the same gamma risk as a short straddle near the strike: all of it with a day left. Earlier the wings take a real share off (on these 90/110 wings it carries 36% of the straddle's gamma at 45 days, 49% at 30). And the wings cost more on a skewed surface.",
-  how:"Sell where the straddle is rich and the wings are cheap; check both against the surface.",pg:["catalyst.html","Page 08"]},
+  how:"Sell where the straddle is rich and the wings are cheap; check both against the surface.",pg:["st-iron-butterfly.html","Page 09.12"]},
  {n:"Calendar spread",c:"vol",l:[["c",1.00,-1,1],["c",1.00,1,3]],v:"Front-month quiet, back-month vol holds or rises.",
   why:"The way to trade term structure: short the front, long the back. It isolates an event or a front-month dislocation from the overall vol level.",
   win:"Long vega under a parallel shift (about flat if the back moves only √(T₁/T₂) as much as the front, which is the usual pattern), short gamma, collects front theta. Wins when the front decays faster than the back and implied holds — or when an event priced into the front comes in quieter than priced.",

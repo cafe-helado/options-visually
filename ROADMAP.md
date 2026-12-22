@@ -142,10 +142,10 @@ greeks per option, per share.
 | 09.07 | st-synthetic.html | Synthetic long / short | ✅ live |
 | 09.08 | st-seagull.html | Seagull | ✅ live |
 | 09.09 | st-straddle.html | Straddle (the pilot) | ✅ live |
-| 09.10 | st-strangle.html | Strangle | planned |
-| 09.11 | st-butterfly.html | Butterfly | planned |
-| 09.12 | st-iron-butterfly.html | Iron butterfly | planned |
-| 09.13 | st-iron-condor.html | Iron condor & condor | planned |
+| 09.10 | st-strangle.html | Strangle | ✅ live |
+| 09.11 | st-butterfly.html | Butterfly | ✅ live |
+| 09.12 | st-iron-butterfly.html | Iron butterfly | ✅ live |
+| 09.13 | st-iron-condor.html | Iron condor & condor | ✅ live |
 | 09.14 | st-calendar.html | Calendar | planned |
 | 09.15 | st-diagonal.html | Diagonal & PMCC | planned |
 | 09.16 | st-ratio.html | Ratio & backspread | planned |

@@ -312,6 +312,39 @@ const ST = (function () {
   /* ── two rulers: E[payoff] of a structure when the month is normal or t(4) ── */
   const t4pdf = t => 0.375 * Math.pow(1 + t * t / 4, -2.5), t4cdf = t => 0.5 + t * (t * t + 6) / (2 * Math.pow(t * t + 4, 1.5));
 
+  /* the month's arithmetic move X under one of three shapes:
+     0 normal, 1 t(4) with the same sigma, 2 t(4) with the same mean absolute
+     move. E|t(4)| is exactly 1, so its scale is its MAD. */
+  const SHAPES = ["Normal", "Fat tails, same σ", "Fat tails, same MAD"];
+  function shape(kind, sig) {
+    const k = kind ? (kind === 1 ? sig / Math.SQRT2 : sig * Math.sqrt(2 / Math.PI)) : sig;
+    return { sd: kind === 2 ? k * Math.SQRT2 : sig, mad: kind ? k : sig * Math.sqrt(2 / Math.PI), pdf: x => (kind ? t4pdf(x / k) : npdf(x / k)) / k, cdf: x => kind ? t4cdf(x / k) : ncdf(x / k) };
+  }
+  /* E[f(S_T)] with S_T = 100(1 + X); the stock cannot go below zero */
+  function expect(f, d) {
+    const lo = -1, hi = 4, n = 10000, h = (hi - lo) / n; let s = f(0) * d.cdf(-1);
+    for (let i = 0; i <= n; i++) { const x = lo + i * h; s += f(100 * (1 + x)) * d.pdf(x) * h * (i === 0 || i === n ? 0.5 : 1); }
+    return s;
+  }
+  function rulers(id, c, key) {
+    const n = first(c.legs), sig = 0.3 * Math.sqrt(n / 365), cost = px(c.legs, 100, 0), pay = S => px(c.legs, S, n);
+    return fig(id, {
+      state: { kind: 1, v: 0.3 }, seg: SHAPES, segKey: "kind",
+      sliders: [{ k: "v", name: "True vol over the month", min: 0.15, max: 0.5, step: 0.01, fmt: F.pct }],
+      draw(s) {
+        const w = s.v * Math.sqrt(n / 365), d = shape(s.kind, w), nd = shape(0, sig), top = Math.max(d.pdf(0), nd.pdf(0)) * 1.1, o = Fig(el("cv_" + id), { h: c.h || 290, x0: -25, x1: 25, y0: 0, y1: top, pad: { l: 40 } });
+        axes(o, v => sg(v, 0) + "%", () => "", 10, 4);
+        const P = [], q = x => pay(100 + x) - cost; for (let x = -25; x <= 25; x += 0.25) P.push(q(x)); const a = Math.min(...P), b = Math.max(...P);
+        clip(o, () => {
+          curve(o, x => (q(x) - a) / (b - a) * top * 0.9, C("--ochre"), 1.8, [6, 4]);
+          curve(o, x => nd.pdf(x / 100), C("--grey"), 1.6); curve(o, x => d.pdf(x / 100), C("--blue"), 3);
+        });
+        const held = expect(pay, d) - cost; let win = 0; for (let x = -1; x < 3; x += 0.0005) if (pay(100 * (1 + x)) > cost) win += d.pdf(x) * 0.0005;
+        return [["σ of the month", (d.sd * 100).toFixed(2) + "%"], ["Average absolute move", (d.mad * 100).toFixed(2) + "%"], ["Finishes in profit", (win * 100).toFixed(1) + "%"], ["Held to expiry, on average", sg(held, 2)], ["Delta-hedged, about", sg(vegaEst(c.legs, d.sd / Math.sqrt(n / 365)), 2)]];
+      }
+    }, key);
+  }
+
   /* ── the hero: value curves draining toward the expiry payoff ── */
   function hero(legs, c) {
     c = c || {};
@@ -342,5 +375,5 @@ const ST = (function () {
   const drawAll = () => DRAW.forEach(f => f());
 
   return { MKT, F, sg, num, vol, leg, at, px, first, legC, legP, stock, bond, crr, putBoundary, root, zeros,
-    el, curve, span, kv, fig, value, greeks, skew, hedge, hedgeRun, vegaEst, crush, crushCase, t4pdf, t4cdf, hero, drawAll };
+    el, curve, span, kv, fig, value, greeks, skew, hedge, hedgeRun, vegaEst, crush, crushCase, t4pdf, t4cdf, shape, expect, rulers, hero, drawAll };
 })();

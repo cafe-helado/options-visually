@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>The butterfly — the price of landing on one number</title>
+<meta name="description" content="A butterfly prices the probability of finishing at its body: how it reads the density off a skewed surface, why a debit can be short vol, where its greeks change sign, what a broken wing really sells, and why fat tails help the holder and hurt the hedger.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The butterfly — the price of landing on one number">
+<meta property="og:description" content="A butterfly prices the probability of finishing at its body: how it reads the density off a skewed surface, why a debit can be short vol, where its greeks change sign, what a broken wing really sells, and why fat tails help the holder and hurt the hedger.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+ <div class="in">
+ <a class="home" href="index.html">&larr; Options, visually</a>
+ <span class="num">No. 09.11 &middot; Butterfly</span>
+ </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+ <a href="#c0"><span>The other side</span><i></i></a>
+ <a href="#c1"><span>Build</span><i></i></a>
+ <a href="#c2"><span>Bounds</span><i></i></a>
+ <a href="#c3"><span>Spot and time</span><i></i></a>
+ <a href="#c4"><span>Greeks</span><i></i></a>
+ <a href="#c5"><span>Surface</span><i></i></a>
+ <a href="#c6"><span>Hedged</span><i></i></a>
+ <a href="#c7"><span>Desk</span><i></i></a>
+ <a href="#c8"><span>Scenarios</span><i></i></a>
+ <a href="#c9"><span>Traps</span><i></i></a>
+</nav>
+
+<div class="hero">
+ <canvas id="heroCv" aria-hidden="true"></canvas>
+ <div class="heroInner">
+ <div class="eyebrow">A structure page &middot; No. 09.11</div>
+ <h1>The price of <em>one number</em></h1>
+ <p class="sub">A butterfly pays most if the stock finishes at one price and nothing if it finishes far away. So its cost is the market&rsquo;s probability of landing there, and everything else about it follows from that shape: short gamma at the body, long gamma past the wings, and hardly any vega.</p>
+ </div>
+ <div class="scrollcue">Scroll &darr;</div>
+</div>
+
+<main>
+
+<div class="orient glance">
+<h2>At a glance</h2>
+<p><b>Base market for every number:</b> S = 100, call butterfly long 95 / short 2 × 100 / long 105, σ = 30% flat, T = 30 calendar days, r = 4.5%, no dividends, European Black–Scholes. Theta per calendar day, vega per vol point, prices per share (× 100 per contract). The broken wing is the 95/100/110 call fly.</p>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Quantity</th><th>Value</th></tr>
+<tr><td>95 call / 100 call / 105 call</td><td>6.67 / 3.61 / 1.67</td></tr>
+<tr><td>Butterfly (debit)</td><td>1.12</td></tr>
+<tr><td>Max payoff at 100 (PV)</td><td>5.00 (4.98)</td></tr>
+<tr><td>Expiry breakevens</td><td>96.13 / 103.87</td></tr>
+<tr><td>Delta</td><td>−0.001</td></tr>
+<tr><td>Gamma</td><td>−0.0144</td></tr>
+<tr><td>Vega per vol point</td><td>−0.035</td></tr>
+<tr><td>Theta per day</td><td>+0.018</td></tr>
+<tr><td>Volga</td><td>+0.0022</td></tr>
+<tr><td>Broken wing 95/100/110 (debit)</td><td>0.11</td></tr></table></div>
+<p>A long butterfly is a bet that the stock finishes near 100: you pay for the probability of landing in the tent. Numbers below are for the long; the short fly is the mirror: every sign flips and max gain and max loss swap.</p>
+<div class="tblwrap"><table class="wtab txt">
+<tr><td>Build</td><td>Long 1 × 95 call, short 2 × 100 calls, long 1 × 105 call (30 days)</td></tr>
+<tr><td>Cost / credit</td><td>1.12 debit (6.67 − 2 × 3.61 + 1.67)</td></tr>
+<tr><td>Max gain / max loss</td><td>3.87 (stock at 100) / 1.12 (stock below 95 or above 105)</td></tr>
+<tr><td>Breakevens at expiry</td><td>96.13 / 103.87</td></tr>
+<tr><td>Hedged breakeven</td><td>1.57% daily move (30%/√365); short gamma at the body wins on smaller days, loses on bigger. Past 91.11 / 108.77 it flips to long gamma</td></tr>
+<tr><td>Twin</td><td>The 95/100/105 put fly (same 1.12); or long strangle − straddle + PV(5)</td></tr></table></div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Delta</th><th>Gamma</th><th>Vega (per vol pt)</th><th>Theta (per day)</th><th>Vanna (Δ per vol pt)</th></tr>
+<tr><td>−0.001</td><td>−0.0144</td><td>−0.035</td><td>+0.018</td><td>+0.0004</td></tr></table></div>
+<p>Short gamma, short vega, collects theta at the body (long volga, +0.0022); delta about flat at 100, long below the body and short above it.</p>
+<ul><li><b>Wins when:</b> the stock sits near 100, especially into the last week; implied falls or is crushed after an event; wing vols rise against the body.</li><li><b>Loses when:</b> the stock ends outside 96.13 / 103.87; big moves come while it's near the body; implied rises.</li><li><b>Who's usually on the other side:</b> flow is mostly buyers with a view on one price (pin traders, merger arbs at the offer, 0DTE traders); the desk is usually the seller.</li><li><b>The trap:</b> "I paid a debit, so I'm long vol." At the body the long fly is short gamma and short vega.</li></ul>
+<p>This page assumes <a href="surface.html">page 07</a>, where the density is read out of option prices, and the <a href="st-straddle.html">straddle, page 09.09</a>, for the two rulers. The spreads inside it are on <a href="st-verticals.html">page 09.06</a>. Each "check yourself" asks for a prediction before the figure or text that answers it.</p>
+</div>
+
+<section class="chapter" id="c0">
+<div class="chead">
+<div class="cnum">00</div>
+<h2>Someone with a view on one price</h2>
+<p class="dek">A strike with heavy open interest, a deal price, today&rsquo;s close. Ask what makes it special before you sell it.</p>
+</div>
+<div class="prose">
+<p class="lead">Butterfly flow is mostly someone with a view on one price: a strike with heavy open interest, a deal price, today's close. Ask what makes that price special before you sell them the density there.</p>
+</div>
+
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Who</th><th>Side</th><th>Why they do it</th><th>What it means if you take the other side</th></tr>
+<tr><td>Expiration pin traders</td><td>Long, body at a big open-interest strike</td><td>Stock prices cluster near strikes on expiration days more often than chance; Ni, Pearson and Poteshman (2005) is the standard evidence. AAPL closed at exactly $500.00 on 18 January 2013, with options on about $1.5 billion of stock expiring at that strike.</td><td>Pinning works only when hedgers are net long options at the strike, so their delta hedging pushes the price back. Net short and the hedging pushes it away. Know which way the dealer book is before selling a pin fly.</td></tr>
+<tr><td>Merger arbitrageurs in cash deals</td><td>Long, body at the offer price</td><td>In a pending cash deal the target's risk-neutral density spikes at the offer and the CDF jumps there. ATM implied vol falls by over 60% in successful deals (NY Fed). A fly at the offer prices that spike directly.</td><td>Selling the fly is selling "the deal closes on time." You win on a break or a bump, both of which are informed questions. See <a href="merger.html">page 15</a>.</td></tr>
+<tr><td>0DTE traders</td><td>Both, mostly long small flies</td><td>Spreads are 50–55% of SPX 0DTE volume, and about two-thirds of spread volume is complex structures: butterflies, iron condors, ratios. Retail is roughly 50–60% of SPX 0DTE trading.</td><td>A same-day fly is a cheap bet on the close. The seller is short a gamma spike that grows into the last hour (chapter 04).</td></tr>
+<tr><td>Smile and curvature traders</td><td>Both</td><td>Butterflies isolate the cost of the wings against ATM, the smile's convexity. FX desks quote that directly as the butterfly.</td><td>Usually informed about the surface. A fly bought from you as a curvature trade is a view on the wings, not on the pin.</td></tr>
+<tr><td>Surface checkers and arbs</td><td>Long any negative fly</td><td>A butterfly priced below zero means negative density: free money or, far more often, a bad mark (<a href="surface.html">page 07</a>).</td><td>If your marks show a negative fly, fix the marks before someone lifts it.</td></tr></table></div>
+<div class="prose">
+<p>Ask the four questions on the <a href="st-straddle.html">straddle page</a>, chapter 00, of any butterfly print before pricing it.</p>
+</div>
+<aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+</section>
+
+<section class="chapter" id="c1">
+<div class="chead">
+<div class="cnum">01</div>
+<h2>The curvature of the call price</h2>
+<p class="dek">Two verticals, or a strangle against a straddle, or the second difference that makes it a density.</p>
+</div>
+<div class="prose">
+<p class="lead">Long one K − h, short two K, long one K + h, same expiry. It's a second difference in strike, and that's the whole structure:</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The 95/100/110 broken-wing fly costs 0.11. What is the most it can lose at expiry?</p>
+<div class="opts">
+<button>0.11</button>
+<button>1.12</button>
+<button data-ok="1">5.11</button>
+<button>10.11</button>
+</div>
+<div class="ans"><b>5.11, anywhere above 110.</b> It is the ordinary fly plus a short 105/110 call spread.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Slide the upper wing</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>P&amp;L at expiry</span><span><i class="swl" style="background:var(--grey)"></i>The balanced fly</span></span></div>
+<canvas id="cv_w1" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The build</h4>
+<div id="ctl_w1"></div>
+<div class="kv" style="margin-top:20px" id="kv_w1"></div>
+</div>
+</div>
+<figcaption>Every point you move the top strike out makes the fly cheaper and the loss on that side larger. The cost reaches zero near 110.90 and the risk does not.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Move the <span class="term" data-t="Wing" data-def="The far out-of-the-money strikes on either side.">wing</span> until the fly is free. <b>Predict</b> the loss above it.</p>
+<div class="btnrow"><button class="act ghost" data-preset="w1" data-patch='{"top":105}' data-focus="cv_w1">Balanced, 105</button><button class="act ghost" data-preset="w1" data-patch='{"top":110}' data-focus="cv_w1">Broken, 110</button><button class="act ghost" data-preset="w1" data-patch='{"top":110.9}' data-focus="cv_w1">About free</button></div>
+</div>
+<div class="mline">Fly(K, h) = C(K &minus; h) &minus; 2C(K) + C(K + h) &asymp; h&sup2; &part;&sup2;C/&part;K&sup2; = h&sup2;e<sup>&minus;rT</sup>f(K)</div>
+<p class="mread">Reads as: the fly is the curvature of the call price across strikes, and that curvature is the discounted probability density of finishing at K (<a href="surface.html">page 07</a>, Breeden–Litzenberger). Here: 1.12 ÷ 25, undiscounted, is 0.0451 against a lognormal density at 100 of 0.0464. Tighten to 99/100/101 and the fly reads 0.0463: the wide fly averages the density over the tent.</p>
+<div class="prose">
+<p>The twins a desk uses:</p>
+<ul><li><b>Call fly = put fly.</b> With equal spacing the forwards in <span class="term" data-t="Parity" data-def="Call minus put equals stock minus the present value of the strike. It ties any option to its twin.">parity</span> cancel (+1 − 2 + 1), so the 95/100/105 put fly is also 1.12. If they differ, someone has an early-exercise or dividend assumption in one of them.</li><li><b>A spread of spreads.</b> Long the 95/100 call spread (3.06), short the 100/105 (1.94). That's how it's often quoted and legged.</li><li><b>Long fly = long strangle − straddle + PV(width).</b> 3.00 − 6.85 + 4.98 = 1.12. Equivalently, long call fly = PV(5) − the short iron fly's credit (3.86). Iron fly and call fly are the same risk plus a box (see the <a href="st-iron-butterfly.html">iron butterfly page</a>).</li><li><b>Broken wing = fly + short vertical.</b> The 95/100/110 call fly is the 95/100/105 fly minus the 105/110 call spread: 1.12 − 1.01 = 0.11. You've sold a call spread to pay for the fly. Above 110 you lose 5.11; below 95 you lose only the 0.11. Push the top wing to 110.90 and it costs nothing.</li><li><b>Stack flies and you get a condor.</b> A 90/95/105/110 condor is the sum of the 90/95/100, 95/100/105 and 100/105/110 flies (see the <a href="st-iron-condor.html">iron condor page</a>).</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead">
+<div class="cnum">02</div>
+<h2>Never below zero, never above the width</h2>
+<p class="dek">Both limits are hard. A quote outside them is a bad mark or free money.</p>
+</div>
+<div class="prose">
+<p class="lead">A balanced butterfly is worth between 0 and PV(wing width), 0 to 4.98 here, and both bounds are hard. A negative fly is negative probability; a fly above PV(h) pays less than it costs in every state. The real one, 1.12, is 23% of the ceiling.</p>
+</div>
+
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Bound</th><th>European</th><th>American</th><th>Base market</th></tr>
+<tr><td>Floor on value</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>Ceiling on value</td><td>PV(h)</td><td>h</td><td>4.98</td></tr>
+<tr><td>Max loss (held to expiry)</td><td>debit</td><td>debit</td><td>1.12</td></tr>
+<tr><td>Max gain</td><td>h − FV(debit), at K</td><td>same, if not assigned early</td><td>3.87</td></tr>
+<tr><td>Expiry breakevens</td><td>K − h + FV(debit), K + h − FV(debit)</td><td>same</td><td>96.13 / 103.87</td></tr>
+<tr><td>Broken wing 95/100/110, range</td><td>−PV(5) to PV(5)</td><td>− 5 to 5</td><td>0.11</td></tr></table></div>
+<details class="derive"><summary>Derivation &mdash; the floor, the ceiling and the broken wing</summary><div class="body">
+<p><b>Floor proof.</b> The payoff is a tent, never below zero. A fly offered below zero is paid to take a non-negative payoff. Equivalently, call prices must be convex in strike: the 95/100 call spread (3.06) must cost at least the 100/105 (1.94).</p>
+<p><b>Ceiling proof.</b> The payoff is at most h. If the fly trades above PV(h): sell it, lend PV(h), and at expiry the loan covers the most the fly can owe. American: a short body call can be exercised early, so you need h on hand, not PV(h).</p>
+<p><b>The broken wing has no zero floor.</b> It's a fly plus a short call spread, so it can trade for a credit. Its bounds are the fly's minus the vertical's: −PV(5) to PV(5). A credit BWB is not free money; it's paid for the 5.11 it can lose above 110.</p>
+<p><b>Call fly vs put fly, American.</b> Without dividends, American calls equal European, so the call fly's bounds hold. The put fly's in-the-money puts carry early-exercise premium, long at 105 and short twice at 100, so an American put fly can differ from the call fly by that net premium, either sign. A larger gap is a mark problem or a trade.</p>
+<p><b>Where it breaks.</b> Unequal wings, as above, and early exercise. Each one lets a real butterfly trade outside zero and the discounted width.</p>
+</div></details>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead">
+<div class="cnum">03</div>
+<h2>A low hill for weeks, then a spike</h2>
+<p class="dek">Time turns a bet on a region into a bet on a price.</p>
+</div>
+<div class="prose">
+<p class="lead">With 30 days left the fly is a low, wide hump: 1.12 at 100 and still 0.56–0.62 ten points away. It's a bet on a region, not a price. With a day left it's a spike, 3.75 at 100 and almost nothing past 108. Time is what turns the density into a pin, and that's what drives the greeks in chapter 04: the long fly makes money from time at the body and loses it everywhere past the wings.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Stock at 100, 30 days, 30 vol, so one sigma is 8.60. Roughly what does the 95/100/105 fly cost?</p>
+<div class="opts">
+<button>0.25</button>
+<button data-ok="1">1.12</button>
+<button>2.50</button>
+<button>4.98</button>
+</div>
+<div class="ans"><b>1.12.</b> In your head: the width squared times the density at the top, 25 &times; 0.4 &divide; 8.60 = 1.16.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>P&amp;L across the stock price</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Days left (slider)</span><span><i class="swl" style="background:var(--grey)"></i>30, 14, 7 days</span><span><i class="swl" style="background:var(--ink)"></i>At expiry</span></span></div>
+<canvas id="cv_c3" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Which fly</h4>
+<div class="seg" id="seg_c3" role="group" aria-label="Balanced or broken" style="margin-bottom:16px"></div>
+<div id="ctl_c3"></div>
+<div class="kv" style="margin-top:20px" id="kv_c3"></div>
+</div>
+</div>
+<figcaption>Run the days down and almost nothing happens until the last week. Then the hill narrows and shoots up at 100.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Hold the stock at 100 and go from 30 days to 7. <b>Predict</b> how much of the maximum you have.</p>
+<div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":30,"S":100}' data-focus="cv_c3">30 days</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":7,"S":100}' data-focus="cv_c3">7 days</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":1,"S":100}' data-focus="cv_c3">1 day</button></div>
+</div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead">
+<div class="cnum">04</div>
+<h2>Short gamma at the body, long past the wings</h2>
+<p class="dek">One number at today&rsquo;s price hides two sign changes ten points away.</p>
+</div>
+<div class="prose">
+<p class="lead">The long fly is short gamma and short vega at the body, long both past the wings, and almost nothing at 30 days. As expiry nears, the body gamma grows 35-fold from 30 days to the last day (170-fold from 90 days) and the position becomes a short straddle in a 10-point box.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You are long the fly and the stock drops to 88 with a month left. Are you long or short gamma?</p>
+<div class="opts">
+<button data-ok="1">Long</button>
+<button>Short</button>
+<button>Flat</button>
+</div>
+<div class="ans"><b>Long.</b> The sign changes at 91.11. By 90 it is already +0.0026.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The fly&rsquo;s greeks across the stock price</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Days left (slider)</span><span><i class="swl" style="background:var(--grey)"></i>30 days</span></span></div>
+<canvas id="cv_c4" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Greek</h4>
+<div class="seg" id="seg_c4" role="group" aria-label="Which greek" style="margin-bottom:16px"></div>
+<div id="ctl_c4"></div>
+<div class="kv" style="margin-top:20px" id="kv_c4"></div>
+</div>
+</div>
+<figcaption>Gamma and vega cross zero together, at 91.11 and 108.77. As the days run off the dip at 100 deepens and the crossings move in toward the wings.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Days left</th><th>Fly</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Theta / day</th></tr>
+<tr><td>90</td><td>0.66</td><td>−0.000</td><td>−0.0029</td><td>−0.021</td><td>+0.004</td></tr>
+<tr><td>30</td><td>1.12</td><td>−0.001</td><td>−0.0144</td><td>−0.035</td><td>+0.018</td></tr>
+<tr><td>7</td><td>2.15</td><td>−0.005</td><td>−0.099</td><td>−0.057</td><td>+0.122</td></tr>
+<tr><td>1</td><td>3.75</td><td>−0.012</td><td>−0.505</td><td>−0.041</td><td>+0.623</td></tr></table></div>
+<div class="prose">
+<p>At 30 days the fly carries −0.155 of the straddle's gamma and vega, for 16% of its cash. The one-day fly has as much gamma as a short one-day ATM straddle (−0.505 against 0.508).</p>
+<p><b>One number lies.</b> Across spot at 30 days:</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Stock</th><th>Delta</th><th>Gamma</th><th>Vega / pt</th><th>Theta / day</th><th>Volga</th></tr>
+<tr><td>90</td><td>+0.083</td><td>+0.0026</td><td>+0.005</td><td>−0.003</td><td>−0.0015</td></tr>
+<tr><td>95</td><td>+0.065</td><td>−0.0098</td><td>−0.022</td><td>+0.010</td><td>+0.0006</td></tr>
+<tr><td>100</td><td>−0.001</td><td>−0.0144</td><td>−0.035</td><td>+0.018</td><td>+0.0022</td></tr>
+<tr><td>105</td><td>−0.058</td><td>−0.0071</td><td>−0.019</td><td>+0.011</td><td>+0.0003</td></tr>
+<tr><td>110</td><td>−0.070</td><td>+0.0018</td><td>+0.005</td><td>−0.002</td><td>−0.0017</td></tr></table></div>
+<div class="prose">
+<ul><li><b>Gamma and vega</b> flip together at 91.11 and 108.77. At one expiry vega is gamma × S²σT for every leg, so they can't cross at different spots (later: <a href="atlas.html">page 19</a>).</li><li><b>Theta</b> flips a little farther out, at 91.45 and 109.22: the rate term in each leg's theta isn't gamma rent.</li><li><b>Delta</b> peaks at +0.084 near 91 and −0.07 near 109: the fly is long below the body and short above it, a mean-reversion bet toward 100.</li><li><b><span class="term" data-t="Vanna" data-def="How delta changes when implied vol moves.">Vanna</span></b> is about zero at 100, −0.0053 at 95, +0.0051 at 105.</li><li><b><span class="term" data-t="Volga" data-def="How vega changes when implied vol moves: exposure to the vol of vol.">Volga</span> is positive at the body</b> (+0.0022) and turns negative past 93.94 and 105.50. You're short ATM vol, which has no volga, and long the wings, which do. So a vol spike hurts less than vega says: +10 points costs −0.27, not −0.35. A 10-point drop pays +0.51, not +0.35.</li><li><b><span class="term" data-t="Charm" data-def="How delta drifts as a day passes with the stock still.">Charm</span></b> at 100 is about zero (−0.00004 a day); the delta that matters comes from moving off the body.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead">
+<div class="cnum">05</div>
+<h2>It reads the surface one strike at a time</h2>
+<p class="dek">A small vega and a large exposure to the shape of the smile.</p>
+</div>
+<div class="prose">
+<p class="lead">A fly is the surface's second derivative, so it reads curvature and <span class="term" data-t="Skew" data-def="The way implied vol differs by strike. On most stocks low strikes carry more vol than high ones.">skew</span> as probabilities. Its vega is small; its exposure to the shape of the smile is not.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">Vol jumps 10 points and the stock stays at 100. Vega says &minus;0.35. Is the real loss bigger or smaller?</p>
+<div class="opts">
+<button>Bigger</button>
+<button data-ok="1">Smaller</button>
+<button>The same</button>
+</div>
+<div class="ans"><b>Smaller, &minus;0.27.</b> The wings you own are long volga and the options you sold at the money have none.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The density, read off one-point flies</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>This skew</span><span><i class="swl" style="background:var(--grey)"></i>Flat vol</span><span><i class="swl" style="background:var(--ochre)"></i>The body you choose</span></span></div>
+<canvas id="cv_d5" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The surface</h4>
+<div id="ctl_d5"></div>
+<div class="kv" style="margin-top:20px" id="kv_d5"></div>
+</div>
+</div>
+<figcaption>Each point is a fly one point wide, undiscounted. A put skew takes probability from the near downside, moves the peak up and leaves more in the far left tail.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Set the body to 110. <b>Predict</b> whether an equity skew makes that fly dearer.</p>
+<div class="btnrow"><button class="act ghost" data-preset="d5" data-patch='{"K":110,"skew":0.3}' data-focus="cv_d5">Body 110</button><button class="act ghost" data-preset="d5" data-patch='{"K":90,"skew":0.3}' data-focus="cv_d5">Body 90</button><button class="act ghost" data-preset="d5" data-patch='{"K":110,"skew":-0.3}' data-focus="cv_d5">Inverse skew, 110</button></div>
+</div>
+<div class="prose">
+<ul><li><b>The density, strike by strike.</b> A 1-wide fly divided by the discount factor reads the risk-neutral density at its body. Flat 30 vol against the standard regular skew σ(K) = 0.30 − 0.30·ln(K/100), about 0.3 vol points per 1% of strike (an assumption; check your name):</li></ul>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Body</th><th>85</th><th>90</th><th>95</th><th>100</th><th>105</th><th>110</th><th>115</th></tr>
+<tr><td>Density, flat vol</td><td>0.0092</td><td>0.0243</td><td>0.0408</td><td>0.0463</td><td>0.0376</td><td>0.0228</td><td>0.0108</td></tr>
+<tr><td>Density, skewed</td><td>0.0094</td><td>0.0207</td><td>0.0356</td><td>0.0460</td><td>0.0427</td><td>0.0270</td><td>0.0109</td></tr></table></div>
+<div class="prose">
+<ul><li>Reads as: a put skew takes probability from 90–95, moves the peak up toward 105, and fattens the far left tail at 85. On a skewed surface, upside flies cost more than a flat model says and near-downside flies cost less. Pricing an upside pin fly off ATM vol undercharges it. <a href="surface.html">page 07</a> shows the same shape at a steeper skew.</li><li><b>Level.</b> −0.035 per vol point, a sixth of the straddle's. Plus positive volga at the body, so +10 points costs −0.27, not −0.35. On an 8-point jump the short straddle loses −1.82 and the fly −0.23 (<a href="spreading.html">page 10</a> makes the same comparison).</li><li><b>Curvature.</b> Lift both wing vols 2 points with the body unchanged: the fly goes from 1.12 to 1.51, +35%. A long fly is long the smile's curvature, which is why FX desks call the curvature quote the "butterfly."</li><li><b>Skew and the hidden delta.</b> Under the same skew the fly's price barely moves (1.124 to 1.117), but its delta goes from −0.001 to −0.020. <span class="term" data-t="Local vol" data-def="A model where vol depends on where the stock is. Under it a fixed strike&#x27;s implied vol falls as the stock rises.">Local-vol</span>-like dynamics add vega × slope = −3.51 × (−0.003) = +0.011, so the net is about −0.010. Small per fly; flies trade in size, so on 500 lots it's 500 shares.</li><li><b>Vol-of-vol.</b> Long at the body, short past 94 and 106. A fly at the money likes vol to move around; one the stock has left doesn't.</li><li><b>Crush.</b> The fly is short the event. Chapter 08, part C: bought at 40 vol before earnings, it makes +0.50 on no move.</li></ul>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Hedged with the screen delta, then the stock moves</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>Sticky strike</span><span><i class="swl" style="background:var(--blue)"></i>Your spot&ndash;vol rule</span></span></div>
+<canvas id="cv_k5" height="280"></canvas>
+</div>
+<div class="rail panel">
+<h4>Skew and stickiness</h4>
+<div class="seg" id="seg_k5" role="group" aria-label="Body" style="margin-bottom:16px"></div>
+<div id="ctl_k5"></div>
+<div class="kv" style="margin-top:20px" id="kv_k5"></div>
+</div>
+</div>
+<figcaption>Read the price as odds: divide by 4.98. The skew hardly changes the middle fly and moves the two outer ones in opposite directions.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Compare the 90 and the 110 fly on a regular skew. <b>Predict</b> which costs more.</p>
+<div class="btnrow"><button class="act ghost" data-preset="k5" data-patch='{"skew":0.3,"rule":1}' data-focus="cv_k5">Regular skew</button><button class="act ghost" data-preset="k5" data-patch='{"skew":-0.3,"rule":1}' data-focus="cv_k5">Inverse skew</button><button class="act ghost" data-preset="k5" data-patch='{"skew":0.3,"rule":0}' data-focus="cv_k5">Sticky strike</button></div>
+</div>
+<div class="prose">
+<h3>Skew regimes and moneyness</h3>
+<p>Spot 100, 30 days, 5-wide call flies (European, so the put fly is identical), each strike at the standard skew σ(K) = 0.30 − s·ln(K/100): flat s = 0, regular s = 0.30, inverse s = −0.30. Placement: OTM below = body 90 (85/90/95), ATM = body 100, OTM above = body 110 (105/110/115). Payout prob = price ÷ PV(5), the market's price for a full payout. Greeks per share; vega per vol point, theta per calendar day. Skew delta = vega × dσ/dS under a local-vol-like rule (a fixed strike's vol moves by −s/S per $1 of spot).</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Skew</th><th>Fly</th><th>σ at body</th><th>Price</th><th>Payout prob</th><th>BS delta</th><th>Gamma</th><th>Vega</th><th>Theta</th><th>Skew delta</th></tr>
+<tr><td>Flat</td><td>85/90/95</td><td>30.0</td><td>0.610</td><td>12.2%</td><td>−0.082</td><td>+0.0041</td><td>+0.010</td><td>−0.004</td><td>0</td></tr>
+<tr><td>Flat</td><td>95/100/105</td><td>30.0</td><td>1.124</td><td>22.6%</td><td>−0.001</td><td>−0.0144</td><td>−0.035</td><td>+0.018</td><td>0</td></tr>
+<tr><td>Flat</td><td>105/110/115</td><td>30.0</td><td>0.575</td><td>11.5%</td><td>+0.070</td><td>+0.0005</td><td>+0.001</td><td>−0.001</td><td>0</td></tr>
+<tr><td>Regular</td><td>85/90/95</td><td>33.2</td><td>0.524</td><td>10.5%</td><td>−0.068</td><td>+0.0037</td><td>+0.007</td><td>−0.001</td><td>−0.002</td></tr>
+<tr><td>Regular</td><td>95/100/105</td><td>30.0</td><td>1.117</td><td>22.4%</td><td>−0.020</td><td>−0.0140</td><td>−0.035</td><td>+0.018</td><td>+0.011</td></tr>
+<tr><td>Regular</td><td>105/110/115</td><td>27.1</td><td>0.672</td><td>13.5%</td><td>+0.086</td><td>−0.0002</td><td>+0.003</td><td>−0.004</td><td>−0.001</td></tr>
+<tr><td>Inverse</td><td>85/90/95</td><td>26.8</td><td>0.694</td><td>13.9%</td><td>−0.101</td><td>+0.0055</td><td>+0.017</td><td>−0.008</td><td>+0.005</td></tr>
+<tr><td>Inverse</td><td>95/100/105</td><td>30.0</td><td>1.136</td><td>22.8%</td><td>+0.019</td><td>−0.0147</td><td>−0.036</td><td>+0.018</td><td>−0.011</td></tr>
+<tr><td>Inverse</td><td>105/110/115</td><td>32.9</td><td>0.489</td><td>9.8%</td><td>+0.060</td><td>+0.0013</td><td>+0.001</td><td>+0.000</td><td>+0.000</td></tr></table></div>
+<div class="prose">
+<ul><li><b>A fly prices density, and skew moves density.</b> Regular skew shifts probability up: the 110 fly costs 0.672 against 0.575 flat (+17%) and the 90 fly 0.524 against 0.610 (−14%). Inverse skew does the reverse. Price a pin fly off ATM vol and you misprice it by that much.</li><li><b>ATM: price barely moves, delta does.</b> The 100 fly is 1.12 in every regime. Regular skew gives it −0.020 of Black–Scholes delta and +0.011 of skew delta, so about −0.01 all-in; inverse skew flips both signs (+0.019, −0.011). Small per fly, but 500 lots is 500 shares.</li><li><b>Off-center flies are directional.</b> With spot 100, the 90 fly is short about 7–10 shares per contract and the 110 fly long 6–9: it's a bet that the stock travels to the body, a low-hit-rate target (10–14% payout).</li><li><b>Off-center flies flip the greeks.</b> Spot sits near a wing, so the 90 and 110 flies are long gamma and long vega today, the opposite of the ATM fly. A vol rise helps them until the stock reaches the body.</li><li><b>Hidden delta is small but signed by the regime.</b> Under regular skew the ATM fly's skew delta is positive (it's short vega and vol falls as spot rises); under inverse skew it's negative. For OTM flies it's under 0.005 either way.</li><li><b>Desk takeaway:</b> in equity names an upside pin or deal fly is denser than flat vol says, so it costs more; a downside fly costs less. Read the fly's payout probability against your own view of the pin, and check the regime before you size the hedge.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c6">
+<div class="chead">
+<div class="cnum">06</div>
+<h2>Held, it wants quiet. Hedged, it wants calm</h2>
+<p class="dek">Fat tails help one holder and hurt the other, and it is the same ticket.</p>
+</div>
+<div class="prose">
+<p class="lead">A <span class="term" data-t="Delta-hedge" data-def="Trade stock against the option so a small move in the stock no longer matters.">delta-hedged</span> long fly is a small short-variance position at the body: it earns theta on days under 1.57% and loses on bigger ones. Off the body past the gamma flips, the same hedged fly is long variance.</p>
+</div>
+<p class="simmsg" id="msg_c6" aria-live="polite"></p>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>A hedged month, one day at a time</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Hedged P&amp;L</span><span><i class="swl" style="background:var(--moss)"></i>Gamma</span><span><i class="swl" style="background:var(--verm)"></i>Theta</span></span></div>
+<canvas id="cv_c6" height="250"></canvas>
+<div class="figtop" style="margin:22px 0 6px"><h3>Each day's move against the 1.57% bar</h3></div>
+<canvas id="cv_c6b" height="150"></canvas>
+</div>
+<div class="rail panel">
+<h4>The month</h4>
+<div id="ctl_c6"></div>
+<div class="btnrow simbtns"><button class="act" id="next_c6">Next day</button><button class="act ghost" id="rest_c6">Rest of month</button><button class="act ghost" id="new_c6">New path</button></div>
+<div class="kv" style="margin-top:20px" id="kv_c6"></div>
+</div>
+</div>
+<figcaption>A long fly, hedged. Quiet days pay a little and big days cost. If the stock wanders past 109 or under 91, the signs swap.</figcaption>
+</figure>
+<div class="mline">daily P&amp;L &asymp; &frac12;&Gamma;S&sup2; [ (&Delta;S/S)&sup2; &minus; &sigma;&sup2;&Delta;t ], &nbsp; &Gamma; &lt; 0 at the body</div>
+<p class="mread">Reads as: the same formula as the straddle with the sign flipped at the body and flipped back past 91.11 and 108.77.</p>
+<div class="prose">
+<ul><li><b>Breakeven move:</b> 1.57% at flat vol (1.577% from the model's theta, the gap being the rate term). A fly is not "easier to break even on" than a short straddle; the gamma cancels (later: <a href="atlas.html">page 19</a>). On a downward skew it is slightly worse carry: <a href="atlas.html">page 19</a> puts it at 1.5957% on its skewed example.</li><li><b>A 3% day at inception:</b> −0.065 gamma loss, +0.018 theta, −0.047 net. A flat day: +0.018.</li><li><b>Over the month:</b> realized 40 against 30 implied costs about vega × (σr² − σi²) / (2σi) = −0.41 a share, on inception vega.</li><li><b>Path flips the sign.</b> A stock that runs to 110 early turns the hedged fly long gamma; one that sits near 100 into the last week makes the fly a big short-gamma position (−0.505 with a day left). The hedged fly's P&amp;L depends more on where the variance happens than on how much.</li></ul>
+<h3>Two rulers: held to expiry it's a density bet, hedged it's short variance</h3>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">The true month is fat-tailed, with the same &sigma; the options imply. Is it better to hold the fly to expiry or to hedge it?</p>
+<div class="opts">
+<button data-ok="1">Hold it</button>
+<button>Hedge it</button>
+<button>No difference</button>
+</div>
+<div class="ans"><b>Hold it.</b> Held, it is worth 0.32 more than it cost. Hedged, about nothing.</div>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>One month, three shapes</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>The shape you choose</span><span><i class="swl" style="background:var(--grey)"></i>Normal at 30 vol</span><span><i class="swl" style="background:var(--ochre)"></i>Payoff at expiry, not to scale</span></span></div>
+<canvas id="cv_r6" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The true month</h4>
+<div class="seg" id="seg_r6" role="group" aria-label="Shape of the month" style="margin-bottom:16px"></div>
+<div id="ctl_r6"></div>
+<div class="kv" style="margin-top:20px" id="kv_r6"></div>
+</div>
+</div>
+<figcaption>The fly is paid by the center of the distribution, and fat tails with the same &sigma; put more probability there. The hedged fly only sees &sigma;.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Go from normal to fat tails with the same &sigma;. <b>Predict</b> who gains, the holder or the hedger.</p>
+<div class="btnrow"><button class="act ghost" data-preset="r6" data-patch='{"kind":0,"v":0.3}' data-focus="cv_r6">Normal</button><button class="act ghost" data-preset="r6" data-patch='{"kind":1,"v":0.3}' data-focus="cv_r6">Fat, same &sigma;</button><button class="act ghost" data-preset="r6" data-patch='{"kind":2,"v":0.3}' data-focus="cv_r6">Fat, same MAD</button></div>
+</div>
+<div class="prose">
+<p>The fly held to expiry pays for probability near the body, so it's long the center of the distribution. Delta-hedged, it's short variance. Fat tails pull these apart in the opposite direction from the straddle.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>If the true move is…</th><th>σ of the move</th><th>Expected absolute move</th><th>Lands in 96.13–103.87</th><th>Density at 100, per $</th><th>Fly held to expiry</th><th>Fly delta-hedged</th></tr>
+<tr><td>Normal, 30 vol</td><td>8.60%</td><td>6.86%</td><td>34.7%</td><td>0.0464</td><td>≈ 0</td><td>≈ 0</td></tr>
+<tr><td>Fat-tailed (t, 4 df), same σ</td><td>8.60%</td><td>6.08%</td><td>44.1%</td><td>0.0617</td><td>+0.32</td><td>≈ 0</td></tr>
+<tr><td>Fat-tailed (t, 4 df), same MAD</td><td>9.69% (33.8 vol)</td><td>6.85%</td><td>39.8%</td><td>0.0547</td><td>+0.17</td><td>about −0.14</td></tr></table></div>
+<div class="prose">
+<p>Reads as: fat tails at the same σ put a third more density at the body, and the fly held to expiry is worth 29% more than its price. Same MAD, the expiry holder still wins (+0.17), while the hedged holder loses (−0.14) because σ is higher. Same ticket, opposite signs.</p>
+<ul><li><b>The fly is the straddle's mirror.</b> The straddle buyer held to expiry loses on fat tails at the same σ; the fly buyer wins. Both are reading the same fact: fat tails mean more quiet outcomes.</li><li><b>Broken wing.</b> The 95/100/110 BWB gains +0.55 against the normal case at the same σ and +0.29 at the same MAD; hedged, it loses −0.28 at the same MAD. Its arithmetic-normal baseline isn't zero (+0.04) because a normal move has a thinner right tail than the lognormal the BWB's upside wing is priced on.</li><li><b>Choose your ruler by how you'll manage it.</b> Expect a quiet stock with an occasional gap? Buy the fly and hold it: that's the density view, and the gap costs only the debit. Hedge it and you've turned it into a short-variance trade that pays for the gap.</li><li><b>Compare density with density.</b> For a pin or deal fly, line up the fly's implied probability of landing in the tent against your own, not the implied vol against realized. Background: <a href="rulers.html">page 18</a>, chapters 03–04.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c7">
+<div class="chead">
+<div class="cnum">07</div>
+<h2>Quoted in price, dangerous at the bell</h2>
+<p class="dek">How to price it in your head, and what two short options at one strike do at expiry.</p>
+</div>
+<div class="prose">
+<p class="lead">Flies trade in price, not vol, in size, on three strikes with wide markets, and their worst operational risk is the expiry pin on the two short bodies.</p>
+</div>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">A vendor&rsquo;s surface prices the 95/100/105 fly at &minus;0.02. What do you do?</p>
+<div class="opts">
+<button>Buy as many as you can</button>
+<button data-ok="1">Distrust the surface</button>
+<button>Sell the 100 straddle</button>
+<button>Nothing; small negatives are normal</button>
+</div>
+<div class="ans"><b>Distrust the surface.</b> A negative fly is a negative probability. It is almost always a fitting artifact.</div>
+</div>
+<div class="prose">
+<ul><li><b>Price in your head.</b> An ATM fly is about h² × density, and the ATM density is about 0.4 ÷ (one-sigma move in dollars). Here: 25 × 0.4 ÷ 8.60 = 1.16, against 1.12 from the model. The shortcut runs high because a 5-wide tent averages the density over a range where it's falling.</li><li><b>Read it as a probability.</b> Fly ÷ PV(h) = 1.12 ÷ 4.98 = 23%: the market's price for a full payout, a blend of the 44% chance of landing between 95 and 105 and how close to 100 it lands.</li><li><b>Quoting and legging.</b> Quoted as one package or as a spread of call spreads. Legging the two verticals separately leaves you holding one vertical, about 0.22 of delta, until the second fill: against about zero for the finished fly at 100. Markets are wide in percent of premium; a 0.05 edge on a 1.12 fly is 4%.</li><li><b>Center on the forward.</b> Parity cancels the forward in the fly's price, but not in where the stock is likely to finish. With borrow or a dividend, the forward sits below spot; the body should too.</li><li><b><span class="term" data-t="Pin risk" data-def="Not knowing, at the close on expiry day, whether a short option at the money will be assigned.">Pin risk</span>, the real one.</b> Long 95, short two 100s, stock at 100.05 at the close. Your 95 is exercised automatically and you don't know whether one, both or neither 100 gets <span class="term" data-t="Assignment" data-def="The short option holder being made to deliver on the contract.">assigned</span>. Assigned on both and you're net short 100 shares over the weekend. Close or roll the body before the bell.</li><li><b>Dividends (American).</b> Before an ex-date, short in-the-money body calls can be assigned when the dividend beats their time value. Exercise your long lower wing in step or you wake up short stock owing the dividend. A put fly avoids the dividend problem but brings deep-ITM put early exercise when rates are high (<a href="early-exercise.html">page 04</a>).</li><li><b>Margin.</b> Under the standard strategy-based rule, a long balanced fly is paid for in full: the 1.12 debit, $112 a contract. The Cboe Margin Manual's unbalanced example adds the computed loss on the long side, so the 95/100/110 broken wing needs the 5-point loss above 110 plus the debit: about $511. Short flies aren't in the manual's examples; brokers margin them as their component verticals, the short vertical's max loss (<a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf" target="_blank" rel="noopener">Cboe Margin Manual</a>).</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c8">
+<div class="chead">
+<div class="cnum">08</div>
+<h2>At expiry, in a deal, through earnings</h2>
+<p class="dek">A payoff, a probability read from a stock price, and a way to sell an event with a floor.</p>
+</div>
+<div class="prose">
+<p class="lead"><b>A. Bought at 1.12, held to expiry</b> (P&amp;L ignores the 0.004 of carry on the debit).</p>
+</div>
+
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Stock at expiry</th><th>P&amp;L / share</th></tr>
+<tr><td>90 or below</td><td>−1.12</td></tr>
+<tr><td>95</td><td>−1.12</td></tr>
+<tr><td>97</td><td>+0.88</td></tr>
+<tr><td>100</td><td>+3.88</td></tr>
+<tr><td>103</td><td>+0.88</td></tr>
+<tr><td>105 or above</td><td>−1.12</td></tr></table></div>
+<div class="prose">
+<p><b>B. Cash-deal fly: price it from the spread, not from vol.</b> A target trades at 98 under a $100 cash offer expected to close before expiry; if the deal breaks, assume the stock goes to 80. The stock itself implies a closing probability of (98 − 80) ÷ (100 − 80) = 90%. On close, the options settle at 100 and the 95/100/105 fly pays 5.</p>
+<ul><li>Priced off a lognormal surface at 15 vol, the fly is 1.96: a 39% implied payout.</li><li>Priced off the deal spread, it's about 0.90 × 4.98 = 4.48.</li><li>Real deal surfaces already price the spike at the offer (NY Fed SR761, chapter 00), so a 1.96 fly won't be on the screen. The lesson is the method: a deal fly is a probability, and the stock's spread is the market's other quote for the same probability. Check one against the other.</li></ul>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>The morning after an event</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>P&amp;L by overnight move</span><span><i class="swl" style="background:var(--grey)"></i>The move the event priced in</span></span></div>
+<canvas id="cv_e8" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The event</h4>
+<div id="ctl_e8"></div>
+<div class="kv" style="margin-top:20px" id="kv_e8"></div>
+</div>
+</div>
+<figcaption>A way to sell the event with the loss capped at the 0.85 it costs. In exchange it keeps about a seventh of what a short straddle makes on no move.</figcaption>
+</figure>
+<div class="try">
+<span class="lab">Try this</span>
+<p>Take the move to zero. <b>Predict</b> the P&amp;L.</p>
+<div class="btnrow"><button class="act ghost" data-preset="e8" data-patch='{"x":0}' data-focus="cv_e8">No move</button><button class="act ghost" data-preset="e8" data-patch='{"x":0.08}' data-focus="cv_e8">Up 8%</button><button class="act ghost" data-preset="e8" data-patch='{"x":-0.1}' data-focus="cv_e8">Down 10%</button></div>
+</div>
+<div class="prose">
+<p><b>C. Earnings fly: selling the event with a capped loss.</b> The 30-day 95/100/105 trades at 40 vol before earnings: 0.85. The morning after, the 29-day reprices at 25 vol.</p>
+</div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>Overnight move</th><th>Fly P&amp;L</th></tr>
+<tr><td>0%</td><td>+0.50</td></tr>
+<tr><td>−3% / +3%</td><td>+0.40 / +0.38</td></tr>
+<tr><td>−5% / +5%</td><td>+0.23 / +0.22</td></tr>
+<tr><td>−8% / +8%</td><td>−0.12 / −0.09</td></tr>
+<tr><td>−10% / +10%</td><td>−0.35 / −0.29</td></tr></table></div>
+<div class="prose">
+<ul><li>Breakevens on the overnight move: −7.0% / +7.1%. The most it can lose is the 0.85 debit.</li><li>The event's variance is a 9.0% sd. If the move is normal with that sd, the fly finishes the morning in profit 56% of the time.</li><li>Compare the short straddle into the same event: +3.51 on no move, unlimited loss. The fly keeps about a seventh of that upside and caps the tail.</li></ul>
+</div>
+</section>
+
+<section class="chapter" id="c9">
+<div class="chead">
+<div class="cnum">09</div>
+<h2>What people say, and what is true</h2>
+<p class="dek">Eight sentences about butterflies, each with the correction.</p>
+</div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>What people say</th><th>What's true</th></tr>
+<tr><td>"I paid a debit, so I'm long vol."</td><td>The long fly is short gamma and short vega at the body (−0.0144, −0.035). Cash and curvature are different things.</td></tr>
+<tr><td>"My risk report says the fly is short gamma."</td><td>Only between 91.11 and 108.77. Past the wings it's long gamma, exactly when the big move arrives.</td></tr>
+<tr><td>"A fly is easier to break even on than a short straddle."</td><td>At flat vol both break even on 1.57% a day; less gamma means less theta in proportion. On a put skew the fly is slightly worse carry.</td></tr>
+<tr><td>"A fly is cheap short vol."</td><td>It's cheap because the wings hedged most of the vega away. An 8-point vol jump costs the fly −0.23 and the short straddle −1.82.</td></tr>
+<tr><td>"Negative fly on my marks: free money."</td><td>Almost always a bad mark, often a kink from straight-line vol interpolation (<a href="surface.html">page 07</a>). Fix the surface first.</td></tr>
+<tr><td>"A broken wing is a free fly."</td><td>It's a fly plus a short vertical. The 95/100/110 costs 0.11 because it can lose 5.11 above 110.</td></tr>
+<tr><td>"Price the pin fly off ATM vol."</td><td>The fly reads the density at its body. On a put skew, upside bodies are denser than flat vol says (0.0427 against 0.0376 at 105).</td></tr>
+<tr><td>"Fat tails are bad for a long fly."</td><td>Held to expiry they help it: same σ, +0.32 on a 1.12 fly. Hedged at the same σ, about zero.</td></tr></table></div>
+</section>
+
+</main>
+
+<footer>
+ <p class="n">Every number is European Black&ndash;Scholes at stock 100, 30% vol, 30 calendar days, a 4.5% continuous rate and no dividend unless the text says otherwise, with theta per calendar day. The skew tables use &sigma;(K) = 0.30 &minus; s&middot;ln(K/100) with s = 0, 0.30 or &minus;0.30, and the hidden delta assumes a fixed strike&rsquo;s vol moves by the skew slope when the stock moves. The hedged month assumes daily hedging at the close with no costs. Margin is the generic strategy-based rule, not any firm&rsquo;s. The two-rulers table uses arithmetic returns, undiscounted payoffs and a t distribution with four degrees of freedom. The deal example assumes the stock goes to 80 if the deal breaks, and compares with a lognormal at 15 vol. The earnings case is 40 vol before and 25 after.</p>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/structures.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+
+const fly = (a, k, b, d) => [ST.legC(a, 1, d), ST.legC(k, -2, d), ST.legC(b, 1, d)], FLY = fly(95, 100, 105), BWB = fly(95, 100, 110);
+window.drawHero = ST.hero(FLY, { lo: 84, hi: 116 });
+
+/* ══ 01 — the broken wing ══ */
+const flyCost = top => ST.px(fly(95, 100, top), 100, 0);
+ST.fig("w1", {
+  state: { top: 110 },
+  sliders: [{ k: "top", name: "Upper strike", min: 101, max: 118, step: 0.1, fmt: v => v.toFixed(1) }],
+  draw(s) {
+    const c = flyCost(s.top), f = x => ST.px(fly(95, 100, s.top), x, 30) - c, g = x => ST.px(FLY, x, 30) - flyCost(105), o = Fig(ST.el("cv_w1"), { h: 280, x0: 85, x1: 125, y0: -14, y1: 6, pad: { l: 50 } });
+    axes(o, ST.F.usd, v => ST.num(v, 0), 8, 5);
+    clip(o, () => { ST.curve(o, g, C("--grey"), 1.8, [6, 4]); ST.curve(o, f, C("--blue"), 3); });
+    return [["Costs", ST.num(c, 2)], ["Loses below 95", ST.sg(-c, 2)], ["Loses above " + s.top.toFixed(1), ST.sg(f(125), 2)], ["Best case, at 100", ST.sg(f(100), 2)], ["The call spread you sold", (flyCost(105) - c).toFixed(2)]];
+  }
+},"w1");
+ST.value("c3", { sets: [{ n: "95/100/105", legs: FLY }, { n: "95/100/110", legs: BWB }], open: 30 },"c3");
+ST.greeks("c4", { legs: FLY, greek: 1, maxDays: 90 },"c4");
+
+/* ══ 05 — the density ══ */
+const DF = Math.exp(-0.045 * 30 / 365), density = (K, skew) => ST.px(fly(K - 1, K, K + 1), 100, 0, { skew }) / DF;
+ST.fig("d5", {
+  state: { K: 110, skew: 0.3 },
+  sliders: [
+    { k: "K", name: "Body", min: 80, max: 122, step: 1, fmt: ST.F.usd },
+    { k: "skew", name: "Skew slope (vol pts per 1% of strike)", min: -0.4, max: 0.4, step: 0.05, fmt: ST.F.s2 }
+  ],
+  draw(s) {
+    const o = Fig(ST.el("cv_d5"), { h: 290, x0: 75, x1: 125, y0: 0, y1: 0.055, pad: { l: 54 } });
+    axes(o, ST.F.usd, v => v.toFixed(2), 5, 5);
+    clip(o, () => { ST.curve(o, K => density(K, 0), C("--grey"), 1.8, [6, 4]); ST.curve(o, K => density(K, s.skew), C("--blue"), 3); });
+    vline(o, s.K, C("--ochre"), "body " + s.K);
+    const p = k => ST.px(fly(s.K - 5, s.K, s.K + 5), 100, 0, { skew: k }), a = density(s.K, s.skew), b = density(s.K, 0);
+    return [["Density here", a.toFixed(4)], ["At a flat vol", b.toFixed(4)], ["Difference", ST.sg((a / b - 1) * 100, 0) + "%"], ["The 5-wide fly", p(s.skew).toFixed(3)], ["  at a flat vol", p(0).toFixed(3)]];
+  }
+},"d5");
+ST.skew("k5", { sets: [{ n: "85/90/95", legs: fly(85, 90, 95) }, { n: "95/100/105", legs: FLY }, { n: "105/110/115", legs: fly(105, 110, 115) }] },"k5");
+ST.hedge("c6", { legs: FLY, intro: "Day 0: long the fly, hardly any stock against it. Press Next day." },"c6");
+ST.rulers("r6", { legs: FLY },"r6");
+ST.crush("e8", { legs: FLY },"e8");
+
+function drawAll() { drawHero(); ST.drawAll(); }
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>
