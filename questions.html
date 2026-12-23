@@ -770,7 +770,7 @@
   }
   function tick(t){if(!t0)t0=t;draw((t-t0)/2600);raf=requestAnimationFrame(tick);}
   window.drawHero=function(){size();if(RM){draw(0);return;}
-    if(raf)cancelAnimationFrame(raf);t0=0;raf=requestAnimationFrame(tick);};
+    if(raf)cancelAnimationFrame(raf);t0=0;draw(0);raf=requestAnimationFrame(tick);};
 })();
 
 /* ══════════ 01 — the deck ══════════ */

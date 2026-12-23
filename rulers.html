@@ -716,7 +716,7 @@ function estimatorRun(seed, n, contam, mult, trials) {
   function tick(t) { if (!t0) t0 = t; draw((t - t0) / 1000); raf = requestAnimationFrame(tick); }
   window.drawHero = function () {
     size(); if (RM) { draw(2.6); return; }
-    if (raf) cancelAnimationFrame(raf); t0 = 0; raf = requestAnimationFrame(tick);
+    if (raf) cancelAnimationFrame(raf); t0=0;draw(0);raf=requestAnimationFrame(tick);
   };
 })();
 

@@ -834,9 +834,9 @@ function tag(o,x,y,s,col,size,base){
     g.globalAlpha=1;
   }
   function frame(ts){if(!t0)t0=ts;draw((ts-t0)/2800);raf=requestAnimationFrame(frame);}
-  size();if(RM)draw(1.6);else raf=requestAnimationFrame(frame);
+  size();if(RM)draw(1.6);else{draw(0);raf=requestAnimationFrame(frame);}
   let t;window.addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(()=>{
-    cancelAnimationFrame(raf);size();t0=0;if(RM)draw(1.6);else raf=requestAnimationFrame(frame);},170);});
+    cancelAnimationFrame(raf);size();t0=0;if(RM)draw(1.6);else{draw(0);raf=requestAnimationFrame(frame);}},170);});
 })();
 
 /* ══════════ 01 — one step ══════════ */
