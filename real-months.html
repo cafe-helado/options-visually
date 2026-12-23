@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Real months: what S&amp;P 500 options charged, and what happened</title>
+<meta name="description" content="59 real months from 2014 to 2018. Sell the month, buy it or stay out, replay one as a hedged straddle, and see how wild months cluster.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Real months: what S&amp;P 500 options charged, and what happened">
+<meta property="og:description" content="59 real months from 2014 to 2018. Sell the month, buy it or stay out, replay one as a hedged straddle, and see how wild months cluster.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<style>
+  .try .btnrow{margin-top:4px}
+  .rm{max-width:900px;margin:0 auto;padding:0 16px;box-sizing:border-box}
+  .deal{border:1px solid var(--hair);background:var(--card);padding:18px 20px}
+  .deal .two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 14px}
+  .deal .two div{border-top:2px solid var(--blue);padding-top:8px} .deal .two b{display:block;font-family:var(--mono);font-size:26px;font-weight:500} .deal .two span{font-size:15px;color:var(--grey);line-height:1.35;display:block}
+  .bt{display:flex;flex-wrap:wrap;gap:8px} .bt button{font:inherit;font-size:16px;padding:10px 16px;min-height:44px;border:1px solid var(--ink);background:var(--chalk);color:var(--ink);cursor:pointer} .bt button:disabled{opacity:.4;cursor:default} .bt button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .say{font-size:17px;line-height:1.5;min-height:3em;margin:12px 0 0}
+  @media(max-width:600px){.deal .two b{font-size:21px}.deal .two span{font-size:13px}.say{min-height:6em}}
+</style>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">Companion &middot; Real months</span>
+  </div>
+</header>
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>Your turn</span><i></i></a>
+  <a href="#c2"><span>All 59 months</span><i></i></a>
+  <a href="#c3"><span>Replay one</span><i></i></a>
+  <a href="#c4"><span>Twenty years</span><i></i></a>
+  <a href="#c5"><span>The big days</span><i></i></a>
+  <a href="#c6"><span>Do it yourself</span><i></i></a>
+</nav>
+<main>
+<div class="orient">
+  <h2>Real months</h2>
+  <p class="lede">What S&amp;P 500 options charged for the next month, and what the month then did. Every number here happened.</p>
+  <p>The record runs from January 2014 to December 2018. It is cut into 59 months of 21 trading days, one after the other. The price is the VIX at the close on the first day. The outcome is how much the index moved over the 21 days that followed.</p>
+  <p>Five years is a short record, and it has no 2008 and no 2020 in it. Chapter 04 goes back to 1999.</p>
+</div>
+
+<section class="chapter" id="c1">
+  <div class="chead"><div class="cnum">01</div><h2>Sell the month, buy it, or stay out</h2><p class="dek">Twelve real months in a shuffled order. You see what a trader saw at the close.</p></div>
+  <div class="prose">
+    <p class="lead">If you sell, you collect when the month moves less than the VIX said. If you buy, you collect when it moves more.</p>
+    <p>You trade $100 a vol point. Like a <span class="term" data-t="Variance swap" data-def="A contract that pays the difference between the variance that happens and the variance agreed at the start.">variance swap</span>, the trade pays on squares, so a wild month costs the seller more than the distance alone. There are no trading costs.</p>
+  </div>
+  <figure class="bleed"><div class="figtop"><h3>Price against outcome, in the order you play them</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>VIX at the start</span><span><i class="swl" style="background:var(--verm)"></i>What happened</span></span></div>
+  <div class="deal">
+    <div class="two"><div><b id="gN"></b><span>month of twelve</span></div><div><b id="gV"></b><span>VIX now, the price</span></div><div><b id="gL"></b><span>vol of the 21 days before</span></div></div>
+    <div class="bt" id="gB"><button type="button" data-act="s">Sell it</button><button type="button" data-act="0">Stay out</button><button type="button" data-act="b">Buy it</button><button type="button" data-act="new">New twelve</button></div>
+    <p class="say" id="gS" role="status"></p>
+  </div>
+  <canvas id="cv_g" style="margin-top:16px"></canvas><div class="kv" id="kv_g" style="margin-top:14px"></div></figure>
+  <div class="mline">pay to the seller = $100 &times; (price&sup2; &minus; outcome&sup2;) &divide; (2 &times; price)</div>
+  <p class="mread"><b>Reads as:</b> near the price this is about $100 a point. Far above it, each extra point costs the seller more than the one before.</p>
+</section>
+
+<section class="chapter" id="c2">
+  <div class="chead"><div class="cnum">02</div><h2>The seller was paid, and three months took a third of it back</h2><p class="dek">Sell every month at the VIX and never think. Then choose the size, and the month you start.</p></div>
+  <figure class="bleed"><div class="split wide"><div><div class="figtop"><h3>A $50,000 account that sells every month</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Account</span></span></div><canvas id="cv_a"></canvas></div><div class="rail panel"><h4>The seller</h4><div id="ctl_a"></div><div class="kv" style="margin-top:20px" id="kv_a"></div></div></div></figure>
+  <div class="prose">
+    <p>The seller came out ahead in 48 of the 59 months. An average win was 4.2 points and an average loss was 7.7. Over the whole record that is 2.0 points a month, or $11,780 at $100 a point.</p>
+    <p>The three worst months cost 54.5 points. Without them the total would have been 172, so they took back about a third. All three began with a VIX below 15. The price was low, and nothing on the screen said that this was the month.</p>
+  </div>
+  <div class="rm"><table class="wtab num"><tr><th>Month starting</th><th>VIX</th><th>What happened</th><th>Seller, points</th><th>Index</th></tr>
+    <tr><td>August 5, 2015</td><td>12.5</td><td>29.2</td><td>−27.8</td><td>−7.1%</td></tr>
+    <tr><td>January 4, 2018</td><td>9.2</td><td>18.5</td><td>−14.0</td><td>−2.8%</td></tr>
+    <tr><td>October 4, 2018</td><td>14.2</td><td>23.8</td><td>−12.8</td><td>−6.2%</td></tr>
+    <tr><td>February 5, 2018</td><td>37.3</td><td>20.8</td><td>+12.9</td><td>+2.9%</td></tr></table></div>
+  <div class="prose"><p>Look at the last row. It starts at the close of the worst day of early 2018. The next month was nearly twice as wild as the average one, and the seller still had the best month of the record, because the price had gone further than the movement did.</p></div>
+  <div class="try"><span class="lab">Try this</span><p>Set the size to $1,800 a point. Then sell the same months at the same size, but start in August 2015. Predict the difference.</p><div class="btnrow"><button class="act" data-preset="ra" data-set='{"size":1800,"from":1}'>$1,800, from the start</button><button class="act" data-preset="ra" data-set='{"size":1800,"from":20}'>$1,800, from August 2015</button><button class="act" data-preset="ra" data-set='{"size":100,"from":1}'>$100, from the start</button></div></div>
+  <div class="prose"><p>At $1,800 a point the first seller survives August 2015, on profits already banked, and ends with $262,034. The second one starts that month and is out of money before the next. Same trade, same size, same price. Nobody chooses which of the two they are.</p></div>
+  <div class="check"><span class="lab">Check yourself</span><p class="q">A friend sold index vol from February to July 2017 and won every month. What have you learned about the trade?</p>
+    <div class="opts"><button>It has an edge at that price</button><button data-ok="1">Very little: six wins in a row are common at this price</button><button>It stopped working in 2018</button></div>
+    <div class="ans"><b>Very little.</b> Of the 54 stretches of six months in this record, 16 had no loss, and one run went on for 15 months. What decides the trade is the size of the loss that has not come yet.</div></div>
+</section>
+
+<section class="chapter" id="c3">
+  <div class="chead"><div class="cnum">03</div><h2>Replay one month as the person who bought the straddle</h2><p class="dek">Same months, a real position: buy the straddle at the VIX, then hedge it at every close, or do not.</p></div>
+  <figure class="bleed"><div class="split wide"><div><div class="figtop"><h3>The index, starting at 100</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--ink)"></i>Index</span></span></div><canvas id="cv_p"></canvas><div class="figtop" style="margin-top:18px"><h3>Your profit, dollars on a $100 index</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Hedged at each close</span><span><i class="swl" style="background:var(--ochre)"></i>Left alone</span></span></div><canvas id="cv_q"></canvas></div><div class="rail panel"><h4>The month</h4><div id="ctl_p"></div><div class="kv" style="margin-top:20px" id="kv_p"></div></div></div></figure>
+  <div class="try"><span class="lab">Try this</span><p>August 2015 was the worst month for the seller of variance. Guess how much the hedged straddle made.</p><div class="btnrow"><button class="act" data-preset="rp" data-set='{"m":20}'>August 2015</button><button class="act" data-preset="rp" data-set='{"m":49}'>January 2018</button><button class="act" data-preset="rp" data-set='{"m":50}'>February 2018</button><button class="act" data-preset="rp" data-set='{"m":43}'>July 2017, asleep</button></div></div>
+  <div class="prose">
+    <p>In August 2015 the hedged straddle made $0.71. In January 2018 it made $5.39, although the index moved much less over the month. The difference is where the index stood when it finally moved. In January 2018 the fall came in the last days, and it passed straight through the strike, where gamma is largest. In August 2015 the fall carried the index far below the strike, and the wild days that followed found little gamma left.</p>
+    <p>Left alone, the August straddle made $4.22, because the index ended 7.1% lower. The same option can be a bet on movement or a bet on where the index ends. Hedging decides which.</p>
+    <p>Over all 59 months the hedged buyer lost $0.69 a month and won 11 times. Left alone the buyer lost $1.02 and won 19 times.</p>
+  </div>
+  <details class="drop"><summary>What this replay leaves out</summary><p>The straddle is priced with the VIX as one vol for both options. A real at-the-money straddle usually costs less, because the VIX also counts the expensive low strikes. So a real buyer lost less than shown. The vol stays at its first value until the end, with no interest, dividends or trading costs.</p></details>
+</section>
+
+<section class="chapter" id="c4">
+  <div class="chead"><div class="cnum">04</div><h2>Wild months come together</h2><p class="dek">Every calendar month from 1999 to 2018. Move the line.</p></div>
+  <figure class="bleed"><div class="split wide"><div><div class="figtop"><h3>Realized vol of the S&amp;P 500, month by month</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--verm)"></i>Above your line</span><span><i class="swl" style="background:var(--grey)"></i>Below it</span></span></div><canvas id="cv_y"></canvas></div><div class="rail panel"><h4>Your line</h4><div id="ctl_y"></div><div class="kv" style="margin-top:20px" id="kv_y"></div></div></div></figure>
+  <div class="prose">
+    <p>Half of the 240 months had a vol of 14.2 or less. October 2008 had 79.2.</p>
+    <p>A month above 20 was followed by another month above 20 in 29 cases of 53. After a month at 20 or below it happened in 24 of 186. So last month’s vol does tell you something about the next one.</p>
+    <p>It is also why a price based on a calm year fails. The seller who sizes on the last twelve quiet months has measured one neighborhood and not the city.</p>
+  </div>
+  <div class="check"><span class="lab">Check yourself</span><p class="q">Last month realized 35. The VIX is at 28. Is it cheap?</p>
+    <div class="opts"><button>Yes, by seven points</button><button data-ok="1">You cannot tell from that: wild months tend to calm down slowly</button><button>No, the VIX is always too high</button></div>
+    <div class="ans"><b>You cannot tell from that.</b> After a month above 30 the next one averaged 35, but only 10 of 18 stayed above 30. The price is about the next month, and you need a view of how fast this one fades.</div></div>
+</section>
+
+<section class="chapter" id="c5">
+  <div class="chead"><div class="cnum">05</div><h2>Most impossible days were in wild months</h2><p class="dek">Count the days that were several times a typical day. Then change what “typical” means.</p></div>
+  <figure class="bleed"><div class="split wide"><div><div class="figtop"><h3>Days beyond the line, in twenty years</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--verm)"></i>One typical day for all 20 years</span><span><i class="swl" style="background:var(--blue)"></i>Typical of the 21 days before</span><span><i class="swl" style="background:var(--grey)"></i>What a bell curve expects</span></span></div><canvas id="cv_k"></canvas></div><div class="rail panel"><h4>Your line</h4><div id="ctl_k"></div><div class="kv" style="margin-top:20px" id="kv_k"></div></div></div></figure>
+  <div class="prose">
+    <p>Over twenty years a typical day was 1.20%, which is a vol of 19. A bell curve with that spread expects 14 days beyond three typical days. There were 80.</p>
+    <p>Now measure each day against the 21 days before it, as a trader would. Set the line at four typical days. The first way of counting finds 32 days and the second finds 16, and only 3 days are on both lists.</p>
+    <p>So 29 of the 32 giants came when the market was already wild, and a trader had been warned. The 13 new ones are the opposite. They are smaller days, often 2% to 4%, that arrived in a calm market. A seller who had sized on that calm got no warning at all.</p>
+  </div>
+  <aside class="lens"><span class="lab">Trader&rsquo;s lens</span><p>These two charts are the case for sizing by a scenario and not by a vol. The recent vol is a good guess for tomorrow and a bad guess for the worst day of the year.</p><ul><li>Use the last month to set your hedge and your break-even day.</li><li>Use the worst days of the record to set your size.</li><li>When vol is low, do not sell more to collect the same dollars.</li></ul><p class="rule"><b>Rule of thumb:</b> ask what a day of five times the recent typical one does to your book. In this record there were 8 of them in twenty years.</p></aside>
+</section>
+
+<section class="chapter" id="c6">
+  <div class="chead"><div class="cnum">06</div><h2>Do it with your own numbers</h2><p class="dek">Where the data is, and what to do with it.</p></div>
+  <div class="prose"><ol>
+    <li>Write down today’s VIX, or the at-the-money implied vol of a stock you follow.</li>
+    <li>Write down your guess for the next 21 trading days, in vol points, and one line of reasons.</li>
+    <li>Plan a trade on it in the <a href="paper.html#c3">paper book</a>, with the most you accept to lose.</li>
+    <li>After 21 trading days, compute what happened with the realized vol tool in the <a href="tools.html">toolkit</a>.</li>
+    <li>Keep the pairs. After twelve of them, compare your guesses with the market’s.</li></ol></div>
+  <div class="rm"><table class="wtab txt"><tr><th>Site</th><th>What it is good for</th></tr>
+    <tr><td><a href="https://fred.stlouisfed.org/series/VIXCLS" rel="noopener">FRED, series VIXCLS</a></td><td>The VIX at every close since 1990, to look at or download. Days without trading show a dot.</td></tr>
+    <tr><td><a href="https://cboe.com/delayed_quotes/spy/quote_table" rel="noopener">Cboe delayed quotes</a></td><td>Whole option chains with bid, ask, implied vol and greeks, a few minutes late.</td></tr>
+    <tr><td><a href="https://www.optionseducation.org/options-calculator-for-all-investors" rel="noopener">Options Industry Council</a></td><td>A calculator, free courses and a practice account, from the industry’s own education group. Some of it needs a free login.</td></tr>
+    <tr><td><a href="https://www.theocc.com/Company-Information/Documents-and-Archives/Options-Disclosure-Document" rel="noopener">OCC disclosure document</a></td><td>The official description of what a listed option is, how exercise works and what can go wrong. Your broker must give it to you.</td></tr>
+    <tr><td><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" rel="noopener">Federal Reserve calendar</a></td><td>Dates of the rate decisions, for the event calendar in the toolkit.</td></tr>
+    <tr><td><a href="https://www.bls.gov/schedule/news_release/cpi.htm" rel="noopener">BLS release schedule</a></td><td>Dates of the inflation reports.</td></tr>
+    <tr><td><a href="https://www.sec.gov/search-filings" rel="noopener">SEC company filings</a></td><td>What a company itself reported, and when. Earnings arrive on form 8-K, so the past dates show you its habit. Get the next date from the company’s investor page.</td></tr></table></div>
+  <details class="drop"><summary>Where the numbers on this page come from</summary><p>The index closes and the VIX come from the example data of <a href="https://pypi.org/project/arch/" rel="noopener">arch</a>, a public statistics package for Python, which took the VIX from public records. The page keeps only the daily changes, rounded to a hundredth of a percent, and the VIX on each first day. We compared the close of February 5, 2018 with press reports, and it matches: the index fell 4.1% and the VIX closed at 37.32.</p><p>Realized vol is the square root of 252 times the average squared daily log change. The mean is not taken out. The VIX covers 30 calendar days, which is about 21 trading days. Start the count of months a few days later and the seller wins between 45 and 51 times instead of 48, so the choice of first day does not make the story.</p></details>
+</section>
+</main>
+<footer><p class="n">A record and not a forecast. It shows five years of one index, at closing prices, before costs.</p></footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+const $=i=>document.getElementById(i);
+/* one row a month: first day, VIX at that close, then the 21 daily changes in the S&P 500 that follow, in hundredths of a percent */
+const W=[
+["2014-01-03",13.76,[-25,61,-2,3,23,-126,108,52,-13,-39,28,6,-89,-209,-49,61,-102,113,-65,-228,76]],
+["2014-02-04",19.11,[-20,124,133,16,111,-3,58,48,12,-65,60,-19,62,-13,0,49,28,-74,153,-1,17]],
+["2014-03-06",14.21,[5,-5,-51,3,-117,-28,96,72,-61,60,-29,-49,44,-70,-19,46,79,70,29,-11,-125]],
+["2014-04-04",13.96,[-108,38,109,-209,-95,82,68,105,14,38,41,-22,17,-81,32,48,30,-1,-13,19,-90]],
+["2014-05-06",13.80,[56,-14,15,97,4,-47,-94,37,38,-65,81,24,42,60,-11,54,18,7,-4,19,65]],
+["2014-06-05",11.68,[46,9,-2,-35,-71,31,8,22,77,13,17,-1,-64,49,-12,19,-4,67,7,55,-39]],
+["2014-07-07",11.33,[-70,46,-41,15,48,-19,42,-118,103,-23,50,18,5,-48,3,-45,1,-200,-29,72,-97]],
+["2014-08-05",16.87,[0,-56,115,28,-16,67,43,-1,85,50,25,29,-20,48,11,0,-17,33,-5,-8,-15]],
+["2014-09-04",12.64,[50,-31,-65,36,9,-60,-7,75,13,49,-5,-80,-58,78,-162,86,-25,-28,-132,0,112]],
+["2014-10-03",14.55,[-16,-151,175,-207,-115,-165,16,-81,1,129,91,196,-73,123,71,-15,119,-14,62,117,-1]],
+["2014-11-03",14.73,[-28,57,38,3,31,7,-7,5,2,7,51,-15,20,52,29,-12,28,-25,-68,64,38]],
+["2014-12-03",12.47,[-12,17,-73,-2,-164,45,-162,-63,-85,204,240,46,38,17,-1,33,9,-49,-103,-3,-183]],
+["2015-01-05",19.92,[-89,116,179,-84,-81,-26,-58,-92,134,15,47,153,-55,26,-134,-135,95,-130,130,144,-42]],
+["2015-02-04",18.33,[103,-34,-42,107,0,96,41,16,-3,-11,61,-3,28,-8,-15,-30,61,-45,-44,12,-142]],
+["2015-03-06",15.20,[39,-170,-19,126,-61,135,-33,122,-49,90,-17,-61,-146,-24,24,122,-88,-40,35,66,-21]],
+["2015-04-07",14.78,[27,45,52,-46,16,51,-8,-113,92,-15,51,24,23,-41,28,-37,-101,109,29,-118,-45]],
+["2015-05-06",15.15,[38,135,-51,-29,-3,108,8,30,-6,-9,23,-22,-103,92,-13,-63,21,-10,21,-86,-14]],
+["2015-06-05",14.21,[-65,4,120,17,-70,-46,57,20,99,-53,61,6,-74,-30,-4,-209,27,69,-3,-39,61]],
+["2015-07-07",16.09,[-167,23,123,111,45,-7,80,11,8,-43,-24,-57,-107,-58,124,73,0,-23,-28,-22,31]],
+["2015-08-05",12.51,[-78,-29,128,-96,10,-13,39,52,-26,-83,-211,-319,-394,-135,390,243,6,-84,-296,183,12]],
+["2015-09-03",25.61,[-153,251,-139,53,45,-41,128,87,-26,-162,46,-123,-20,-34,-5,-257,12,191,20,143,183]],
+["2015-10-05",19.54,[-36,80,88,7,13,-68,-47,149,46,3,-14,-58,166,110,-19,-26,118,-4,-48,119,27]],
+["2015-11-03",14.54,[-35,-11,-3,-98,15,-32,-140,-112,149,-13,162,-11,38,-12,12,-1,6,-46,107,-110,-144]],
+["2015-12-03",18.11,[205,-70,-65,-77,23,-194,48,106,145,-150,-178,78,88,124,-16,-22,106,-72,-94,-153,20]],
+["2016-01-05",19.34,[-131,-237,-108,9,78,-250,167,-216,5,-117,52,203,-156,141,-109,55,248,-4,-187,50,15]],
+["2016-02-04",21.84,[-185,-142,-7,-2,-123,195,165,165,-47,0,145,-125,44,113,-19,-81,239,41,35,33,9]],
+["2016-03-07",17.35,[-112,51,2,164,-13,-18,56,66,44,10,-9,-64,-4,5,88,44,-20,63,-32,-101,105]],
+["2016-04-06",14.09,[-120,28,-27,97,100,2,-10,65,31,8,-52,0,-18,19,16,-92,-51,78,-87,-59,-2]],
+["2016-05-05",15.91,[32,8,125,-96,-2,-85,98,-94,2,-37,60,-21,137,70,-2,43,-10,11,28,-29,49]],
+["2016-06-06",13.65,[13,33,-17,-92,-81,-18,-18,31,-33,58,27,-17,134,-359,-181,178,170,136,19,-68,54]],
+["2016-07-06",14.96,[-9,153,34,70,1,53,-9,24,-14,43,-36,46,-30,3,-12,16,16,-13,-64,31,2]],
+["2016-08-04",12.42,[86,-9,4,-29,47,-8,28,-55,19,22,-14,-6,20,-52,-14,-16,52,-20,-24,0,42]],
+["2016-09-02",11.98,[30,-1,-22,-245,147,-148,-6,101,-38,0,3,109,65,-57,-86,64,53,-93,80,-33,-50]],
+["2016-10-04",13.63,[43,5,-33,46,-124,11,-31,2,-30,62,22,-14,-1,47,-38,-17,-30,-31,-1,-68,-65]],
+["2016-11-02",19.32,[-44,-17,222,38,111,20,-14,-1,75,-16,47,-24,75,22,8,39,-53,13,-27,-35,4]],
+["2016-12-02",14.12,[58,34,132,22,59,-11,65,-81,39,-18,20,36,-25,-19,13,22,-84,-3,-46,85,57]],
+["2017-01-04",11.85,[-8,35,-35,0,28,-21,18,-30,18,-36,34,-27,66,80,-7,-9,-60,-9,3,6,73]],
+["2017-02-03",10.97,[-21,2,7,58,36,52,40,50,-9,17,60,-11,4,15,10,-26,137,-59,5,-33,-29]],
+["2017-03-07",11.45,[-23,8,33,4,-34,84,-16,-13,-20,-124,19,-11,-8,-10,73,11,29,-23,-16,6,-31]],
+["2017-04-05",12.89,[19,-8,7,-14,-38,-68,86,-29,-17,76,-30,108,61,-5,6,-19,17,12,-13,6,41]],
+["2017-05-05",10.57,[0,-10,11,-22,-15,48,-7,-182,37,68,52,18,25,44,3,-12,-5,76,37,-12,-28]],
+["2017-06-06",10.45,[16,3,-8,-10,45,-10,-22,3,83,-67,-6,-5,16,3,-81,88,-86,15,23,15,-94]],
+["2017-07-06",12.54,[64,9,-8,73,19,47,-1,6,54,-2,-4,-11,29,3,-10,-13,-7,24,5,-22,19]],
+["2017-08-04",10.03,[16,-24,-4,-145,13,100,-5,14,-154,-18,12,99,-35,-21,17,5,8,46,57,20,-76]],
+["2017-09-05",12.23,[31,-2,-15,108,34,8,-11,18,15,11,6,-30,6,-22,1,41,12,37,39,22,12]],
+["2017-10-04",9.63,[56,-11,-18,23,18,-17,9,18,7,7,3,51,-40,16,-47,13,81,-32,9,16,2]],
+["2017-11-02",9.93,[31,13,-2,14,-38,-9,10,-23,-55,82,-26,13,65,-8,21,-4,98,-4,82,-20,-11]],
+["2017-12-04",11.68,[-37,-1,29,55,32,15,-5,-41,90,54,-32,-8,20,-5,-11,8,18,-52,83,64,40]],
+["2018-01-04",9.22,[70,17,13,-11,70,67,-35,94,-16,44,81,22,-6,6,118,-67,-109,5,-6,-212,-410]],
+["2018-02-05",37.32,[174,-50,-375,149,139,26,134,121,4,-58,-55,10,160,118,-127,-111,-133,51,110,26,-5]],
+["2018-03-07",17.76,[45,174,-13,-64,-57,-8,17,-142,15,-18,-252,-210,272,-173,-29,138,-223,126,116,69,-219]],
+["2018-04-06",21.49,[33,167,-55,83,-29,81,107,8,-57,-85,1,-134,18,104,11,-82,25,-72,-23,128,35]],
+["2018-05-07",14.75,[-3,97,94,17,9,-68,41,-9,-26,74,-31,32,-20,-24,-116,127,-69,108,45,7,86]],
+["2018-06-06",11.64,[-7,31,11,17,-40,25,-10,-21,-40,17,-63,19,-137,22,-86,62,8,31,-49,86,85]],
+["2018-07-06",13.37,[88,35,-71,87,11,-10,40,22,-40,-9,18,48,91,-30,-66,-58,49,-10,49,46,35]],
+["2018-08-06",11.27,[28,-3,-14,-71,-40,64,-76,79,33,24,21,-4,-17,62,77,3,57,-44,1,-17,-28]],
+["2018-09-05",13.91,[-37,-22,19,37,4,53,3,-56,54,13,78,-4,-35,-13,-33,28,0,36,-4,7,-82]],
+["2018-10-04",14.22,[-55,-4,-14,-329,-206,142,-59,215,-3,-144,-4,-43,-55,-309,186,-173,-66,157,109,106,-63]],
+["2018-11-02",19.51,[56,63,212,-25,-92,-197,-15,-76,106,22,-166,-182,30,-66,155,33,230,-22,82,109,-324]]
+];
+/* realized vol of each calendar month, January 1999 to December 2018 */
+const MV=[21.5,21.5,18.7,18.0,19.8,16.5,14.0,17.7,18.0,24.1,12.7,11.4,25.8,19.6,26.8,32.7,24.3,16.4,16.2,10.6,14.2,25.2,19.9,25.8,24.1,18.4,28.8,30.4,17.0,13.5,18.7,15.7,35.0,18.9,16.1,15.0,16.3,18.5,15.9,16.3,21.6,21.7,41.7,32.8,30.8,35.3,23.6,17.8,24.9,18.4,27.1,19.1,16.3,15.5,15.3,10.8,15.0,12.4,11.0,10.1,11.1,9.0,14.7,12.2,11.1,9.6,9.7,12.9,9.2,12.1,10.1,9.1,10.2,10.5,9.9,14.8,10.1,7.9,9.0,8.7,8.9,14.8,8.0,7.2,11.1,9.3,7.7,8.8,12.5,15.5,13.5,7.1,8.1,7.2,8.4,6.7,7.5,14.2,13.5,8.5,8.9,13.3,17.1,23.8,15.6,13.6,26.0,17.2,24.2,20.3,28.0,18.1,14.1,20.4,22.6,20.3,54.3,79.2,69.5,48.6,39.1,36.7,47.8,30.1,28.2,20.0,20.7,16.2,15.1,21.2,15.8,10.3,16.3,17.8,8.3,14.7,32.0,25.4,20.0,17.7,16.6,11.3,14.4,9.7,10.4,11.9,16.1,8.9,10.6,16.3,15.2,46.3,29.0,29.7,30.3,18.2,9.0,8.8,11.5,14.3,13.1,20.3,13.6,8.9,11.7,10.6,15.1,11.4,10.3,12.9,7.8,13.9,10.8,16.9,7.6,10.5,8.8,12.5,9.0,9.4,12.6,12.9,10.2,12.8,8.2,5.8,10.5,8.1,9.3,18.0,4.5,15.1,16.8,10.3,14.1,8.3,10.6,11.0,11.5,26.6,22.1,13.5,11.9,18.0,23.9,18.1,12.0,9.9,10.9,18.2,7.7,5.5,14.2,6.6,10.6,7.9,6.5,5.4,7.9,7.2,7.6,7.2,5.7,9.1,5.7,5.0,6.5,5.5,9.6,27.0,19.8,16.9,10.3,8.7,8.8,7.2,5.5,22.5,18.4,30.0];
+/* days beyond k typical days, k = 1, 1.5, … 8: against one typical day for all 5,030 days, and against the 21 days before (5,009 days) */
+const FAR=[1093,515,252,138,80,51,32,19,15,10,6,6,5,5,2],NEAR=[1561,785,342,146,66,35,16,15,8,6,4,4,4,3,3];
+const rvOf=r=>100*Math.sqrt(252/r.length*r.reduce((s,x)=>s+Math.log(1+x/1e4)**2,0));
+const RV=W.map(w=>rvOf(w[2])),VX=W.map(w=>w[1]);
+/* what selling a month pays, for $1 a vol point: squares, scaled by twice the price */
+const sellPts=i=>(VX[i]*VX[i]-RV[i]*RV[i])/(2*VX[i]);
+const CHG=W.map(w=>100*(w[2].reduce((p,x)=>p*(1+x/1e4),1)-1));
+/* buy a 21-day straddle at the VIX on a $100 index and mark it every close; hedge=1 trades stock at each close */
+function replay(i,hedge){
+  const v=VX[i]/100,r=W[i][2],n=r.length;let S=100,V=0,D=0,cash=0;const px=(S,k)=>{if(k<=0)return[Math.abs(S-100),S>100?1:S<100?-1:0];const c=bs(S,100,k/252,v,0,0,true),p=bs(S,100,k/252,v,0,0,false);return[c.price+p.price,c.delta+p.delta];};
+  [V,D]=px(S,n);const cost=V,path=[S],pl=[0];if(!hedge)D=0;
+  for(let d=1;d<=n;d++){const S1=S*(1+r[d-1]/1e4);cash-=D*(S1-S);const q=px(S1,n-d);S=S1;D=hedge?q[1]:0;path.push(S);pl.push(q[0]-cost+cash);}
+  return{cost,path,pl,end:pl[n]};
+}
+const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const day=s=>{const[y,m,d]=s.split("-");return MN[+m-1]+" "+ +d+", "+y;};
+const usd=(v,d)=>(v<0?"−$":"$")+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
+const sg=(v,d)=>(v<0?"−":"+")+Math.abs(v).toFixed(d);
+
+/* ── 01 the game ── */
+let gseed=7,hand=[],act=[];
+function deal(){hand=withSeed(gseed,()=>{const a=W.map((_,i)=>i).slice(1);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,12);});act=[];
+  $("gS").textContent="The VIX is what the options charge. The other number is what the index has just done. Decide.";drawG();}
+const tally=(h,a)=>a.reduce((s,x,k)=>s+100*x*sellPts(h[k]),0);
+function play(x){if(act.length>=12)return;const i=hand[act.length];act.push(x);const p=100*x*sellPts(i);
+  $("gS").textContent="That was "+day(W[i][0])+". The next 21 days moved at "+RV[i].toFixed(1)+", and the index went "+(CHG[i]<0?"down ":"up ")+Math.abs(CHG[i]).toFixed(1)+"%. "+(x?(p>=0?"You made ":"You lost ")+usd(Math.abs(p))+".":"You stayed out. Selling would have "+(sellPts(i)>=0?"made ":"lost ")+usd(Math.abs(100*sellPts(i)))+".")+
+    (act.length===12?" The round is over: "+usd(tally(hand,act))+" for you, "+usd(tally(hand,hand.map(()=>1)))+" for someone who sold every month.":"");drawG();}
+function drawG(){const k=act.length,i=k<12?hand[k]:null;$("gN").textContent=Math.min(k+1,12);$("gV").textContent=i===null?"–":VX[i].toFixed(1);$("gL").textContent=i===null?"–":RV[i-1].toFixed(1);
+  document.querySelectorAll("[data-act]").forEach(b=>{if(b.dataset.act!=="new")b.disabled=k>=12;});
+  const top=Math.max(30,...hand.slice(0,k).map(j=>Math.max(VX[j],RV[j])),i===null?0:VX[i])*1.1,o=Fig($("cv_g"),{h:230,x0:.4,x1:12.6,y0:0,y1:top});axes(o,v=>v.toFixed(0),v=>v.toFixed(0),12,4);const g=o.g;
+  const dot=(x,y,c,hol)=>{g.beginPath();g.arc(o.X(x),o.Y(y),5,0,7);if(hol){g.strokeStyle=c;g.lineWidth=2;g.stroke();}else{g.fillStyle=c;g.fill();}};
+  for(let j=0;j<k;j++){const n=hand[j];g.strokeStyle=RV[n]>VX[n]?C("--verm"):C("--hair");g.lineWidth=2;g.beginPath();g.moveTo(o.X(j+1),o.Y(VX[n]));g.lineTo(o.X(j+1),o.Y(RV[n]));g.stroke();dot(j+1,VX[n],C("--blue"));dot(j+1,RV[n],C("--verm"));}
+  if(i!==null)dot(k+1,VX[i],C("--blue"),true);
+  $("kv_g").innerHTML=kvHTML([["You, so far",usd(tally(hand,act))],["Selling every month",usd(tally(hand,act.map(()=>1)))],["Months played",k+" of 12"]]);}
+$("gB").addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;if(a==="new"){gseed++;deal();}else play(a==="s"?1:a==="b"?-1:0);});
+
+/* ── 02 the account ── */
+const sA={size:100,from:1};
+function account(size,from){let v=50000,pk=v,dd=0,ruin=0;const p=[v];for(let i=from-1;i<59;i++){v+=size*sellPts(i);p.push(v);pk=Math.max(pk,v);dd=Math.max(dd,pk-v);if(v<=0&&!ruin){ruin=i+1;break;}}return{p,dd,ruin,end:v,n:p.length-1,wins:W.filter((_,i)=>i>=from-1&&i<from-1+p.length-1&&sellPts(i)>0).length};}
+function drawA(){const a=account(sA.size,sA.from),xs=a.p.map((_,i)=>2014+(sA.from-1+i)/12),lo=Math.min(0,...a.p),hi=Math.max(60000,...a.p)*1.05,o=Fig($("cv_a"),{h:300,x0:2014,x1:2019,y0:lo<0?lo*1.1:0,y1:hi});
+  axes(o,v=>v>=2019?"":v.toFixed(0),v=>"$"+Math.round(v/1000)+"k",5,5);line(o,xs,a.p,C("--blue"),2.2);
+  $("kv_a").innerHTML=kvHTML([["Start",day(W[sA.from-1][0])],["Months won",a.wins+" of "+a.n],["Account at the end",usd(a.end)],["Largest fall from a high",usd(a.dd)],["Out of money",a.ruin?day(W[a.ruin-1][0]):"never"]]);}
+const syA=sliders($("ctl_a"),[{id:"size",k:"size",lbl:"$",name:"a vol point",min:50,max:2000,step:50,fmt:v=>usd(v)},{id:"from",k:"from",lbl:"1st",name:"month sold",min:1,max:48,step:1,fmt:v=>day(W[v-1][0]).replace(/ \d+,/,"")}],sA,drawA,"ra");
+
+/* ── 03 replay ── */
+const sP={m:20};
+function drawP(){const i=sP.m-1,h=replay(i,1),u=replay(i,0),xs=h.path.map((_,d)=>d),lo=Math.min(97,...h.path),hi=Math.max(103,...h.path);
+  const o=Fig($("cv_p"),{h:200,x0:0,x1:21,y0:lo-.5,y1:hi+.5});axes(o,v=>v?"day "+v.toFixed(0):"0",v=>v.toFixed(0),5,4);line(o,xs,h.path,C("--ink"),2);
+  const g=o.g;g.save();g.setLineDash([4,4]);g.strokeStyle=C("--grey");g.beginPath();g.moveTo(o.X(0),o.Y(100));g.lineTo(o.X(21),o.Y(100));g.stroke();g.restore();
+  const a=Math.min(-3,...h.pl,...u.pl),b=Math.max(3,...h.pl,...u.pl),q=Fig($("cv_q"),{h:220,x0:0,x1:21,y0:a-.4,y1:b+.4});axes(q,v=>v?"day "+v.toFixed(0):"0",v=>usd(v),5,5);line(q,xs,u.pl,C("--ochre"),2);line(q,xs,h.pl,C("--blue"),2.2);
+  $("kv_p").innerHTML=kvHTML([["First day",day(W[i][0])],["VIX, the price",VX[i].toFixed(1)],["What happened",RV[i].toFixed(1)],["Index over the month",sg(CHG[i],1)+"%"],["Straddle cost",usd(h.cost,2)],["Hedged at each close",usd(h.end,2)],["Left alone",usd(u.end,2)],["Largest day",sg(W[i][2].reduce((m,x)=>Math.abs(x)>Math.abs(m)?x:m,0)/100,1)+"%"]]);}
+const syP=sliders($("ctl_p"),[{id:"m",k:"m",lbl:"m",name:"month",min:1,max:59,step:1,fmt:v=>day(W[v-1][0]).replace(/ \d+,/,"")}],sP,drawP,"rp");
+
+/* ── 04 twenty years ── */
+const sY={t:20};
+function after(t){const a=[],b=[];for(let i=0;i<MV.length-1;i++)(MV[i]>t?a:b).push(MV[i+1]);const m=x=>x.length?x.reduce((p,q)=>p+q,0)/x.length:NaN;return{na:a.length,nb:b.length,ma:m(a),mb:m(b),sa:a.filter(x=>x>t).length,sb:b.filter(x=>x>t).length};}
+function drawY(){const o=Fig($("cv_y"),{h:300,x0:1999,x1:2019,y0:0,y1:84});axes(o,v=>v>=2019?"":v.toFixed(0),v=>v.toFixed(0),6,5);const g=o.g,w=Math.max(1,o.pw/240-.6);
+  MV.forEach((v,i)=>{g.fillStyle=v>sY.t?C("--verm"):C("--grey");g.fillRect(o.X(1999+i/12),o.Y(v),w,o.Y(0)-o.Y(v));});g.strokeStyle=C("--ink");g.setLineDash([5,4]);g.beginPath();g.moveTo(o.X(1999),o.Y(sY.t));g.lineTo(o.X(2019),o.Y(sY.t));g.stroke();g.setLineDash([]);
+  const r=after(sY.t);$("kv_y").innerHTML=kvHTML([["Months above your line",MV.filter(x=>x>sY.t).length+" of 240"],["The next month, after one above",r.na?r.ma.toFixed(1):"–"],["Above again",r.sa+" of "+r.na],["The next month, after one below",r.mb.toFixed(1)],["Then above",r.sb+" of "+r.nb]]);}
+const syY=sliders($("ctl_y"),[{id:"t",k:"t",lbl:"line",name:"vol",min:8,max:50,step:1,fmt:v=>v.toFixed(0)}],sY,drawY,"ry");
+
+/* ── 05 big days, counted on a log scale ── */
+const sK={k:4},KX=FAR.map((_,i)=>1+i/2),bell=k=>5030*2*(1-ncdf(k));
+function drawK(){const L=v=>Math.log10(Math.max(v,.1)),o=Fig($("cv_k"),{h:300,x0:1,x1:8,y0:-1,y1:3.4});axes(o,v=>v.toFixed(0)+"×",v=>Math.abs(v-Math.round(v))<1e-9?(v<0?"0.1":String(Math.round(10**v))):"",7,4);
+  clip(o,()=>{const bx=[],by=[];for(let k=1;k<=8;k+=.05){bx.push(k);by.push(Math.log10(Math.max(bell(k),1e-9)));}o.yf=null;line(o,bx,by,C("--grey"),1.8);line(o,KX,FAR.map(L),C("--verm"),2.2);line(o,KX,NEAR.map(L),C("--blue"),2.2);});o.yf=v=>v<-1?"under 0.1":(10**v).toFixed(v<1?1:0);vline(o,sK.k,C("--ochre"),"your line");
+  const j=Math.round((sK.k-1)*2),b=bell(sK.k);$("kv_k").innerHTML=kvHTML([["Against all 20 years",FAR[j]+" days"],["Against the 21 days before",NEAR[j]+" days"],["Bell curve expects",b>=1?b.toFixed(0):b>=.01?b.toFixed(2):"under 0.01"]]);}
+const syK=sliders($("ctl_k"),[{id:"k",k:"k",lbl:"×",name:"typical days",min:1,max:8,step:.5,fmt:v=>v.toFixed(1)}],sK,drawK,"rk");
+
+function drawAll(){drawG();drawA();drawP();drawY();drawK();}
+deal();
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

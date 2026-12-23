@@ -49,8 +49,8 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 18. One list of weak spots from the sheets, the exam and the drills, with links to chapter and practice.
 19. More worked examples on the hardest topics: higher-order greeks, skew, variance, hedging P&L.
 20. Spreadsheets to work through: live formulas, blanks to fill, a check column.
-21. Real history: what S&P 500 options charged against what happened, month by month, from public data.
-22. A checked list of other sites: free chains, earnings dates, vol history, filings.
+21. **Done** (`real-months.html`; its data tables come from `mkhistory.py`). Real history: what S&P 500 options charged against what happened, month by month, from public data.
+22. **Done** (chapter 06 of `real-months.html`). A checked list of other sites: free chains, earnings dates, vol history, filings.
 
 ---
 

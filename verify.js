@@ -3762,6 +3762,36 @@ PAGES["glossary"] = () => {
   M.GLOSS.forEach(g => { const [p, c] = g[3].split("#"), h = fs.readFileSync(path.join(ROOT, p), "utf8"); yes(g[0] + ": the link lands, and its own pattern finds it", (!c || h.includes('id="' + c + '"')) && new RegExp("^(?:" + g[1] + ")$", "i").test(g[0])); });
 };
 
+/* ═══ real-months.html ═══ the replay is priced here with WK's pricers and an account of cash and stock */
+PAGES["real-months"] = () => {
+  const M = load("real-months.html", ["W", "MV", "FAR", "NEAR", "RV", "VX", "CHG", "sellPts", "replay", "account", "after", "bell", "tally"]), P = proseOf("real-months.html");
+  const avg = a => a.reduce((s, x) => s + x, 0) / a.length, lv = r => Math.sqrt(12 * r.reduce((s, x) => s + (100 * Math.log1p(x / 1e4)) ** 2, 0));
+  const rv = M.W.map(w => lv(w[2])), pay = M.W.map((w, i) => (w[1] - rv[i]) * (w[1] + rv[i]) / 2 / w[1]), gain = pay.filter(x => x > 0), loss = pay.filter(x => x < 0);
+  yes("59 months of 21 days", M.W.length === 59 && M.W.every(w => w[2].length === 21)); M.W.forEach((w, i) => { eq(w[0] + ": outcome", M.RV[i], rv[i], 1e-9); eq("  pay to the seller", M.sellPts(i), pay[i], 1e-9); });
+  says(P, "ahead in {} of the 59 months. An average win was {} points and an average loss was {}. Over the whole record that is {} points a month, or {} at $100", [gain.length, avg(gain), -avg(loss), avg(pay), 100 * pay.reduce((s, x) => s + x, 0)]);
+  const so = [...pay].sort((a, b) => a - b), w3 = so[0] + so[1] + so[2]; says(P, "three worst months cost {} points. Without them the total would have been {}", [-w3, pay.reduce((s, x) => s + x, 0) - w3]);
+  yes("all three began below 15, and a third went back", so.slice(0, 3).every(x => M.W[pay.indexOf(x)][1] < 15) && Math.abs(-w3 / (pay.reduce((s, x) => s + x, 0) - w3) - 1 / 3) < 0.03);
+  [["2015-08-05", "August 5, 2015"], ["2018-01-04", "January 4, 2018"], ["2018-10-04", "October 4, 2018"], ["2018-02-05", "February 5, 2018"]].forEach(([d, t]) => { const i = M.W.findIndex(w => w[0] === d); let S = 1; M.W[i][2].forEach(x => { S *= 1 + x / 1e4; }); const r = tablesOf("real-months.html").flat().find(q => q[0] === t), n = s => +s.replace("−", "-").replace(/[%+]/g, "");
+    [M.W[i][1], rv[i], pay[i], 100 * (S - 1)].forEach((x, k) => eq(t + ", column " + (k + 2), n(r[k + 1]), x, 0.051)); });
+  yes("February 2018 was the seller's best", Math.max(...pay) === pay[49]); yes("nearly twice the average outcome", rv[49] / avg(rv) > 1.7 && rv[49] / avg(rv) < 2);
+  const ride = (z, f) => { let v = 50000; for (let i = f; i < 59; i++) { v += z * pay[i]; if (v <= 0) return [v, i]; } return [v, -1]; };
+  says(P, "ends with {}. The second", [ride(1800, 0)[0]]); yes("the second is out in its first month, the page agrees", ride(1800, 19)[1] === 19 && M.account(1800, 20).ruin === 20 && !M.account(1800, 1).ruin);
+  let clean = 0; for (let i = 0; i + 6 <= 59; i++) if (pay.slice(i, i + 6).every(x => x > 0)) clean++; let run = 0, top = 0; pay.forEach(x => { run = x > 0 ? run + 1 : 0; top = Math.max(top, run); });
+  says(P, "Of the {} stretches of six months in this record, {} had no loss, and one run went on for {} months", [54, clean, top]); yes("February to July 2017 all won", M.W.every((w, i) => !(w[0] >= "2017-02" && w[0] < "2017-08") || pay[i] > 0));
+  const strad = (S, k, v) => k ? 2 * WK.fxcall(S, 100, k * 365 / 252, v, 0, 0) - S + 100 : Math.abs(S - 100), end = (i, h) => { const v = M.W[i][1], r = M.W[i][2]; let S = 100, cash = -strad(100, 21, v), n = 0; for (let d = 0; d < 21; d++) { const e = 0.001, D = h ? (strad(S + e, 21 - d, v) - strad(S - e, 21 - d, v)) / 2 / e : 0; cash += (D + n) * S; n = -D; S *= 1 + r[d] / 1e4; } return cash + n * S + strad(S, 0, v); };
+  const H = M.W.map((_, i) => end(i, 1)), U = M.W.map((_, i) => end(i, 0)); M.W.forEach((w, i) => { eq(w[0] + ": hedged straddle", M.replay(i, 1).end, H[i], 0.002); eq("  left alone", M.replay(i, 0).end, U[i], 0.002); });
+  says(P, "In August 2015 the hedged straddle made {}. In January 2018 it made {}", [H[19], H[48]]); says(P, "Left alone, the August straddle made {}, because the index ended {}% lower", [U[19], -M.CHG[19]]);
+  says(P, "the hedged buyer lost {} a month and won {} times. Left alone the buyer lost {} and won {} times", [-avg(H), H.filter(x => x > 0).length, -avg(U), U.filter(x => x > 0).length]);
+  const mv = M.MV, s = [...mv].sort((a, b) => a - b), nx = (t, up) => mv.slice(1).filter((_, i) => (mv[i] > t) === up);
+  yes("240 months, half at 14.2 or less, October 2008 at 79.2", mv.length === 240 && s[119] <= 14.2 && s[120] >= 14.2 && mv[9 * 12 + 9] === 79.2 && s[239] === 79.2);
+  says(P, "another month above 20 in {} cases of {}. After a month at 20 or below it happened in {} of {}", [nx(20, true).filter(x => x > 20).length, nx(20, true).length, nx(20, false).filter(x => x > 20).length, nx(20, false).length]);
+  says(P, "After a month above 30 the next one averaged {}, but only {} of {} stayed above 30", [avg(nx(30, true)), nx(30, true).filter(x => x > 30).length, nx(30, true).length]); eq("the readout agrees", M.after(20).ma, avg(nx(20, true)), 1e-9);
+  /* 1.20% a day is a vol of 19, and the monthly vols must average to it in squares */
+  eq("1.20% a day is a vol of 19", 1.2037 * Math.sqrt(252), 19, 0.15); eq("  the 240 months agree", Math.sqrt(avg(mv.map(x => x * x))), 1.2037 * Math.sqrt(252), 0.25);
+  eq("a bell curve expects 14 days beyond three", 5030 * 2 * PN(-3), 14, 0.5); eq("  as drawn", M.bell(3), 5030 * 2 * PN(-3), 0.01); yes("80, 32, 16 and 8 days, and 32 + 16 − 3 on either list", M.FAR[4] === 80 && M.FAR[6] === 32 && M.NEAR[6] === 16 && M.NEAR[8] === 8 && 32 - 3 === 29 && 16 - 3 === 13);
+  yes("counts only fall as the line moves out", [M.FAR, M.NEAR].every(a => a.length === 15 && a.every((x, i) => !i || x <= a[i - 1])));
+};
+
 /* ═══ paper.html ═══ payoffs by hand at the strikes, chances from the breakevens, and a trade followed with WK's pricer */
 PAGES["paper"] = () => {
   const M = load("paper.html", ["ahead", "THEMES", "best", "cleanBook", "lifeOf", "netOf", "costOf", "fillLegs", "oneSet", "planOf", "stress", "totals", "addMark", "endTrade", "review", "recordCSV", "demoBook", "heldAt", "POS"]);

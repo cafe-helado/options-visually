@@ -391,11 +391,12 @@ const GLOSS=[
 /* term tooltips */
 (function(){
   const tip=document.createElement("div");tip.id="tip";document.body.appendChild(tip);
-  let open=null;
-  function hide(){tip.style.display="none";open=null;}
+  let open=null,pin=false;
+  function hide(){tip.style.display="none";open=null;pin=false;}
   document.querySelectorAll(".term").forEach(el=>{
     el.setAttribute("tabindex","0");el.setAttribute("role","button");
     const show=()=>{
+      if(open!==el)pin=false;
       tip.innerHTML='<span class="t">'+(el.dataset.t||"Definition")+'</span>'+el.dataset.def;
       tip.style.display="block";
       const r=el.getBoundingClientRect();
@@ -407,9 +408,10 @@ const GLOSS=[
       tip.style.top=(r.bottom+window.scrollY+7)+"px";
       open=el;
     };
-    el.addEventListener("click",e=>{e.stopPropagation();open===el?hide():show();});
+    /* a tap fires enter, focus, click and leave in turn: a click opens and keeps it open until a tap elsewhere, a scroll or Escape */
+    el.addEventListener("click",e=>{e.stopPropagation();show();pin=true;});
     el.addEventListener("mouseenter",show);
-    el.addEventListener("mouseleave",()=>{if(open===el)hide();});
+    el.addEventListener("mouseleave",()=>{if(open===el&&!pin)hide();});
     el.addEventListener("focus",show);
     el.addEventListener("blur",hide);
     el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();show();}});
