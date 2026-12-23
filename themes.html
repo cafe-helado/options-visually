@@ -77,7 +77,7 @@
   <div class="wide1" id="quiz"></div>
   <div class="wide1"><p class="simmsg" id="msg2" role="status"></p><div class="two" id="res"></div></div>
   <div class="wide1"><details class="drop"><summary>How the points work</summary>
-    <p>Each answer gives points to the themes it suits. The theme with the most points is the first one. For the second we take off one point for every $10 the pair would lose on the worst of the four days in the next chapter, so that you do not end up with one trade under two names.</p>
+    <p>Each answer gives points to the themes it suits. The theme with the most points is the first one. For the second we take off two points for every $10 the pair would lose on the worst of the four days in the next chapter, so that you do not end up with one trade under two names. What protection loses on a rise is not counted, because the shares it protects gain that day.</p>
     <div class="tblwrap"><table class="wtab num" id="pts"></table></div></details></div>
 </section>
 
@@ -169,7 +169,9 @@ const Q=[
 ];
 let ans=Q.map(()=>-1);
 const points=A=>{const s={};KS.forEach(k=>s[k]=0);A.forEach((a,i)=>{if(a>=0)Object.entries(Q[i][1][a][1]).forEach(([k,v])=>s[k]+=v);});return s;};
-function pick(A){const s=points(A),top=KS.reduce((b,k)=>s[k]>s[b]?k:b,KS[0]),net=k=>s[k]+Math.min(0,...pair(top,k))/10,rest=KS.filter(k=>k!==top);return {s,first:top,second:rest.reduce((b,k)=>net(k)>net(b)+1e-9?k:b,rest[0])};}
+/* what the pair costs on its worst day. Protection may lose on a rise: the shares it protects gain */
+const clash=(a,b)=>Math.min(0,...[0,1,2,3].map(i=>[a,b].reduce((s,k)=>s+(k==="hedge"&&(i===1||i===3)?Math.max(0,dayOf(k,i)):dayOf(k,i)),0)/2));
+function pick(A){const s=points(A),top=KS.reduce((b,k)=>s[k]>s[b]?k:b,KS[0]),net=k=>s[k]+clash(top,k)/5,rest=KS.filter(k=>k!==top);return {s,first:top,second:rest.reduce((b,k)=>net(k)>net(b)+1e-9?k:b,rest[0])};}
 const reasons=(k,A)=>A.map((a,i)=>a>=0&&(Q[i][1][a][1][k]||0)>0?Q[i][1][a][2]:"").filter(Boolean);
 let sel=["premium","cheap"];
 function drawQ(){
@@ -180,7 +182,7 @@ function drawRes(){
   if(left){$("msg2").textContent=left===6?"Your two themes appear here.":left+" to go.";$("res").innerHTML="";return;}
   const r=pick(ans);sel=[r.first,r.second];
   $("msg2").textContent="Start with the first one. Add the second after two or three weeks.";
-  $("res").innerHTML=sel.map((k,i)=>{const w=reasons(k,ans),x=TH[k];return `<div class="card1"><span class="no">${i?"Second":"First"} theme, ${r.s[k]} points</span><h3>${x.t}</h3><p>${w.length?"Because "+w.join(", ").replace(/, ([^,]*)$/," and $1")+".":"It has few points of its own. It is here because it does not lose on the same day as the first."}</p><p><b>The trade:</b> ${x.do}.</p><p><b>You are wrong if</b> ${x.wrong}.</p><p><a data-h="builder.html#${k}">Build it for my stock</a> · <a data-h="${x.read[0]}">Read: ${x.read[1]}</a></p></div>`;}).join("");
+  $("res").innerHTML=sel.map((k,i)=>{const w=reasons(k,ans),x=TH[k];return `<div class="card1"><span class="no">${i?"Second":"First"} theme${r.s[k]>1?", "+r.s[k]+" points":""}</span><h3>${x.t}</h3><p>${w.length?"Because "+w.join(", ").replace(/, ([^,]*)$/," and $1")+".":"It has few points of its own. It is here because it does not lose on the same day as the first."}</p><p><b>The trade:</b> ${x.do}.</p><p><b>You are wrong if</b> ${x.wrong}.</p><p><a data-h="builder.html#${k}">Build it for my stock</a> · <a data-h="${x.read[0]}">Read: ${x.read[1]}</a></p></div>`;}).join("");
   document.querySelectorAll("#res [data-h]").forEach(a=>a.setAttribute("href",a.dataset.h));
   $("pa").value=sel[0];$("pb").value=sel[1];draw3();
 }
