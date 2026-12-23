@@ -85,7 +85,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 52. **Done** in `where-to-look.html` chapter 02: the vol log scores the premium theme against what followed, and ranks today for the calendar and skew themes, which five vols cannot score.
 53. **Done.** Read `paper.html` from top to bottom on a phone as somebody with three open trades, and cut or fold what gets in the way of the daily mark.
 54. **Done** (`first-ticket.html`). An evening with a real chain: a worked page that takes one screen of quotes to a paper trade, finding the stale quote, the forward, the vol and the size on the way, with the reader typing each step.
-55. Two more structure drills for the program that use the themes of the paper book: name the greek a theme should earn from, and spot the trade that belongs to another theme.
+55. **Done.** Two more structure drills for the program that use the themes of the paper book: name the greek a theme should earn from, and spot the trade that belongs to another theme.
 56. Read the seven companions with a log or a form (`paper`, `today`, `where-to-look`, `practice`, `what-moved`, `live`, `tools`) with a full year of made-up use in the browser: speed, long tables, and what a second device sees after a backup.
 
 ---
@@ -769,7 +769,7 @@ The series run as a trainee class, on the shape trading firms publish for
 their own: theory first, then timed practice, then a desk. Seven stations
 (payoff, parity, vol as a price, hedged P&L, the surface, edge after costs,
 sizing), each naming pages to watch, drills to clear twice running, and one
-real-screen task. Forty-three drills with computed keys (carry and exercise:
+real-screen task. Forty-five drills with computed keys (carry and exercise:
 jelly roll, implied borrow, early exercise, assignment, pin risk, dividend
 play; hedging behavior: Greek signs, hedge split, overnight bleed, vol moving
 with spot, hidden delta, weighted vega; four trading games), plus a ten-rep head-math sprint. Eight are

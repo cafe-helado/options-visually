@@ -94,7 +94,7 @@
   <p class="lede">The series, run the way a trading firm runs a trainee class: a short track of ideas in order, a pit where you answer against a clock, and a ledger that decides what you practice next. The pages show you a thing happening. This page finds out whether you can do it.</p>
   <ol>
     <li><b>The track</b> — seven stations. Each one names a page to watch, drills to clear, and one thing to do on a real screen.</li>
-    <li><b>The pit</b> — forty-three timed drills with computed answers, and a ten-rep head-math sprint. Some screens have something to trade. Some have nothing, and saying so is the right answer.</li>
+    <li><b>The pit</b> — forty-five timed drills with computed answers, and a ten-rep head-math sprint. Some screens have something to trade. Some have nothing, and saying so is the right answer.</li>
     <li><b>The ledger</b> — every rep is graded and scheduled to come back. It also prints a one-page readiness report.</li>
     <li><b>The edge map</b> — where option edge comes from, one family at a time, and what kills each.</li>
     <li><b>The trade memo</b> — the blanks to fill before any trade, printable.</li>
@@ -145,7 +145,7 @@
     <p class="lbl">4 · Hedged P&amp;L</p><div class="btnrow"><button class="act ghost" data-act="go" data-type="hedge">Delta hedge</button><button class="act ghost" data-act="go" data-type="gpnl">Hedged P&amp;L</button><button class="act ghost" data-act="go" data-type="sign">Greek signs</button><button class="act ghost" data-act="go" data-type="split">Hedge split</button><button class="act ghost" data-act="go" data-type="bleed">Overnight bleed</button><button class="act ghost" data-act="go" data-type="shadow">Vol moves with spot</button></div>
     <p class="lbl">5 · The surface</p><div class="btnrow"><button class="act ghost" data-act="go" data-type="lean">Hidden delta</button><button class="act ghost" data-act="go" data-type="wvega">Weighted vega</button><button class="act ghost" data-act="go" data-type="fwdvar">Forward vol</button><button class="act ghost" data-act="go" data-type="event">Event move</button><button class="act ghost" data-act="go" data-type="corr">Implied correlation</button><button class="act ghost" data-act="go" data-type="structure">Which structure</button><button class="act ghost" data-act="go" data-type="calendar">Term structure</button><button class="act ghost" data-act="go" data-type="fly">Call prices</button></div>
     <p class="lbl">6 · Edge after costs</p><div class="btnrow"><button class="act ghost" data-act="go" data-type="clean">Clean vol</button><button class="act ghost" data-act="go" data-type="fairiv">Fair vol and edge</button><button class="act ghost" data-act="go" data-type="inside">Quote</button><button class="act ghost" data-act="go" data-type="box">Box</button><button class="act ghost" data-act="go" data-type="dissect">Mock pit</button><button class="act ghost" data-act="go" data-type="peers">Peer group</button></div>
-    <p class="lbl">7 · Sizing</p><div class="btnrow"><button class="act ghost" data-act="go" data-type="kelly">Sizing</button></div>
+    <p class="lbl">7 · Sizing</p><div class="btnrow"><button class="act ghost" data-act="go" data-type="kelly">Sizing</button><button class="act ghost" data-act="go" data-type="themesort">Whose trade is it?</button><button class="act ghost" data-act="go" data-type="themepay">Did your reason pay?</button></div>
     <p class="lbl">Trading games · any time</p><div class="btnrow"><button class="act ghost" data-act="go" data-type="dice">Dice market</button><button class="act ghost" data-act="go" data-type="devig">Overround</button><button class="act ghost" data-act="go" data-type="potodds">Pot odds</button><button class="act ghost" data-act="go" data-type="bayes">Backtest odds</button></div>
   </details>
 </section>
@@ -884,6 +884,31 @@ const fixedDrill = (i, set, [q, label, f, tol, how, tag, sec], nm) => { const n 
 function dField(){ const i = Math.floor(rnd() * FIELDBANK.length); return fixedDrill(i, "field", FIELDBANK[i]); }
 function dStructnum(){ const i = Math.floor(rnd() * STRUCTBANK.length), x = STRUCTBANK[i]; return fixedDrill(i, "struct", x.slice(1), x[0]); }
 
+/* ── the paper book's drills: did the theme pay, and whose trade is it ── */
+const THEME_CH = ["Dated news", "Selling premium", "Low puts cost too much", "One month against the next", "Movement costs too little"];
+function dThemepay(){
+  const sold = rnd() < .6, s = sold ? 1 : -1, theta = s * 10 * Math.floor(uni(8, 40)), gamma = -s * 10 * Math.floor(uni(2, 42)), vega = 10 * Math.floor(uni(-12, 13)), delta = 10 * Math.floor(uni(-30, 31)), cost = pick([20, 30, 40, 60]);
+  const own = theta + gamma, tot = own + vega + delta - cost, m = x => (x < 0 ? "−$" : "$") + Math.abs(x);
+  const c = tot > 0 ? (own > 0 ? 0 : 1) : (own > 0 ? 2 : 3);
+  return { html: "<p>You " + (sold ? "sold an iron condor because options cost more than the index moves" : "bought and hedged a straddle because options cost less than the stock moves") + ". The trade is closed. Delta <b>" + m(delta) + "</b>, gamma <b>" + m(gamma) + "</b>, theta <b>" + m(theta) + "</b>, vega <b>" + m(vega) + "</b>, costs <b>" + m(-cost) + "</b>. What did gamma and theta make together, and what does the trade say about your reason?</p>",
+    choices: ["It made money, and gamma and theta made some", "It made money, but not from your reason", "It lost money, though your reason paid", "It lost money, and your reason lost too"], ks: null, numLabel: "Gamma + theta, $", ans: { c, k: null, n: own, tol: 1 }, q: { delta, gamma, theta, vega, cost },
+    template: "1) Both trades are a bet on movement against its price: gamma is the movement, theta is the price. Add them. 2) Add delta, vega and costs for the result. 3) Compare the two signs.", tag: "ATTRIBUTION", sec: 60,
+    key: "Gamma and theta made " + m(own) + ". The trade made " + m(tot) + " after costs. " + ["The reason paid. That is one trade, so keep counting.", "You were paid by the direction or the vol. Next time they may go the other way.", "One unlucky direction or vol move is not a reason to stop.", "One loss is normal. Many in a row say that the reason is wrong."][c] };
+}
+function dThemesort(){
+  const near = pick([21, 30, 38, 45]), far = near + pick([28, 35, 63]), rep = Math.floor(uni(3, near - 2)), after = near + Math.floor(uni(3, 20)), i = Math.floor(rnd() * 7);
+  const T = [
+    ["You sell a " + near + "-day iron condor on a stock because its options look expensive. The company reports in " + rep + " days.", 0, "The report falls inside the options, and it is most of what makes them expensive."],
+    ["You sell a " + near + "-day iron condor on a stock because its options cost more than it has been moving. The company reports in " + after + " days.", 1, "The report comes after the expiry, so these options are not priced for it. You are selling calm."],
+    ["You sell a " + near + "-day call and buy the " + far + "-day call at the same strike, because the near month looks expensive. The company reports in " + rep + " days.", 0, "Both options live through the report, but it is a much larger part of the near one. The gap between the months is the news."],
+    ["You sell a " + near + "-day call on an index and buy the " + far + "-day call at the same strike. There is nothing on the calendar before either expiry.", 3, "With no date to explain it, the gap between the two months is the trade."],
+    ["You buy a " + near + "-day put just below an index, sell two lower ones and buy one lower still, because the low strikes trade at a high vol.", 2, "The two puts you sell are where the vol is high. You are paid if the low strikes were priced for more than arrives."],
+    ["You buy a " + far + "-day straddle after a quiet quarter and hedge it with stock every day. Nothing is on the calendar.", 4, "You pay theta and collect the movement. You need the stock to move more than the vol you paid."],
+    ["You buy a " + near + "-day straddle on a stock, since the last three reports moved it further than the options said. The next one is in " + rep + " days.", 0, "One day decides this trade. It is a view on the report, from the buyer’s side."]];
+  return { html: "<p>" + T[i][0] + " Which theme does this trade belong to?</p>", choices: THEME_CH, ks: null, numLabel: null, ans: { c: T[i][1], k: null, n: null, tol: 0 }, q: { i, near, far, rep, after },
+    template: "1) Look at the calendar first. If a date falls inside the options, the trade is about the date. 2) If not, ask which price you think is wrong: the level, one strike, or one month.", tag: "WRONG-GREEK", sec: 30,
+    key: THEME_CH[T[i][1]] + ". " + T[i][2] };
+}
 const DRILLS = {
   payoff: [dPayoff, 1, "Payoff at expiry"], synth: [dSynth, 2, "Synthetics"], headparity: [dHeadParity, 2, "Parity in your head"], revcon: [dRevcon, 2, "Conversion rate"],
   parity: [dParity, 2, "Chain"], htb: [dHtb, 2, "Chain"], jelly: [dJelly, 2, "Jelly roll"], borrow: [dBorrow, 2, "Implied borrow"],
@@ -895,7 +920,7 @@ const DRILLS = {
   signset: [dSignset, 4, "Five signs"], field: [dField, 4, "Greek head math"], structnum: [dStructnum, 5, "Structure numbers"],
   fwdvar: [dFwdvar, 5, "Forward vol"], event: [dEvent, 5, "Event move"], corr: [dCorr, 5, "Implied correlation"], structure: [dStructure, 5, "Which structure"],
   calendar: [dCalendar, 5, "Term structure"], fly: [dFly, 5, "Call prices"],
-  clean: [dClean, 6, "Clean vol"], peers: [dPeers, 6, "Peer group"], fairiv: [dFairiv, 6, "Fair vol and edge"], kelly: [dKelly, 7, "Sizing"],
+  clean: [dClean, 6, "Clean vol"], peers: [dPeers, 6, "Peer group"], fairiv: [dFairiv, 6, "Fair vol and edge"], kelly: [dKelly, 7, "Sizing"], themepay: [dThemepay, 7, "Did your reason pay?"], themesort: [dThemesort, 7, "Whose trade is it?"],
   dice: [dDice, 0, "Dice market"], devig: [dDevig, 0, "Overround"], potodds: [dPotodds, 0, "Pot odds"], bayes: [dBayes, 0, "Backtest odds"]
 };
 const SPRINT = ["headparity", "strad2iv", "rule16", "hedge"];
