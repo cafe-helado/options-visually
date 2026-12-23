@@ -3310,7 +3310,11 @@ PAGES["program"] = () => {
   eq("straddle to vol: the head estimate is inside tolerance of the true vol", each("strad2iv", d => Math.abs(d.ans.n - d.trueVol * 100) < d.ans.tol), 0, 0);
   eq("conversion rate: tolerance admits the simple-interest answer", each("revcon", d => d.ans.tol >= 0.12 && (d.ans.c === 0) === (d.imp > d.fund)), 0, 0);
   eq("fair vol: buy below fair, sell above, nothing inside a point", each("fairiv", d => d.ans.c === (Math.abs(d.pts) < 1 ? 2 : d.pts > 0 ? 1 : 0)), 0, 0);
-  yes("the page says how many drills there are", proseOf("program.html").includes("forty-seven timed drills") && Object.keys(M.DRILLS).length === 47);
+  yes("the page says how many drills there are", proseOf("program.html").includes("forty-eight timed drills") && Object.keys(M.DRILLS).length === 48);
+  eq("leave it or close it: the plan read again from prices of our own", each("morning", d => { const q = d.q, V = 100 * q.v, put = K => WK.put(q.S, K, q.d, V), call = K => WK.call(q.S, K, q.d, V), f = q.kind ? call : put, now = f(q.K) - (q.kind < 2 ? f(q.far) : 0);
+    const lines = q.kind < 2 ? [now < 0.2 * q.cr, q.kind ? q.S > q.K : q.S < q.K, q.d === 1] : [now < 0.2 * q.cr, false, q.div > put(q.K) + q.K * 0.045 * q.d / 365], c = lines.indexOf(true) + 1;
+    return lines.filter(Boolean).length < 2 && c === d.ans.c && Math.abs(100 * (q.cr - now) - 6 * (q.kind < 2 ? 2 : 1) - d.ans.n) < 1.6; }), 0, 0);
+  { M.seed(4); const c = [0, 0, 0, 0]; let near = 0; for (let i = 0; i < 400; i++) { const d = M.deal("morning"); c[d.ans.c]++; if (d.ans.c === 0 && d.ans.n < 0) near++; } yes("  the four answers come up about equally, and a loser is sometimes left alone", c.every(x => x > 70) && near > 15); }
   eq("go or no go: counting up one contract at a time, loss from the payoff", each("ticket", d => { const q = d.q, pay = Math.min(...[0, q.w].map(x => 100 * (q.cr - x - q.n * q.half))), cost = 100 * 2 * q.n * q.half, ok = k => k * -pay <= q.acct * q.risk / 100 + 0.5 && q.bad + k * -pay <= 0.08 * q.acct + 0.5; let k = 0; if (cost <= 0.2 * 100 * q.cr) while (ok(k + 1)) k++; return k === d.ans.n && d.ans.c === (k === 0 ? 2 : k < q.sets ? 1 : 0); }), 0, 0);
   { M.seed(9); const c = [0, 0, 0], why = [0, 0]; for (let i = 0; i < 400; i++) { const d = M.deal("ticket"); c[d.ans.c]++; if (d.ans.c === 2) why[/over a fifth, and/.test(d.key) ? 0 : 1]++; } yes("  each answer comes up often, and for costs as well as size", c.every(x => x > 90) && why.every(x => x > 20)); }
   eq("what are you really paid: vol solved from the straddle, then the profit priced again", each("vixgap", d => { const q = d.q, near = q.rows.reduce((a, b) => Math.abs(b.K - q.S) < Math.abs(a.K - q.S) ? b : a), v = PSOLVE(x => WK.fxcall(q.S, near.K, q.d, x, 4, 1.2) * 2 - q.S * Math.exp(-0.012 * q.d / 365) + near.K * Math.exp(-0.04 * q.d / 365) - near.c - near.p, 2, 60), left = q.A - (q.vix - v) * q.vega;
@@ -3323,7 +3327,7 @@ PAGES["program"] = () => {
     const d = M.deal(t); if (!d.key || !d.template || !(d.sec > 0) || /NaN|undefined/.test(d.key + d.html)) return false; } return true; }));
 
   /* the second batch: carry, exercise, assignment, hedging behavior, games */
-  eq("forty-seven drills", Object.keys(M.DRILLS).length, 47, 0);
+  eq("forty-eight drills", Object.keys(M.DRILLS).length, 48, 0);
   /* the handbook banks, against the drill bank's and field manual's audited answers */
   { const F = [534, -0.466, 228, 1140, 1.57, 6.85, 0.0462, 0.0959, 92.4, 0.196, 0.057, 9243, 0.145, 2.72, 0.149, 0.345, 124, 0, 37.5, 4095], tF = [0.5, 0.0005, 0.5, 0.01, 0.005, 0.005, 0.00005, 0.00005, 0.05, 0.0005, 0.0005, 1, 0.0005, 0.005, 0.0005, 0.0005, 0.6, 0.0005, 0.05, 1];
     M.FIELDBANK.forEach((x, i) => eq("field manual drill " + (i + 1), x[2](), F[i], tF[i])); eq("  all twenty", M.FIELDBANK.length, 20, 0);
