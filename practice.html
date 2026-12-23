@@ -70,6 +70,7 @@
     <canvas id="cv_m"></canvas></div>
   </figure>
   <details class="drop"><summary>How the options are priced</summary><p>Every option has 45 days to run on the first day, and you leave after 21 trading days at the latest. The model is Black–Scholes at 4.5%, without dividends. An option at $100 starts at the VIX. Real ones usually cost a few points less, so our trades that sell options look better than they were (<a href="book-lab.html#c5">how much better</a>). Each dollar below adds 0.6 vol points, and each dollar above takes off 0.4. That slope is our assumption. Later every option’s vol moves by as many points as the VIX did.</p><p>You pay 2 cents a share on every leg, going in and coming out, and 1 cent a share on stock.</p></details>
+  <p class="todo"><b>What to do</b>Play ten rounds of one trade with one plan before you change anything. Say what you want to happen before you turn the first day.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -78,6 +79,7 @@
   <div class="btnrow" style="margin-top:16px"><button class="act ghost" data-act="wipe">Clear my rounds</button></div></div>
   <div class="prose"><p>Look at the column of plans first. If you beat your own plan by leaving it, that was luck until it has happened many times. If you lost to it, you have found something you can fix tomorrow.</p>
   <p>Divide every result by the loss you accepted. A $90 gain on $500 at risk and a $180 gain on $1,000 are the same trade.</p></div>
+  <p class="todo"><b>What to do</b>Compare your result with your own plan first. If the plan beats you over ten rounds, follow it to the letter for the next ten.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -99,6 +101,7 @@
   <div class="check"><span class="lab">Check yourself</span><p class="q">In this record the put spread you buy lost 23.4% of the risk on average. What does that tell you about buying protection?</p>
     <div class="opts"><button>It is a bad trade</button><button data-ok="1">That it is costly in years when the index rises</button><button>The strikes were wrong</button></div>
     <div class="ans"><b>It is costly in years when the index rises.</b> The index rose in 37 of these 59 months. Five good years cannot tell you what insurance is worth, just as a year without a fire cannot.</div></div>
+  <p class="todo"><b>What to do</b>Do not add a tight stop to a condor only because it feels safer. Take fewer contracts instead, and check that you could sit through the worst month in this table.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -127,6 +130,7 @@
     <div class="opts"><button>Hold, since the stock is finally moving</button><button data-ok="1">Take at least part of it: a jump in vol usually fades</button><button>Buy more, since the trade is working</button></div>
     <div class="ans"><b>Take at least part of it.</b> In 11 of 13 months the straddle made less by the end than it had made at the line. Thirteen months is a small number, so treat it as a reason to have a rule, and not as proof.</div></div>
   <div data-prob="wins-and-average"></div>
+  <p class="todo"><b>What to do</b>If you own a straddle and it jumps, take the money. If a condor goes slightly against you early and it is inside your loss limit, let time work.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -139,6 +143,7 @@
     <p>A good order is ten rounds here with one trade, until you can say before each month what you want to happen. Then plan the same trade in the <a href="paper.html#c3">paper book</a>, on something you follow, and mark it each day.</p></div>
   <aside class="lens"><span class="lab">Trader&rsquo;s lens</span><p>Practice is worth more when you change one thing at a time. Keep the trade and change the exit, or keep the exit and change the size.</p><ul><li>Say your reason aloud before you open. “It feels high” is not one.</li><li>When the plan says close, close, or write down why not.</li><li>After a big win, use the same size for the next one.</li></ul><p class="rule"><b>Rule of thumb:</b> ten rounds of one trade teach more than one round of ten.</p></aside>
   <div class="prose"><p>To hold several of these trades at once, and see what they do to each other, go to <a href="book-lab.html">the book lab</a>.</p></div>
+  <p class="todo"><b>What to do</b>After ten rounds here, open the same trade in the paper book on something you follow. Mark it every day until it ends.</p>
 </section>
 </main>
 <footer><p class="n">Index moves and the VIX are from the records described on the <a href="real-months.html#c6">Real months</a> page. Option prices are ours, from a model. Nothing here is advice.</p></footer>

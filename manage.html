@@ -66,6 +66,7 @@
   </div>
   <div class="try"><span class="lab">Try this</span><p>The stock is at $104 with 15 days left. How much is still to win, and how much could you lose? Guess, then look.</p><div class="btnrow"><button class="act" data-preset="c1" data-patch='{"S":104,"d":15}' data-focus="cv1">Stock at $104</button><button class="act" data-preset="c1" data-patch='{"S":94,"d":15}' data-focus="cv1">Stock at $94</button></div></div>
   <div class="prose"><p>At $104 the spread costs $<b data-e="put(104,95,15,30)-put(104,90,15,30)">0.15</b> to buy back. You can still win $<b data-e="100*(put(104,95,15,30)-put(104,90,15,30))">15</b> and you can still lose $<b data-e="100*(5-put(104,95,15,30)+put(104,90,15,30))">485</b>. You would never open that trade. Holding it is the same trade.</p></div>
+  <p class="todo"><b>What to do</b>Each evening, ask whether you would open this trade at today’s price. If you would not, close it.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -93,6 +94,7 @@
     <div class="ans"><b>Nothing about their edge.</b> The rule wins 85% of the time even when it loses money on average. Look at the average result.</div></div>
   <div class="prose"><p>The table above assumes one steady vol for the whole month. For what real months did after a trade crossed a line, try <a href="practice.html#c4">Stay or go?</a></p></div>
   <div data-prob="take-early"></div>
+  <p class="todo"><b>What to do</b>If you only want a smoother ride, close at half of the profit. If you believe the options are expensive, hold longer and choose a smaller size to make the ride bearable.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -126,6 +128,7 @@
     <div class="opts"><button>It paid back part of the loss</button><button data-ok="1">It paid you for a new month of risk</button><button>It lowered your breakeven for free</button></div>
     <div class="ans"><b>It paid you for a new month of risk.</b> The new spread is worth more than the old one because more can happen to it.</div></div>
   <div data-prob="roll-ledger"></div>
+  <p class="todo"><b>What to do</b>When a trade is tested, close it first. Roll only if you would open the new trade on its own, with its own worst loss.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -145,6 +148,7 @@
     <p>If you are assigned, you are short 100 shares on the ex-date and you owe the dividend: $100 here. In a call spread your long call stays behind. It does not collect the dividend for you.</p>
     <p>The fix is dull. Buy the call back the day before, or close the whole spread. The longer account of why is in <a href="early-exercise.html#c4">Early exercise</a>.</p>
   </div>
+  <p class="todo"><b>What to do</b>The day before a stock goes ex-dividend, compare the dividend with the price of the put at your short call’s strike, plus the interest. If the dividend is larger, buy the call back that day.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -160,6 +164,7 @@
     <p>A close just above the strike is not safe either. The holder can still exercise after the bell, when news comes out. More on that in <a href="last-day.html#c6">After the bell</a>.</p>
   </div>
   <aside class="lens"><span class="lab">Trader&rsquo;s lens</span><p>Desks have a list of short options near the money on expiration day, and somebody works through it before the close. Nobody on that desk is paid for the last nickel.</p><ul><li>Close a spread as a spread, in one order.</li><li>Know what you must pay if you are assigned. A small account often cannot hold the shares overnight.</li><li>Your broker may close the position for you, at its time and at its price. The <a href="account.html#c4">account rules</a> say who decides what, and when.</li></ul><p class="rule"><b>Rule of thumb:</b> be out of short options by the day before they expire, unless you want the shares.</p></aside>
+  <p class="todo"><b>What to do</b>Pay the few cents and close any spread near its strike on the last afternoon. Do not carry one side of a spread over a weekend.</p>
 </section>
 
 <section class="chapter" id="c6">
@@ -199,6 +204,7 @@
   <p class="simmsg" id="mMsg" style="margin-top:14px" role="status"></p>
   </div>
   <div class="prose"><p>Five of the eight answers are “close it” and three are “do nothing”. None is “roll” and none is “add”. That is a result of this plan, and it is a good sign in a plan: it leaves little to decide on a bad morning.</p></div>
+  <p class="todo"><b>What to do</b>Play these again next week and change nothing in the plan. If you break it twice, the size is probably too large for you.</p>
 </section>
 
 <section class="chapter" id="c7">
@@ -210,6 +216,7 @@
     <li><b>Where I admit that I am wrong:</b> a price, a loss or a date.</li>
     <li><b>What I never do.</b> For most people this is adding to a loser, and rolling on the day it hurts.</li></ol>
     <p>The <a href="paper.html#c3">paper book</a> asks for these before it opens a trade, and shows you the plan beside every mark. To practice following one, play a few <a href="practice.html">paper months</a>, and compare yourself with your own plan.</p></div>
+  <p class="todo"><b>What to do</b>Write these lines before you send the order. If you cannot fill one in, do not open the trade.</p>
 </section>
 </main>
 <footer><p class="n">Prices are from Black–Scholes at one vol for every strike. Real markets charge more for low strikes and more to trade in a panic. Nothing here is advice.</p></footer>

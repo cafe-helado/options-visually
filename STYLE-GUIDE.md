@@ -22,7 +22,7 @@ sentence, the chapter is prose and should be folded into its neighbor.
 
 ## Chapter anatomy
 
-Every chapter is the same seven slots, in this order. Skip any except the first three.
+Every chapter is the same eight slots, in this order. Skip any except the first three and the last.
 
 1. `.chead` — number, title stating a *claim*, one-line dek
 2. `.prose` — lead paragraph gets the drop cap; state the idea fully before qualifying
@@ -31,6 +31,9 @@ Every chapter is the same seven slots, in this order. Skip any except the first 
 5. `.try` — a prediction, then a button that configures the figure
 6. `.check` — one question, self-marking, explanation either way
 7. `details.derive` — the algebra, ending with where it breaks in practice
+8. `p.todo` — "What to do": one or two sentences that tell the reader what to check, choose, size or
+   avoid because of this chapter. An instruction with its condition, never a summary. If you cannot
+   write one, the chapter is not finished.
 
 ## Non-negotiables
 

@@ -499,6 +499,10 @@ footer .n{max-width:66ch}
 canvas.probe{display:block}
 
 /* trader's lens — how a desk thinks about the chapter's idea */
+/* the last line of every chapter: what the reader does differently because of it */
+.todo{max-width:var(--col,680px);margin:28px auto 0;padding:14px 18px 15px;background:var(--card);border:1px solid var(--hair);border-left:3px solid var(--moss);font-size:17px;line-height:1.55;box-sizing:border-box}
+.todo b:first-child{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--moss);font-weight:600;margin-bottom:5px}
+@media(max-width:760px){.todo{margin:24px 16px 0}}
 .lens{max-width:var(--col,680px);margin:30px auto;padding:16px 20px 14px 18px;border-left:3px solid var(--ochre);
   background:linear-gradient(90deg,rgba(224,162,21,.09),rgba(224,162,21,0) 85%)}
 .lens .lab{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#9a6d00;font-weight:600;margin-bottom:6px}

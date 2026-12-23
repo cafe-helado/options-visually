@@ -16,6 +16,7 @@
  *   5. every <div class="mline"> equation has a <p class="mread"> reading
  *      and nothing but text sits in <title> or a meta content attribute
  *   6. every .check block has exactly one data-ok answer
+ *      and, once a page has one p.todo, every chapter ends with one ("What to do")
  *   7. every data-preset names a registered slider group
  *   8. the page executes end to end under a stubbed DOM, and every
  *      draw function in drawAll() runs without throwing
@@ -113,6 +114,8 @@ function check(file) {
   // 5. every equation explained
   const eq = (h.match(/class="mline"/g) || []).length;
   const rd = (h.match(/class="mread"/g) || []).length;
+  const chaps = [...h.matchAll(/<section class="chapter[^"]*" id="(c\d+)">([\s\S]*?)<\/section>/g)], done = c => /<p class="todo"><b>What to do<\/b>[^<]{40,}<\/p>\s*$/.test(c[2]);
+  if (/class="todo"/.test(h)) chaps.filter(c => !done(c)).forEach(c => problems.push(`chapter ${c[1]} does not end with a "What to do" line`));
   if (eq !== rd) problems.push(`${eq} equations but ${rd} plain-English readings — every .mline needs a .mread`);
 
   // 6. self-marking questions

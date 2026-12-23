@@ -185,6 +185,13 @@ simulator is the pattern: a path the reader cannot see ahead, one decision per
 step, consequences that lock in, and a caption that quotes the verified
 outcome at each setting.
 
+### Every chapter ends with what to do
+
+The last element of a chapter is `<p class="todo"><b>What to do</b>…</p>`: a pragmatic conclusion,
+written as an instruction with its condition ("If the dividend is larger, buy the call back that day").
+Not a summary, and no number that the chapter has not shown. `check.js` requires one in every chapter
+of a page that has any.
+
 ### Page order
 
 Pages are numbered by the reading route on `index.html` (seven ideas, then

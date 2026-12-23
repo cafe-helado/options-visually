@@ -72,6 +72,7 @@
   <canvas id="cv_g" style="margin-top:16px"></canvas><div class="kv" id="kv_g" style="margin-top:14px"></div></figure>
   <div class="mline">pay to the seller = $100 &times; (price&sup2; &minus; outcome&sup2;) &divide; (2 &times; price)</div>
   <p class="mread"><b>Reads as:</b> near the price this is about $100 a point. Far above it, each extra point costs the seller more than the one before.</p>
+  <p class="todo"><b>What to do</b>Write your guess for the month’s vol before each choice. If it is within a couple of points of the VIX, stay out.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -92,6 +93,7 @@
   <div class="check"><span class="lab">Check yourself</span><p class="q">A friend sold index vol from February to July 2017 and won every month. What have you learned about the trade?</p>
     <div class="opts"><button>It has an edge at that price</button><button data-ok="1">Very little: six wins in a row are common at this price</button><button>It stopped working in 2018</button></div>
     <div class="ans"><b>Very little.</b> Of the 54 stretches of six months in this record, 16 had no loss, and one run went on for 15 months. What decides the trade is the size of the loss that has not come yet.</div></div>
+  <p class="todo"><b>What to do</b>If you sell vol every month, use the three worst months to set the size. Do not take a low VIX as a sign that the month is safe.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -104,6 +106,7 @@
     <p>Over all 59 months the hedged buyer lost $0.69 a month and won 11 times. Left alone the buyer lost $1.02 and won 19 times.</p>
   </div>
   <details class="drop"><summary>What this replay leaves out</summary><p>The straddle is priced with the VIX as one vol for both options. A real at-the-money straddle usually costs less, because the VIX also counts the expensive low strikes. So a real buyer lost less than shown. At 3 points below the VIX the hedged buyer makes $0.02 a month and not −$0.69, which is about nothing before costs. <a href="book-lab.html#c5">The book lab</a> explains the 3 points. The hedge is changed only at the close, so a day like the last one of January 2018 pays in full. Someone who hedged during that day would have kept less. The vol stays at its first value until the end, with no interest, dividends or trading costs.</p></details>
+  <p class="todo"><b>What to do</b>If your view is about vol, choose whether you will hedge before you buy. If you will not hedge, you own a bet on where the index ends.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -117,6 +120,7 @@
   <div class="check"><span class="lab">Check yourself</span><p class="q">Last month realized 35. The VIX is at 28. Is it cheap?</p>
     <div class="opts"><button>Yes, by seven points</button><button data-ok="1">You cannot tell from that: wild months tend to calm down slowly</button><button>No, the VIX is always too high</button></div>
     <div class="ans"><b>You cannot tell from that.</b> After a month above 30 the next one averaged 35, but only 10 of 18 stayed above 30. The price is about the next month, and you need a view of how fast this one fades.</div></div>
+  <p class="todo"><b>What to do</b>After a wild month, plan for another one: sell less and further away. After a calm year, do not measure your risk from that year alone.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -128,6 +132,7 @@
     <p>So 29 of the 32 giants came when the market was already wild, and a trader had been warned. The 13 new ones are the opposite. They are smaller days, often 2% to 4%, that arrived in a calm market. A seller who had sized on that calm got no warning at all.</p>
   </div>
   <aside class="lens"><span class="lab">Trader&rsquo;s lens</span><p>These two charts are the case for sizing by a scenario and not by a vol. The recent vol is a good guess for tomorrow and a bad guess for the worst day of the year.</p><ul><li>Use the last month to set your hedge and your break-even day.</li><li>Use the worst days of the record to set your size.</li><li>When vol is low, do not sell more to collect the same dollars.</li></ul><p class="rule"><b>Rule of thumb:</b> ask what a day of five times the recent typical one does to your book. In this record there were 8 of them in twenty years.</p></aside>
+  <p class="todo"><b>What to do</b>Test your book against a move of four typical days in both directions, even when the market is quiet. If you could not take it, the size is too large.</p>
 </section>
 
 <section class="chapter" id="c6">
@@ -148,6 +153,7 @@
     <tr><td><a href="https://www.bls.gov/schedule/news_release/cpi.htm" rel="noopener">BLS release schedule</a></td><td>Dates of the inflation reports.</td></tr>
     <tr><td><a href="https://www.sec.gov/search-filings" rel="noopener">SEC company filings</a></td><td>What a company itself reported, and when. Earnings arrive on form 8-K, so the past dates show you its habit. Get the next date from the company’s investor page.</td></tr></table></div>
   <details class="drop"><summary>Where the numbers on this page come from</summary><p>The index closes and the VIX come from the example data of <a href="https://pypi.org/project/arch/" rel="noopener">arch</a>, a public statistics package for Python, which took the VIX from public records. The page keeps only the daily changes, rounded to a hundredth of a percent, and the VIX on each first day. We compared the close of February 5, 2018 with press reports, and it matches: the index fell 4.1% and the VIX closed at 37.32.</p><p>Realized vol is the square root of 252 times the average squared daily log change. The mean is not taken out. The VIX covers 30 calendar days, which is about 21 trading days. Start the count of months a few days later and the seller wins between 45 and 51 times instead of 48, so the choice of first day does not make the story.</p></details>
+  <p class="todo"><b>What to do</b>Write down today’s VIX and your own guess, and set a reminder for 21 trading days from now. Do not trade on your guesses until you have twelve pairs.</p>
 </section>
 </main>
 <footer><p class="n">A record and not a forecast. It shows five years of one index, at closing prices, before costs.</p></footer>

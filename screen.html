@@ -127,6 +127,7 @@
     </div>
     <div class="ans"><b>The information is in the whole column, not in any one row.</b> Slowness is a symptom. The real cost is that a single row cannot tell you whether a price is high or low — that judgment is always relative to its neighbors, and the neighbors are what the eye is for.</div>
   </div>
+  <p class="todo"><b>What to do</b>Do not read a chain row by row. Pick one expiry, find the strike nearest the forward, and ask how far away every other strike is.</p>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -226,6 +227,7 @@
     <div class="ans"><b>About one sigma per strike.</b> Which tells you immediately that there are perhaps three strikes worth quoting in that expiry, that a one-strike-wide spread there is a very different animal from a one-strike-wide spread on an index, and that the delta will move in large jumps as you walk down the column. All from one multiplication done before you looked at any prices.</div>
   </div>
 <div data-prob="distance"></div>
+  <p class="todo"><b>What to do</b>Work out one normal move before you choose a strike, and write the strike’s distance in those moves. Then the same rule works on every stock you follow.</p>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -286,6 +288,7 @@
     </div>
     <div class="ans"><b>A delta names a strike, not a distance.</b> That is exactly why desks quote in deltas — a 25-delta option has roughly comparable <em>character</em> across expiries even though it sits at very different moneyness. Trouble only starts when someone treats the delta as if it were a fixed number of standard deviations, which is the mistake this chapter exists to prevent.</div>
   </div>
+  <p class="todo"><b>What to do</b>Use delta to compare strikes inside one month. Beyond a quarter, go back to counting normal moves.</p>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -347,6 +350,7 @@
 <li>Twenty cents looks small. In vol it is <b data-e="0.2/vg(100,105,30,30)">2.0</b> points wide. You need to be right by more than half of that before you earn anything.</li>
 </ol>
 </details>
+  <p class="todo"><b>What to do</b>Look at the bid and the ask before the IV column. If the spread covers more vol points than the difference you want to trade, there is no trade.</p>
 </section>
 
 <!-- ══════════ 05 ══════════ -->
@@ -407,6 +411,7 @@
     </div>
     <div class="ans"><b>A date, not a mispricing.</b> The giveaway is the size and the shape: an 82% front against a 30% back is far too large to be an opinion about ordinary volatility and far too neat to be an error. Before ever concluding that a front month is expensive, find out what is in it — earnings, an FDA decision, an index reconstitution — because the arithmetic that makes it look expensive is the arithmetic of dividing by a small number.</div>
   </div>
+  <p class="todo"><b>What to do</b>Judge skew as a share of the at-the-money vol, and against the same stock’s own past. Do not sell a put only because its vol is higher than the one at the money.</p>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -477,6 +482,7 @@
     </div>
     <div class="ans"><b>The forward is too high.</b> Skew is a difference across strikes; this is a difference between calls and puts at the same strike, which parity does not allow. The only free parameter is the forward. Selling the "rich" puts against the calls is a reversal, and what you would collect is exactly the borrow you then pay.</div>
   </div>
+  <p class="todo"><b>What to do</b>If calls and puts at one strike show different vols, find the forward first. Look for a dividend or a borrowing fee before you call either side cheap.</p>
 </section>
 
 <!-- ══════════ 07 ══════════ -->
@@ -543,6 +549,7 @@
     </div>
     <div class="ans"><b>It is the unit everything else is measured in.</b> Reading prices before you know the scale is like reading a map with no key: you can see that one number is bigger than another and you cannot tell whether the difference matters. It is also the cheapest step — one multiplication — which is why it goes first.</div>
   </div>
+  <p class="todo"><b>What to do</b>Do these steps in the same order on the same three names every day for two weeks. When one of them takes you no thought, add a name.</p>
 </section>
 
 <!-- ══════════ 08 ══════════ -->
@@ -667,6 +674,7 @@
     </div>
     <div class="ans"><b>An existing position, not today's activity.</b> The third answer describes the opposite pattern — big volume with no open interest is somebody in and out. The two columns answer different questions and the confusion between them is common enough to be worth a deliberate check: <em>today</em>, or <em>outstanding</em>?</div>
   </div>
+  <p class="todo"><b>What to do</b>Repeat this until you get both tiers right twice. If you miss one, reread its chapter before you trade from a real chain.</p>
 </section>
 
 </main>
