@@ -46,11 +46,12 @@
   <a href="#c5"><span>Explain a book</span><i></i></a>
   <a href="#c6"><span>Your open book</span><i></i></a>
   <a href="#c7"><span>Read a chain</span><i></i></a>
+  <a href="#c8"><span>A hedge, April 2025</span><i></i></a>
 </nav>
 <main>
 <div class="orient">
   <h2>Spreadsheets</h2>
-  <p class="lede">Five workbooks with the answers left out, and two tools for your own trades. In the first five you write the formulas, and each cell tells you when you are right.</p>
+  <p class="lede">Six workbooks with the answers left out, and two tools for your own trades. In 1 to 5 and in 8 you write the formulas, and each cell tells you when you are right.</p>
   <p>Yellow cells are yours. Blue numbers are inputs that you can change. The checks recompute, so your formula has to keep working when the inputs move. The files open in Excel, Google Sheets, Numbers and LibreOffice, and there are no macros in them.</p>
   <p>A computer is easier than a phone for this. Give the first one about half an hour.</p>
 </div>
@@ -136,6 +137,16 @@
     <p>Do two things before you type in a real chain. Change the call at 95 to 5.40 and 5.60, and watch the row turn to “fine”. Then change the stock to 95 and leave the options alone. Every vol stays where it was, because the sheet takes the forward from the options and not from the stock. The expected dividend turns negative, which cannot be. That is what an old stock price looks like.</p>
   </div>
   <aside class="lens"><span class="lab">Trader’s lens</span><p>Nobody reads a whole chain by hand every day. The point of doing it a few times is to know what the numbers on your broker’s screen should be, so that a wrong one looks wrong.</p><ul><li>Type the bid and the ask, not the last trade. The last trade may be from this morning.</li><li>One strike far from the money with a wide quote can have any vol. Trust the middle of the chain.</li><li>If many rows say “look”, your calls and puts are probably from two different moments or two different expiries. A slightly wrong interest rate hardly shows here.</li></ul><p class="rule"><b>Rule of thumb:</b> if your forward and your broker’s vols disagree, find out why before you trade.</p></aside>
+</section>
+
+<section class="chapter" id="c8">
+  <div class="chead"><div class="cnum">08</div><h2>Price a hedge through the first days of April 2025</h2><p class="dek">Six real closes. You turn the VIX into the price of a put, and then the put into a decision.</p></div>
+  <div class="get"><a href="sheets/8-a-hedge-that-worked.xlsx" download>Download workbook 8</a><span>Read first: <a class="t" href="case-hedge.html#c1">page 24.07, chapter 01</a>. Play it before you open the sheet.</span></div>
+  <div class="prose">
+    <ol><li><b>The week</b> has eight yellow columns. Write the row for April 2 and copy it down. The put must come to $5.03 on the first evening and $43.02 on April 4.</li><li><b>Another Wednesday</b> asks for four results, one for each rule: keep both puts, sell one, sell both, or roll both down.</li><li>Then type another move for April 9 in the yellow cell at the top. All four results follow.</li></ol>
+    <p>Find the move at which it did not matter. At a rise of 2% the four rules end between −$4,173 and −$4,367, which is less than $200 apart. At a fall of 10% they are $10,393 apart. So the choice on Friday was never about the likely Wednesday. It was about the ends.</p>
+  </div>
+  <div class="try"><span class="lab">Try this</span><p>Change the VIX on April 4 from 45.31 to 30, in the blue cell, and leave the index alone. Before you look: does a put 33 dollars in the money still care about vol? It loses $7.29 of its $43.02.</p></div>
 </section>
 </main>
 <footer><p class="n">The real months in workbooks 2, 3 and 5 are those of the Real months page, with the same source.</p></footer>

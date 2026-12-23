@@ -1,6 +1,6 @@
 """Build the practice spreadsheets in sheets/. Needs openpyxl.
 
-    python3 mksheets.py            write the seven files
+    python3 mksheets.py            write the eight files
     python3 mksheets.py --solved D write copies with every yellow cell filled in, to test the checks
 
 The files hold formulas and no values until something calculates them, so run each one through
@@ -418,4 +418,48 @@ for r, (n, a, f, t, y) in enumerate([
 put(tk, "A16", "Options on single stocks can be exercised early. Far from the stock price their calls and puts then differ a little, and the check may say “look” with nothing wrong.", color=GREY)
 put(tk, "A17", "The sheet does not know why these options should cost more than the stock will move. That part is yours.", color=GREY)
 finish(wb, "7-read-a-chain.xlsx")
+
+# ─────────────────────────── 8. the hedge that worked ───────────────────────────
+wb = Workbook(); ws = wb.active; ws.title = "The week"
+head(ws, "Price a hedge through the first days of April 2025", ["You own 200 shares of the index, at a tenth of its size, and two puts bought on April 2. The closes and the VIX are real.", "Fill the yellow columns with formulas. Write the first row, check it, then copy it down."], {"A": 11, "B": 11, "C": 9, "D": 10, "E": 8, "F": 11, "G": 11, "H": 9, "I": 10, "J": 12, "K": 12, "L": 12, "M": 9, "N": 11, "O": 11})
+for r, (n, v, f) in enumerate([("Shares", 200, "0"), ("Puts", 2, "0"), ("Strike", 540, "0"), ("Rate", 0.045, "0.0%")], 5): put(ws, f"A{r}", n); put(ws, f"B{r}", v, f, color=BLUE)
+for r, t in enumerate(["F: the VIX as a share, plus 0.006 for each 1% the strike is below the index, less 0.004 for each 1% above.", "G: vol × SQRT(days ÷ 365).  H: LN(index ÷ strike × EXP(rate × days ÷ 365)) ÷ G + G ÷ 2.", "I: strike × EXP(−rate × days ÷ 365) × NORMSDIST(G − H) − index × NORMSDIST(−H).", "J and K: change since April 2, in dollars. One put covers 100 shares. L adds them. M: put ÷ its cost."], 5): put(ws, f"D{r}", t, color=GREY)
+heads(ws, 10, ["Close of", "S&P 500", "VIX", "Index, a tenth", "Days left", "Vol of the put", "One normal move", "d1", "Put, $", "Shares, $", "Puts, $", "Together, $", "Times its cost", "Check put", "Check total"]); ws.row_dimensions[10].height = 48
+WEEK = [("April 2", 5670.97, 21.51, 30), ("April 3", 5396.52, 30.02, 29), ("April 4", 5074.08, 45.31, 28), ("April 7", 5062.25, 46.98, 25), ("April 8", 4982.77, 52.33, 24), ("April 9", 5456.90, 33.62, 23)]
+
+
+def vol8(S, K, x): return f"({x}/100+IF({K}<{S},0.6,0.4)*(1-{K}/{S}))"
+
+
+def put8(S, K, d, x, r):
+    sd = f"({vol8(S, K, x)}*SQRT({d}/365))"; d1 = f"(LN({S}/{K}*EXP({r}*{d}/365))/{sd}+{sd}/2)"
+    return f"({K}*EXP(-{r}*{d}/365)*NORMSDIST({sd}-{d1})-{S}*NORMSDIST(-{d1}))"
+
+
+for r, (day, c, x, d) in enumerate(WEEK, 11):
+    put(ws, f"A{r}", day); put(ws, f"B{r}", c, "#,##0.00", color=BLUE); put(ws, f"C{r}", x, "0.00", color=BLUE); put(ws, f"D{r}", f"=B{r}/10", "0.00"); put(ws, f"E{r}", d, "0", color=BLUE)
+    P8 = lambda q: put8(f"$D${q}" if q == 11 else f"D{q}", "$B$7", f"$E${q}" if q == 11 else f"E{q}", f"$C${q}" if q == 11 else f"C{q}", "$B$8")
+    for col8, a, f in (("F", vol8(f"D{r}", "$B$7", f"C{r}"), "0.0%"), ("G", f"F{r}*SQRT(E{r}/365)", "0.0000"), ("H", f"LN(D{r}/$B$7*EXP($B$8*E{r}/365))/G{r}+G{r}/2", "0.000"), ("J", f"$B$5*(D{r}-$D$11)", "#,##0;-#,##0;0"), ("K", f"$B$6*100*(I{r}-$I$11)", "#,##0;-#,##0;0"), ("M", f"I{r}/$I$11", "0.0")): put(ws, f"{col8}{r}", "=" + a if SOLVED else None, f, fill=YELLOW)
+    ask(ws, f"I{r}", P8(r), "0.00", f"N{r}", 0.006); ask(ws, f"L{r}", f"$B$5*(D{r}-$D$11)+$B$6*100*({P8(r)}-{P8(11)})", "#,##0;-#,##0;0", f"O{r}", 2)
+put(ws, "A18", "Before you go on: on which evening was a put worth five times its cost for the first time, and what would you have done?", bold=True)
+put(ws, "A19", "The prices are ours: one fixed rule turns the VIX into the vol of the put. No spreads or fees. The story is on page 24.07.", color=GREY)
+ws.freeze_panes = "B11"
+
+w2 = wb.create_sheet("Another Wednesday")
+head(w2, "Four rules, and an April 9 of your own", ["Everybody acted on Friday, April 4. Fill the four yellow results. Then change the move in B5 and see who is right.", "B5 opens on what happened: a rise of 9.5%."], {"A": 40, "B": 13, "C": 12, "D": 4, "E": 13, "F": 12, "G": 12, "H": 12, "I": 13})
+for r, (n, a, f, inp) in enumerate([("The index on April 9, change in %", 9.5154, "0.0", 1), ("VIX points for each 1% the other way", "=('The week'!C15-'The week'!C16)/(100*('The week'!B16/'The week'!B15-1))", "0.00", 0), ("Index on April 9, a tenth", "='The week'!D15*(1+B5/100)", "0.00", 0), ("VIX on April 9", "=MAX(5,'The week'!C15-B6*B5)", "0.00", 0),
+    ("Cost of the 540 put, April 2", "=" + put8("'The week'!D11", 540, 30, "'The week'!C11", 0.045), "0.00", 0), ("The 540 put on April 4", "=" + put8("'The week'!D13", 540, 28, "'The week'!C13", 0.045), "0.00", 0), ("The 480 put on April 4", "=" + put8("'The week'!D13", 480, 28, "'The week'!C13", 0.045), "0.00", 0), ("The 540 put on April 9", "=" + put8("B7", 540, 23, "B8", 0.045), "0.00", 0), ("The 480 put on April 9", "=" + put8("B7", 480, 23, "B8", 0.045), "0.00", 0), ("The 200 shares since April 2, $", "=200*(B7-'The week'!D11)", "#,##0;-#,##0;0", 0)], 5):
+    put(w2, f"A{r}", n); put(w2, f"B{r}", a, f, color=BLUE if inp else INK, fill=YELLOW if inp else None)
+heads(w2, 16, ["Rule", "Your result, $", "Check"])
+RULE8 = [("Kept both 540 puts", "{sh}+200*({q}-{c})"), ("Sold one on April 4", "{sh}+100*({f}-{c})+100*({q}-{c})"), ("Sold both on April 4", "{sh}+200*({f}-{c})"), ("Rolled both down to 480 on April 4", "{sh}+200*({f}-{c})+200*({z}-{y})")]
+for r, (n, a) in enumerate(RULE8, 17): put(w2, f"A{r}", n); ask(w2, f"B{r}", a.format(sh="B14", c="B9", f="B10", y="B11", q="B12", z="B13"), "#,##0;-#,##0;0", f"C{r}", 1)
+heads(w2, 5, ["April 9, %", "Kept both", "Sold one", "Sold both", "Rolled down"], "E")
+for i in range(21):
+    r = 6 + i; put(w2, f"E{r}", i - 10, "0"); S9, V9 = f"('The week'!$D$15*(1+$E{r}/100))", f"('The week'!$C$15-$B$6*$E{r})"
+    for (n, a), c in zip(RULE8, "FGHI"): put(w2, f"{c}{r}", "=" + a.format(sh=f"200*({S9}-'The week'!$D$11)", c="$B$9", f="$B$10", y="$B$11", q=put8(S9, 540, 23, V9, 0.045), z=put8(S9, 480, 23, V9, 0.045)), "#,##0;-#,##0;0")
+ch = ScatterChart(); ch.style = 2; ch.height, ch.width = 9, 17; ch.roundedCorners = False; ch.title = "The whole trade since April 2, dollars"; ch.title.overlay = False; ch.legend.overlay = False; ch.legend.position = "b"; ch.x_axis.delete = ch.y_axis.delete = False; ch.x_axis.scaling.min, ch.x_axis.scaling.max = -10, 10; ch.x_axis.title = "Index on April 9, %"; ch.x_axis.title.overlay = False; ch.x_axis.tickLblPos = "low"; ch.y_axis.number_format = "#,##0"
+for c, colr in ((6, "1F4CE8"), (7, "B7791F"), (8, "D9432F"), (9, "12805C")):
+    s = Series(Reference(w2, min_col=c, min_row=6, max_row=26), Reference(w2, min_col=5, min_row=6, max_row=26), title=RULE8[c - 6][0].split(" on ")[0].replace(" 540 puts", "").replace(" to 480", "")); s.graphicalProperties.line.solidFill = colr; s.graphicalProperties.line.width = 22000; s.marker.symbol = "none"; s.smooth = False; ch.series.append(s)
+ch.y_axis.tickLblPos = "low"; w2.add_chart(ch, "A29")
+finish(wb, "8-a-hedge-that-worked.xlsx")
 print("written to", OUT)
