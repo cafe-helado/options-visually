@@ -4342,7 +4342,7 @@ PAGES["real-months"] = () => {
 
 /* ═══ paper.html ═══ payoffs by hand at the strikes, chances from the breakevens, and a trade followed with WK's pricer */
 PAGES["paper"] = () => {
-  const M = load("paper.html", ["ahead", "THEMES", "best", "cleanBook", "lifeOf", "netOf", "costOf", "fillLegs", "oneSet", "planOf", "stress", "totals", "addMark", "endTrade", "review", "recordCSV", "demoBook", "heldAt", "POS", "needed", "habits", "pathOf", "guessAt", "guesses", "icsOf", "DAYS7", "onDay"]);
+  const M = load("paper.html", ["ahead", "THEMES", "best", "cleanBook", "lifeOf", "netOf", "costOf", "fillLegs", "oneSet", "planOf", "stress", "totals", "addMark", "endTrade", "review", "recordCSV", "demoBook", "heldAt", "POS", "needed", "habits", "pathOf", "guessAt", "guesses", "icsOf", "sharesLeft", "nextDay", "DAYS7", "onDay"]);
   const P = proseOf("paper.html"), px = (l, S, d, dv) => l[1] === "s" ? S : l[3] - d <= 0 ? Math.max(0, l[1] === "c" ? S - l[2] : l[2] - S) : (l[1] === "c" ? WK.call : WK.put)(S, l[2], l[3] - d, l[4] + 100 * dv);
   const L = { event: [[-1, "p", 100, 8, 60], [-1, "c", 100, 8, 60], [1, "p", 90, 8, 62], [1, "c", 110, 8, 58]], premium: [[-1, "p", 95, 45, 23], [1, "p", 90, 45, 26], [-1, "c", 105, 45, 18], [1, "c", 110, 45, 16]],
     skew: [[1, "p", 98, 45, 21], [-2, "p", 91, 45, 25], [1, "p", 84, 45, 30]], term: [[-1, "c", 100, 30, 30], [1, "c", 100, 60, 28]], cheap: [[1, "c", 100, 90, 22], [1, "p", 100, 90, 22]], hedge: [[1, "p", 95, 60, 32], [-1, "p", 80, 60, 38]] };
@@ -4381,6 +4381,11 @@ PAGES["paper"] = () => {
   /* chapter 04: one trade from open to close, hedge and all */
   const f = M.fillLegs(legs("cheap"), 100, 0.05), t = { legs: f.legs, S0: 100, d0: 0, cost: f.cost, marks: [{ day: 0, S: 100, dv: 0 }], adj: [], end: null };
   M.addMark(t, 5, 103, 0); t.adj.push({ i: 1, qty: -20, px: 103 }); M.addMark(t, 12, 99, 0.01); M.endTrade(t, true, 0.05);
+  { const mk = (legs, S, day, adj) => ({ legs: legs.map(l => ({ qty: l[0], type: l[1], K: l[2], days: l[3], vol: 0.3, paid: 1 })), adj: adj || [], marks: [{ day: 0, S: 100, dv: 0 }, { day, S, dv: 0 }], S0: 100 }), Q = (...a) => M.sharesLeft(mk(...a)) + 0;
+    yes("shares left after the last day", [[[[-1, "put", 95, 30]], 90, 30, 100], [[[-1, "put", 95, 30]], 95, 30, 0], [[[-1, "put", 95, 30]], 90, 29, 0], [[[-1, "put", 95, 30], [1, "put", 90, 30]], 85, 30, 0], [[[-1, "put", 95, 30], [1, "put", 90, 30]], 92, 30, 100], [[[100, "stock"], [-1, "call", 105, 30]], 103, 30, 100], [[[100, "stock"], [-1, "call", 105, 30]], 108, 30, 0], [[[-2, "call", 105, 30]], 108, 30, -200], [[[1, "call", 105, 30]], 108, 30, 100]].every(([l, S, d, w]) => Q(l, S, d) === w) && Q([[-1, "put", 95, 30]], 90, 30, [{ i: 0, qty: -30, px: 99 }]) === 70);
+    { const z = mk([[-1, "put", 95, 30]], 90, 30), y = mk([[-1, "put", 95, 30]], 90, 12); z.d0 = y.d0 = 1000; yes("an expired trade keeps the date of its last mark, an open one offers today", M.nextDay(z, 1051) === 1030 && M.nextDay(y, 1020) === 1020 && M.nextDay(y, 1005) === 1012); }
+    /* the put to its last day, then the shares from that day on, against buying at the strike and keeping the premium */
+    const a = mk([[-1, "put", 95, 30]], 90, 30), b = 100 * (97 - 90); a.cost = 0; M.endTrade(a, true, 0.05); eq("the two trades add up to shares bought at the strike, plus the premium", M.netOf(a) + b, 100 * (97 - 95) + 100, 0.5); }
   eq("a hedged straddle, net of every cost", M.netOf(t), val("cheap", 99, 12, 0.01) - cost("cheap") + 20 * 4 - 10 - 0.2 - 10, 0.05);
   const pt = M.lifeOf(t); eq("…its parts and its entry cost add to the same", pt.delta + pt.gamma + pt.theta + pt.vega + pt.other + pt.fill - 0.2 - 10, M.netOf(t), 1e-6); yes("…and what is left over is small", Math.abs(pt.other) < 8);
   eq("bad day: down 10%, vol up 10", M.stress({ ...t, adj: [], marks: [t.marks[0]] }, -0.1, 0.1), val("cheap", 90, 0, 0.1) - cost("cheap"), 0.05);

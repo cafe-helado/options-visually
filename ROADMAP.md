@@ -103,6 +103,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 70. **Done** (`sheets/8-a-hedge-that-worked.xlsx`): the week of `case-hedge.html` in a spreadsheet, a formula at a time.
 71. **Done** as `wheel.html`: the wheel on real months, 21 first days for one rule, the same trade twice, and the month after a fall, with prices set against Cboe’s own index.
 72. **Done** as `book-lab.html` chapter 05: the 59-month record priced again at one to four points below the VIX, where the condor’s profit disappears, and a warning on each page that quotes the record.
+73. **Done.** In the paper book: when the options of a trade have expired, close it and carry the shares into a new trade at the price of that day.
 
 ---
 
