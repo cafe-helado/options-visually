@@ -93,7 +93,9 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 60. **Done** (`sheets/7-read-a-chain.xlsx`). A workbook for `first-ticket.html`: paste a chain, and the sheet finds the forward, the vols, the odd quote and the size.
 61. **Done.** Problems, drills and exam questions for `one-month.html` and workbook 7: the plan’s numbers, the month after a loss, and when a condor has become a bet on direction.
 62. **Done** as chapter 04 of `one-month.html` (August 2017). A second whole month with another theme: buying movement when it is cheap, through a calm month where the right decision is to lose slowly and stop on the date.
-63. Read `one-month.html` and the reordered front page as a first-time visitor on a phone, and cut what they do not need.
+63. **Done**: on a phone the front page is less than half as long, and it opens with five starting points. Read `one-month.html` and the reordered front page as a first-time visitor on a phone, and cut what they do not need.
+64. Reread chapters 01 to 04 of `one-month.html`, workbook 7 and the reordered front page for sentences with a sign or a comparison in them, and check each one in node.
+65. **Done.** Let `today.html` suggest `one-month.html` and `first-ticket.html` to a reader who has a paper book planned but no trade in it.
 
 ---
 

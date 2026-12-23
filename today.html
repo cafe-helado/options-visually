@@ -150,6 +150,8 @@ function jobsFor(A,now){
   J.push({t:"Trade one paper month",p:mt?"You played "+many(mt,"round")+" today, "+L.length+" in all.":"Two minutes. Say your reason before you open the trade.",h:"practice.html#c1",go:"Play",ok:mt>0});
   const W=arr(obj(A["ov-moved-v1"]).log),wn=W.filter(r=>r&&r.on===day).length;
   if(L.length>=3||W.length)J.push({t:"Explain five evenings",p:wn?"You did "+many(wn,"evening")+" today.":"Name what moved a trade, before you see the split.",h:"what-moved.html#c1",go:"Explain",ok:wn>=5});
+  if(!arr(P.trades).length&&(L.length===3||L.length===4))J.push({t:"Take one trade through a whole month",p:"Eight steps: read, plan, size, two bad evenings, close and review.",h:"one-month.html#c1",go:"Start",ok:false});
+  if(!arr(P.trades).length&&L.length>=5)J.push({t:"Turn one screen into a ticket",p:"The step before a paper trade: find the forward, the quote that is wrong, the strikes and the size.",h:"first-ticket.html#c1",go:"Read one",ok:false});
   if(!arr(P.trades).length&&L.length>=5)J.push({t:"Plan your first paper trade",p:"You have played "+many(L.length,"month")+". Pick a reason and a stock, and compare three ways to trade it.",h:"builder.html#c1",go:"Build it",ok:false});
   const V=arr(obj(A["ov-readings-v1"]).log),iso=new Date(day*DAYMS).toISOString().slice(0,10),read=V.some(r=>r&&r.d===iso);
   if(V.length&&wd>0&&wd<6)J.push({t:read?"Today’s five numbers are written down":"Write down today’s five numbers",p:read?many(V.length,"reading")+" in your log.":"Two minutes, before you form a view.",h:"where-to-look.html#c2",go:"Open the log",ok:read});
