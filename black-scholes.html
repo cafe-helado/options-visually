@@ -1158,7 +1158,7 @@
       <div class="mline">∂V/∂t + ½σ²S²(∂²V/∂S²) + (r−q)S(∂V/∂S) − rV = 0</div>
       <p class="mread">Reads as: <b>decay, plus the value of the wiggle, plus the carry on the hedge, must exactly equal the financing cost.</b> If it didn’t balance, someone would have a money machine.</p>
       <p class="mnote">In greek notation: θ + ½σ²S²Γ + (r−q)SΔ − rV = 0. These are chapter seven's four bars.</p>
-      <p><b>Look at what is missing.</b> μ does not appear. It was in dS, and it left with the dS term the moment you chose Δ. That is the formal version of chapter six's experiment: the drift slider doesn't move the histogram because the drift isn't in the equation.</p>
+      <p><b>Look at what is missing.</b> μ does not appear. It was in dS, and it left with the dS term the moment you chose Δ. That is the formal version of chapter six's experiment: the drift slider barely moves the histogram, and less the more often you hedge, because the drift isn't in the equation. The equation assumes you hedge all the time.</p>
       <p>Black–Scholes is the solution to this equation with the boundary condition V(S,T) = max(S−K, 0). The formula in chapter four and this PDE are the same object; the integral was just an easier route to it.</p>
       <p><b>Where it breaks in practice.</b> The derivation assumed you rebalance continuously. Rebalancing N times a day instead leaves a residual whose standard deviation falls like 1/√N — visible in the histogram above and not removable by being cleverer. It also assumed σ is a known constant and that S moves continuously. Real stocks gap, and real volatility is itself volatile, which is why every desk that uses this model also runs a book of corrections to it.</p>
     </div>

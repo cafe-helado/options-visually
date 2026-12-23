@@ -5089,8 +5089,8 @@ const REREAD = {
     const w = K => { const p = AX.px(100, K, 30, 30, true, .04), iv = t => PSOLVE(v => AX.px(100, K, 30, v, true, .04) - t, 2, 90); return iv(p + .05) - iv(p - .05); };
     says(P, "ten cents is {} of a point at the money, {} on the 110 strike and {} on the 120", [w(100), w(110), w(120)]);
     { const sg = d => { const K = PSOLVE(k => .16 - AX.d(100, k, d, 30, true, .04), 100, 250); return (K - 100) / (30 * Math.sqrt(d / 365)); }; yes("the 16-delta rule: a tenth of a sigma at a month, a quarter at three", sg(30) - 1 < .15 && Math.abs(sg(91) - 1.25) < .03); } },
-  "atlas"(P) { { const M = load("atlas.html", ["STRUCTS", "BASE"]), L = M.STRUCTS.find(x => x.n === "Put spread").legs; let g = 0, t = 0;
-      L.forEach(([K, q]) => { const v = 30 - 1.2 * (K - 100); g += q * AX.g(100, K, 30, v, false, M.BASE.r, 0); t += q * AX.th(100, K, 30, v, false, M.BASE.r, 0); });
+  "atlas"(P) { { const M = load("atlas.html", ["STRUCTS"]), L = M.STRUCTS.find(x => x.n === "Put spread").legs; let g = 0, t = 0;
+      L.forEach(([K, q]) => { const v = 30 - 1.2 * (K - 100); g += q * AX.g(100, K, 30, v, false, 0, 0); t += q * AX.th(100, K, 30, v, false, 0, 0); });
       yes("“none”: a put spread at a skew of 1.2 has gamma and theta of the same sign", g * t > 0); }
     const v = K => 30 - .4 * (K - 100), sum = (L, f) => L.reduce((t, [K, q, c]) => t + q * f(100, K, 30, v(K), c, 0), 0), be = L => Math.sqrt(-2 * sum(L, AX.th) / sum(L, AX.g)), fly = [[95, 1, true], [100, -2, true], [105, 1, true]], rr = [[105, 1, true], [95, -1, false]];
     says(P, "a call spread needs {}%, and a butterfly sits at {}%", [be([[100, 1, true], [105, -1, true]]), be(fly)]); yes("the fly is short gamma and collects, so more is better", sum(fly, AX.g) < 0 && sum(fly, AX.th) > 0);

@@ -116,6 +116,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 83. **Done** (`paper.html`, chapter 03). Five lines under the plan check a trade before it is opened: reason, exit, costs, size, and the book on its bad day with the trade in it.
 84. **Done** (`program.html`, drill `ticket`). Go or no go as a timed drill with new tickets every time, which Today brings back after a miss.
 85. **Done** (`sweep` in `check.js`). Every slider on every page to both ends, alone and against the rest. Found: the hedging chart in chapter 06 of page 01, empty since November; a freeze on the execution page with no costs and no risk aversion; a crash on the screen page; `NaN` or `Infinity` in readouts or curves on pages 01, 08, 19 and 20, the collar, the seagull and `manage.html`. Four simulations redraw faster, with the same numbers. Sixteen charts lost a curve off the edge at some settings, and one axis was upside down. Losses in readouts read −$58, not $-58. The tenth on `reports.html` and the fifth elsewhere are now explained together, and the June 2027 expiry says when index options stop.
+86. **Done.** Every sentence on pages 01 to 25 that says something never changes, read against a measurement. Page 01, chapter 06 said the hedging error does not move with the drift. It does when hedges are few: at −40% drift the average is −0.37 at 4 rehedges and −0.02 at 64, falling as 1/N. New table, with exact averages in `REREAD`.
 
 ---
 

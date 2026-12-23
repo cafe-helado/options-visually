@@ -659,3 +659,7 @@ an `abs()` that gave an answer where there is none (`breakeven()` on page 19 now
 gamma and theta share a sign); a claim that the best structure leads, with none for which is worst;
 and a mean of 400 draws quoted to a decimal when its error was three basis points. Where a mean is
 known exactly, use each path twice, once upside down, as `exStats` on page 13 does.
+
+A sentence that says “does not move”, “never” or “whatever you do” needs a claim at the extreme
+settings of its own figure. Page 01 said that the drift does not touch the hedging error, which is
+the theorem in the limit and wrong at the four rehedges its own button sets.
