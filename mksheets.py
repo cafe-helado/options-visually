@@ -1,6 +1,6 @@
 """Build the practice spreadsheets in sheets/. Needs openpyxl.
 
-    python3 mksheets.py            write the four files
+    python3 mksheets.py            write the five files
     python3 mksheets.py --solved D write copies with every yellow cell filled in, to test the checks
 
 The files hold formulas and no values until something calculates them, so run each one through
@@ -80,7 +80,7 @@ STEPS = [
     ("Value today of $1 on the last day", "EXP(-B10*B13)", "0.0000", "EXP(−rate × time)", 0.00005),
     ("Call", "B21*(B15*B19-B7*B20)", "$0.00", "Discount × (forward × delta − strike × chance)", 0.005),
     ("Put", "B22-B6+B7*B21", "$0.00", "Call − stock + strike × discount: parity", 0.005),
-    ("Vega, for one vol point", "B6*SQRT(B13)*EXP(-B17^2/2)/SQRT(2*PI())/100", "$0.000", "Stock × √time × EXP(−d1²÷2) ÷ √(2π) ÷ 100", 0.0006),
+    ("Vega, for one vol point", "B6*SQRT(B13)*EXP(-(B17^2)/2)/SQRT(2*PI())/100", "$0.000", "Stock × √time × EXP(−(d1²)÷2) ÷ √(2π) ÷ 100. Keep those brackets", 0.0006),
     ("Straddle, in your head", "0.8*B6*B14", "$0.00", "0.8 × stock × typical move. Compare it with call plus put", 0.005),
 ]
 for r, (n, a, f, h, tol) in enumerate(STEPS, 13):
@@ -210,4 +210,74 @@ for r, (n, a, f) in enumerate([("Trades closed", "COUNT(E7:E66)", "0"), ("Won", 
     put(ws, f"K{r}", n); put(ws, f"L{r}", "=" + a, f, bold=True, right=True)
 put(ws, "K18", "The chance is a rough guide below 30 trades. A trade that wins often and loses big needs many more.", color=GREY, wrap=True); ws.merge_cells("K18:L20")
 ws.freeze_panes = "C7"; finish(wb, "4-size-and-record.xlsx")
+# ─────────────────────────── 5. explain a book, day by day ───────────────────────────
+src = open(os.path.join(ROOT, "practice.html"), encoding="utf8").read()
+MD = json.loads("[" + re.search(r"const M=\[\n(.*?)\n?\];", src, re.S).group(1) + "]")
+wb = Workbook(); ws = wb.active; ws.title = "Explain it"
+head(ws, "Where did the money come from?", ["A small book held through a real month. The value and the greeks are given. You split each day’s result into its causes.", "Fill the yellow columns with formulas. Write the first row, check it, then copy it down."],
+     {"A": 8, "B": 12, "C": 10, "D": 11, "E": 12, "F": 11, "G": 11, "H": 11, "I": 12, "J": 12, "K": 12, "L": 12, "M": 12, "N": 14, "O": 11, "P": 11, "Q": 3, "R": 68, "S": 13, "T": 11})
+put(ws, "A5", "Month, 1 to 59"); put(ws, "D5", 49, "0", color=BLUE, fill=YELLOW); put(ws, "E5", '=INDEX(Changes!B6:B64,D5)', bold=True); put(ws, "G5", "Try 20 (August 2015) and 50 (February 2018) when you are done.", color=GREY)
+heads(ws, 7, ["Leg", "Contracts", "Type", "Strike"])
+for r, (q, t, k) in enumerate([(-2, "put", 97), (2, "put", 93), (-2, "call", 103), (2, "call", 107)], 8):
+    put(ws, f"A{r}", r - 7); put(ws, f"B{r}", q, "0", color=BLUE); put(ws, f"C{r}", t, color=BLUE); put(ws, f"D{r}", k, "0", color=BLUE)
+put(ws, "A12", "Shares held"); put(ws, "B12", None); put(ws, "D12", 0, "0", color=BLUE)
+dv = DataValidation(type="list", formula1='"call,put"', allow_blank=False); ws.add_data_validation(dv); dv.add("C8:C11")
+for r, t in enumerate(["Delta: yesterday’s delta × the change in the index.", "Gamma: half × yesterday’s gamma × the change in the index, squared.", "Time: yesterday’s time figure × the calendar days that passed.", "Vol: yesterday’s vega × the change in vol, in points.", "Unexplained: the change in the book’s value less those four."], 8): put(ws, f"F{r}", t, color=GREY)
+heads(ws, 14, ["Close", "Calendar day", "Index", "Vol", "Value, $", "Delta, shares", "Gamma, shares", "Time, $ a day", "Vega, $ a point", "From delta", "From gamma", "From time", "From vol", "Unexplained", "Check causes", "Check rest"]); ws.row_dimensions[14].height = 46
+for d in range(22):
+    r = 15 + d; g = 5 + d
+    put(ws, f"A{r}", d, "0"); put(ws, f"B{r}", 0 if not d else f"=INDEX(Days!$C$6:$W$64,$D$5,A{r})", "0"); put(ws, f"C{r}", 100 if not d else f"=C{r - 1}*(1+INDEX(Changes!$D$6:$X$64,$D$5,A{r})/100)", "0.00")
+    put(ws, f"D{r}", f"=INDEX(Vix!$C$6:$X$64,$D$5,A{r}+1)", "0.00")
+    for c, k in zip("EFGHI", range(5)):
+        cols = [chr(ord("E") + 5 * j + k) if 5 * j + k < 22 else "A" + chr(ord("A") + 5 * j + k - 22) for j in range(4)]
+        put(ws, f"{c}{r}", "=" + "+".join(f"100*$B${8 + j}*Legs!{cols[j]}{g}" for j in range(4)) + (f"+$D$12*C{r}" if k == 0 else "+$D$12" if k == 1 else ""), "#,##0;-#,##0;0" if k == 0 else "0.0")
+    if d:
+        p = r - 1; an = [f"F{p}*(C{r}-C{p})", f"0.5*G{p}*(C{r}-C{p})^2", f"H{p}*(B{r}-B{p})", f"I{p}*(D{r}-D{p})"]
+        for c, a in zip("JKLM", an): put(ws, f"{c}{r}", "=" + a if SOLVED else None, "0.0", fill=YELLOW)
+        rest = f"E{r}-E{p}-" + "-".join(an); put(ws, f"N{r}", "=" + rest if SOLVED else None, "0.0", fill=YELLOW)
+        put(ws, f"O{r}", f'=IF(COUNT(J{r}:M{r})<4,"",IF(ABS(J{r}-({an[0]}))+ABS(K{r}-({an[1]}))+ABS(L{r}-({an[2]}))+ABS(M{r}-({an[3]}))<=0.2,"Right","Not yet"))', color=GREY)
+        put(ws, f"P{r}", f'=IF(ISBLANK(N{r}),"",IF(ISNUMBER(N{r}),IF(ABS(N{r}-({rest}))<=0.06,"Right","Not yet"),"Type a number"))', color=GREY)
+heads(ws, 14, ["Then answer", "Your formula", "Check"], "R")
+sp = lambda a, b, c: f"SUMPRODUCT({a}15:{a}35,{b}16:{b}36-{b}15:{b}35){c}"
+D, G, H, V = sp("F", "C", ""), "SUMPRODUCT(0.5*G15:G35*(C16:C36-C15:C35)^2)", sp("H", "B", ""), sp("I", "D", "")
+for r, (q, a, chk, f, tol) in enumerate([
+    ("Made by delta over the month, $", "SUM(J16:J36)", D, "0.0", .3), ("Made by gamma", "SUM(K16:K36)", G, "0.0", .3), ("Made by time", "SUM(L16:L36)", H, "0.0", .3), ("Made by vol", "SUM(M16:M36)", V, "0.0", .3),
+    ("Left unexplained", "SUM(N16:N36)", f"E36-E15-({D})-({G})-({H})-({V})", "0.0", .3), ("The month, $: the change in value from close 0 to close 21", "E36-E15", "E36-E15", "0.0", .06),
+    ("The worst day, $", "SUMPRODUCT(MIN(E16:E36-E15:E35))", "SUMPRODUCT(MIN(E16:E36-E15:E35))", "0.0", .06),
+    ("The month without that day", "S20-S21", "E36-E15-SUMPRODUCT(MIN(E16:E36-E15:E35))", "0.0", .3),
+    ("About what you would have made with the delta hedged at every close", "S20-S15", f"E36-E15-({D})", "0.0", .3)], 15):
+    put(ws, f"R{r}", q, wrap=True); put(ws, f"S{r}", "=" + a if SOLVED else None, f, fill=YELLOW)
+    put(ws, f"T{r}", f'=IF(ISBLANK(S{r}),"",IF(ISNUMBER(S{r}),IF(ABS(S{r}-({chk}))<={tol},"Right","Not yet"),"Type a number"))', color=GREY)
+put(ws, "R25", "Right so far"); put(ws, "S25", '=COUNTIF(O16:P36,"Right")+COUNTIF(T15:T23,"Right")&" of 51"', bold=True, right=True)
+put(ws, "R27", "For the worst day: the daily change is the difference of two cells in column E. Add a helper column anywhere to the right, then take its MIN.", color=GREY, wrap=True); ws.merge_cells("R27:T29")
+put(ws, "A38", "Every option starts with 45 days, is priced at that close’s VIX whatever its strike, and pays 4.5% interest. No dividends and no costs.", color=GREY)
+ws.freeze_panes = "B15"
+
+lg = wb.create_sheet("Legs")
+head(lg, "One contract share of each leg, at every close", ["Given, so that you can look inside. Nothing to fill in here."], {"A": 7, "B": 9, "C": 9, "D": 9})
+put(lg, "A3", "Leg 1 is in columns E to I, leg 2 in J to N, leg 3 in O to S, leg 4 in T to X. For each: value, delta, gamma, time a day, vega a point.", color=GREY)
+heads(lg, 4, ["Close", "Years left", "Vol", "Discount"])
+name = lambda i: chr(ord("A") + i) if i < 26 else "A" + chr(ord("A") + i - 26)
+for j in range(4):
+    for k, t in enumerate(["Value", "Delta", "Gamma", "Time", "Vega"]):
+        c = lg.cell(4, 5 + 5 * j + k, f"{t} {j + 1}"); c.font = Font(name=F, size=11, bold=True); c.fill = PALE; c.border = Border(bottom=THIN)
+for d in range(22):
+    r = 5 + d; m = 15 + d; X = "'Explain it'!"
+    put(lg, f"A{r}", d, "0"); put(lg, f"B{r}", f"=(45-{X}B{m})/365", "0.0000"); put(lg, f"C{r}", f"={X}D{m}/100", "0.0000"); put(lg, f"D{r}", f"=EXP(-0.045*B{r})", "0.0000")
+    for j in range(4):
+        S, K, sd = f"{X}$C{m}", f"{X}$D${8 + j}", f"($C{r}*SQRT($B{r}))"; d1 = f"((LN({S}/{K})+0.045*$B{r})/{sd}+{sd}/2)"; ph = f'IF({X}$C${8 + j}="put",1,0)'; n1 = f"(EXP(-({d1}^2)/2)/SQRT(2*PI()))"
+        c = [name(4 + 5 * j + k) for k in range(5)]
+        for k, (a, f) in enumerate([(f"{S}*({c[1]}{r})-{K}*$D{r}*(NORMSDIST({d1}-{sd})-{ph})", "0.0000"), (f"NORMSDIST({d1})-{ph}", "0.0000"), (f"{n1}/({S}*{sd})", "0.0000"),
+                                    (f"(-{S}*{n1}*$C{r}/(2*SQRT($B{r}))-0.045*{K}*$D{r}*(NORMSDIST({d1}-{sd})-{ph}))/365", "0.0000"), (f"{S}*{n1}*SQRT($B{r})/100", "0.0000")]): put(lg, f"{c[k]}{r}", "=" + a, f)
+lg.freeze_panes = "B5"
+data_sheet(wb); wb["Months"].title = "Changes"
+for ttl, name1, k, first in (("Vix", "The VIX at each close, day 0 to day 21", 2, 0), ("Days", "Calendar days since the first close, day 1 to day 21", 1, 1)):
+    w2 = wb.create_sheet(ttl); head(w2, name1, ["The same 59 months, from the same public records."], {"A": 8, "B": 12}); heads(w2, 5, ["Month", "First day"])
+    for i, m in enumerate(MD):
+        put(w2, f"A{6 + i}", i + 1); put(w2, f"B{6 + i}", m[0])
+        for d, x in enumerate(m[k]):
+            c = w2.cell(6 + i, 3 + d, x / 100 if k == 2 else x); c.font = Font(name=F, size=11, color=BLUE); c.number_format = "0.00" if k == 2 else "0"
+            if not i: h = w2.cell(5, 3 + d, d + first); h.font = Font(name=F, size=11, bold=True); h.fill = PALE
+    w2.freeze_panes = "C6"
+finish(wb, "5-explain-a-book.xlsx")
 print("written to", OUT)

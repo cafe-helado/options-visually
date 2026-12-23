@@ -43,11 +43,12 @@
   <a href="#c2"><span>Hedge a month</span><i></i></a>
   <a href="#c3"><span>Price and outcome</span><i></i></a>
   <a href="#c4"><span>Size and record</span><i></i></a>
+  <a href="#c5"><span>Explain a book</span><i></i></a>
 </nav>
 <main>
 <div class="orient">
   <h2>Spreadsheets</h2>
-  <p class="lede">Four workbooks with the answers left out. You write the formulas, and each cell tells you when you are right.</p>
+  <p class="lede">Five workbooks with the answers left out. You write the formulas, and each cell tells you when you are right.</p>
   <p>Yellow cells are yours. Blue numbers are inputs that you can change. The checks recompute, so your formula has to keep working when the inputs move. The files open in Excel, Google Sheets, Numbers and LibreOffice, and there are no macros in them.</p>
   <p>A computer is easier than a phone for this. Give the first one about half an hour.</p>
 </div>
@@ -97,8 +98,23 @@
   </div>
   <aside class="lens"><span class="lab">Trader&rsquo;s lens</span><p>The site’s own paper book does the marking and splits the profit by greek. The spreadsheet is for the record you keep for years, wherever you trade.</p><ul><li>Write the planned loss before the trade. Written later, it is always about right.</li><li>Write one line on what you would repeat.</li><li>Read the lines of the last ten trades before you open the next.</li></ul><p class="rule"><b>Rule of thumb:</b> if you cannot fill in the planned loss, you are not ready to trade it.</p></aside>
 </section>
+
+<section class="chapter" id="c5">
+  <div class="chead"><div class="cnum">05</div><h2>Explain a book, day by day</h2><p class="dek">Two iron condors through January 2018. The greeks are given. You find out who made the money.</p></div>
+  <div class="get"><a href="sheets/5-explain-a-book.xlsx" download>Download workbook 5</a><span>Read first: <a class="t" href="book.html#c8">The book, chapter 08</a>.</span></div>
+  <div class="prose">
+    <ol><li>Write the four causes for day 1: delta, gamma, time and vol. Each uses <i>yesterday’s</i> greek and <i>today’s</i> move.</li><li>Subtract them from the change in the book’s value. The rest is what the greeks could not explain.</li><li>Copy the five cells down, then answer the nine questions on the right.</li></ol>
+    <p>The book lost $290 in the month. Time paid it $111, gamma cost it $241 and the rise in vol cost it $371. Those are the usual enemies of someone who sells options. The surprise is delta, which made $196: the book leaned short as the index rose, and was still short when it fell.</p>
+    <p>So a hedge at every close would have made this month worse, at a loss of about $486. That is one month and not a rule. Type 50 for February 2018 and the book makes $298, with delta giving $59 of it.</p>
+    <p>Look at the last day. The index fell 4.1% and the VIX went from 17 to 37. The four causes add up to a loss of $314 and the book lost $228. The greeks of the night before are a poor guide to a day like that, so stress a book by pricing it again and not by its greeks.</p>
+  </div>
+  <div class="check"><span class="lab">Check yourself</span><p class="q">Your unexplained column is small on most days and large on one. What do you do first?</p>
+    <div class="opts"><button>Look for an error in the formulas</button><button data-ok="1">Look at how far the index and vol moved that day</button><button>Add it to gamma</button></div>
+    <div class="ans"><b>Look at the moves.</b> Greeks are right for small moves. If both moves were ordinary and the gap is still large, look for a wrong price or a missing trade.</div></div>
+  <div class="try"><span class="lab">Try this</span><p>Put your own four legs in the blue cells, with strikes around a $100 index, and pick a month. Before you scroll down, write which cause you expect to be the largest.</p></div>
+</section>
 </main>
-<footer><p class="n">The real months in workbooks 2 and 3 are those of the Real months page, with the same source.</p></footer>
+<footer><p class="n">The real months in workbooks 2, 3 and 5 are those of the Real months page, with the same source.</p></footer>
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
