@@ -90,6 +90,7 @@
   <div class="check"><span class="lab">Check yourself</span><p class="q">Ticket A makes the most if you are right. Ticket B makes a little less, and also makes money if nothing happens. You are right about half of the time. What should you look at first?</p>
     <div class="opts"><button>The best case, since that is the reason for the trade</button><button data-ok="1">The three columns together, weighted by how often each one happens</button><button>The ticket that collects the most on the first day</button></div>
     <div class="ans"><b>The three columns together.</b> A view is not certain. The column where nothing happens is the one you will see most often, and it usually decides the average.</div></div>
+  <div data-prob="same-risk"></div>
 </section>
 
 <section class="chapter" id="c3">
@@ -107,6 +108,7 @@
     <p>There are three ways out. Trade the $100 stock with wings closer to the short strikes. If you move them from 8 dollars away to 5, one contract collects $130 and can lose $370, so you may hold one. But costs now take 17% of the value and not 13%. Or look for an index fund whose price suits you and whose options have narrow quotes. Or do not trade this theme until the account is larger, which is also an answer.</p>
   </div>
   <aside class="lens"><span class="lab">Trader’s lens</span><p>A desk with a small limit asks what a trade costs before it asks what it could earn. A small account has the same problem, with fewer contracts to spread it over.</p><ul><li>Divide the cost of getting in and out by what the trade collects. Do it before you look at the chances.</li><li>Four legs pay four spreads, twice. Two legs may say the same thing for half the cost.</li><li>If the size comes out as zero, believe it.</li></ul><p class="rule"><b>Rule of thumb:</b> if the costs take more than a fifth of what you collect, choose another stock or another shape.</p></aside>
+  <div data-prob="fit-stock"></div>
 </section>
 
 <section class="chapter" id="c4">
@@ -127,6 +129,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
 <script src="assets/position.js"></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 /* The trade builder. ticket() turns a theme and a stock into three positions; sized() counts what the budget
@@ -204,6 +208,7 @@ const syncv=sliders($("ctl2"),[{id:"s2m",k:"m",lbl:"m",name:"The stock moves",mi
 const drawAll=()=>{if(draw1())draw2();};
 document.addEventListener("input",e=>{const f=e.target.dataset&&e.target.dataset.f;if(f){P={...P,[f]:numOf(e.target.value)};syncv();drawAll();}});
 $("theme").addEventListener("change",()=>{K=$("theme").value;P={...P,d:DAYS[K]};const el=document.querySelector('[data-f="d"]');if(el)el.value=String(P.d);Object.assign(s2,VIEW[K](P));syncv();drawAll();});
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

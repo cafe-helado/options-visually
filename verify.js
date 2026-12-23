@@ -3541,6 +3541,7 @@ PAGES["exam"] = () => {
   chk("cash owed on a forward: the loss on each euro, added a cent at a time", "sm-cash", (x, q, p) => { let t = 0; for (let c = Math.round(q.s0 * 100); c < Math.round(q.s1 * 100); c++) t += q.n * 10; return Math.abs(t - p[0].ans) < 1e-6; });
   chk("spread cost by adding four tickets, against the credit", "own-spreadcost", (x, q, p) => { let c = 0; for (const o of ["in", "in", "out", "out"]) c += q.fee + q.b; return Math.abs(c / q.cr - p[0].ans) < 1e-6; });
   chk("at that many crashes the hedge makes nothing", "own-hedgecount", (x, q, p) => Math.abs(p[0].ans * q.y - q.n * q.h) < 1e-6);
+  chk("eight crossings of the half-spread, as a share of the credit", "own-condorcost", (x, q, p) => { let c = 0; for (let leg = 0; leg < 4; leg++) for (let way = 0; way < 2; way++) c += q.h / 100; return Math.abs(100 * c / q.cr - p[0].ans) < 1e-9; });
   chk("the later vol puts the three months back together", "own-later", (x, q, p) => Math.abs(Math.sqrt((30 * q.v ** 2 + 60 * p[0].ans ** 2) / 90) - q.q) < 1e-9);
   chk("condor buying power is the worst point of the expiry payoff", "n-hbcondor", (x, q, p) => { let w = 0; for (let s = 60; s <= 140; s += 0.5) w = Math.min(w, q.cr - Math.min(q.wp, Math.max(95 - s, 0)) - Math.min(q.wc, Math.max(s - 105, 0))); return Math.abs(-100 * w - p[0].ans) < 1e-6; });
   chk("call spread cap: deep in the money at no vol it is worth the discounted width", "n-csmax", (x, q, p) =>
@@ -4362,6 +4363,8 @@ const PROBLEM_CLAIMS = {
   "assigned-put": g => { const sh = g.n * 100, all = sh * g.C - sh * g.K + sh * g.S2; return [sh * g.K, (sh * g.K - sh * g.C) / sh, all, all - all * (1 - g.st / 100)]; },
   "hedge-or-shrink": g => { const acct = 1e4, day = (c, p, cr) => c * acct / 100 * (cr ? -g.x : g.a) / 100 + p * acct / 100 * (cr ? g.y : -g.h) / 100; return [day(g.B, g.hb, 0) / 100, day(g.B, g.hb, 1) / 100, day(g.B / 2, 0, 0) / 100, day(g.B / 2, 0, 1) / 100, PSOLVE(n => n * g.y - (60 - n) * g.h, 0, 60)]; },
   "later-vol": g => [100 * Math.sqrt((g.v / 100) ** 2 / 252), g.v - g.rr, PSOLVE(x => 30 * g.v ** 2 + 60 * x * x - 90 * g.q ** 2, 0, 200)],
+  "same-risk": g => { let na = 0, nb = 0; while ((na + 1) * g.La <= g.B) na++; while ((nb + 1) * g.Lb <= g.B) nb++; const hundred = x => (g.p * x[0] + g.q * x[1] + (100 - g.p - g.q) * x[2]) / 100; return [na, hundred(g.a), hundred(g.b), nb * hundred(g.b)]; },
+  "fit-stock": g => { const lose = -Math.min(...[0, g.S * 9].map(() => 100 * g.cr - 100 * g.W)); let n = 0; while ((n + 1) * lose <= g.A * g.k / 100 + 1e-6) n++; return [Math.sqrt((g.S * g.v / 100) ** 2 * g.d / 365), lose, n, 100 * (4 + 4) * g.h / (100 * g.cr)]; },
   "how-many": g => { const se = Math.sqrt(g.sd ** 2 * g.n) / g.n, tail = n => 1 - PN(g.av * n / Math.sqrt(n * g.sd ** 2)); let N = 1; while (tail(N) > .05) N++; return [se, 100 * tail(g.n), N, Math.max(0, N - g.n) / g.wk]; },
   /* the page before page 01: walk the price in cents instead of using a formula */
   "exp-one": g => { const w = PSOLVE(x => x - Math.max((g.S - g.K) * (g.call ? 1 : -1), 0), -1, 1e3), all = 100 * g.n; return [w, w * all - g.P * all, PSOLVE(s => Math.max((s - g.K) * (g.call ? 1 : -1), 0) - g.P, g.call ? g.K : g.K, g.call ? 3 * g.K : 0)]; },

@@ -72,6 +72,9 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 39. **Done** (`sheets/6-your-open-book.xlsx`). A sixth workbook: a tracker for the reader's own trades, with sizing, daily marks, the split by greek and a review by theme, for people who prefer a spreadsheet to `paper.html`.
 40. **Done.** Read `practice.html`, `live.html`, `simulators.html` and `tools.html` again as somebody about to start a paper book, and fix what is unclear.
 41. **Done.** A trade builder (`builder.html`): choose a theme, type the stock, the vol, the strike spacing and the budget, and get three tickets for it, priced, sized and compared, with a button that opens the chosen one in the paper book.
+42. **Done.** Practice for the builder: two problems inside it and three exam questions.
+43. A first month, day by day: one paper trade on a real month of closes, with the reader filling in the evening log, so that the routine is familiar before the first trade of their own.
+44. Reread `today.html`, `paper.html` and `builder.html` in one sitting, as a reader with an empty browser, and cut whatever a beginner does not need on the first evening.
 
 ---
 

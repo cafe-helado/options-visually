@@ -192,13 +192,14 @@ const PAGE = {
   "st-ratio": [3, "09.16", "Ratios and backspreads"],
   "st-conversion": [3, "09.19", "Conversion and reversal"],
   "st-box": [3, "09.20", "The box"],
-  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"], "notes": [6, "21.04", "Notes the public buys"], "last-day": [6, "21.05", "The last day"], "hedging": [7, "24.01", "Hedging a portfolio"], "case-vol": [7, "24.02", "Everyone had to buy"], "case-franc": [7, "24.03", "The floor that broke"], "case-oil": [7, "24.04", "Below zero"], "case-squeeze": [7, "24.05", "The squeeze"], "simulators": [7, "SM", "The simulators"], "manage": [7, "MG", "Managing a trade"], "book-lab": [7, "BL", "The book lab"], "account": [7, "AC", "Account rules"], "where-to-look": [7, "WL", "Where to look"], "small-print": [6, "21.06", "The small print"]
+  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"], "notes": [6, "21.04", "Notes the public buys"], "last-day": [6, "21.05", "The last day"], "hedging": [7, "24.01", "Hedging a portfolio"], "case-vol": [7, "24.02", "Everyone had to buy"], "case-franc": [7, "24.03", "The floor that broke"], "case-oil": [7, "24.04", "Below zero"], "case-squeeze": [7, "24.05", "The squeeze"], "simulators": [7, "SM", "The simulators"], "manage": [7, "MG", "Managing a trade"], "book-lab": [7, "BL", "The book lab"], "account": [7, "AC", "Account rules"], "where-to-look": [7, "WL", "Where to look"], "builder": [7, "BD", "The trade builder"], "small-print": [6, "21.06", "The small print"]
 };
 /* chapter titles, for the "where this is taught" link under each answer */
 const CH = {
   "manage": { c2: "When it is going right", c3: "When it is tested", c5: "The last day" },
   "book-lab": { c2: "Do they move together?", c3: "Hedge or shrink?" },
   "account": { c2: "What it costs" },
+  "builder": { c2: "One view, three results", c3: "Does the stock fit your account?" },
   "where-to-look": { c2: "Five numbers a day", c3: "Would the gap have told you when to sell?" },
   "st-short-put": { c4: "Harmless at 100, dangerous at 95" },
   "st-collar": { c3: "Stock outside the strikes, almost nothing between them" },
@@ -1352,6 +1353,21 @@ num("own-later", "where-to-look", "c2", 2, () => {
   return { stem: "The 30-day vol is <b>" + v + "</b> and the 90-day vol is <b>" + q + "</b>. What vol is priced for days 31 to 90?",
     ans, tol: 0.15, unit: "vol points", q: { v, q },
     why: "Variance adds over time. (90 × " + q + "² − 30 × " + v + "²) ÷ 60 = " + ((3 * q * q - v * v) / 2).toFixed(1) + ", and the square root is <b>" + ans.toFixed(1) + "</b>. Averaging the vols instead of their squares is the usual slip." };
+});
+
+mc("own-denominator", "builder", "c2", 2,
+  "Two tickets sell the same put. The spread can lose $700. The put alone can lose $9,000. After a small fall, the put alone has lost less <b>for each $1,000 at risk</b>. What does that show?",
+  ["Mostly that $9,000 is a large number to divide by", "That the put alone is the safer trade", "That the spread was opened at the wrong strikes", "That a small account should prefer the put alone"],
+  "For one contract of each, the losses in dollars can be close. Dividing by a much larger worst case makes the loss look small. The worst case is still there.");
+mc("own-zero", "builder", "c3", 1,
+  "Your budget for one trade is $500, and one contract of the trade you like can lose $620. What do you do?",
+  ["Pass, or find a shape that can lose less", "Trade one, since it is close to the budget", "Trade one and put a stop at $500", "Raise the budget for this trade only"],
+  "Zero is an answer. A stop does not cap an overnight gap, and a budget that moves to fit the trade is not a budget.");
+num("own-condorcost", "builder", "c3", 1, () => {
+  const h = pick([2, 3, 5]), cr = pick([0.45, 0.8, 1.2, 1.75]), ans = 8 * h / cr;
+  return { stem: "An iron condor brings in <b>$" + f2(cr) + "</b> a share. Every leg costs <b>" + h + "</b> cents a share to the bid and ask, each way. What percent of the credit does it cost to get in and out?",
+    ans, tol: Math.max(0.6, 0.02 * ans), unit: "%", q: { h, cr },
+    why: "Four legs, two ways, is 8 × " + h + " = " + (8 * h) + " cents, out of a credit of " + (100 * cr).toFixed(0) + " cents. That is <b>" + ans.toFixed(0) + "%</b>." };
 });
 
 /* ══ papers ════════════════════════════════════════════════════════════
