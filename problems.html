@@ -189,7 +189,8 @@ function drawSheet(){
   tally(); drawHand(); drawSets();
 }
 function doPrint(html, figs){ const host = $("printHost"); host.innerHTML = html; document.body.setAttribute("data-print", "1");
-  if (figs) host.querySelectorAll("canvas[data-pf]").forEach(cv => { try { P.drawFig(cv, figs[+cv.dataset.pf]); } catch (e) {} });
+  /* a canvas has no width while its host is hidden, so lay the host out for the drawing */
+  if (figs && figs.length){ host.style.cssText = "display:block;width:560px"; host.querySelectorAll("canvas[data-pf]").forEach(cv => { P.drawFig(cv, figs[+cv.dataset.pf]); }); host.style.cssText = ""; }
   try { window.print(); } catch (e) { document.body.removeAttribute("data-print"); } }
 window.addEventListener("afterprint", () => document.body.removeAttribute("data-print"));
 function printSheet(key){
