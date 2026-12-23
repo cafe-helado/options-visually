@@ -91,7 +91,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 58. **Done** as `one-month.html`. A plan for one theme, start to finish: a worked month for selling index premium from the first reading of the log to the review, on real closes, with every page of the site used once in the order a trader would.
 59. **Done**: the practice pages are split into “Test yourself” and “Your own account”, the second in the order of use. Read the text on the index as a visitor who has never seen the site: what to open first, whether the count of pages is right, and whether the entries say what a reader will do.
 60. **Done** (`sheets/7-read-a-chain.xlsx`). A workbook for `first-ticket.html`: paste a chain, and the sheet finds the forward, the vols, the odd quote and the size.
-61. Problems, drills and exam questions for `one-month.html` and workbook 7: the plan’s numbers, the month after a loss, and when a condor has become a bet on direction.
+61. **Done.** Problems, drills and exam questions for `one-month.html` and workbook 7: the plan’s numbers, the month after a loss, and when a condor has become a bet on direction.
 62. A second whole month with another theme: buying movement when it is cheap, through a calm month where the right decision is to lose slowly and stop on the date.
 63. Read `one-month.html` and the reordered front page as a first-time visitor on a phone, and cut what they do not need.
 

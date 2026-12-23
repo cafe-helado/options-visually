@@ -192,7 +192,7 @@ const PAGE = {
   "st-ratio": [3, "09.16", "Ratios and backspreads"],
   "st-conversion": [3, "09.19", "Conversion and reversal"],
   "st-box": [3, "09.20", "The box"],
-  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"], "notes": [6, "21.04", "Notes the public buys"], "last-day": [6, "21.05", "The last day"], "hedging": [7, "24.01", "Hedging a portfolio"], "case-vol": [7, "24.02", "Everyone had to buy"], "case-franc": [7, "24.03", "The floor that broke"], "case-oil": [7, "24.04", "Below zero"], "case-squeeze": [7, "24.05", "The squeeze"], "simulators": [7, "SM", "The simulators"], "manage": [7, "MG", "Managing a trade"], "book-lab": [7, "BL", "The book lab"], "account": [7, "AC", "Account rules"], "where-to-look": [7, "WL", "Where to look"], "builder": [7, "BD", "The trade builder"], "what-moved": [7, "WM", "What moved it?"], "practice": [7, "PM", "Paper months"], "first-ticket": [7, "FT", "From the screen to a ticket"], "small-print": [6, "21.06", "The small print"]
+  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"], "notes": [6, "21.04", "Notes the public buys"], "last-day": [6, "21.05", "The last day"], "hedging": [7, "24.01", "Hedging a portfolio"], "case-vol": [7, "24.02", "Everyone had to buy"], "case-franc": [7, "24.03", "The floor that broke"], "case-oil": [7, "24.04", "Below zero"], "case-squeeze": [7, "24.05", "The squeeze"], "simulators": [7, "SM", "The simulators"], "manage": [7, "MG", "Managing a trade"], "book-lab": [7, "BL", "The book lab"], "account": [7, "AC", "Account rules"], "where-to-look": [7, "WL", "Where to look"], "builder": [7, "BD", "The trade builder"], "what-moved": [7, "WM", "What moved it?"], "practice": [7, "PM", "Paper months"], "first-ticket": [7, "FT", "From the screen to a ticket"], "one-month": [7, "1M", "One month, start to finish"], "small-print": [6, "21.06", "The small print"]
 };
 /* chapter titles, for the "where this is taught" link under each answer */
 const CH = {
@@ -202,6 +202,7 @@ const CH = {
   "what-moved": { c2: "Four sums, in this order", c3: "An evening tells you little about the trade", c4: "What last night’s greeks cannot know" },
   "practice": { c4: "Stay or go?" },
   "first-ticket": { c1: "One screen, eight questions" },
+  "one-month": { c1: "October 2018, one decision at a time", c2: "The log it leaves behind", c3: "The month after a loss" },
   "builder": { c2: "One view, three results", c3: "Does the stock fit your account?" },
   "where-to-look": { c2: "Five numbers a day", c3: "Would the gap have told you when to sell?" },
   "st-short-put": { c4: "Harmless at 100, dangerous at 95" },
@@ -1395,6 +1396,20 @@ mc("own-worstday", "book-lab", "c2", 2,
   "Over five years, a condor and a call spread have a correlation of 0.26 from evening to evening. Can you treat them as two separate risks?",
   ["No. On the condor’s worst evenings the call spread usually lost too", "Yes, since 0.26 is close to zero", "Yes, as long as each has a stop", "No, because any two option trades have the same risk"],
   "On the condor’s 20 worst evenings the call spread lost on 17. An average over calm evenings hides what happens on the bad ones, so look those up one by one.");
+mc("own-turned", "one-month", "c2", 2,
+  "You sold an iron condor two weeks ago with no delta. The index has fallen below your short put, and vol is up a lot. What moves the trade most from here?",
+  ["The direction of the index", "The level of vol", "The passing of time", "The call side"],
+  "The trade is now a put spread near its middle. The two puts have nearly the same vega and the same time decay, and one is long and the other short, so both almost cancel. Direction does not. The calls are worth almost nothing.");
+mc("own-afterloss", "one-month", "c3", 1,
+  "In 59 real months the condor lost 13 times, and 12 of the 13 months after a loss made money. What may you conclude?",
+  ["Skipping the month after a loss was expensive in this record, and 13 cases are too few to promise more", "A loss makes the next month safer", "You should double the size after a loss", "The trade makes money 12 times out of 13"],
+  "After a loss the VIX is usually higher, so the next condor sits further from the index. That helps, but nothing about a loss makes the next month safe. And the record has no crash in it.");
+num("own-plan", "one-month", "c1", 1, () => {
+  const w = pick([5, 10]), c = pick([0.65, 0.9, 1.2, 1.45]), n = pick([2, 3, 4, 6]), one = 100 * (w - c), ans = n * one / 2;
+  return { stem: "You sell <b>" + n + "</b> iron condors. The strikes on each side are <b>$" + w + "</b> apart, and you receive <b>$" + f2(c) + "</b> a share for each condor. The plan says to get out at half the largest loss. At what loss is that, in dollars?",
+    ans, tol: 1, unit: "$", q: { w, c, n },
+    why: "One condor can lose (" + w + " − " + f2(c) + ") × 100 = $" + Math.round(one) + ", since only one side can finish in the money. For " + n + " of them half of that is <b>$" + (Math.round(ans * 10) / 10) + "</b>." };
+});
 mc("own-oldquote", "first-ticket", "c1", 1,
   "On a chain with strikes every $5, call less put falls by about $5 from each strike to the next. At one strike it falls by $1 and then by $9. What is the likely reason?",
   ["One quote at that strike is old", "The stock pays a dividend", "The vol is higher at that strike", "The market expects a jump to that strike"],
