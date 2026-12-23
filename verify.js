@@ -3762,6 +3762,34 @@ PAGES["glossary"] = () => {
   M.GLOSS.forEach(g => { const [p, c] = g[3].split("#"), h = fs.readFileSync(path.join(ROOT, p), "utf8"); yes(g[0] + ": the link lands, and its own pattern finds it", (!c || h.includes('id="' + c + '"')) && new RegExp("^(?:" + g[1] + ")$", "i").test(g[0])); });
 };
 
+/* ═══ sheets.html ═══ what the page says, and what the workbooks hold. A small zip reader: cached values and the text of formulas */
+function readBook(file) {
+  const z = require("zlib"), b = fs.readFileSync(path.join(ROOT, file)), out = {}; let e = b.length - 22; while (b.readUInt32LE(e) !== 0x06054b50) e--;
+  for (let k = 0, p = b.readUInt32LE(e + 16); k < b.readUInt16LE(e + 10); k++) { const n = b.readUInt16LE(p + 28), o = b.readUInt32LE(p + 42), at = o + 30 + b.readUInt16LE(o + 26) + b.readUInt16LE(o + 28), d = b.subarray(at, at + b.readUInt32LE(p + 20));
+    out[b.toString("utf8", p + 46, p + 46 + n)] = b.readUInt16LE(p + 10) ? z.inflateRawSync(d).toString("utf8") : d.toString("utf8"); p += 46 + n + b.readUInt16LE(p + 30) + b.readUInt16LE(p + 32); }
+  return i => { const c = {}; for (const m of out["xl/worksheets/sheet" + i + ".xml"].matchAll(/<c r="([A-Z]+\d+)"([^>]*?)(?:\/>|>(.*?)<\/c>)/gs)) { const f = /<f[^>]*>(.*?)<\/f>/s.exec(m[3] || ""), v = /<v>(.*?)<\/v>/s.exec(m[3] || ""); c[m[1]] = { f: f && f[1], v: v && v[1], t: (/t="(\w+)"/.exec(m[2]) || [])[1] }; } return c; };
+}
+PAGES["sheets"] = () => {
+  load("sheets.html", []); const P = proseOf("sheets.html"), R = load("real-months.html", ["W", "replay", "sellPts"]), c = (S, d, v) => WK.call(S, 100, d, v);
+  says(P, "The call must come to {} and the put to {}", [c(100, 30, 30), WK.put(100, 100, 30, 30)]); says(P, "The call goes to {}, and your vega", [c(100, 30, 31)]); says(P, "The call costs {}. A quarter", [c(100, 7, 30)]);
+  yes("a quarter of the time, about half the price", Math.abs(c(100, 7, 30) / c(100, 30, 30) - 0.5) < 0.04); says(P, "a call spread that cost {}", [100 * (3.61 - 1.67)]);
+  const d0 = (c(100.01, 30, 30) - c(99.99, 30, 30)) / 0.02; says(P, "It was {} at $100, so it promises {}. The call gains {}", [d0, d0, c(101, 30, 30) - c(100, 30, 30)]);
+  const jan = R.replay(48, 1), last = R.W[48][2][20] / 100; says(P, "After 20 days the trade had lost {}", [-jan.pl[20]]); says(P, "the index fell {}%, and the trade ended {} ahead", [-last, jan.end]);
+  const S20 = jan.path[20], w = 9.22 / 100 * Math.sqrt(1 / 252), z = Math.log(S20 / 100) / w + w / 2; says(P, "it was short {} of an index", [2 * PN(z) - 1]); yes("and it fell through 100", S20 > 100 && jan.path[21] < 100);
+  const aug = R.replay(19, 1); says(P, "The fall is larger, {}% over the month, and the total is only {}", [100 - aug.path[21], aug.end]);
+  const pay = R.W.map((_, i) => R.sellPts(i)), mean = pay.reduce((s, x) => s + x, 0) / 59, one = 1000 / -Math.min(...pay); says(P, "you can sell {} a vol point. An average month then pays about {}", [one, Math.floor(one + 0.5) * mean]);
+  yes("ten times the size, ten times the worst month", 720 / 72 * 1000 === 10000);
+  const cost = 4 * 0.02 * 100, win = 110 - cost, lose = 500 - 110 + cost, ev = 0.64 * win - 0.18 * lose; says(P, "One contract can lose {}, so you may sell one", [lose]); yes("one contract", Math.floor(25000 * 0.02 / lose) === 1); says(P, "the average is a loss of {}. You would need to win {}% of the time", [-ev, 100 * 0.18 * lose / win]);
+  eq("at $1.18 the average is about zero", 0.64 * (118 - cost) - 0.18 * (500 - 118 + cost), 0, 0.35);
+  /* the workbooks */
+  const B = ["1-price-an-option", "2-hedge-a-real-month", "3-price-and-outcome", "4-size-and-record"].map(n => readBook("sheets/" + n + ".xlsx")), num = x => +x.v, H = fs.readFileSync(path.join(ROOT, "sheets.html"), "utf8");
+  B.forEach((b, i) => [1, 2].forEach(k => { const s = b(k), v = Object.values(s); yes("workbook " + (i + 1) + ", tab " + k + ": every formula has a value and none is an error", v.filter(x => x.f).every(x => x.v !== null && x.t !== "e" || x.t === "str")); }));
+  const s1 = B[0](1); yes("workbook 1 is unsolved, with 13 checks", [...Array(13)].every((_, i) => !s1["B" + (13 + i)].v && /ISBLANK/.test(s1["D" + (13 + i)].f))); const t1 = B[0](2); eq("the call spread at 120", num(t1.B52), 306, 1e-6); eq("  and at 80", num(t1.B12), -194, 1e-6);
+  const h = B[1](1), q = R.replay(48, 1); for (let d = 0; d <= 21; d++) eq("workbook 2, index on day " + d, num(h["C" + (10 + d)]), q.path[d], 1e-6); eq("  straddle on day 0", num(h.D10), q.cost, 1e-4); eq("  on the last day", num(h.D31), Math.abs(q.path[21] - 100), 1e-6);
+  [[1, 1], [2, 2]].forEach(([b]) => { const m = B[b](2); R.W.forEach((w, i) => { yes("workbook " + (b + 1) + ", month " + (i + 1) + ": the same data as Real months", num(m["C" + (6 + i)]) === w[1] && w[2].every((x, d) => { let n = 4 + d, a = String.fromCharCode(64 + n); return Math.round(num(m[a + (6 + i)]) * 100) === x; })); }); });
+  yes("four links, four files", (H.match(/href="sheets\/[^"]+\.xlsx" download/g) || []).length === 4);
+};
+
 /* ═══ real-months.html ═══ the replay is priced here with WK's pricers and an account of cash and stock */
 PAGES["real-months"] = () => {
   const M = load("real-months.html", ["W", "MV", "FAR", "NEAR", "RV", "VX", "CHG", "sellPts", "replay", "account", "after", "bell", "tally"]), P = proseOf("real-months.html");
@@ -3780,7 +3808,8 @@ PAGES["real-months"] = () => {
   says(P, "Of the {} stretches of six months in this record, {} had no loss, and one run went on for {} months", [54, clean, top]); yes("February to July 2017 all won", M.W.every((w, i) => !(w[0] >= "2017-02" && w[0] < "2017-08") || pay[i] > 0));
   const strad = (S, k, v) => k ? 2 * WK.fxcall(S, 100, k * 365 / 252, v, 0, 0) - S + 100 : Math.abs(S - 100), end = (i, h) => { const v = M.W[i][1], r = M.W[i][2]; let S = 100, cash = -strad(100, 21, v), n = 0; for (let d = 0; d < 21; d++) { const e = 0.001, D = h ? (strad(S + e, 21 - d, v) - strad(S - e, 21 - d, v)) / 2 / e : 0; cash += (D + n) * S; n = -D; S *= 1 + r[d] / 1e4; } return cash + n * S + strad(S, 0, v); };
   const H = M.W.map((_, i) => end(i, 1)), U = M.W.map((_, i) => end(i, 0)); M.W.forEach((w, i) => { eq(w[0] + ": hedged straddle", M.replay(i, 1).end, H[i], 0.002); eq("  left alone", M.replay(i, 0).end, U[i], 0.002); });
-  says(P, "In August 2015 the hedged straddle made {}. In January 2018 it made {}", [H[19], H[48]]); says(P, "Left alone, the August straddle made {}, because the index ended {}% lower", [U[19], -M.CHG[19]]);
+  says(P, "In August 2015 the hedged straddle made {}. In January 2018 it made {}", [H[19], H[48]]); { const j = M.replay(48, 1); says(P, "the trade had lost {} after 20 days. On the last day the index fell {}%", [-j.pl[20], -M.W[48][2][20] / 100]); }
+  says(P, "Left alone, the August straddle made {}, because the index ended {}% lower", [U[19], -M.CHG[19]]);
   says(P, "the hedged buyer lost {} a month and won {} times. Left alone the buyer lost {} and won {} times", [-avg(H), H.filter(x => x > 0).length, -avg(U), U.filter(x => x > 0).length]);
   const mv = M.MV, s = [...mv].sort((a, b) => a - b), nx = (t, up) => mv.slice(1).filter((_, i) => (mv[i] > t) === up);
   yes("240 months, half at 14.2 or less, October 2008 at 79.2", mv.length === 240 && s[119] <= 14.2 && s[120] >= 14.2 && mv[9 * 12 + 9] === 79.2 && s[239] === 79.2);

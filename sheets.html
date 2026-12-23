@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Spreadsheets: options worked by hand, with cells that check your answer</title>
+<meta name="description" content="Four free workbooks: price an option, hedge a straddle through a real month, measure 59 months of implied against realized vol, and size and record your trades.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Spreadsheets: options worked by hand, with cells that check your answer">
+<meta property="og:description" content="Four free workbooks: price an option, hedge a straddle through a real month, measure 59 months of implied against realized vol, and size and record your trades.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<style>
+  .get{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;max-width:760px;margin:18px 0 22px 104px;border:1px solid var(--hair);background:var(--card);padding:16px 18px;box-sizing:border-box}
+  .get a.t{all:unset;color:var(--blue);cursor:pointer;text-decoration:underline} .get a.t:focus-visible{outline:2px solid var(--blue)}
+  .get>a{font-family:var(--mono);font-size:14px;background:var(--ink);color:var(--chalk);padding:12px 16px;text-decoration:none} .get>a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .get span{font-size:15.5px;color:var(--ink2);flex:1 1 240px}
+  @media(max-width:860px){.get{margin-left:0}}
+</style>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">Companion &middot; Spreadsheets</span>
+  </div>
+</header>
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>Price an option</span><i></i></a>
+  <a href="#c2"><span>Hedge a month</span><i></i></a>
+  <a href="#c3"><span>Price and outcome</span><i></i></a>
+  <a href="#c4"><span>Size and record</span><i></i></a>
+</nav>
+<main>
+<div class="orient">
+  <h2>Spreadsheets</h2>
+  <p class="lede">Four workbooks with the answers left out. You write the formulas, and each cell tells you when you are right.</p>
+  <p>Yellow cells are yours. Blue numbers are inputs that you can change. The checks recompute, so your formula has to keep working when the inputs move. The files open in Excel, Google Sheets, Numbers and LibreOffice, and there are no macros in them.</p>
+  <p>A computer is easier than a phone for this. Give the first one about half an hour.</p>
+</div>
+
+<section class="chapter" id="c1">
+  <div class="chead"><div class="cnum">01</div><h2>Price one option, a cell at a time</h2><p class="dek">Thirteen short formulas. No step is longer than a line.</p></div>
+  <div class="get"><a href="sheets/1-price-an-option.xlsx" download>Download workbook 1</a><span>Read first: <a class="t" href="black-scholes.html#c4">page 01, chapter 04</a>.</span></div>
+  <div class="prose">
+    <ol><li>Fill the column from the top. Each cell uses the ones above it.</li><li>The call must come to $3.61 and the put to $3.24.</li><li>Now change the vol from 30% to 31%. The call goes to $3.73, and your vega said it would.</li><li>Change the days to 7. The call costs $1.70. A quarter of the time costs about half the price, because movement grows with the square root of time.</li></ol>
+    <p>The second tab draws any four legs on the last day. It opens with a call spread that cost $194. Turn the bought call into a sold one and see what the cell for open contracts says.</p>
+  </div>
+  <div class="check"><span class="lab">Check yourself</span><p class="q">Your sheet is right at 30 days. You raise the stock to $101. Why does the delta cell not tell you the new price of the call exactly?</p>
+    <div class="opts"><button>Delta is a rounded number</button><button data-ok="1">Delta itself changes as the stock moves</button><button>The rate is missing</button></div>
+    <div class="ans"><b>Delta itself changes.</b> It was 0.534 at $100, so it promises $0.53. The call gains $0.56. The extra is gamma.</div></div>
+</section>
+
+<section class="chapter" id="c2">
+  <div class="chead"><div class="cnum">02</div><h2>Hedge a straddle through January 2018</h2><p class="dek">Real daily moves. You write the hedge, and the sheet keeps the account.</p></div>
+  <div class="get"><a href="sheets/2-hedge-a-real-month.xlsx" download>Download workbook 2</a><span>Read first: <a class="t" href="black-scholes.html#c6">page 01, chapter 06</a>.</span></div>
+  <div class="prose">
+    <ol><li>Write the hedge for day 0 and copy it down.</li><li>Write day 1 for the three profit columns, then copy them down.</li><li>Before you look at the last row, look at day 20.</li></ol>
+    <p>After 20 days the trade had lost $0.04. Nothing had worked, and nothing had gone wrong. On the last day the index fell 4.1%, and the trade ended $5.39 ahead. One day made all of it.</p>
+    <p>Now ask what you would really have done. The sheet hedges only at the close. The night before, it was short 0.98 of an index against the straddle. Someone who bought some back as the index fell through 100 would have kept less of that day.</p>
+  </div>
+  <div class="try"><span class="lab">Try this</span><p>Type 20 in the month cell for August 2015. The fall is larger, 7.1% over the month, and the total is only $0.71. Read down the delta column and find the day on which your gamma was gone.</p></div>
+</section>
+
+<section class="chapter" id="c3">
+  <div class="chead"><div class="cnum">03</div><h2>Measure 59 months yourself</h2><p class="dek">Two formulas, copied down. Then seven questions about the column you made.</p></div>
+  <div class="get"><a href="sheets/3-price-and-outcome.xlsx" download>Download workbook 3</a><span>Read first: <a class="t" href="real-months.html#c2">Real months, chapter 02</a>.</span></div>
+  <div class="prose">
+    <ol><li>Turn 21 daily changes into one vol. The daily changes are in the second tab.</li><li>Write what the seller made, in vol points.</li><li>Answer the seven questions on the right.</li></ol>
+    <p>The last question is the useful one. If the worst month of this record may cost you $1,000, you can sell $36 a vol point. An average month then pays about $72. Decide whether that is worth your evening before you decide whether vol is expensive.</p>
+  </div>
+  <div class="check"><span class="lab">Check yourself</span><p class="q">You want the average month to pay $720. What has to change?</p>
+    <div class="opts"><button>Nothing: sell ten times as much</button><button data-ok="1">You accept $10,000 in a month like August 2015</button><button>You wait for a higher VIX</button></div>
+    <div class="ans"><b>You accept $10,000.</b> Size multiplies both. No choice of contract changes the ratio between them, though a bought wing does.</div></div>
+</section>
+
+<section class="chapter" id="c4">
+  <div class="chead"><div class="cnum">04</div><h2>Size a trade, then keep the record</h2><p class="dek">The one to keep using. The first tab is an exercise and the second is your log.</p></div>
+  <div class="get"><a href="sheets/4-size-and-record.xlsx" download>Download workbook 4</a><span>Read first: <a class="t" href="paper.html#c1">The paper book, chapter 01</a>.</span></div>
+  <div class="prose">
+    <ol><li>The account is $25,000 and you risk 2% on a trade. The iron condor pays $1.10 on spreads that are $5 wide.</li><li>Work out what one contract can lose, and how many you may sell.</li><li>Work out the average result with the chances given.</li></ol>
+    <p>One contract can lose $398, so you may sell one. With a 64% chance of the full win and an 18% chance of the full loss, the average is a loss of $6.36. You would need to win 70% of the time. Or raise the credit: at $1.18 the average is about zero.</p>
+    <p>The second tab takes one row a trade. It divides each result by the loss you planned for, so that small and large trades can be compared. It also counts losses that were larger than the plan. That count should stay at zero.</p>
+  </div>
+  <aside class="lens"><span class="lab">Trader&rsquo;s lens</span><p>The site’s own paper book does the marking and splits the profit by greek. The spreadsheet is for the record you keep for years, wherever you trade.</p><ul><li>Write the planned loss before the trade. Written later, it is always about right.</li><li>Write one line on what you would repeat.</li><li>Read the lines of the last ten trades before you open the next.</li></ul><p class="rule"><b>Rule of thumb:</b> if you cannot fill in the planned loss, you are not ready to trade it.</p></aside>
+</section>
+</main>
+<footer><p class="n">The real months in workbooks 2 and 3 are those of the Real months page, with the same source.</p></footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+function drawAll(){}
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>
