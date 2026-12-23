@@ -155,6 +155,7 @@
     </div>
     <div class="ans"><b>Jumps.</b> Every other item on the list leaves the replication argument intact and charges you for it. A jump means the delta hedge is set for a price the stock is no longer at, with no opportunity to correct, so the position is genuinely unhedged over exactly the move that matters. That is a difference in kind, and chapter 02 measures it.</div>
   </div>
+  <p class="todo"><b>What to do</b>Use the formula to compare prices, and use this list to decide where to add caution. Add most where the stock can jump.</p>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -249,6 +250,7 @@
 <li>An edge of two vol points is worth <b data-e="2*svega(30,30)">$0.46</b>. One month is therefore not enough to tell a good seller from a lucky one.</li>
 </ol>
 </details>
+  <p class="todo"><b>What to do</b>Do not try to remove jump risk by hedging more often. Remove it with an option, or by being smaller.</p>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -314,6 +316,7 @@
     </div>
     <div class="ans"><b>Only that the distribution is not lognormal.</b> Variance and shape are separate facts, and a smile is a statement about the second. This is why <a href="variance.html#c5" style="color:var(--blue)">page 11</a> warns against reading a variance strike above the at-the-money vol as a forecast — it is largely the shape being averaged into a single number.</div>
   </div>
+  <p class="todo"><b>What to do</b>If you sell far strikes, do not judge them by a bell curve. Assume that extreme days come more often, and size for them.</p>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -377,6 +380,7 @@
     </div>
     <div class="ans"><b>It is right where anyone looks.</b> The errors do not cancel — they are systematically one sign below the money and the other above, so a book with any directional option position accumulates them. This is the general shape of model risk: not that a model is wrong everywhere, but that it is right in the region used to validate it.</div>
   </div>
+  <p class="todo"><b>What to do</b>Check that your tool uses a separate vol for each strike. If it does not, type each option’s own vol before you believe a result.</p>
 </section>
 
 <!-- ══════════ 05 ══════════ -->
@@ -429,6 +433,7 @@
     </div>
     <div class="ans"><b>It is a quoting convention.</b> That sounds deflationary and is the opposite — a common language for price is enormously valuable, and it does not require the model generating it to be true. The whole surface is then the market's correction, which is why "use Black–Scholes with a surface" is a coherent position rather than a contradiction.</div>
   </div>
+  <p class="todo"><b>What to do</b>Keep using the model as a common language, and reprice the bad day by hand. Trust it for small moves and not for the ones that could end you.</p>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -515,6 +520,7 @@
     </div>
     <div class="ans"><b>Other options.</b> The unhedgeability in chapter 02 is specifically with respect to <em>shares</em>. This is the connective tissue of the whole series: the wing is expensive because it insures something shares cannot, and someone short it is being paid for exactly the risk the model says does not exist.</div>
   </div>
+  <p class="todo"><b>What to do</b>If you miss the question about hedging more often, reread chapter 02. It is the mistake that costs sellers the most.</p>
 </section>
 
 </main>

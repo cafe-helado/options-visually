@@ -103,6 +103,7 @@
 <tr><td>Systematic overwriters (BXM and kin)</td><td>Long stock, short monthly calls</td><td>Cboe's benchmark indexes sell SPX options every month; BXM writes at-the-money calls (<a href="https://www.cboe.com/insights/posts/benchmark-indices-series-income-generation-and-smoother-returns-with-cboes-bxm-bxmd-put-and-cmbo-indices" target="_blank" rel="noopener">Cboe</a>).</td><td>The PMCC's twin with stock as the long leg. Same short front call, same supply on a calendar.</td></tr>
 <tr><td>Earnings diagonal traders</td><td>Long a 1–2 month call, short the event-week call</td><td>One published example buys a 44-day call for 2.28 and sells a 2-day call for 0.60 ahead of earnings, expecting the inflated short-dated premium to go to zero (<a href="https://www.tastylive.com/news-insights/How-to-Use-Diagonal-Spreads-for-Earnings-Announcements" target="_blank" rel="noopener">tastylive</a>).</td><td>They are short the event and long the diffusive vol of the back leg (<a href="st-calendar.html">calendar page</a>, chapter 05). The back leg crushes too.</td></tr></table></div>
 <aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+  <p class="todo"><b>What to do</b>If you buy a diagonal to save money on shares, compare it with owning fewer shares. Choose it only if you also want the short call.</p>
 </section>
 
 <section class="chapter" id="c1">
@@ -147,6 +148,7 @@
 <p><b>The twins a desk uses:</b></p>
 <ul><li><b>Covered call ≡ short put</b> (later: <a href="atlas.html">page 19</a>), so the PMCC ≡ a short 30-day 105 put, a long 90-day 85 put, and 20.55 of riskless bonds (105e^(−rT₁) − 85e^(−rT₂)). Same delta, gamma, vega and <span class="term" data-t="Vanna" data-def="How delta changes when implied vol moves.">vanna</span> to the last decimal: 20.55 − 6.29 + 0.82 = 15.08. The risk you carry is the short 105 put, cushioned by the 85 put.</li><li><b>Generic diagonal (95/105)</b> is the same split with a shallower long leg: a 105 calendar plus a 95/105 back-month call spread. Less delta (+0.374), more vega (+0.074), less of a stock substitute.</li><li><b>Poor man's covered put.</b> The mirror: long a deep in-the-money back put, short a near out-of-the-money put. Bearish, and its long leg carries no interest (a deep put's time value is a call minus interest).</li><li><b><span class="term" data-t="Delta-hedge" data-def="Trade stock against the option so a small move in the stock no longer matters.">Delta-hedged</span> diagonal</b> is a calendar at an off-center strike plus a residual vertical. Its vol behavior is chapter 05; its direction is gone.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Split the trade into a calendar and a vertical, and say which one you want. If it is only one of them, trade that one.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -218,6 +220,7 @@
 <p><b>Covered call for scale.</b> Same short call, stock instead of the deep call: breakeven 98.33 (98.70 with 30 days of stock financing), max gain +6.67 at 105 or above, max loss 98.33.</p>
 </div>
 <div data-prob="diagonal"></div>
+  <p class="todo"><b>What to do</b>Check that you pay less than the distance between the strikes. If you pay more, a strong rally can lose you money.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -249,6 +252,7 @@
 <p>Put the stock at 80 at the front expiry. <b>Predict</b> the gap to the covered call.</p>
 <div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":0,"S":80}' data-focus="cv_c3">Stock 80</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":0,"S":105}' data-focus="cv_c3">Stock 105</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":0,"S":115}' data-focus="cv_c3">Stock 115</button></div>
 </div>
+  <p class="todo"><b>What to do</b>Compare it with a covered call on the same number of shares, and not on the same amount of cash. Then decide whether the floor is worth the point it costs.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -299,6 +303,7 @@
 <p><b>Gamma and theta.</b> At 100: −0.0289 of gamma against +0.030 of theta. The theta looks thin next to the covered call's +0.055 because the deep call's theta includes the interest it is paying, 85 × 4.5% × N(d₂) a year. The covered call pays the same interest as stock financing, outside its theta (0.012 a day).</p>
 <p><b>Vanna and <span class="term" data-t="Volga" data-def="How vega changes when implied vol moves: exposure to the vol of vol.">volga</span>.</b> Vanna −0.013: a vol rise of one point cuts delta by 0.013, from both legs (the deep call loses delta, the short out-of-the-money call gains it). With equity spot-vol correlation negative, that is helpful: the position gets shorter as the market falls and vol rises. Volga +0.003, from the deep call's <span class="term" data-t="Wing" data-def="The far out-of-the-money strikes on either side.">wing</span> exposure.</p>
 </div>
+  <p class="todo"><b>What to do</b>Look at the greeks each week, because they change sign. If the short call has become most of the risk, roll it or close it.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -388,6 +393,7 @@
 <div class="prose">
 <ul><li><b>Regular skew: you buy the rich strike and sell the cheap one.</b> The deep call carries the crash put at 34.9 vol; the 105 sells at 28.5. The debit rises 0.64, theta falls from +0.030 to +0.022, and the rally cushion shrinks from +5.54 to +4.90. The vega even flips to slightly long (+0.009) because the deep call's vega grows at the higher vol.</li><li><b>Inverse skew is the PMCC's friendly surface.</b> The deep call is cheap (25.1 vol) and the short call rich (31.5): debit 14.54, theta +0.039, cushion +6.09. The catch is that call skew lives in squeeze and takeover names, where the short call is rich for a reason.</li><li><b>Hidden delta is small but flips sign.</b> At the base strikes it is −0.003 under regular skew and −0.010 under inverse. Once the short call nears the money the position is net short vega, so regular skew adds delta (+0.011 to +0.013: vol falls as spot rises, which pays a short-vega book) and inverse skew takes it away (−0.026 to −0.027).</li><li><b>Placement decides what you own.</b> With the short call OTM the trade is mostly a leveraged long (+0.58 delta) with a capped top. Move the short call to the money or in it and the delta falls to +0.42 and +0.23 while short gamma and theta peak: it becomes a short-vol position that collects rent and has little upside left (rally cushion +1.29 at 75/95).</li><li><b>The rally condition tightens as the short strike falls.</b> The cushion is the short strike's distance above the loan, less the debit; ITM placements pay almost the full width up front, so the floor on a rally is thin under every regime.</li><li><b>Desk takeaway:</b> on a regular-skew equity, price the PMCC's long leg as stock less a loan plus a put at the 85 vol, not the ATM vol. That put is the real cost of the floor, and skew makes it about 60% more expensive (0.82 to 1.31).</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>On a stock with a normal skew, expect to pay a high vol for the deep call and to be paid a low one for the short call. Get prices close to the middle, or pass.</p>
 </section>
 
 <section class="chapter" id="c6">
@@ -436,6 +442,7 @@
 <p><b>Path matters through the sign flips.</b> Below about 93 the position turns long gamma, and below about 99 long vega (chapter 04). A drift down early leaves a long call with a short call that no longer pays; a rally into 105 near front expiry is where the short gamma bites hardest.</p>
 <p><b>Two rulers.</b> The vol content is the short front call, so the split between average move and variance on the <a href="st-straddle.html">straddle page</a>, chapter 06, covers it.</p>
 </div>
+  <p class="todo"><b>What to do</b>If you hedge it, include the interest before you judge whether it earns enough. If you do not, judge it as a bullish trade.</p>
 </section>
 
 <section class="chapter" id="c7">
@@ -459,6 +466,7 @@
 <p><b><span class="term" data-t="Pin risk" data-def="Not knowing, at the close on expiry day, whether a short option at the money will be assigned.">Pin risk</span>.</b> Stock at 105 at front expiry: you don't know if you'll be assigned. Close or roll the short before the close.</p>
 <p><b>Margin.</b> Under the standard strategy-based rule, a long call that expires on or after the short and has a strike at or below it makes a spread (<a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf" target="_blank" rel="noopener">Cboe Margin Manual</a>): pay the debit, <b>$1,508 a contract</b>, nothing more. Flip the strikes (long 110, short 105) and the short is margined at the lesser of its naked requirement and the spread's max loss, here the $500 strike difference, on top of the paid-for long. The covered call needs the stock: 50% under Reg T, $5,000 less the $167 premium, or $9,833 in a cash account.</p>
 </div>
+  <p class="todo"><b>What to do</b>If you are assigned on the short call, do not exercise the long one by reflex. Sell it if it still has time value, and buy the shares you owe.</p>
 </section>
 
 <section class="chapter" id="c8">
@@ -497,6 +505,7 @@
 <div class="prose">
 <p><b>C. A dividend before front expiry (American).</b> Stock at 110, two days left, $1.00 dividend going ex tomorrow. The short 105 call's time value is its put value plus interest, <b>0.04</b>: far below the dividend, so expect assignment tonight. The long 85 call (62 days) has time value <b>0.71</b>, also below $1.00. The right move is to exercise the 85 call and deliver the shares: you give up 0.71 of time value and avoid owing the $1.00 dividend on a short stock position. Do nothing and you wake up short 100 shares over the ex-date. The short stock's gain on the ex-date drop only pays the dividend you owe, while the long 85 call (delta 0.99) drops about a dollar: a cost of about 1.00 against 0.71 for exercising.</p>
 </div>
+  <p class="todo"><b>What to do</b>Mark every ex-dividend date before the front expiry. Your long call does not receive the dividend, and your short call may have to pay it.</p>
 </section>
 
 <section class="chapter" id="c9">
@@ -515,6 +524,7 @@
 <tr><td>"The theta is lower than a covered call's, so it earns less."</td><td>The covered call's theta excludes the 0.012 a day of stock financing; the deep call's includes its interest. Hedged, both break even at 1.57%.</td></tr>
 <tr><td>"Assignment ruins it."</td><td>Without a dividend it is a synthetic put; sell the long call, don't exercise it. With a dividend, exercise the long call when its time value is below the dividend.</td></tr>
 <tr><td>"A diagonal is a calendar."</td><td>Only with K₁ = K₂. Otherwise it is a calendar plus a back-month vertical, and the vertical carries most of the risk.</td></tr></table></div>
+  <p class="todo"><b>What to do</b>If you hear that this is a covered call for less money, ask what a 10% fall costs as a share of the money you put in.</p>
 </section>
 
 <section class="chapter" id="c10">
@@ -562,6 +572,7 @@
 <div class="prose">
 <p><i>Ask the desk: &ldquo;Where is the rest of the money while this is on?&rdquo;</i></p>
 </div>
+  <p class="todo"><b>What to do</b>Choose the number of contracts from the shares they behave like. Leave the cash that you saved in the account.</p>
 </section>
 
 </main>

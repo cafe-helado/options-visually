@@ -143,6 +143,7 @@
     </div>
     <div class="ans"><b>The offset is local.</b> Each leg's gamma is a hill centered on its own strike — the same fact that made page 11's log contract necessary — so a book flat by netting at 102 can be substantially long or short gamma at 95 or 115. This is exactly why chapter 02 exists: a single netted number describes one point, and a matrix describes the neighborhood.</div>
   </div>
+  <p class="todo"><b>What to do</b>Add deltas and gammas only within one stock. Across stocks, turn them into dollars first.</p>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -208,6 +209,7 @@
     <div class="ans"><b>Neither is wrong; they answer different questions.</b> Greeks are derivatives evaluated at a point and their accuracy decays with distance from that point — chapter 03 measures how fast. Treating a disagreement as a reconciliation break rather than as expected behavior is a common and expensive misunderstanding, because the fix people reach for is to "correct" the matrix.</div>
   </div>
 <div data-prob="greek-pain"></div>
+  <p class="todo"><b>What to do</b>Once a week, price your whole book at 5% and 10% down with vol higher. Use that table for your decisions, and the greeks for quiet days.</p>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -275,6 +277,7 @@
     </div>
     <div class="ans"><b>Large moves.</b> At small moves the error is already negligible so there is nothing to fix. The reason desks generally do not bother adding higher-order terms is that once you are far enough out for them to matter, a full reprice is both exact and cheap — the approximation exists to save computation that is no longer worth saving.</div>
   </div>
+  <p class="todo"><b>What to do</b>Use the greeks for moves of about one percent. For anything larger, price the book again.</p>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -338,6 +341,7 @@
     </div>
     <div class="ans"><b>Almost nothing.</b> The third answer is closest to being right and still misses the point: "hedged against a parallel shift" describes the one scenario that essentially never happens cleanly. This is why bucketed limits exist, and why a risk manager's first question on seeing a zero is not "good" but "show me the buckets".</div>
   </div>
+  <p class="todo"><b>What to do</b>Write your vega by month. If a trade has one sign in the front month and the other in the back, test it with only the front month moving.</p>
 </section>
 
 <!-- ══════════ 05 ══════════ -->
@@ -406,6 +410,7 @@
     </div>
     <div class="ans"><b>$450,000.</b> 200,000 &times; 1.5&sup2;. The $300,000 answer scales by beta once, which is right for delta and wrong for gamma. What you are left with afterward is the name's own movement around the index, which is the part you presumably wanted.</div>
   </div>
+  <p class="todo"><b>What to do</b>Do not let long gamma in a quiet stock make you feel safe about short gamma in a wild one. Test both with the same fall in the index.</p>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -494,6 +499,7 @@
     <div class="ans"><b>The book is convex, and that is what the two limits are for.</b> They are not redundant controls that should agree — they are deliberately different instruments measuring different regions, and the whole reason for running both is that a book can pass one and fail the other. If they always agreed, one of them would be pointless.</div>
   </div>
 <div data-prob="stress-cut"></div>
+  <p class="todo"><b>What to do</b>Set your limit now, while nothing is happening: the most you accept to lose on one bad day. When you go over it, cut the same day.</p>
 </section>
 
 <!-- ══════════ 07 ══════════ -->
@@ -533,6 +539,7 @@
     </div>
     <div class="ans"><b>Attribution first.</b> Every forward-looking number on the report is computed from the same marks and the same model that produced yesterday's prediction. If that prediction failed, the rest of the page is being computed with a broken instrument — and finding that out before you act on the risk numbers is the whole reason attribution is run daily rather than monthly.</div>
   </div>
+  <p class="todo"><b>What to do</b>Read your book in the same order every morning: yesterday’s result by cause, then the bad day, then the greeks. Look at new trades last.</p>
 </section>
 
 <!-- ══════════ 08 ══════════ -->
@@ -633,6 +640,7 @@
 <li>The difference is <b data-e="1000*(str(30,30)-call(103,100,29,28)-put(103,100,29,28)+3*sdelta(30,30))-1000*(2*svega(30,30)+str(30,30)-str(29,30)-4.5*sgamma(30,30))">−$28</b>. If a desk cannot say where that came from, it reprices each leg with one input changed at a time.</li>
 </ol>
 </details>
+  <p class="todo"><b>What to do</b>Split each day’s result by cause. If you cannot explain a large part of it, do not open anything new until you can.</p>
 </section>
 
 <!-- ══════════ 09 ══════════ -->
@@ -708,6 +716,7 @@
     </div>
     <div class="ans"><b>$9,000.</b> Half of 200,000, times three squared, over a hundred. $6,000 multiplies by the move without squaring it; $18,000 forgets the half; $600,000 is the change in dollar delta, which is what you rehedge, not what you made.</div>
   </div>
+  <p class="todo"><b>What to do</b>For each column on your broker’s report, find out what it is multiplied by. Check one of them by moving the stock a dollar.</p>
 </section>
 
 <!-- ══════════ 10 ══════════ -->
@@ -794,6 +803,7 @@
     </div>
     <div class="ans"><b>Marks and model.</b> An unexplained profit is exactly as alarming as an unexplained loss and considerably less likely to be investigated, which is precisely why it is worth naming as the first item in the routine. Attribution is a test of your instruments, and it happens to be denominated in money.</div>
   </div>
+  <p class="todo"><b>What to do</b>If you missed the question on vega, reread chapter 04. A single vega number is the easiest one to trust too much.</p>
 </section>
 
 </main>

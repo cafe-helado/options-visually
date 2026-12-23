@@ -67,6 +67,7 @@
   <div class="check"><span class="lab">Check yourself</span><p class="q">Your sheet is right at 30 days. You raise the stock to $101. Why does the delta cell not tell you the new price of the call exactly?</p>
     <div class="opts"><button>Delta is a rounded number</button><button data-ok="1">Delta itself changes as the stock moves</button><button>The rate is missing</button></div>
     <div class="ans"><b>Delta itself changes.</b> It was 0.534 at $100, so it promises $0.53. The call gains $0.56. The extra is gamma.</div></div>
+  <p class="todo"><b>What to do</b>Do this one by hand once, then change one input at a time. Before each change, say which way the price should go.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -78,6 +79,7 @@
     <p>Now ask what you would really have done. The sheet hedges only at the close. The night before, it was short 0.98 of an index against the straddle. Someone who bought some back as the index fell through 100 would have kept less of that day.</p>
   </div>
   <div class="try"><span class="lab">Try this</span><p>Type 20 in the month cell for August 2015. The fall is larger, 7.1% over the month, and the total is only $0.71. Read down the delta column and find the day on which your gamma was gone.</p></div>
+  <p class="todo"><b>What to do</b>Fill in one month and find the day that decided it. Then ask whether you would still have been in the trade.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -90,6 +92,7 @@
   <div class="check"><span class="lab">Check yourself</span><p class="q">You want the average month to pay $720. What has to change?</p>
     <div class="opts"><button>Nothing: sell ten times as much</button><button data-ok="1">You accept $10,000 in a month like August 2015</button><button>You wait for a higher VIX</button></div>
     <div class="ans"><b>You accept $10,000.</b> Size multiplies both. No choice of contract changes the ratio between them, though a bought wing does.</div></div>
+  <p class="todo"><b>What to do</b>Copy the two formulas down, then set your size from the worst month and not from the average.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -101,6 +104,7 @@
     <p>The second tab takes one row a trade. It divides each result by the loss you planned for, so that small and large trades can be compared. It also counts losses that were larger than the plan. That count should stay at zero.</p>
   </div>
   <aside class="lens"><span class="lab">Trader&rsquo;s lens</span><p>The site’s own paper book does the marking and splits the profit by greek. The spreadsheet is for the record you keep for years, wherever you trade.</p><ul><li>Write the planned loss before the trade. Written later, it is always about right.</li><li>Write one line on what you would repeat.</li><li>Read the lines of the last ten trades before you open the next.</li></ul><p class="rule"><b>Rule of thumb:</b> if you cannot fill in the planned loss, you are not ready to trade it.</p></aside>
+  <p class="todo"><b>What to do</b>Use the first tab once, and the second tab for every trade from now on.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -116,6 +120,7 @@
     <div class="opts"><button>Look for an error in the formulas</button><button data-ok="1">Look at how far the index and vol moved that day</button><button>Add it to gamma</button></div>
     <div class="ans"><b>Look at the moves.</b> Greeks are right for small moves. If both moves were ordinary and the gap is still large, look for a wrong price or a missing trade.</div></div>
   <div class="try"><span class="lab">Try this</span><p>Put your own four legs in the blue cells, with strikes around a $100 index, and pick a month. Before you scroll down, write which cause you expect to be the largest.</p></div>
+  <p class="todo"><b>What to do</b>Do three days by hand before you copy the row down. Then explain one evening of your own book in the same four columns.</p>
 </section>
 
 <section class="chapter" id="c6">
@@ -127,6 +132,7 @@
     <p>Before you type over them, try one thing. Make the condor ten times larger: the four contracts, and the planned loss of $5,600. The day the market rises now costs $4,322. That is inside the limit of $8,000 for the whole book. But the second line turns to “look at it”, because one trade may risk $1,000 and this one risks more than five times that.</p>
   </div>
   <aside class="lens"><span class="lab">Trader’s lens</span><p>The sheet does what the site’s <a href="paper.html">paper book</a> does, with less help. The site splits each day by greek and keeps your record by theme. The spreadsheet can hold anything you add to it. Use one of them for real, not both by halves.</p><ul><li>Check one option against your broker’s screen on the first day. If the values differ by more than a few cents, look at the date, the vol and the dividend.</li><li>The sheet knows nothing about dividends, early exercise or margin.</li><li>When a trade is closed, move its result to the Record tab of workbook 4.</li></ul><p class="rule"><b>Rule of thumb:</b> if the evening takes more than ten minutes, you have too many trades.</p></aside>
+  <p class="todo"><b>What to do</b>Choose this sheet or the paper book on the site, and not both. Update it at the same time every evening.</p>
 </section>
 
 <section class="chapter" id="c7">
@@ -138,6 +144,7 @@
     <p>Do two things before you type in a real chain. Change the call at 95 to 5.40 and 5.60, and watch the row turn to “fine”. Then change the stock to 95 and leave the options alone. Every vol stays where it was, because the sheet takes the forward from the options and not from the stock. The expected dividend turns negative, which cannot be. That is what an old stock price looks like.</p>
   </div>
   <aside class="lens"><span class="lab">Trader’s lens</span><p>Nobody reads a whole chain by hand every day. The point of doing it a few times is to know what the numbers on your broker’s screen should be, so that a wrong one looks wrong.</p><ul><li>Type the bid and the ask, not the last trade. The last trade may be from this morning.</li><li>One strike far from the money with a wide quote can have any vol. Trust the middle of the chain.</li><li>If many rows say “look”, your calls and puts are probably from two different moments or two different expiries. A slightly wrong interest rate hardly shows here.</li></ul><p class="rule"><b>Rule of thumb:</b> if your forward and your broker’s vols disagree, find out why before you trade.</p></aside>
+  <p class="todo"><b>What to do</b>Type in one real chain today. If the sheet says pass, do not look for a reason to trade it anyway.</p>
 </section>
 
 <section class="chapter" id="c8">
@@ -148,6 +155,7 @@
     <p>Find the move at which it did not matter. At a rise of 2% the four rules end between −$4,173 and −$4,367, which is less than $200 apart. At a fall of 10% they are $10,393 apart. So the choice on Friday was never about the likely Wednesday. It was about the ends.</p>
   </div>
   <div class="try"><span class="lab">Try this</span><p>Change the VIX on April 4 from 45.31 to 30, in the blue cell, and leave the index alone. Before you look: does a put 33 dollars in the money still care about vol? It loses $7.29 of its $43.02.</p></div>
+  <p class="todo"><b>What to do</b>Work out the four results, then write the rule you would have used. Copy it into your next hedge.</p>
 </section>
 
 <section class="chapter" id="c9">
@@ -158,6 +166,7 @@
     <p>Notice the last line of the ticket. It counts how many of your past reports moved more than the trade can stand after costs. That is a better question than how many moved more than the priced move.</p>
   </div>
   <div class="try"><span class="lab">Try this</span><p>Costs are 3% of the straddle in the sheet. Guess how high they could go before the twelve reports make nothing. Then raise the blue cell B6. At 10% the total is $659, and at about 18% it is gone. With four options and $0.10 to cross each one’s spread, in and out, a $6 straddle already costs 7%.</p></div>
+  <p class="todo"><b>What to do</b>Fill the second tab before the next report of a company you follow. If the ticket says zero contracts, that is the answer.</p>
 </section>
 </main>
 <footer><p class="n">The real months in workbooks 2, 3 and 5 are those of the Real months page, with the same source.</p></footer>

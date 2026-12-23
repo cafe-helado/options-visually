@@ -139,6 +139,7 @@
     </div>
     <div class="ans"><b>Theta and vega, and it is usually the vega that surprises people.</b> A quiet week costs this call 6.3% of its value. The other half of the 12% is implied volatility coming down by only 1.2 points, which nothing on the price chart shows. A five-point drop would have cost 25.2% in a day. The whole reason to spread is that you can keep the view you have and stop paying for the ones you do not.</div>
   </div>
+  <p class="todo"><b>What to do</b>Before you buy an option, write your view on three things: direction, vol and time. If you have a view on only one, use a spread that removes the other two.</p>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -228,6 +229,7 @@
 <li>The two results differ by two cents, which is the interest on $5 for 30 days: <b data-e="5*(1-exp(-0.045*30/365))">$0.018</b>. Collecting money first changed nothing else.</li>
 </ol>
 </details>
+  <p class="todo"><b>What to do</b>Choose between the call spread and the put spread by the quotes, not by credit or debit. Take the one that costs less to get in and out.</p>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -332,6 +334,7 @@
     <div class="ans"><b>Almost nothing.</b> Matching delta matches the first derivative at one point — which is exactly <a href="book.html#c3" style="color:var(--blue)">page 23's</a> lesson about how fast a local approximation stops describing a position. These five agree on the first penny of movement and disagree by tens of thousands of dollars on the outcome.</div>
   </div>
 <div data-prob="outright-or-spread"></div>
+  <p class="todo"><b>What to do</b>Write down where you expect the stock to be and by when, then pick the structure that leads there. If you have only a direction and no price, buy fewer and keep it simple.</p>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -388,6 +391,7 @@
     </div>
     <div class="ans"><b>You are choosing a volatility view.</b> The shared delta is the smallest thing these two have in common. This is the same trap <a href="structures.html#c1" style="color:var(--blue)">page 09</a> describes from the other end: a structure has a payoff description and an exposure description, and the exposure description is the one that determines what happens to you between now and expiry.</div>
   </div>
+  <p class="todo"><b>What to do</b>Look at the vega and the theta of a trade before you open it, not only its delta. If you did not mean to have one of them, choose another structure.</p>
 </section>
 
 <!-- ══════════ 05 ══════════ -->
@@ -452,6 +456,7 @@
     </div>
     <div class="ans"><b>It becomes a naked short call.</b> The peak is not a cap, it is a turning point — which is the single most important thing to know about ratios and the thing their payoff diagram makes look benign. Being spectacularly right about direction is the scenario that hurts, and no other bullish structure on this page has that property.</div>
   </div>
+  <p class="todo"><b>What to do</b>Do not sell more calls than you own without a price at which you buy one back. Write that price before you open.</p>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -515,6 +520,7 @@
     </div>
     <div class="ans"><b>The straddle, and it is not close.</b> Both positions want the stock to sit still, and only one of them is meaningfully short vega. That is why a butterfly is often described as a "cheap" way to be short volatility — the description is right about the cash and wrong about the reason, which is that most of the vega has been hedged away by the wings rather than discounted.</div>
   </div>
+  <p class="todo"><b>What to do</b>If you want the stock to sit still, choose the version with a limit. Use the money you give up as the price of still being in business after a jump.</p>
 </section>
 
 <!-- ══════════ 07 ══════════ -->
@@ -563,6 +569,7 @@
     </div>
     <div class="ans"><b>The call spread.</b> Work the constraints: no volatility view rules out the long call and the short put, both of which carry large vega; intolerance of a large loss rules out the short put and the ratio, whose worst cases are many times the premium. The ratio does profit most from a mild rise — and its unbounded tail fails the third constraint, which is exactly the trade-off chapter 05 is about.</div>
   </div>
+  <p class="todo"><b>What to do</b>Answer the four questions in writing. If you cannot say how wrong you could be, start there.</p>
 </section>
 
 <!-- ══════════ 08 ══════════ -->
@@ -688,7 +695,7 @@
     <div class="ans"><b>A bounded worst case.</b> Both positions want the stock to sit still; only one of them can remove a year of profit in a week. The butterfly also carries far less vega, because its long wings offset the short body — which is the part the payoff diagram does not show.</div>
   </div>
   <p class="xlink"><span class="lab">Practice it</span>More reps on breakevens and maximum loss in the <a href="https://cafe-helado.github.io/Option-Breakeven-Drill/" target="_blank" rel="noopener">Breakeven Drill ↗</a>, including delta-hedged versions.</p>
-
+  <p class="todo"><b>What to do</b>Practice until you can say the break-even and the largest loss of a spread before the quote changes. If you cannot, do not trade it live.</p>
 </section>
 
 </main>

@@ -170,6 +170,7 @@
     </div>
     <div class="ans"><b>It is impossible at a single expiry.</b> ν = Γ·S²σT with the same T for every leg, so any weighted sum scales both identically — the signs cannot differ. A reverse calendar does it: short the 90-day, long the 30-day gives positive gamma and negative vega. Every other answer here is strike selection, which cannot change a ratio that does not depend on strike.</div>
   </div>
+  <p class="todo"><b>What to do</b>In one expiry, gamma, vega and theta are one bet in three units. Do not count them as three reasons for a trade. To separate them, use two expiries.</p>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -238,6 +239,7 @@
     </div>
     <div class="ans"><b>Volga, and it is the whole difference.</b> An at-the-money straddle has its vega maximized already, so a vol move barely changes it. A strangle's wings gain vega as vol rises, which is why a strangle outperforms in a genuine vol explosion and underperforms in a grind. The first option is the common description and it is wrong in a way that costs money in exactly the scenario people buy strangles for.</div>
   </div>
+  <p class="todo"><b>What to do</b>Before you pick a structure, read its signs in this table. If a sign surprises you, do not trade it yet.</p>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -289,6 +291,7 @@
     </div>
     <div class="ans"><b>Near the body only, and the sign flips at the wings.</b> That is the structure's entire appeal: it is short gamma where you expect to sit and long gamma where you would be hurt. A risk number quoted at current spot describes the first half and hides the second, which is why the profile matters more than the reading.</div>
   </div>
+  <p class="todo"><b>What to do</b>Check your trade at three prices: here, one normal move up and one down. If a sign changes, plan what you will do there.</p>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -343,6 +346,7 @@
     </div>
     <div class="ans"><b>30 days to 7 multiplies gamma by 2.07 and vega by 0.48.</b> Both follow from the square root of time and neither is optional. It is the reason a book has to be re-sized as it ages rather than merely re-hedged, and the reason "I am long vega" is a statement with a shelf life.</div>
   </div>
+  <p class="todo"><b>What to do</b>Look at your greeks again every week. As expiry gets close, cut a short at-the-money position, because its gamma grows as its vega disappears.</p>
 </section>
 
 <!-- ══════════ 05 ══════════ -->
@@ -404,6 +408,7 @@
     </div>
     <div class="ans"><b>Identical breakevens, at a flat vol.</b> Less gamma means less theta in exactly the same proportion. The butterfly's real arguments are that the wings cap the tail and that the gamma changes sign out there — both genuine and neither about breakeven. Once skew is on, the comparison becomes real again, and on a normal equity surface the butterfly has slightly more room: 1.5957% against 1.5703%. That is a sixtieth more, which is not a reason to pick the trade.</div>
   </div>
+  <p class="todo"><b>What to do</b>Do not choose a structure because it needs a smaller move to break even. At one vol they all need the same one, so choose by strike vol and by what you can lose.</p>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -459,6 +464,7 @@
     </div>
     <div class="ans"><b>The vega mark dominates over any short horizon.</b> The gamma-theta duel resolves over weeks; the vol mark moves points in a session. This is why volatility funds report in vega notional and why "we were right about realized and lost money anyway" is an ordinary sentence — the fourth option has the sign backwards, since a long straddle pays theta rather than collecting it.</div>
   </div>
+  <p class="todo"><b>What to do</b>Decide how many dollars one vol point may cost you, then divide by the vega of one contract. That is your size, before you look at the premium.</p>
 </section>
 
 <!-- ══════════ 07 ══════════ -->
@@ -512,6 +518,7 @@
 </div>
 <div class="ans"><b>More than one expiry.</b> At a single expiry vega is gamma times S&sup2;&sigma;T, so the two always share a sign. Splitting them takes a second date.</div>
 </div>
+  <p class="todo"><b>What to do</b>Read the row for the trade you hold most often. Multiply it by 100 and by your contracts, and check that each number is one you want.</p>
 </section>
 
 <!-- ══════════ 08 ══════════ -->
@@ -588,6 +595,7 @@
 <li>Out-of-the-money options lose delta as time passes and as vol falls. Hedge for tomorrow morning, not for tonight.</li>
 </ol>
 </details>
+  <p class="todo"><b>What to do</b>If you plan to hold an option for weeks, price it again two weeks ahead before you buy. Do not assume that today’s delta and gamma will still be there.</p>
 </section>
 
 <!-- ══════════ 09 ══════════ -->
@@ -647,6 +655,7 @@
 <li>Most of the miss is vanna. While the stock rose, vega grew from 0.130 to <b data-e="vg(103,110,60,30)">0.153</b>, so the fall in vol cost more than the opening vega said. Half of the change in vega times three points is <b data-e="1.5*(vg(103,110,60,30)-vg(100,110,60,30))">$0.034</b>.</li>
 </ol>
 </details>
+  <p class="todo"><b>What to do</b>Each evening, split your result by cause before you look at the news. If the rest is large after a small move, look for a wrong price or a wrong input.</p>
 </section>
 
 <!-- ══════════ 10 ══════════ -->
@@ -771,6 +780,7 @@
     </div>
     <div class="ans"><b>$50,000, which is two days per vol point.</b> The last two options are the per-contract figures — $11.43 of theta and $22.85 of vega — and the ratio between them is what generalizes: vega ÷ daily theta = 2 × days ÷ vol. At 30 vol a 30-day option gives two days of carry per point, and a 90-day one gives six.</div>
   </div>
+  <p class="todo"><b>What to do</b>Practice until you can go from dollars of vega to contracts without a calculator. Then set your own limit in those dollars.</p>
 </section>
 
 </main>

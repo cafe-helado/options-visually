@@ -111,6 +111,7 @@
 <p>Ask the four questions on the <a href="st-straddle.html">straddle page</a>, chapter 00, of any condor print before pricing it.</p>
 </div>
 <aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+  <p class="todo"><b>What to do</b>Do not take the strikes from a rule alone. Write why this stock should move less than its options say.</p>
 </section>
 
 <section class="chapter" id="c1">
@@ -139,6 +140,7 @@
 <p>The twins a desk uses:</p>
 <ul><li><b>Two credit spreads.</b> Short the 95/85 put spread (1.24) and the 105/115 call spread (1.45). Only one can finish in the money, which is why margin charges one side (chapter 07).</li><li><b>Long call condor = short iron condor + long box.</b> The call condor pays 10 between 95 and 105; the short iron condor pays 0 there; outside, both lose the same. The gap is a constant 10, an 85/95 box. Same greeks, same risk; one is quoted as a debit, the other as a credit. Iron condor + call condor ≠ PV(10) at your rate means the trade is in the box (<a href="parity.html">page 03</a>).</li><li><b>Two flies, stacked.</b> The 85/95/105/115 call condor is the 85/95/105 fly plus the 95/105/115 fly. So a condor reads the risk-neutral probability of a range, not a point (<a href="surface.html">page 07</a>).</li><li><b>Short condor (all calls, for a credit)</b> is the long iron condor plus a short box: long the range break, capped.</li><li><b>Collapse the inner strikes to one</b> and you have the iron fly; push the wings to infinity and you have the short strangle. The condor sits between them on every greek.</li><li><b>Unequal wings</b> (a wider put spread than call spread, or the reverse) = condor + a vertical: a directional tilt, the same decomposition as the broken-wing butterfly.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Treat the condor as two spreads, and look at each price. If one side pays almost nothing, sell only the other or skip the trade.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -170,6 +172,7 @@
 <p><b>Breakevens are −7.7% / +7.7%,</b> wider than the straddle-implied move (6.85%): the seller wins on a normal-sized month and loses up to 2.7 times the credit on a big one.</p>
 </div>
 <div data-prob="condor"></div>
+  <p class="todo"><b>What to do</b>Write the loss beside the credit, and work out how often you must win. If your record does not show that, trade the smallest size.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -201,6 +204,7 @@
 <p>Ten days in, stock at 95. <b>Predict</b> the P&amp;L.</p>
 <div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":20,"S":95}' data-focus="cv_c3">95, 20 days left</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":20,"S":100}' data-focus="cv_c3">100, 20 days left</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":20,"S":90}' data-focus="cv_c3">90, 20 days left</button></div>
 </div>
+  <p class="todo"><b>What to do</b>Choose your exits before you open: one for a gain, one for a loss, one for a date. Leave a week before the end if you do not want to watch every day.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -278,6 +282,7 @@
 <div class="prose">
 <ul><li><b>Delta</b> is −0.030 at 100, not zero: the 105 call is closer to the forward in vol terms than the 95 put (<a href="st-strangle.html">strangle page</a>). Zero delta is at spot 99.48. Delta runs to +0.44 near 90 and −0.37 near 110: a tested condor is a directional position.</li><li><b>Gamma and vega flip</b> at 88.17 and 110.81, outside the short strikes and inside the wings.</li><li><b><span class="term" data-t="Vanna" data-def="How delta changes when implied vol moves.">Vanna</span></b> flips across the body and is largest between the short strikes and the wings (−0.019 at 90, +0.016 at 110): a vol spike after a down move makes the condor less long delta (at 90, the +0.44 drops about 0.02 per vol point), and after an up move less short.</li><li><b><span class="term" data-t="Volga" data-def="How vega changes when implied vol moves: exposure to the vol of vol.">Volga</span></b> +0.0028 at 100 at 30 days, turning negative by 7 days (−0.0025). Close to expiry the condor seller is short vol-of-vol.</li><li><b>Not the butterfly's cousin on risk.</b> <a href="structures.html">page 09</a> makes the point that the condor carries about five times the butterfly's short gamma per lot on its 45-day example; at 30 days here it's four times (−0.0573 against −0.0144).</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Look at the greeks at your short strikes and not at today’s price. If you could not stand them there, use fewer contracts.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -331,6 +336,7 @@
 <div class="prose">
 <ul><li>Regular skew, centered: the put spread is the rich side (1.28 against 1.42 for the call spread on a near-equal credit of 2.70). You sell the richer 95 put but also buy the even richer 85 put, so the total barely moves; what moves is the delta.</li><li>Hidden delta flips with the regime. Regular skew: spot down lifts fixed-strike vols, which hurts a short-vega book, so local-vol-like adds +0.043 and the centered condor is nearly flat (−0.013). Inverse skew: spot up lifts fixed-strike vols, so the adjustment is −0.041 and a sticky-strike-flat condor (−0.007) is really about −0.05.</li><li>Inverse skew, centered: the call spread carries the credit (1.43 against 1.16) and the total drops to 2.59, so breakevens tighten to 92.40 / 107.60. On a meme or takeover name the call wing you're short is the one that gaps.</li><li>Body below spot: the short 95 call is in the money, so the trade is mostly a short 95/105 call spread with a far put spread attached. Delta −0.41, gamma and vega near zero, and spot already sits on the upper breakeven. It's a bearish vertical with four legs, not a range trade.</li><li>Body above spot: the mirror, delta +0.38, a bullish bet. Regular skew works against it: you buy the 95 put at the high vol and sell the 105 put and 115 call at lower vols, so the credit falls to 4.78 and theta to almost nothing.</li><li>Desk takeaway: a centered condor's skew risk is in its delta, not its price, so state the dynamics rule with the hedge; sticky strike and local-vol-like differ by about 4 shares per contract here. An off-center condor is a directional spread: price and hedge it as a vertical.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Check that you are paid for both sides, because skew puts most of the credit in the puts. Do not add calls only to make it look balanced.</p>
 </section>
 
 <section class="chapter" id="c6">
@@ -410,6 +416,7 @@
 <p>What this means on the desk:</p>
 <ul><li><b>The 85% win rate isn't edge.</b> <a href="structures.html">page 09</a> makes the point; here a fairly priced condor shows a profit 63% of the time under a normal and 73% under t(4) at the same σ, with nothing earned in either case beyond the fat-tail effect above. Judge it on the average after the 7–9% of max losses.</li><li><b>Strike choice is a ruler choice.</b> Shorts inside about 1.15σ and wings outside it is the shape that profits from fat tails at a fair σ. Shorts beyond 1.15σ (about 10-delta and wider; a 16-delta short is still just inside) sell the part of the distribution fat tails make more valuable.</li><li><b>Don't hedge the expiry view.</b> A condor sold for "range-bound, occasional gap" is the capped-tail ruler. Delta-hedge it and you're short variance at the strikes, paying for the gaps the wings were meant to absorb. Background: <a href="rulers.html">page 18</a>, chapters 02–04.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>If you hold it to the end, judge it over many months. If you hedge it, watch each day’s move instead.</p>
 </section>
 
 <section class="chapter" id="c7">
@@ -435,6 +442,7 @@
 <div class="prose">
 <ul><li><b>Price in your head.</b> Bachelier per wing, S·σ√T·[n(k) − k(1 − N(k))]. Inner strikes at k = 0.58: 2.99 for the pair. Outer at k = 1.74: 8.60 × 0.016 = 0.14 a side, 0.28 the pair. Credit about 2.71 against the model's 2.69.</li><li><b>The box check.</b> Iron condor credit + call condor price = PV(10): 2.69 + 7.27 = 9.96. Same test as the iron fly: a gap is a box trade at the implied rate, or American early-exercise value on single names (<a href="early-exercise.html">page 04</a>).</li><li><b>Quoting and legging.</b> Usually traded as one package, sometimes as a put spread and a call spread. Legged, each half is a directional vertical (short put spread +0.22 of delta, short call spread −0.25) until the other side fills.</li><li><b>Adjustments cost four spreads.</b> Rolling the tested side means closing and reopening a vertical; doing it repeatedly pays the bid-ask on every leg each time, the field guide's pitfall (<a href="structures.html">page 09</a>). Taking profits early, before gamma moves to the short strikes (chapter 04), is cheaper than repairing late.</li><li><b><span class="term" data-t="Pin risk" data-def="Not knowing, at the close on expiry day, whether a short option at the money will be assigned.">Pin risk</span></b> sits at the short strikes, 95 and 105, not at the center. A close at 95.02 leaves the short put's <span class="term" data-t="Assignment" data-def="The short option holder being made to deliver on the contract.">assignment</span> uncertain while the long 85 is worthless.</li><li><b>Early exercise and dividends (American).</b> After a sell-off the short 95 put, deep in the money, can be assigned once its time value is below the interest on the strike; the short 105 call can be assigned before an ex-date (<a href="early-exercise.html">page 04</a>). Either turns a capped position into stock plus three options overnight.</li><li><b>Borrow and dividends</b> move the forward; set the body around the forward or the condor starts with a tilt.</li><li><b>Margin.</b> Under the standard strategy-based rule a short iron condor is margined as its larger spread, the 10-point width, with the credit applied: $1,000 required against $269 taken in, $731 at risk per contract (<a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf" target="_blank" rel="noopener">Cboe Margin Manual</a>). The naked 95/105 strangle needs about $1,800 (<a href="st-strangle.html">strangle page</a>). A long call condor is paid in full: $727.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Count the cost of all four legs, twice. If one adjustment would use up the credit that is left, close the trade instead.</p>
 </section>
 
 <section class="chapter" id="c8">
@@ -521,6 +529,7 @@
 <div class="prose">
 <ul><li>Breakevens on the overnight move: −8.1% / +7.5%.</li><li>If the event move is normal with a 9.0% sd, the condor is in profit the next morning 61% of the time.</li><li>Against the iron fly on the same event (+0.50 on no move, −0.73 at −15%), the condor keeps four times more on a dud and loses five times more on a gap. Between the iron fly and the straddle, it sits much closer to the straddle.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>When the stock reaches a short strike, treat it as a new trade with a direction. Keep it only if you would open that today.</p>
 </section>
 
 <section class="chapter" id="c9">
@@ -539,6 +548,7 @@
 <tr><td>"Theta is high, so it's good carry."</td><td>Theta is rent on gamma. Hedged at flat vol it breaks even on 1.57% a day like everything else.</td></tr>
 <tr><td>"Roll the tested side and it'll come back."</td><td>Each roll pays four spreads and resets the max loss. It's a new trade; price it as one.</td></tr>
 <tr><td>"Fat tails are the condor seller's enemy."</td><td>Held to expiry, at the same σ, they help (+0.65): the shorts are inside the 1.15σ crossover and the wings outside. The enemy is σ being higher than priced.</td></tr></table></div>
+  <p class="todo"><b>What to do</b>If a high chance of winning is your only reason, stop. Write what the other cases cost you.</p>
 </section>
 
 <section class="chapter" id="c10">
@@ -587,6 +597,7 @@
 <div class="prose">
 <p><i>Ask the desk: &ldquo;How many separate bets does the risk system think we have?&rdquo;</i></p>
 </div>
+  <p class="todo"><b>What to do</b>If you sell condors on ten names, size them together as two or three trades. Choose names that would fall on different days.</p>
 </section>
 
 </main>

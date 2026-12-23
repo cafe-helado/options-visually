@@ -248,7 +248,7 @@
       <p><b>Where it breaks.</b> The algebra never breaks; the interpretation does. Summing vega across legs assumes every leg's volatility moves by the same amount, and on a skewed surface or across expiries they do not — <a href="book.html" style="color:var(--blue)">page 23</a> shows a book whose net vega of 417 produces anything from $743 to $1,238 on moves that all look like two points.</p>
     </div>
   </details>
-
+  <p class="todo"><b>What to do</b>For each trade, write both readings: what it pays on the last day, and what it does tomorrow. If you like one and not the other, change the trade.</p>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -315,7 +315,7 @@
     </div>
     <div class="ans"><b>A risk reversal.</b> The call spread is the tempting answer because its direction bar matches (+0.33), but its skew bar is −0.25. A short put would read heavily short on Realized and Vol level. The axes nobody looks at are where structures that look alike come apart.</div>
   </div>
-
+  <p class="todo"><b>What to do</b>Compare the five bars of a new trade with what you already hold. If they point the same way, you are adding to a bet and not spreading it.</p>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -393,6 +393,7 @@
     </div>
     <div class="ans"><b>They bought skew, and the price was upside.</b> Zero premium is an accounting statement, not an economic one — the put was paid for with a call, and the exchange rate between them is the skew. In a steep-skew environment the downside put is expensive relative to the upside call, so funding it requires selling a call <em>closer</em> to the money and you keep less upside: the zero-cost call for a 90 put moves from 113 on a flat surface to 106.5 on a steep one. The identical structure in a flat-skew name leaves the cap much further out. This is exactly why the fund on the other side describes the trade as a skew position: that is the variable being traded, even though nobody in the meeting said the word.</div>
   </div>
+  <p class="todo"><b>What to do</b>If someone offers you a structure at “zero cost,” name what you gave up. Then ask whether you would have sold it by itself at that price.</p>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -467,7 +468,7 @@
     </div>
     <div class="ans"><b>Upside volatility, sold on a schedule.</b> Long stock and short calls is exactly a short put (<a href="atlas.html" style="color:var(--blue)">page 19</a>), so what changes hands is gamma and vega. The fourth answer confuses the delta the stock covers with the volatility exposure the stock cannot touch. And because the program sells regardless of price, it is a persistent supply of upside vol — chapter 06's reason upside strikes are offered.</div>
   </div>
-
+  <p class="todo"><b>What to do</b>Before you buy what everyone is buying, look at the other side of the trade. If you want protection when many want it, expect to pay more and buy less of it.</p>
 </section>
 
 <!-- ══════════ 05 ══════════ -->
@@ -552,7 +553,7 @@
       <p><b>Where it breaks.</b> The condition is a statement about expiry. Before then the short call can be assigned early — into a dividend, say, from page 04 — which removes one leg and leaves the others. A settlement right at a short strike brings page 04's pin risk. Margin is charged on the position, not on the inequality, so a lizard that has no upside risk on paper can still tie up capital against it. And the condition says nothing at all about the downside, which is where the position's real risk lives.</p>
     </div>
   </details>
-
+  <p class="todo"><b>What to do</b>Check that the credit is larger than the width of the call spread. If it is not, you have risk on the upside, whatever the trade is called.</p>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -633,7 +634,7 @@
       <p><b>Where it breaks.</b> Flow is not the only generator of skew. Page 07 showed jumps and correlated stochastic volatility each produce one from pure modeling assumptions, and index skew persisted through very different flow regimes. Positioning is inferred rather than observed, so the size of κ in any real market is a matter of estimation and argument. Read the figure as which way each flow pushes, not as a decomposition of any real surface.</p>
     </div>
   </details>
-
+  <p class="todo"><b>What to do</b>Do not sell low puts only because their vol is high. Ask who is buying them and why, and sell only with a further put below.</p>
 </section>
 
 <!-- ══════════ 07 ══════════ -->
@@ -717,6 +718,7 @@
     </div>
     <div class="ans"><b>Nothing by itself.</b> Win rate is a property of the payoff shape, not of the price. <a href="rulers.html" style="color:var(--blue)">Page 18</a> shows a seller's hit rate rising as tails fatten — exactly when the strategy is most dangerous. The fourth answer over-corrects: short options earn the variance risk premium on average, which is why so many institutions run them, but the premium comes with a tail you must size for.</div>
   </div>
+  <p class="todo"><b>What to do</b>Pick two structures and learn how each one loses. Leave the other names alone until you need one for a reason you can write down.</p>
 </section>
 
 <!-- ══════════ quiz ══════════ -->

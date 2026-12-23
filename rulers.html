@@ -129,6 +129,7 @@
     </div>
     <div class="ans"><b>The squaring reweights before the averaging.</b> This is Jensen's inequality doing the work — the root of a mean of squares is never below the mean of the absolute values, with equality only when every deviation is identical. It is also why the standard deviation is the more fragile of the two under fat tails, which is chapter 05.</div>
   </div>
+  <p class="todo"><b>What to do</b>When you read “expected move,” ask which of the two it means. Until you know, do not compare it with a vol.</p>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -204,6 +205,7 @@
 <li>So the buyer loses a little more than half the time and is still paid a fair price, because the wins are larger than the losses.</li>
 </ol>
 </details>
+  <p class="todo"><b>What to do</b>To turn a straddle into a typical move, divide it by 0.8. If you compare a straddle with past moves, compare it with the average size of the move and not with the standard deviation.</p>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -262,6 +264,7 @@
     </div>
     <div class="ans"><b>The fat-tailed one, by 12.8%.</b> The straddle price pins the expected absolute move, and that is all it pins. Converting it to a standard deviation requires a distributional assumption, and the standard one — normality — is the assumption that produces the smallest answer of any realistic candidate.</div>
   </div>
+  <p class="todo"><b>What to do</b>Treat the factor of 0.8 as a rough guide on stocks that jump. If the difference decides your trade, the trade is too close to call.</p>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -352,6 +355,7 @@
     </div>
     <div class="ans"><b>Less often, and larger.</b> Fat tails put more mass near zero as well as far out, and the near-zero mass is what determines the hit rate. This is also why a seller's high hit rate is not evidence of an edge — in the fattest-tailed markets it is a mechanical consequence of the shape, and the losses are waiting in the part of the distribution the hit rate does not describe.</div>
   </div>
+  <p class="todo"><b>What to do</b>If you buy straddles, plan to lose more often than you win, and keep each one small. If you sell them, do not take a high win rate as proof of an edge.</p>
 </section>
 
 <!-- ══════════ 05 ══════════ -->
@@ -405,6 +409,7 @@
     </div>
     <div class="ans"><b>It is measuring the right thing and converting with the wrong constant.</b> Exactly chapter 03's problem on realized data instead of implied. The estimator is faithful; the 1.2533 that turns it into a volatility assumes a shape the data does not have, and the shortfall is a rough measure of how far from normal the returns are.</div>
   </div>
+  <p class="todo"><b>What to do</b>If one large day sits in your window, measure the vol both ways. If the answers are far apart, find that day and ask whether it will happen again.</p>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -529,6 +534,7 @@
     </div>
     <div class="ans"><b>Neither dominates.</b> Under a clean normal the absolute estimator is 87.6% as efficient as RMS — worse, but only just. Under contamination the absolute estimator is far steadier and biased low, because it is faithfully measuring a mean absolute deviation whose conversion to sigma has changed underneath it.</div>
   </div>
+  <p class="todo"><b>What to do</b>Practice until you can go from a straddle to a normal move in your head. You will need it on every earnings report.</p>
 </section>
 
 </main>

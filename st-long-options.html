@@ -111,6 +111,7 @@
 <p><b>The gamma-squeeze story needs checking.</b> The SEC staff report on January 2021 <a href="https://SEC.gov/files/staff-report-equity-options-market-struction-conditions-early-2021.pdf" target="_blank" rel="noopener">did not find evidence of a gamma squeeze in GME</a>: volume growth was mostly put buying, and market makers were buying, not writing, calls. Call buying can move a stock through dealer hedging; check who is short before assuming it does.</p>
 </div>
 <aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+  <p class="todo"><b>What to do</b>Say whether you are buying leverage or insurance. If it is leverage, set the amount you can lose. If it is insurance, set the date.</p>
 </section>
 
 <section class="chapter" id="c1">
@@ -134,6 +135,7 @@
 <p><b>The twins a desk uses:</b></p>
 <ul><li><b>Long call = long stock + long put, financed.</b> The protective put is a long call with the strike borrowed. A <span class="term" data-t="Conversion" data-def="Long stock, long put, short call at one strike: a loan in disguise.">conversion</span> (long stock, long put, short call) is that equivalence written as a flat book, which is why a conversion quote and a long-call quote must agree once the carry is counted.</li><li><b>Long put = long call + short stock + lend PV(K).</b> The synthetic put needs a borrow. On a <span class="term" data-t="Hard to borrow" data-def="A stock with few shares to lend, so shorting it costs a fee.">hard-to-borrow</span> name the fee comes out of the forward, puts trade rich to calls, and the synthetic is the cheap way to own the put only if you can actually locate the stock (<a href="parity.html">page 03</a>).</li><li><b>Deep in-the-money call = financed stock.</b> The 80 call is 20.31 against S − PV(80) = 20.30; the 0.01 gap is the 80 put. Delta 0.996. It is stock bought on margin at the option's implied rate, plus a free crash floor.</li><li><b>Long call = risk reversal + long put.</b> Long the call, short the put at the same strike is synthetic stock; add the put back and you are long the call. A dealer who buys a customer's call and sells them a put has done nothing but buy a forward.</li><li><b>Long put = the hedge leg of a reversal.</b> A customer buys a put; the market maker sells it, shorts stock against the long delta, and buys a call to lay off the vol. That book is a reversal (short stock, short put, long call), and it is flat only if the borrow holds.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Before you buy a call, look at the put with the stock. Before you buy a put, look at the call without it. Take the version that costs less to trade.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -199,6 +201,7 @@
 <p>The 30-day 100 put should be exercised below about 85.0; the 90-day below about 78.4 (binomial, 2,000 steps, flat 30 vol, 4.5%). At zero rates the boundary disappears: the put's early-exercise value is made of interest.</p>
 <p><b>Why the ceilings never bind:</b> C = S needs σ → ∞. They are sanity checks on a quote, not prices. The floors bind all the time: the deep-in-the-money call at its floor is financed stock, and the deep American put at its floor is cash waiting to be collected.</p>
 </div>
+  <p class="todo"><b>What to do</b>If you own a deep put, compare its price with what exercise gives you. If they are the same, ask whether you still need the option.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -241,6 +244,7 @@
 <p>Read the call at 110 with a day left, then with 30. <b>Predict</b> which loses more by waiting: this one, or the one at the strike.</p>
 <div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"days":1,"S":110}' data-focus="cv_c3">One day, at 110</button><button class="act ghost" data-preset="c3" data-patch='{"days":30,"S":110}' data-focus="cv_c3">Thirty days, at 110</button><button class="act ghost" data-preset="c3" data-patch='{"days":1,"S":100}' data-focus="cv_c3">One day, at 100</button></div>
 </div>
+  <p class="todo"><b>What to do</b>If you buy at the strike, expect to lose all of it when nothing happens. Choose a strike in the money if you want something that behaves like the stock.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -315,6 +319,7 @@
 <div class="prose">
 <p>Reads as: a vol rally pushes the 95 put's delta further from zero (−0.247 → −0.254 per point) and the 105 call's delta higher (+0.315 → +0.322). Out-of-the-money options act closer to the money when vol rises. Long OTM wings are long volga: their vega grows as vol rises, so they gain more in a vol spike than their vega alone says.</p>
 </div>
+  <p class="todo"><b>What to do</b>For a move in the next days, buy a short expiry. For a rise in vol, buy a longer one. Do not mix them up.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -412,6 +417,7 @@
 <div class="prose">
 <ul><li>Regular skew: low strikes are rich. The OTM 90 put costs 0.56 instead of 0.40 (+42%), the OTM 110 call 0.48 instead of 0.66 (−28%). The 90 strike is the same vol whether you own the call or the put, so the ITM 90 call carries the same 0.16 of skew premium.</li><li>Inverse skew flips it: the 110 call is the rich wing (0.87, +32%) and the 90 put is cheap (0.26). On a meme or takeover name, the cheap-looking OTM call is the expensive one in vol terms.</li><li>Hidden delta flips sign with the regime. Regular skew: the ATM call is really +0.500 and the put −0.500; every long option is 2–4 deltas shorter than the screen says. Inverse skew: the call is +0.568, the put −0.432, every long option reads longer.</li><li>Breakevens move with the premium: an OTM put under regular skew needs 89.44, not 89.60; an OTM call under inverse skew needs 110.87. Skew decides who pays for the tail more than the strike does.</li><li>OTM placement is a cheap tail bet with a low hit rate: 0.07–0.18 delta, 35–65% of the ATM vega for a fifth of the price or less, and it pays only on a large move. ATM is the balanced vol-plus-direction trade. ITM (0.85–0.93 delta) is mostly stock with a floor; vega and gamma are 35–65% of the ATM's, so it barely cares about vol.</li><li>Desk takeaway: price OTM legs off the skew, not the ATM vol, and state the dynamics rule with every hedge ratio; on 100 lots of the OTM 90 put the gap between sticky strike and local-vol-like is about 170 shares under regular skew.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Before you buy a put, look at its vol against the one at the money. If it is much higher, consider selling a lower put against it.</p>
 </section>
 
 <section class="chapter" id="c6">
@@ -447,6 +453,7 @@
 <ul><li><b>Hedged call = hedged put.</b> Same strike, same gamma, same vega. The hedges differ by exactly 100 shares a contract, which is parity. A desk long calls and long puts at one strike, each hedged, holds one position.</li><li><b>Breakeven move:</b> σ/√365 = 1.57% on calendar-day theta, σ/√252 = 1.89% on trading-day theta. Same number for every strike at flat vol (later: <a href="atlas.html">page 19</a>, chapter 05).</li><li><b>Skew moves the breakeven.</b> Marked on the skew of chapter 05, the hedged 95 put breaks even at 31.5/√365 = 1.65% a day and the 105 call at 1.49%. The OTM put holder needs more movement to get paid.</li><li><b>A 3% day:</b> +0.208 gamma gain, −0.057 rent, +0.151 net. A flat day: −0.057. Per contract, +$15.10 and −$5.70.</li><li><b>Over the month:</b> realized 40 against 30 implied gives about vega × (σr² − σi²) / (2σi) = +1.33 a share, $133 a contract.</li><li><b>Path matters, more than for the straddle.</b> An OTM option has its gamma at its strike, not at spot. Bought at 105 and hedged, it collects little until the stock gets near 105. Realized vol that happens at 95 pays the 95 put, not the 105 call.</li></ul>
 <p>Whether an option is judged on the size of the move or on its variance matters here too. For one leg it is the straddle's story at half size: see the <a href="st-straddle.html">straddle page</a>, chapter 06.</p>
 </div>
+  <p class="todo"><b>What to do</b>If you do not hedge, do not judge the option by its vol. You are betting on direction, so judge it by the price you need.</p>
 </section>
 
 <section class="chapter" id="c7">
@@ -462,6 +469,7 @@
 <div class="prose">
 <ul><li><b>Price in your head.</b> ATM call ≈ 0.4 × σ√T × S + ½(S − PV(K)) = 3.44 + 0.18 = 3.62 (model 3.61). ATM put ≈ 3.44 − 0.18 = 3.26 (model 3.24). Backwards: IV ≈ 2.5 × (average of call and put) / (S√T).</li><li><b>Quote tied to stock.</b> Customers and brokers quote single options "tied" to a stock price with a delta: 3.61 ref 100.00, 53 delta. If the stock is 100.40 when you trade, the fair call is about 3.61 + 0.534 × 0.40 = 3.83. The stock leg usually prints with it, so you trade vol, not direction.</li><li><b>Center on the forward.</b> Dividends and borrow lower the forward; calls cheapen and puts richen by the same amount. A put that looks rich on a hard-to-borrow name is usually just borrow. Read it through parity before calling it edge (<a href="parity.html">page 03</a>, <a href="carry.html">page 06</a>).</li><li><b>Early exercise, calls.</b> No dividend: never. With a dividend: exercise the day before the ex-date only when the dividend beats the interest on K plus the put at that strike. Deep calls trading at or under parity are the tell (<a href="early-exercise.html">page 04</a>).</li><li><b>Early exercise, puts.</b> Here it's rates: the 30-day 100 put should go below about 85.0, the 90-day below 78.4. Check daily, and especially the day after an ex-date. On a hard-to-borrow name, hold: the stock you are long against the put earns the fee.</li><li><b>Expiry.</b> OCC exercises anything a cent or more in the money unless you file contrary instructions. Long a call 5 cents out of the money at the close with news after the bell: you can still exercise up to the cutoff. Know your clearing firm's deadline; it is earlier than the rule's.</li><li><b>Corporate actions.</b> Ordinary dividends don't adjust the contract; specials, splits, spinoffs and mergers do, and the deliverable changes. Price the adjusted contract from the memo, never from the root symbol.</li><li><b>Margin.</b> Under the standard strategy-based rule, a listed long option with 9 months or less to run is paid in full. Longer-dated listed options can be margined at 75% of cost, and lose their loan value when they reach 9 months (<a href="https://www.cboe.com/us/options/strategy_based_margin" target="_blank" rel="noopener">Cboe</a>). Max loss = margin = premium.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Check the next dividend and the borrowing fee before you call an option cheap. Both are already in its price.</p>
 </section>
 
 <section class="chapter" id="c8">
@@ -531,6 +539,7 @@
 <div class="prose">
 <ul><li>If the event move is lognormal with that 9% sd, the call wins about 31% of the time and its expected P&amp;L is about zero. Fairly priced, a right-direction view still loses unless the move is bigger than half the implied event sd. A no-move morning costs 58% of the premium.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Before a report, work out the price you need the next morning, after the vol has dropped. If the stock rarely gets there, do not buy.</p>
 </section>
 
 <section class="chapter" id="c9">
@@ -550,6 +559,7 @@
 <tr><td>"Cheap OTM options have more leverage, so better odds."</td><td>More leverage, worse odds. Far OTM puts carry the most skew premium (+42% on the 90 put here).</td></tr>
 <tr><td>"Call buying always causes a gamma squeeze."</td><td>Only if dealers are short the calls. The SEC found no gamma squeeze in GME in January 2021 (chapter 00).</td></tr>
 <tr><td>"Theta is the cost of the call."</td><td>Theta is gamma rent plus carry. The put earns carry, the call pays it; the rent is the same.</td></tr></table></div>
+  <p class="todo"><b>What to do</b>If you say “I can only lose the premium,” add the number of times you are willing to lose it.</p>
 </section>
 
 <section class="chapter" id="c10">
@@ -597,6 +607,7 @@
 <p><i>Ask the desk: &ldquo;Is this position a stock substitute or a bet, and does the size match?&rdquo;</i></p>
 </div>
 <div data-prob="call-lever"></div>
+  <p class="todo"><b>What to do</b>Decide whether the option replaces shares or is a bet. Match the delta in the first case, and set the premium you can lose in the second.</p>
 </section>
 
 </main>

@@ -138,6 +138,7 @@
     </div>
     <div class="ans"><b>Same lump, less time.</b> The event contributes a fixed J² to both windows. Quoted vol is √(total variance / T), so dividing that fixed contribution by a smaller T inflates the front-month number without anything about the event being different. This is why comparing front and back implied vols on an earnings name tells you almost nothing until you strip the event out — which is chapter 03.</div>
   </div>
+  <p class="todo"><b>What to do</b>Before you judge a vol, split it into ordinary days and the event. Decide which of the two you want to trade.</p>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -188,7 +189,7 @@
       <button class="act ghost" data-preset="c2" data-patch='{"wknd":0.6}' data-focus="cvTermW">Weekends that actually move</button>
     </div>
   </div>
-
+  <p class="todo"><b>What to do</b>Do not sell on Friday to collect the weekend. Assume that the price already allows for it.</p>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -263,6 +264,7 @@
     </details>
   </div>
 <div data-prob="strip-event"></div>
+  <p class="todo"><b>What to do</b>Use two expiries to find what the options charge for the event. If the answer is close to your own number, stay out.</p>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -325,6 +327,7 @@
 <li>If you believe the average move will be 5%, the straddle is too expensive by about <b data-e="79.79*sqrt(0.62^2*7/365-0.3^2*6/365)-5">1.1%</b> of the stock price, before costs. If you had read the 7-day straddle as the earnings move, you would have said <b data-e="str(7,62)">6.8%</b>.</li>
 </ol>
 </details>
+  <p class="todo"><b>What to do</b>When you read “implied move,” divide it by 0.8 before you call it a standard deviation. Then compare like with like.</p>
 </section>
 
 <!-- ══════════ 05 ══════════ -->
@@ -433,6 +436,7 @@
     <div class="ans"><b>Six losses in eight is the base case.</b> At a fair price the win rate is about a third, so losing six of eight is close to the mode of the outcome distribution and carries almost no information about whether you are being charged too much. Judging this strategy needs the <em>sum</em> of P&amp;L over a large sample, not the hit rate — and the sample has to be large because the payoff is dominated by rare large wins. The fourth answer is the trap: it is exactly the inference that a 67% loss rate invites, and it puts you short a tail you have just watched not happen.</div>
   </div>
 <div data-prob="crush"></div>
+  <p class="todo"><b>What to do</b>If you buy a straddle for a report, expect to lose about two times in three and size it that way. If you sell one, buy the wings.</p>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -472,6 +476,7 @@
     </div>
     <figcaption>The lower panel is the shape that matters: your disagreement is concentrated almost entirely in the front and decays like 1/T. That concentration is what makes calendars the natural vehicle, and it is also why a view on an event is worth very little expressed in a one-year option.</figcaption>
   </figure>
+  <p class="todo"><b>What to do</b>If your view is only about the report, use two expiries or a trade that ends the day after it. Do not let a one-month option carry it.</p>
 </section>
 
 <!-- ══════════ 07 ══════════ -->
@@ -514,6 +519,7 @@
       </div>
     </div>
   </figure>
+  <p class="todo"><b>What to do</b>Practice until you never average two vols without squaring them first. Then do it on the next report of a stock you follow.</p>
 </section>
 
 <!-- ══════════ quiz ══════════ -->

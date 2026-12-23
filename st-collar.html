@@ -111,6 +111,7 @@
 <tr><td>Dealers hedging annuities and notes</td><td>Long downside</td><td><a href="https://www.risk.net/structured-products/feature/2454014/totally-skewed-us-annuity-hedges-magnify-s-p-volatility" target="_blank" rel="noopener">Risk.net (2016)</a> reported dealers' hedging of fixed indexed annuities pushing up S&amp;P 500 skew.</td><td>More demand for the put leg. That steepness is what pays the risk-reversal holder, until a crash when R jumps above 2 (chapter 06).</td></tr>
 <tr><td>Vol funds and dealers recycling the flow</td><td>Risk reversal (long call, short put)</td><td>Short the expensive downside, long the cheap upside: paid to own the view that skew is too steep (<a href="structures.html">structures.html ch. 03, 06</a>). Skew itself is quoted as a risk reversal: call vol minus put vol at equal delta (<a href="https://www.cmegroup.com/education/courses/introduction-to-cvol/introduction-to-cvol-skew.html" target="_blank" rel="noopener">CME, CVOL skew</a>). It is negative in most equity names.</td><td>They collect skew carry most days and give it back in a gap down, when the short put turns them long stock (chapter 08, part B).</td></tr></table></div>
 <aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+  <p class="todo"><b>What to do</b>If you own a large position in one stock and must limit the loss, use a collar on purpose, for a date you can name. Do not renew it without asking again.</p>
 </section>
 
 <section class="chapter" id="c1">
@@ -146,6 +147,7 @@
 <ul><li><b>A collar is a call spread plus a bond.</b> Long stock + 95 put = 95 call + PV(95). Short the 105 call on top and you hold PV(95) in cash plus the 95/105 call spread. A holder who collars is economically out of the stock and into a vertical (see the <a href="st-verticals.html">verticals page</a>).</li><li><b>A risk reversal is a synthetic long minus a call spread.</b> Long 95 combo (C − P at 95, delta +1) with the 95/105 call spread sold. Between the strikes it is flat; outside them it is stock.</li><li><b>Same strike = synthetic.</b> Collapse K<sub>p</sub> = K<sub>c</sub> = K and the risk reversal becomes C(K) − P(K), the combo; the collar becomes a <span class="term" data-t="Conversion" data-def="Long stock, long put, short call at one strike: a loan in disguise.">conversion</span>. The <a href="parity.html">parity glossary</a> calls the same-strike combo "the risk reversal at the same strike". A conversion book is this page with both strikes in the same place.</li><li><b>Covered call + protective put.</b> The collar is the two retail building blocks stacked. Covered call ≡ short put (later: <a href="atlas.html">page 19</a>), so a collar is also short the 105 put, long the 95 put, plus PV(105): a short put spread plus a bond.</li><li><b>Put-spread collar = seagull.</b> Sell a lower put to cheapen the floor and you have the <a href="st-seagull.html">seagull</a>.</li></ul>
 </div>
 <div data-prob="collar"></div>
+  <p class="todo"><b>What to do</b>Before you add a collar, check that you do not already own the opposite trade. If you do, close that instead and pay fewer spreads.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -179,6 +181,7 @@
 <div class="prose">
 <p>Why the bounds are useful anyway: a collar quote outside [PV(K<sub>p</sub>), PV(K<sub>c</sub>)] is a box-style arbitrage, and the band is only PV(K<sub>c</sub> − K<sub>p</sub>) wide. Narrow the strikes and the collar converges on a bond worth PV(K): a conversion, i.e. a sale of the stock for forward cash. That is the economics §1259 is worried about, and the reason tight insider collars are a tax question before they are a vol question.</p>
 </div>
+  <p class="todo"><b>What to do</b>Write the two prices between which your money will end. If you would not accept both of them today, move the strikes.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -210,6 +213,7 @@
 <p>Read both at 85. <b>Predict</b> what the two P&amp;Ls add up to.</p>
 <div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"set":0,"S":85}' data-focus="cv_c3">Risk reversal at 85</button><button class="act ghost" data-preset="c3" data-patch='{"set":1,"S":85}' data-focus="cv_c3">Collar at 85</button></div>
 </div>
+  <p class="todo"><b>What to do</b>If you expect the stock to stay between the strikes, do not pay much for a collar. It matters only when the stock leaves them.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -274,6 +278,7 @@
 <p>Reads as: the delta is lowest near the money and rises both ways. Down, you get longer because the short put goes into the money; up, because the call does. That is a short-gamma position below 99 and a long-gamma one above it.</p>
 <p><b>Vanna</b> is the signature: +0.013 delta per vol point at spot. If vol rises, you get longer. On a sell-off vol rises and spot falls together, so the vanna adds delta exactly when the short put is already adding it. The <a href="atlas.html">atlas</a> reads the risk reversal as near-pure vanna with almost no <span class="term" data-t="Volga" data-def="How vega changes when implied vol moves: exposure to the vol of vol.">volga</span>, the mirror of the strangle.</p>
 </div>
+  <p class="todo"><b>What to do</b>If you hold the risk reversal, check its delta after a fall and not only today. Below the put strike you own almost a full position in the stock.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -367,6 +372,7 @@
 <div class="prose">
 <ul><li><b>Regular skew: the put you sell is rich, the call you buy is cheap.</b> The OTM risk reversal drops from 0.352 to 0.063 and the collar holder's credit shrinks by the same 0.29. Inverse skew flips it: the call is rich, the risk reversal costs 0.640, and the zero-cost call for a 95 floor moves out from 106.35 to 107.93.</li><li><b>ATM is skew-free.</b> At one strike the risk reversal is the combo, worth S − PV(K) = 0.369 in every regime, with delta 1 and no gamma, vega or skew exposure. It is a conversion desk's position: the price is carry, not vol.</li><li><b>ITM flips every option greek.</b> Long 95 call / short 105 put is a 1.44-delta position that is short gamma, short vega and long skew (+0.096 per point of steepening). Under regular skew you pay up for it (0.676) because the call you buy sits on the expensive low-strike vol; under inverse skew it is cheap (0.099).</li><li><b>Vanna follows placement, not regime.</b> +0.013 OTM, 0 ATM, −0.013 ITM in all three regimes. The OTM risk reversal gets longer when vol rises; the ITM one gets shorter.</li><li><b>Hidden delta flips with the regime.</b> Under regular skew a rally lowers fixed-strike vols, so the OTM risk reversal's small long vega costs −0.0024 delta per share; under inverse skew the sign turns to +0.0044. It stays small because net vega is small; the skew moving with spot (chapter 06) is the bigger effect.</li><li><b>Placement decides the bet.</b> OTM is a skew trade with a 56-delta tilt; ATM is pure forward; ITM is mostly a leveraged directional position (1.44 deltas): at expiry it moves two for one with the stock between the strikes and one for one outside them.</li><li><b>Desk takeaway.</b> Name the regime before you call a risk reversal cheap. The same 95/105 strikes run from 0.063 (equity put skew) to 0.640 (call skew in a meme or takeover name), while delta and vanna barely move.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Compare what you get for the call with what the put costs, in vol. If the put vol is far higher, a wider or a shorter collar may cost you less upside.</p>
 </section>
 
 <section class="chapter" id="c6">
@@ -428,6 +434,7 @@
 <ul><li><b>What this means.</b> A skew of slope b charges for ATM vol to move about 2b per 1% of spot. If the surface moves less, the risk-reversal holder (skew seller) wins; if more, the collar holder does. Skew steepness alone tells you nothing; the realized R does.</li><li><b>Path dependence.</b> The carry is earned in small daily amounts and lost in a gap. R is not stable: quiet markets realize 1 to 2, crashes realize above 2 (later: <a href="dynamics.html">page 21</a>). It is the straddle seller's problem again, one derivative over.</li><li><b>Vega is zero at one spot only.</b> The vega-neutral book above is long vega below 100 and short vega above. Re-neutralize as spot moves, or you're running a vol position by accident.</li></ul>
 <p>The straddle page's two rulers, the size of the move against its variance, matter for structures that pay on how far the stock goes. A risk reversal pays on direction and on skew, and its hedged P&amp;L is carried by R, not by the tail shape of the move.</p>
 </div>
+  <p class="todo"><b>What to do</b>Do not sell skew only because it looks steep. Ask how much vol rises when this stock falls, because the price already allows for some of it.</p>
 </section>
 
 <section class="chapter" id="c7">
@@ -443,6 +450,7 @@
 <div class="prose">
 <ul><li><b>Price in your head.</b> Start from the flat-vol price, then charge the skew: RR ≈ flat value − 0.096 × (σ<sub>put</sub> − σ<sub>call</sub>). Here 0.352 − 0.096 × 3 = 0.064 against 0.063 from the model.</li><li><b>Quote as vol.</b> Skew is quoted as call vol minus put vol at equal delta, usually 25-delta. The 30-day 25-delta call is the 106.76 strike at flat vol; on the skewed surface the 25-delta call is 106.33 (28.16 vol) and the 25-delta put 94.81 (31.60 vol). Equity risk reversals print negative: about −3.4 here. A vol desk asks "where's the 25-delta risk reversal?" and expects a number in vol points.</li><li><b>Tied to stock.</b> With 56 deltas a contract, a risk reversal almost always crosses with a stock hedge so the price is about skew, not direction. Agree on the stock reference and the delta at the time of the trade. Legging the options separately leaves you naked on direction and on skew until the second fill.</li><li><b>Solving the zero-cost strike.</b> The client gives the floor; you give the cap. At 105 the call loses 0.30 of value per strike point (with skew), so a 0.05 edge in the package is about 0.17 of a strike. Dealer edge on a costless collar lives in the call strike, not in a premium anyone sees.</li><li><b>Early exercise.</b> The 95 put's early-exercise premium is 0.008 now; it matters once the put is deep in. A risk-reversal holder assigned early on the short put is long stock and must finance it; the position becomes stock plus a long call, with the same economics but a different margin and funding line. The collar's short call can be assigned the day before an ex-date when the dividend exceeds the remaining time value; the holder's stock is called away, the dividend goes with it, and the sale is realized for tax, which is exactly what an insider collar was meant to avoid.</li><li><b>Pin.</b> Two strikes, two pins. A collar expiring with the stock at 105 may or may not lose its stock; at 95 the holder decides whether to put it. Know the answer before 4:00, not at the OCC file.</li><li><b>Dividends.</b> A $1 dividend going ex in 15 days moves the 95/105 risk reversal by −0.56 (from 0.063 to −0.495 with skew). The forward is lower, so the put is richer and the call cheaper. The collar's zero-cost call drops from 105.21 to 103.34. The holder keeps the dividend, so nothing is free; the cap is lower because the stock pays some of the forward away. See <a href="carry.html">page 06</a>.</li><li><b><span class="term" data-t="Hard to borrow" data-def="A stock with few shares to lend, so shorting it costs a fee.">Hard to borrow</span>.</b> A borrow fee lowers the forward the same way, so the risk reversal looks cheap and the zero-cost call comes in. That's borrow, not skew. Back the implied borrow out of the same-strike combo (<a href="parity.html">page 03</a>) before you call skew steep. A collar holder in a hard-to-borrow name can lend the shares and recapture some of what the cap gave up.</li><li><b>Margin.</b> Under the standard strategy-based rule (<a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf" target="_blank" rel="noopener">Cboe Margin Manual</a>): - Collar, initial: pay the put in full, no requirement on the short call, 50% on the stock. Maintenance on the stock: the lower of 10% of the put strike plus the put's out-of-the-money amount, or 25% of the call strike. Here 9.50 + 5.00 = 14.50 against 26.25: $1,450 a collar. - Risk reversal: the long call is paid in full ($167); the short put is naked: premium + max(20% of stock − out-of-the-money amount, 10% of strike) = 1.32 + max(15.00, 9.50) = 16.32, or $1,632. That matches <a href="capital.html">page 24</a>. About $1,800 all in for a position that is economically 56 shares of stock.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>If someone quotes you a collar at “zero cost,” ask for the prices of both options. Compare the call you sell with the middle of its quote.</p>
 </section>
 
 <section class="chapter" id="c8">
@@ -516,6 +524,7 @@
 <p><b>C. A dividend announced.</b> The 95/105 risk reversal is 0.063 on the skewed surface. The company announces a $1.00 dividend, ex in 15 days.</p>
 <ul><li>The risk reversal reprices to −0.495, a loss of 0.557 a share, $56 a contract. The same-strike 100 combo moves 0.37 → −0.63, almost the full dividend.</li><li>The collar's zero-cost call for a 95 floor drops from 105.21 to 103.34.</li><li>The delta hedge does not help. Tied to stock, you are long 56 deltas of option forward and short 56 shares; the short stock owes the dividend and gains it back when the stock drops on the ex-date, so it is flat to the news. The 0.557 loss stands either way. Long risk reversal against short stock carries a reversal's dividend exposure: a conversion desk's dividend risk showing up in a skew trade.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Check dividends and tax before you sell the call against shares that you do not want to lose.</p>
 </section>
 
 <section class="chapter" id="c9">
@@ -535,6 +544,7 @@
 <tr><td>"Delta-hedge the risk reversal and dividends don't matter."</td><td>Long risk reversal against short stock is a reversal: a $1 dividend surprise costs 0.56 a share, hedged or not.</td></tr>
 <tr><td>"Skew is steep in this name" (a hard-to-borrow name).</td><td>A borrow fee lowers the forward and fakes skew. Back out borrow from the same-strike combo first.</td></tr>
 <tr><td>"It's 25-delta each side, so it's 50-delta."</td><td>Close, at 56 here, and it moves with spot, vol and time. Charm alone takes it from 0.56 to 0.23 over the next 23 days.</td></tr></table></div>
+  <p class="todo"><b>What to do</b>If you catch yourself saying that the protection is free, name the price above which you give up every gain.</p>
 </section>
 
 <section class="chapter" id="c10">
@@ -582,6 +592,7 @@
 <div class="prose">
 <p><i>Ask the desk: &ldquo;When spot reaches a strike, do you re-center or live with it?&rdquo;</i></p>
 </div>
+  <p class="todo"><b>What to do</b>When the stock moves a lot, look at the position again as if it were new. If it no longer does what you wanted, move the strikes or close it.</p>
 </section>
 
 </main>

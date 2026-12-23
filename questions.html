@@ -143,6 +143,7 @@
     </div>
     <div class="ans"><b>It locates a belief.</b> Every card in this deck is built around something that is true in a neighboring case — puts and calls do behave alike in most respects, more time is worth more money, more hedging usually is better. The question marks the place where the neighboring case stops applying, and finding that place is the entire skill.</div>
   </div>
+  <p class="todo"><b>What to do</b>Say your answer aloud before you press. If a wrong one tempted you, write down why, because you will meet that idea again on a screen.</p>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -224,6 +225,7 @@
       <p><b>Where it breaks.</b> On an American spread the short leg can be assigned early, which caps you at the width rather than the discounted width and can hand you the shortfall as a real loss. A hard-to-borrow underlying moves the ceiling again, because the relevant discount is no longer the plain financing rate — <a href="early-exercise.html" style="color:var(--blue)">page 04</a> prices the assignment side and <a href="parity.html" style="color:var(--blue)">page 03</a> the borrow side. And on a futures spread the whole discussion inverts, because there the option itself is discounted rather than the underlying: <a href="forwards.html" style="color:var(--blue)">page 05</a>.</p>
     </div>
   </details>
+  <p class="todo"><b>What to do</b>If you own a deep spread that trades under its width, look at the time left before you call it cheap. If little is left to gain, close it and free the money.</p>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -301,6 +303,7 @@
       <p><b>Where it breaks.</b> The formula assumes zero rates and no dividends, and at long tenors that assumption costs more than the linearization does. Use it to sanity-check a screen, never to quote. And the √T law itself is an assumption about independence: a stock with a scheduled event does not obey it, which is the subject of <a href="catalyst.html" style="color:var(--blue)">page 08</a>, and a stock with jumps obeys it for volatility but not for the shape of the distribution, which is <a href="real-world.html" style="color:var(--blue)">page 20</a>.</p>
     </div>
   </details>
+  <p class="todo"><b>What to do</b>If you know that you want a year of exposure, compare one long option with several short ones before you buy. Roll short ones only if you may want to stop.</p>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -367,6 +370,7 @@
     </div>
     <div class="ans"><b>Sell the front, buy the back — a long calendar.</b> You collect the front's rapid decay and own the back's vega. The risk is a large move soon, which is precisely the exposure the reversed package was buying. Both trades are bets on the <em>shape</em> of the term structure rather than its level, which makes them the natural companion to <a href="catalyst.html" style="color:var(--blue)">page 08</a>.</div>
   </div>
+  <p class="todo"><b>What to do</b>When you expect movement but think vol is too high, own the short expiry and sell the longer one. Check what you lose if nothing moves.</p>
 </section>
 
 <!-- ══════════ 05 ══════════ -->
@@ -432,6 +436,7 @@
     </div>
     <div class="ans"><b>Check the spreads first.</b> Forty-eight cents sounds like a lot until you notice the options are thirty cents wide each: crossing both, plus the stock's spread, can consume the entire gap — and you would be executing against a mid that nobody will trade. <a href="microstructure.html" style="color:var(--blue)">Page 14</a> is about exactly this difference between a price and a quote, and it is the second thing to eliminate, not the last.</div>
   </div>
+  <p class="todo"><b>What to do</b>When calls and puts seem to break parity, look up the borrowing fee before you trade. If you cannot find it, leave the trade alone.</p>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -498,6 +503,7 @@
     </div>
     <div class="ans"><b>A broken calculation, almost always.</b> The usual culprit is comparing an at-the-money index implied against component volatilities taken at a fixed delta — on a skewed surface those are different strikes, and the mismatch surfaces as impossible correlation. The bound is a free consistency check on the whole computation, which is what makes it worth knowing.</div>
   </div>
+  <p class="todo"><b>What to do</b>Do not sell single stocks and buy the index only because the vols differ. Ask first whether you have a view on how the stocks move together.</p>
 </section>
 
 <!-- ══════════ 07 ══════════ -->
@@ -579,6 +585,7 @@
       <p><b>Where it breaks.</b> The derivation assumes continuous hedging and no jumps, so that (dS)² is genuinely σ²S²dt. Hedge daily and you add the rebalancing error <a href="black-scholes.html" style="color:var(--blue)">page 01</a> measures; add a jump and (dS)² stops scaling with dt at all, which is <a href="real-world.html" style="color:var(--blue)">page 20</a>'s finding that more frequent hedging stops helping. Transaction costs subtract at every rebalance, and <a href="execution.html" style="color:var(--blue)">page 13</a> shows they put a floor under how finely you can hedge in the first place.</p>
     </div>
   </details>
+  <p class="todo"><b>What to do</b>Do not count on a gap of five vol points as a sure profit. Size for the paths in which the movement comes at the worst strike and time.</p>
 </section>
 
 <!-- ══════════ 08 ══════════ -->
@@ -720,7 +727,7 @@
   </aside>
 
   <p class="xlink"><span class="lab">More practice</span><a href="https://cafe-helado.github.io/PutCall-Parity-Game/" target="_blank" rel="noopener">Parity Drill ↗</a>, <a href="https://cafe-helado.github.io/Option-Breakeven-Drill/" target="_blank" rel="noopener">Breakeven Drill ↗</a>, and the <a href="https://cafe-helado.github.io/stats-trading/practice.html" target="_blank" rel="noopener">Chance, visually practice set ↗</a> for the probability questions interviews also ask.</p>
-
+  <p class="todo"><b>What to do</b>Use the four moves on your next real trade, in order. If the first one gives you a limit, you already know the worst case.</p>
 </section>
 
 </main>

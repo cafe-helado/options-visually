@@ -111,6 +111,7 @@
 <p>The four questions to ask of any print live on the <a href="st-straddle.html">straddle page</a>.</p>
 </div>
 <aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+  <p class="todo"><b>What to do</b>If you roll a position to a later month, look at the price of the roll as one number. Pay it as one order and not leg by leg.</p>
 </section>
 
 <section class="chapter" id="c1">
@@ -158,6 +159,7 @@
 <p><b>The twins a desk uses:</b></p>
 <ul><li><b>Reversal far + <span class="term" data-t="Conversion" data-def="Long stock, long put, short call at one strike: a loan in disguise.">conversion</span> near.</b> Long JR = (short stock + long far synthetic) + (long stock + short near synthetic). Sell it to roll a conversion out; buy it to roll a reversal.</li><li><b>A forward-starting revcon.</b> At the near expiry the near legs turn into stock: the long roll becomes a far reversal (short stock), the short roll a far conversion (long stock). Until then you hold a loan that starts on the near date.</li><li><b>A futures calendar spread.</b> Each synthetic is a synthetic future; the roll is the calendar (<a href="https://www.cmegroup.com/education/articles-and-reports/swapping-jelly-rolls-for-tacos" target="_blank" rel="noopener">CME</a>).</li><li><b>Box vs jelly roll.</b> A box is two strikes, one expiry: the rate to one date, no dividend. A jelly roll is one strike, two expiries: carry between two dates, dividend included.</li><li><b>Different strikes.</b> If the near and far legs use different strikes, it's a roll plus a box. Price each leg as its own revcon on its own strike (<a href="parity.html">parity.html chapter 08</a>).</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>When you compare two expiries, list what lies between them: dividends, rates and the borrowing fee. If the list explains the difference, there is no trade.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -185,6 +187,7 @@
 <div class="prose">
 <p><b>Why the outcome is lopsided.</b> "A dividend rarely rises by surprise and often falls to zero" (<a href="carry.html">page 06</a>). The long roll is short the dividend: its gain from a cut is capped at the dividend; its loss to a special isn't. It's also short stock after the near expiry, so it carries the borrow risk of a reversal.</p>
 </div>
+  <p class="todo"><b>What to do</b>If your trade depends on a dividend, ask what a special one would cost you. If that is much more than you can make, do not take that side.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -229,6 +232,7 @@
 <div class="prose">
 <p>Strike changes the interest you lend or borrow at, never the dividend you're betting on. A cut from $0.50 to $0.25 lifts the 100-strike roll from 0.25 to 0.50; a suspension takes it to 0.75, the interest alone. At every strike the gap between the lines is the dividend, which is why <a href="carry.html">page 06</a> calls the roll a dividend bet (<a href="carry.html">carry.html chapter 02</a>).</p>
 </div>
+  <p class="todo"><b>What to do</b>Do not watch the stock price here. Watch the company’s dividend announcement, and know the date of it.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -263,6 +267,7 @@
 <p><b>Theta is near zero before the near expiry.</b> Both synthetics accrete at the same daily interest on the same strike, so the difference barely moves: the roll is a loan that hasn't started. After the near expiry it is a reversal, and accrues like one.</p>
 <p><b>American greeks.</b> The short far put can be exercised early for interest if it goes deep in the money, and the long far call is yours to exercise into the ex-date on day 60: if it's deep enough in the money, exercising it collects the dividend you're short. That right is a partial hedge for the long roll and a liability for the short roll, and it gives both a small delta near the ex-date. At the 100 strike the put side dominates: the long roll is short the far put's early-exercise premium (0.077) and long the near put's (0.025), so the American roll is worth 0.199 against 0.243 European (CRR, chapter 05).</p>
 </div>
+  <p class="todo"><b>What to do</b>Work out what a small change in the rate or the borrowing fee does over the window. If it is more than your edge, leave it.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -328,6 +333,7 @@
 <ul><li><b>At 90 the roll is a dividend-capture trade.</b> The long far call is 10 in the money and worth exercising the day before ex, so the long roll owns 0.04–0.055 of dividend-capture value. A screen reading the roll with the European formula sees the dividend 2–4 cents too low.</li><li><b>At 100 and 110 the short far put dominates.</b> The long roll is short the far put's early-exercise right (0.077 ATM, 0.17–0.19 at 110) and long the near put's (0.025, 0.12–0.16). Net, the American roll is 4–5 cents below European, and an implied dividend read off it comes out 0.54–0.55 instead of 0.50: a phantom dividend-raise signal.</li><li><b>Skew moves the ITM strikes only.</b> Regular skew raises the 90 strike's vol to 33.2, which delays the call's dividend exercise and trims its premium (0.047 → 0.040); it lowers the 110 strike's vol to 27.1, which brings put exercise forward on both expiries. Inverse skew does the reverse. ATM vol is 30 in every regime, so the ATM row never moves.</li><li><b>The American greeks are tiny.</b> Delta −0.010 to +0.008 and vega under 0.005 per point per share: on 1,000 rolls that is up to 1,000 shares of delta nobody's European report shows, mostly from the in-the-money legs.</li><li><b>Assignment risk follows placement.</b> At 90, the short roll's far call gets exercised against it the day before ex and it loses the dividend it was paid for. At 110, the long roll's short far put can be exercised early for interest once the dividend is out of the way, turning the forward-starting reversal into stock early.</li><li><b>Desk takeaway.</b> Skew is not a jelly-roll risk; strike placement is. Read implied dividends and forward borrow off at-the-money rolls priced with an American model, and treat ITM-strike rolls as carrying exercise optionality worth several cents.</li></ul>
 </div>
 <div data-prob="roll"></div>
+  <p class="todo"><b>What to do</b>Use the difference between two expiries to read the dividend that the market expects. Then check your own long options against it.</p>
 </section>
 
 <section class="chapter" id="c6">
@@ -346,6 +352,7 @@
 <ul><li><b>Dividend.</b> No listed hedge on a single name; size from the cut, not the cent (<a href="carry.html">page 06</a>). On index rolls, dividend futures exist for this.</li><li><b>Rate.</b> 0.167 a share per 1% on the base window: hedge with your funding desk or rate futures if it's large.</li><li><b>Borrow.</b> Lock a term stock loan starting at the near expiry, or don't run long rolls in names that can go special.</li><li><b>Path.</b> None for European. For American, the far call's early exercise into the ex-date and the short far put's early exercise for interest both depend on where the stock is on those days.</li></ul>
 <p><b>Two rulers.</b> There is no distribution in the payoff for them to measure.</p>
 </div>
+  <p class="todo"><b>What to do</b>If you hold one, write the one thing you want to change: the dividend, the rate or the fee. Hedge or avoid the other two.</p>
 </section>
 
 <section class="chapter" id="c7">
@@ -408,6 +415,7 @@
 <div class="prose">
 <ul><li><b>Legs independently.</b> Each leg on its own strike and its own settle-to-settle day count from the same trade settlement; JR = far − near (<a href="parity.html">parity.html chapter 08</a>).</li><li><b>Convention.</b> By parity the roll is a present value: 0.243 here. The desk shorthand (interest minus dividend, undiscounted) gives 0.250, and the site's sheet, which accrues interest forward on K, gives 0.256. The 1.3-cent spread is <b>7.8 bp</b> of rate on a 60-day roll, the same size as the edge. Confirm both sides use the same formula before treating a gap as edge.</li><li><b>The dividend window.</b> Only ex-dates between near-expiry settlement and far-expiry settlement count; an ex-date before the near expiry cancels (<a href="parity.html">parity.html chapter 08</a>). An ex-date that moves across the near expiry moves the whole dividend in or out of the roll.</li><li><b>Pin at the near expiry.</b> Settle at exactly 100: you decide whether to exercise your near put without knowing whether your near call is assigned. Outcomes on a long roll: short 100 shares (intended), flat, or short 200. On 1,000 lots that's up to 100,000 shares unintended, $189,000 a one-day standard deviation at 30 vol. Equity options are exercised by exception at $0.01 in the money (<a href="https://www.optionseducation.org/referencelibrary/faq/options-exercise" target="_blank" rel="noopener">OIC</a>). Close the near legs before the bell.</li><li><b>After the near expiry.</b> The long roll is now a far reversal: short stock that needs a borrow until day 90. The short roll is a far conversion: long stock, collecting the day-60 dividend, with a short far call. That call is exercised against it the day before ex when the dividend beats interest plus the put: with 30 days left after ex, the interest floor is 0.369 and the call flips above <b>S = 116.85</b>. Then the short roll loses the dividend it was paid for.</li><li><b>Specials and ex-date changes.</b> A special inside the window moves the roll one-for-one against the long; an announced ex-date shift across an expiry moves it by the whole dividend. Read the OCC memo for whether a special adjusts the contracts.</li><li><b>Fees.</b> Cboe's C1 exchange auto-identifies jelly rolls for its strategy fee caps since October 2022; ops still has to tag corrections properly (<a href="https://fxnewsgroup.com/forex-news/exchanges/cboe-options-trade-entry-tool-to-identify-reversal-conversion-and-jelly-roll-strategies/" target="_blank" rel="noopener">FX News Group</a>).</li><li><b>Margin.</b> Under the standard strategy-based rule, a long option covers a short only if it expires at or after it. The call side (long far, short near) is a covered calendar: pay the debit. The put side (short far, long near) isn't covered, so the short far put is charged as uncovered: 5.59 + 20% × 100 = <b>25.59, about $2,559 a contract</b>. Portfolio margin sees a near-flat scan and charges far less.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Before you compare your number with somebody else’s, agree on the days and the interest rule. The disagreement is often only that.</p>
 </section>
 
 <section class="chapter" id="c8">
@@ -470,6 +478,7 @@
 <div class="prose">
 <p><b>C. The forward borrow moves.</b> You're long 1,000 rolls when the name goes <span class="term" data-t="Hard to borrow" data-def="A stock with few shares to lend, so shorting it costs a fee.">hard to borrow</span>, and the options start pricing a 10% fee for the window. The roll goes from +0.25 to −1.42: <b>−1.667 a share, −$166,700</b>. You'll be short the stock from day 30 to day 90, so the market charges you that fee whether or not you've borrowed yet.</p>
 </div>
+  <p class="todo"><b>What to do</b>Write the worst of the three cases for your own size. If the borrowed shares could become expensive, do not hold it in a stock like that.</p>
 </section>
 
 <section class="chapter" id="c9">
@@ -487,6 +496,7 @@
 <tr><td>"Long roll and short roll have symmetric risk."</td><td>Long roll is short the dividend: capped gain on a cut, open loss on a special. It's also short forward borrow.</td></tr>
 <tr><td>"Cheap roll means cheap rates."</td><td>A low roll price usually means a higher implied dividend or a higher forward borrow, not cheaper money.</td></tr>
 <tr><td>"Strike doesn't matter."</td><td>The interest part scales with strike (0.0075 per dollar of strike here); the dividend part doesn't.</td></tr></table></div>
+  <p class="todo"><b>What to do</b>In a small account, use this page to check a roll price. Leave the trade itself to people with cheap funding.</p>
 </section>
 
 <section class="chapter" id="c10">
@@ -533,6 +543,7 @@
 <div class="prose">
 <p><i>Ask the desk: &ldquo;What did the market know before the last cut we got wrong?&rdquo;</i></p>
 </div>
+  <p class="todo"><b>What to do</b>When you think a dividend may be cut, write the chance and the two outcomes. Trade only if the price gives a clearly different chance.</p>
 </section>
 
 </main>

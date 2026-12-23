@@ -189,8 +189,8 @@ outcome at each setting.
 
 The last element of a chapter is `<p class="todo"><b>What to do</b>…</p>`: a pragmatic conclusion,
 written as an instruction with its condition ("If the dividend is larger, buy the call back that day").
-Not a summary, and no number that the chapter has not shown. `check.js` requires one in every chapter
-of a page that has any.
+Not a summary, and no number that the chapter has not shown. `check.js` requires one in every
+chapter of every page.
 
 ### Page order
 

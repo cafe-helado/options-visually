@@ -156,6 +156,7 @@
     <div class="ans"><b>It rises.</b> The optimum sits where the marginal cost of one more rebalance equals the marginal risk it removes. Cheapen the marginal cost and you can afford to buy more risk reduction before it stops being worth it. Only at exactly zero cost does it run to infinity — which is page 01's continuous limit, and the reason that result is a theorem about a frictionless market rather than advice.</div>
   </div>
 <div data-prob="hedge-cost"></div>
+  <p class="todo"><b>What to do</b>Do not hedge on a fixed clock. Wait until the delta is large enough to be worth the cost of a trade.</p>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -254,7 +255,7 @@
       <button class="act ghost" data-preset="c2" data-patch='{"eta":2.0,"sigma":3.0}' data-focus="cvImpact">Volatile underlying instead</button>
     </div>
   </div>
-
+  <p class="todo"><b>What to do</b>If your order is small, do not split it. Pay attention to the bid and the ask instead, and use a limit.</p>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -284,6 +285,7 @@
     </div>
     <figcaption>The recurring error is treating VWAP as a default. It is the correct choice when your objective genuinely is to be average, which is true for an index fund rebalancing and false for almost anyone hedging a position they have a view on.</figcaption>
   </figure>
+  <p class="todo"><b>What to do</b>Before you choose an order type, say what you want: to be sure of the fill, or to be sure of the price. Use a limit order on options in almost every case.</p>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -348,6 +350,7 @@
     </div>
     <div class="ans"><b>Arrival.</b> The reason you are trading is to remove a risk that exists from the moment you decided, so any drift between decision and completion is part of what the hedge cost you — and that is exactly what an arrival benchmark captures and a VWAP benchmark discards. Measuring a hedge against VWAP rewards spreading the order out, which is precisely the behavior that leaves you exposed for longer. The last answer is a joke with a serious edge to it: the benchmark should be fixed before the trade, because afterward there is always one that flatters.</div>
   </div>
+  <p class="todo"><b>What to do</b>Write down the middle price at the moment you decide to trade. Compare every fill with that number and with no other.</p>
 </section>
 
 <!-- ══════════ 05 ══════════ -->
@@ -397,7 +400,7 @@
       <button class="act ghost" data-preset="c5" data-patch='{"informed":0.25,"spread":1.5}' data-focus="cvDark">Wider lit spread</button>
     </div>
   </div>
-
+  <p class="todo"><b>What to do</b>If your resting order fills quickly and the price then moves against you, count it as a cost. Compare it with what you saved on the spread.</p>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -458,6 +461,7 @@
     </div>
     <div class="ans"><b>Liquidity is inherited.</b> A market maker quoting that ETF is not limited to the shares currently changing hands — they can take the other side and hedge in the basket, then create or redeem to square up. So the size you can do is set by the underlying, not by the ETF's own tape. The reverse is the trap worth remembering: an ETF with heavy screen volume on an illiquid basket looks tradeable and is not, because the arbitrage that would absorb your order is expensive to run.</div>
   </div>
+  <p class="todo"><b>What to do</b>If you hedge several stocks with one fund, check how closely they have moved together. Expect the difference to be your profit or loss.</p>
 </section>
 
 <!-- ══════════ 07 ══════════ -->
@@ -489,6 +493,7 @@
     </div>
     <div class="ans"><b>Very little on its own.</b> Consistently beating a benchmark by a small margin is usually evidence about the benchmark rather than about the algorithm. The diagnostic is to score the same fills against arrival: if the two disagree persistently and in the same direction, you are measuring the interaction between your trading style and the benchmark's blind spot, not skill.</div>
   </div>
+  <p class="todo"><b>What to do</b>Keep your own record of what trades cost you, and use that number and not a model’s. After twenty trades it is better than any guess.</p>
 </section>
 
 <!-- ══════════ quiz ══════════ -->

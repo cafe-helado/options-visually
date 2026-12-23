@@ -110,7 +110,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 77. **Done** as `reports.html`: twelve Nvidia earnings reports in a row, priced move against real move, wings, two public studies on costs, and a form for eight reports of the reader’s own company.
 78. **Done.** A problem at the end of `reports.html`: priced move, past moves, size and result, with numbers that change.
 79. **Done** (`sheets/9-before-the-report.xlsx`): the twelve reports in a spreadsheet, and a ticket for the afternoon before a report of your own.
-80. **In progress**: every chapter on every page ends with a “What to do” line. The pages about your own account, the cases and the toolkit are done; the theory and structure pages follow.
+80. **Done**: every chapter on every page (646 of them) ends with a “What to do” line, and `check.js` requires it.
 
 ---
 

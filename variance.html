@@ -140,6 +140,7 @@
     </div>
     <div class="ans"><b>The variance swap.</b> Its fair strike carries the convexity premium — 2.08 points at a vol of vol of 0.4 — so a variance swap quoted at the volatility swap's level is being handed to you cheap. The last answer is the tempting one, because it sounds appropriately humble, but the comparison is between two <em>fair values</em> today and does not require knowing the outcome.</div>
   </div>
+  <p class="todo"><b>What to do</b>When you compare a vol with the VIX, remember that a few wild days count far more than many calm ones. Do not expect an ordinary month to match it.</p>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -218,6 +219,7 @@
       <p><b>Where it breaks.</b> Itô's lemma assumes the path is continuous. A jump moves the stock a finite distance with no intervening hedge, so the hedge does not cancel the delta piece and the log contract stops measuring quadratic variation — chapter 07 puts a number on it. Discrete hedging causes scatter but no bias, which is the difference the try-this box above is asking you to notice. And the derivation says nothing about how you would <em>own</em> <b>f(S)</b>, which is the next chapter's problem.</p>
     </div>
   </details>
+  <p class="todo"><b>What to do</b>If you want to be paid for movement whatever the direction, know that one straddle does it only near its strike. As the stock leaves, move the position or accept a bet on direction.</p>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -283,6 +285,7 @@
     <div class="ans"><b>The curvature is matched exactly, once.</b> A payoff decomposed into options by its own second derivative is not an approximation that decays — the identity holds at every spot and every time, so the basket is bought and left. This is what "static replication" means and it is the genuinely new machinery on this page. The third answer describes something that would be very convenient and does not exist: the weights are fixed at inception.</div>
   </div>
 <div data-prob="strip"></div>
+  <p class="todo"><b>What to do</b>Do not try to build this strip in a small account. Use it to understand the VIX, and trade movement with one or two strikes.</p>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -346,6 +349,7 @@
     </div>
     <div class="ans"><b>An approximation plus somebody's wing mark.</b> The contract is perfectly writable and it is exactly as hedgeable as the strikes available to hedge it. Whatever the strip cannot reach is warehoused risk, priced from a model rather than a market — which is why variance swaps on illiquid underlyings are quoted wide and why they behave badly in exactly the moves that were supposed to make them pay.</div>
   </div>
+  <p class="todo"><b>What to do</b>If a strategy looks good because it ignores far strikes, put them back in. The far strikes are where the worst days are paid.</p>
 </section>
 
 <!-- ══════════ 05 ══════════ -->
@@ -419,6 +423,7 @@
 <li>Realized 10: <b data-e="10^2-25^2">−525</b> points, or <b data-e="2000*(10^2-25^2)">−$1,050,000</b>. The furthest it can go is 0, which costs <b data-e="2000*25^2">$1,250,000</b>. There is no such limit upward.</li>
 </ol>
 </details>
+  <p class="todo"><b>What to do</b>If you sell variance or anything that pays like it, size from a month at two or three times the strike. The loss grows with the square.</p>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -470,6 +475,7 @@
     </div>
     <div class="ans"><b>The wing repriced.</b> The index is a weighted average across the whole surface, so it can move a long way with the at-the-money option untouched — and on a lot of days that is exactly what happens. Reading the index as a level of fear rather than as an average of a shape is the most common mistake made about it.</div>
   </div>
+  <p class="todo"><b>What to do</b>Use the VIX as the price of a month of index options with the skew included. Take a few points off before you compare it with an at-the-money vol.</p>
 </section>
 
 <!-- ══════════ 07 ══════════ -->
@@ -522,6 +528,7 @@
     </div>
     <div class="ans"><b>You make money, and you under-collect.</b> Being long variance through a crash is the right side of the trade and the replication still leaves a gap, because the argument that made it exact assumed the price never skipped. This is the honest reason variance swaps on single names carry caps and wide bid–offers: the product's one structural weakness shows up in the one scenario that defines it.</div>
   </div>
+  <p class="todo"><b>What to do</b>Treat a gap as the risk that no hedge removes. If one overnight jump would break your trade, buy the wing or trade less.</p>
 </section>
 
 <!-- ══════════ 08 ══════════ -->
@@ -628,6 +635,7 @@
     </div>
     <div class="ans"><b>Zero.</b> Banked and forward variance both equal the strike's, so the bracket is zero. A variance swap has no time decay of its own; it only has the gap between what has happened, what is now expected, and what was agreed.</div>
   </div>
+  <p class="todo"><b>What to do</b>When you mark a trade on vol, split it into what has already happened and what is still to come. Decide from the second part only.</p>
 </section>
 
 <!-- ══════════ QUIZ ══════════ -->
@@ -714,6 +722,7 @@
     </div>
     <div class="ans"><b>Because the tail is the unhedgeable part.</b> A cap converts the contract into a variance swap minus a call on variance, which is an admission that the replication argument stops working in the scenario the contract is really about.</div>
   </div>
+  <p class="todo"><b>What to do</b>If you miss two or more, reread the chapters on wings and jumps before you sell any index option.</p>
 </section>
 
 </main>

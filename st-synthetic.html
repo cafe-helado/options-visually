@@ -108,6 +108,7 @@
 <tr><td>Box borrowers and lenders</td><td>Synthetic long at one strike + synthetic short at another</td><td>A box is two synthetics; SPX boxes act as a zero-coupon loan, European and cash-settled, with no early exercise (<a href="https://www.cboe.com/insights/posts/spx-box-spreads-what-every-advisor-should-know" target="_blank" rel="noopener">Cboe, Mar 2026</a>).</td><td>Pure rate trade. The risk Cboe names is an asset-liability mismatch: fixed-term obligation, collateral marked daily.</td></tr>
 <tr><td>Dividend spread traders</td><td>Exercise deep calls before ex-date</td><td>Buy and sell deep in-the-money calls, exercise the longs, hope to be under-assigned on the shorts and keep the dividend. When AAPL and about 80 other names went ex together in late 2019, their average volume jumped 236%; OCC proposed restricting it after SIFMA's 2012 request (<a href="https://nyse.com/data-insights/market-share-distortion-the-dividend-spread-trade" target="_blank" rel="noopener">NYSE</a>).</td><td>If you're short calls into an ex-date (conversion, or the call side of a synthetic short), you are the pool they're fishing in. Assignment lottery odds depend on how many holders fail to exercise.</td></tr></table></div>
 <aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+  <p class="todo"><b>What to do</b>If you cannot borrow a stock and look at a synthetic short, expect to pay the fee in the option prices. Compare it with buying a put.</p>
 </section>
 
 <section class="chapter" id="c1">
@@ -144,6 +145,7 @@
 <ul><li><b>Off-strike synthetics</b> are the same stock exposure with cash attached. The 90 combo is 10.33 = 100 − PV(90); the 110 is −9.59. Same delta of 1. Choosing the strike chooses how much of the purchase you prepay. A deep-ITM-call synthetic is a stock purchase mostly paid upfront.</li><li><b>Combo = risk reversal at one strike.</b> Pull a risk reversal's strikes together and you get this (<a href="st-collar.html">collar page</a>). The collar collapses to a <span class="term" data-t="Conversion" data-def="Long stock, long put, short call at one strike: a loan in disguise.">conversion</span>.</li><li><b>Long stock + long put = long call + bond.</b> The married put and the protective put are the call, financed. Short stock + long call = long put minus a bond.</li><li><b>Straddle twin.</b> C + P = 2C − combo: a straddle is two calls with one synthetic sold, which is why the <a href="st-straddle.html">straddle page</a> calls it two calls, short 100 shares.</li></ul>
 </div>
 <div data-prob="synthetic"></div>
+  <p class="todo"><b>What to do</b>When you want stock for a short time, compare the shares with the call and the short put. Use the synthetic only if its cost is lower and you accept assignment.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -172,6 +174,7 @@
 <div class="prose">
 <p>The band at 100 is 0 to 0.369, the full interest. Where the American combo sits inside it is the early-exercise value of the put: 0.024 at the money, 0.131 at the 110 strike, 0.002 at the 90. Deep-ITM puts eat the carry. Chapter 03 draws it.</p>
 </div>
+  <p class="todo"><b>What to do</b>If the options can be exercised early, do not call a small gap a mistake. Check deep puts and dividends first.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -215,6 +218,7 @@
 <div class="prose">
 <p>European, the carry is 0.369 at every spot: S − PV(K) − (S − K) = K − PV(K). American, it starts there for high spot and drains toward zero as the put goes deep in the money, because the put holder will exercise and collect K early, ending your financing. At 90 the 30-day American carry is 0.234; at 80, 0.013. A synthetic long struck above spot, or one that's moved against you, has already given away most of its interest to the put holder.</p>
 </div>
+  <p class="todo"><b>What to do</b>If you are short a deep put, expect it to be exercised once its time value is gone. Keep the money for the shares ready.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -266,6 +270,7 @@
 <div class="prose">
 <ul><li><b>Theta is interest, not decay.</b> −0.0123 a day is r × PV(100) / 365: the cost of carrying a forward purchase. The call's theta (gamma rent) and the put's theta cancel except for that. Scale it by strike, not spot.</li><li><b>Rate risk scales with strike and tenor.</b> Rate sensitivity is T × PV(K): +0.082 per 1% at 30 days, about +0.24 at 90 days. A conversion book's real Greek is this one, summed across strikes and expiries.</li><li><b>Borrow risk scales with spot and tenor,</b> not strike: −0.082 per 1% of fee at 30 days. A borrow move is a forward move, so a synthetic long gains if borrow eases and loses if it tightens.</li><li><b>Dividends:</b> −PV(D), one for one. A $1 dividend going ex in 15 days moves the combo by −0.998.</li><li><b>American:</b> delta is no longer exactly 1. Once the put is near its exercise boundary, the American combo carries a sliver of gamma and vega through the put's early-exercise premium. Small, but it is why an American conversion book is not perfectly flat in a crash.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Before you hold one for months, write the interest and the dividends in dollars. They are the whole difference from owning shares.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -337,6 +342,7 @@
 <div class="prose">
 <ul><li><b>European, skew does nothing.</b> Every European number is identical across the three regimes: both legs at one strike carry the same vol, and parity pins the combo to S − PV(K). A put–call vol gap at one strike is a forward, dividend or borrow error (chapter 05), never skew.</li><li><b>Placement sets how much you prepay, not what you own.</b> The 90 synthetic prepays 10.33 of the purchase, the 110 receives 9.59. Delta is 1 in every case; theta is interest on K, so it scales with the strike (−0.0111 to −0.0135 a day).</li><li><b>American, skew reaches the trade through the in-the-money put.</b> At 110 the regular skew puts the strike at 27.1 vol; the lower vol brings the deep put closer to exercise, its early-exercise value rises from 0.131 to 0.153 and the combo drops to −9.747. Inverse skew (32.9 vol) cuts it to 0.114. At 90 the put is out of the money and skew is worth a tenth of a cent.</li><li><b>Hidden delta and <span class="term" data-t="Vanna" data-def="How delta changes when implied vol moves.">vanna</span> are zero</b> in every regime and placement for European options. The American 110 synthetic picks up a sliver of both through the put's early-exercise premium.</li><li><b>Desk takeaway.</b> For an American revcon struck above spot, haircut the carry with the vol at that strike, not ATM vol: on the 110 strike that is about 2 cents a share, $2 a contract, which is the size of a revcon edge.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Use the call and the put at the money to find the forward. Then compute every vol from it.</p>
 </section>
 
 <section class="chapter" id="c6">
@@ -379,6 +385,7 @@
 <ul><li><b>No path dependence</b> for European options held to expiry: the payoff is K in every state (<a href="parity.html">parity.html ch. 03</a>: "a vertical line").</li><li><b>The day count is P&amp;L.</b> The same 0.369 is 4.43% over 30 days and 4.15% over 32. A trade settling Friday versus Monday, or a holiday in the window, moves the implied rate by more than most edges.</li><li><b>Where the hedged synthetic loses:</b> early <span class="term" data-t="Assignment" data-def="The short option holder being made to deliver on the contract.">assignment</span> (the put on a conversion's other side, the call before an ex-date), a dividend that changes after you trade, and on the reversal side a borrow that tightens or a recall. None are in the formula (<a href="parity.html">parity.html ch. 09</a>).</li><li><b>Borrow is one-sided.</b> If borrow jumps from 0.5% to 18%, the reverser (short stock) pays it and the converter can lend its shares at the new fee.</li></ul>
 <p>The straddle page's two rulers have nothing to measure here. The hedged synthetic has no distribution to measure; MAD and σ are both zero.</p>
 </div>
+  <p class="todo"><b>What to do</b>If you hold stock against a synthetic, work out the rate that it earns. If it is below a Treasury bill, close it.</p>
 </section>
 
 <section class="chapter" id="c7">
@@ -404,6 +411,7 @@
 <div class="prose">
 <ul><li><b>Price in your head.</b> Combo at K ≈ S − K + K × r × days/360 − dividends. 0 + 100 × 0.045 × 30/360 = 0.375 against 0.369 continuous ACT/365. Off-strike, the S − K term dominates and the carry is on K, not S.</li><li><b>Quoting.</b> Combos and revcons trade as packages. The sign follows your cash, not the word bid: on a <span class="term" data-t="Hard to borrow" data-def="A stock with few shares to lend, so shorting it costs a fee.">hard-to-borrow</span> name a listed reverser can pay the converter, and that credit enters positive (<a href="parity.html">parity.html ch. 06</a>). Commission is about $0.005 a share at $0.25 per option, always a cost.</li><li><b>Legging.</b> Leg the options separately and you're naked one option until the second fill: full gamma and vega for a minute. Leg the stock separately from the combo and you're running delta 1.</li><li><b>Early exercise, synthetic long.</b> You're short an American put. At 20 days the 110 put is exercised below 95.73 (<a href="st-verticals.html">verticals page</a>). Assignment turns your synthetic into real stock bought at K: same delta, but now you finance it at your own rate, not the rate the combo implied.</li><li><b>Early exercise, synthetic short.</b> You're short the call. Before an ex-date the holder exercises when D &gt; put (valued at the ex-dividend price, S − D) + interest on K to expiry. $1 dividend, 15 days left after ex: the 90 call clears it (0.13 + 0.17 = 0.30 &lt; 1), the 100 call doesn't (2.84 + 0.18 = 3.02 &gt; 1). Assigned, you're short stock on the ex-date and owe the dividend you thought the synthetic avoided.</li><li><b>Pin.</b> At expiry with S = K, you don't know whether your short leg will be assigned. Long combo pinned at 100: if the put isn't assigned and you don't exercise the call, you wake up flat when you meant to be long 100 shares. Decide by the OCC cutoff; don't let the assignment file decide for you.</li><li><b>Dividends.</b> −PV(D) on the synthetic long. A special dividend after you trade changes parity retroactively; the long-stock side collects it, the synthetic side doesn't.</li><li><b>Hard to borrow.</b> The combo prices the borrow: at a 20% fee the 30-day 100 combo is −1.26, not +0.37. That's the stock loan, not a cheap synthetic. A synthetic long there is paid the borrow; a synthetic short pays it, with no recall risk because no shares are borrowed.</li><li><b>Margin.</b> Under the standard strategy-based rule (<a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf" target="_blank" rel="noopener">Cboe Margin Manual</a>) the manual has no standalone synthetic rule, so the legs are margined separately: long call paid in full (3.61) plus the naked short put, 3.24 + max(20% × 100 − 0, 10% × 100) = 23.24. Total $2,685 a contract, against $5,000 for 100 shares at 50%. With stock attached: a conversion's maintenance is 10% of the strike on the stock ($1,000); a reversal's short stock is 10% of the strike plus any put in-the-money amount (American options; $1,000 here).</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Check the exercise style, the ex-dividend date and the settlement day. If one of them is unclear, do not trade it.</p>
 </section>
 
 <section class="chapter" id="c8">
@@ -468,6 +476,7 @@
 <p><b>C. Borrow spike on a reversal.</b> Same reversal, put on with borrow at 0.5%. The stock goes special and borrow jumps to 18% with 30 days left.</p>
 <ul><li>Marked to the new forward, the combo falls from 0.328 to −1.099: −1.43 a share.</li><li>Held instead, your 30-day borrow bill goes from 0.04 to 1.50 a share (ACT/360). Same loss, paid daily.</li><li>A recall forces you to buy the stock back, leaving a naked long combo: delta 1 at the worst moment. The converter, long the shares, can lend them at 18% (<a href="parity.html">parity.html ch. 09</a>).</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Write what a surprise dividend and a jump in the fee would cost. If either is many times the gain, stay out.</p>
 </section>
 
 <section class="chapter" id="c9">
@@ -486,6 +495,7 @@
 <tr><td>"A delta-hedged reversal is riskless."</td><td>It's short dividends and short borrow, and exposed to recall and early assignment. Most revcon losses come from those, not from the formula.</td></tr>
 <tr><td>"Parity is exact."</td><td>For European options. American puts put the 100 combo at 0.345, inside a band from 0 to 0.369.</td></tr>
 <tr><td>"Interest is on the stock price."</td><td>On the strike. The forward settles at K, so K is what's financed.</td></tr></table></div>
+  <p class="todo"><b>What to do</b>If someone says that a synthetic saves money, ask about margin and assignment. The exposure is that of the full number of shares.</p>
 </section>
 
 <section class="chapter" id="c10">
@@ -533,6 +543,7 @@
 <div class="prose">
 <p><i>Ask the desk: &ldquo;Where does our forward come from, and who changes it?&rdquo;</i></p>
 </div>
+  <p class="todo"><b>What to do</b>When puts look expensive and calls look cheap at the same strike, look up the borrowing fee. Do not trade the vols.</p>
 </section>
 
 </main>

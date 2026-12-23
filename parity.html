@@ -147,6 +147,7 @@
     </div>
     <div class="ans"><b>It converts a disagreement into a trade.</b> If your model says an option is cheap, you might be wrong about vol. If parity is violated, no view is required — you put on the conversion or the reversal of chapter 06, hold it, and collect the difference regardless of what the stock does. That is why revcon desks are financing desks rather than volatility desks: they are not taking a position on the distribution, they are lending and borrowing money through the options market and competing on rate.</div>
   </div>
+  <p class="todo"><b>What to do</b>Before you buy a call, look at the put at the same strike with the stock. They are the same position, so take the one that costs less to trade.</p>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -185,6 +186,7 @@
     </div>
     <figcaption>The four synthetics are worth memorizing as a set: long call + short put = long stock; short call + long put = short stock; long stock + long put = long call; short stock + long call = long put. Any three of the four instruments manufacture the fourth, which is the entire content of this page.</figcaption>
   </figure>
+  <p class="todo"><b>What to do</b>If a synthetic stock looks cheap against the real one, check the dividend, the interest and the borrowing fee before you trade it. One of them is usually the answer.</p>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -248,6 +250,7 @@
     </div>
     <div class="ans"><b>The conversion does not move.</b> It holds two options, but they are locked against each other and against the stock so that every path ends at the same place — you deliver at K whether the call is assigned or the put is exercised. Volatility is the parameter that describes how paths spread out, and the conversion's payoff is constant across paths, so vol cannot touch it. This is exactly why a revcon is quoted as a <em>rate</em> rather than a vol: there is no vol in it.</div>
   </div>
+  <p class="todo"><b>What to do</b>Do not look for riskless profits on a retail account. Use parity to check quotes and to choose the cheaper way into a position you want anyway.</p>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -304,6 +307,7 @@
     </div>
     <div class="ans"><b>6.61.</b> Average the sum and the difference. The third option, 1.19, is the <em>put</em> — and picking it is the most common slip, because the two formulas differ only in a sign and both look plausible. A useful check: the call must exceed the put whenever the combo is positive, since combo is C − P by definition.</div>
   </div>
+  <p class="todo"><b>What to do</b>Read the straddle for how much movement is priced and the combo for the forward. Look at both before you look at any single option.</p>
 </section>
 
 <!-- ══════════ 05 ══════════ -->
@@ -353,6 +357,7 @@
     <div class="ans"><b>K is the financed amount.</b> The synthetic obliges you to pay K at expiry, so the present-value calculation discounts K — that is what appears in parity as PV(K), and the difference between K and PV(K) is the interest term. Using S instead would be a different trade, and on a strike far from spot it would be wrong by a lot. It also explains why the implied rate divides interest by K.</div>
   </div>
 <div data-prob="parity-head"></div>
+  <p class="todo"><b>What to do</b>Write down the dividend dates and the settlement dates before you compare an option with the stock. Most apparent bargains disappear at this step.</p>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -509,6 +514,7 @@
 <li>One option commission of $0.65 on two legs costs $1.30, and one cent worse on a fill costs $1.00. You would keep about <b data-e="9958*(ln(100/99.58)*365/30-0.045)*30/365-1.3">$3.78</b> before exercise fees. This is why only people with very low costs do it.</li>
 </ol>
 </details>
+  <p class="todo"><b>What to do</b>If you hold stock, a short call and a long put at one strike, treat it as a loan and compare what it earns with a Treasury bill. If it earns less, close it.</p>
 </section>
 
 <!-- ══════════ 07 ══════════ -->
@@ -564,6 +570,7 @@
     </div>
     <div class="ans"><b>Convention mismatch.</b> That specific 0.7bp gap is exactly what you get running a compound-priced jelly roll through the simple-rate formula. A day-count difference is also possible and worth ruling out second — it would usually be larger. The general discipline: before treating a small rate difference as edge, confirm you are both on ACT/360, both on the same settlement dates, and both on the same compounding convention. Most apparent edge at this scale is one of those three.</div>
   </div>
+  <p class="todo"><b>What to do</b>When you compare two interest rates, make sure that both are simple or both compounded. For a trade shorter than a few months the difference hardly matters, so do not spend time on it.</p>
 </section>
 
 <!-- ══════════ 08 ══════════ -->
@@ -639,6 +646,7 @@
     </div>
     <div class="ans"><b>It cancels.</b> Both legs are priced from the same trade settlement, so a dividend before the near expiry sits inside both periods and subtracts from both leg prices identically. The difference is unchanged. Only dividends going ex between near and far expiry settlement survive into the jelly roll price — which is exactly the window to check when you are pricing one, and a good reason to look at the dividend calendar rather than a single "annual dividend" field.</div>
   </div>
+  <p class="todo"><b>What to do</b>If you own options in two expiries, check what happens between them: a dividend, a rate meeting, a change in the borrowing fee. You own a position in that too.</p>
 </section>
 
 <!-- ══════════ 09 ══════════ -->
@@ -701,6 +709,7 @@
     </div>
     <div class="ans"><b>You are locked in on the wrong side of it.</b> The revcon fixed your <em>return</em>; it did not fix your <em>cost of funds</em>. When borrow spikes, everyone else's fair value for that package moves with it, so unwinding means paying the new level. This is the specific way "riskless arbitrage" produces real losses, and it is why a revcon book is monitored on borrow just as closely as on rate. A reversal is a borrowing trade with a short-stock leg attached, and the leg is where the risk is. The converter facing you is long the shares and can now lend them at 18%, which is why this risk is one-sided.</div>
   </div>
+  <p class="todo"><b>What to do</b>Before you short a stock, or sell its calls against a short, ask your broker for the borrowing fee and whether it can be recalled. If the fee is high, use puts and expect to pay for it in their price.</p>
 </section>
 
 <!-- ══════════ 10 ══════════ -->
@@ -764,7 +773,7 @@
     </div>
   </figure>
   <p class="xlink"><span class="lab">Practice it</span><a href="https://cafe-helado.github.io/PutCall-Parity-Game/" target="_blank" rel="noopener">Parity Drill ↗</a> is a standalone version of this drill, with the combo and straddle forms.</p>
-
+  <p class="todo"><b>What to do</b>Repeat this until you can find the missing price without paper. Then use it on a real chain to spot old quotes.</p>
 </section>
 
 <!-- ══════════ quiz ══════════ -->

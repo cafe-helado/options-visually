@@ -161,6 +161,7 @@
 <li>So quote cheap options in cents and long ones in vol, and never compare the vol of an option worth a few cents with anything.</li>
 </ol>
 </details>
+  <p class="todo"><b>What to do</b>On cheap options, work out what one cent is worth in vol points before you argue about the vol. If one tick is more than your edge, there is no trade.</p>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -207,6 +208,7 @@
   </div>
 
 <div data-prob="informed"></div>
+  <p class="todo"><b>What to do</b>Treat the spread as the price of trading now. If you do not need to trade now, put your limit at the middle and wait.</p>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -317,6 +319,7 @@
     </div>
     <div class="ans"><b>It rises.</b> Widening deters the uninformed first — they are trading for reasons unrelated to your quote's accuracy, so a worse price simply sends them elsewhere. The informed only ever traded when they had an edge, and a wider spread merely raises the bar on how large that edge must be. So the flow you retain gets more toxic even as it gets less harmful in aggregate. The right conclusion is that widening manages the <em>size</em> of the problem, never its composition.</div>
   </div>
+  <p class="todo"><b>What to do</b>Trade less when someone else is likely to know more: before a report, on a rumor, in a thin name. A quick fill there is a bad sign.</p>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -363,7 +366,7 @@
       <button class="act ghost" data-preset="c4" data-patch='{"skewOI":0.9}' data-focus="cvLiq">Put-heavy open interest</button>
     </div>
   </div>
-
+  <p class="todo"><b>What to do</b>Trade strikes with open interest and a narrow quote. If your strike has neither, move to the round number beside it.</p>
 </section>
 
 <!-- ══════════ 05 ══════════ -->
@@ -428,6 +431,7 @@
     </div>
     <div class="ans"><b>The flow has to be big enough to matter.</b> The hedging behavior is real and its direction is correctly described, but the price effect is the product of that flow and the market's price impact — and if the gamma is small relative to a day's volume, the product is indistinguishable from zero. That is exactly what the simulation shows at low impact. Add that dealer positioning is estimated from trade-side inference and you have two places for a confident-sounding claim to be quietly wrong.</div>
   </div>
+  <p class="todo"><b>What to do</b>When someone says that dealers will push the market, ask how they know what dealers own. Without an answer, do not trade on it.</p>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -468,6 +472,7 @@
     </div>
     <figcaption>The pinned paths are not dragged to the strike so much as slowed down near it — the hedging flow acts as friction rather than as an attractor. That distinction matters: it means the effect shows up as a change in the distribution's shape rather than as a force you could trade against directly.</figcaption>
   </figure>
+  <p class="todo"><b>What to do</b>Close short options near the strike before the last hour. If you keep one, know how many shares you may own by Monday.</p>
 </section>
 
 <!-- ══════════ 07 ══════════ -->
@@ -537,6 +542,7 @@
     </div>
     <div class="ans"><b>Their inventory changed.</b> The observed mid is fair value plus a position adjustment, and the adjustment is invisible from outside. Treating every quote move as information is how people end up chasing a market that is only trying to go home flat — and it is the reason a single maker's mid is a worse estimate of fair value than the consensus across several.</div>
   </div>
+  <p class="todo"><b>What to do</b>You do not get paid the spread, so do not trade as if you did. Trade rarely, and only when your view is worth more than the cost.</p>
 </section>
 
 <!-- ══════════ 08 ══════════ -->
@@ -603,6 +609,7 @@
     </div>
     <div class="ans"><b>A large order fills you for most of it.</b> Pro-rata pays for displayed size on small orders and charges for it on big ones: once the incoming order is larger than the whole price, every quoter is filled in full. Queue position is the price-time concern, and customer priority applies on both.</div>
   </div>
+  <p class="todo"><b>What to do</b>If your limit order sits at the best price and does not fill, others are ahead of you. Improve it by a cent if the trade is worth it, or let it go.</p>
 </section>
 
 <!-- ══════════ quiz ══════════ -->

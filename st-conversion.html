@@ -108,6 +108,7 @@
 <p>The four questions to ask of any print live on the <a href="st-straddle.html">straddle page</a>.</p>
 </div>
 <aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+  <p class="todo"><b>What to do</b>If you hold stock with a short call and a long put, know that you have lent money. Ask whether you wanted to.</p>
 </section>
 
 <section class="chapter" id="c1">
@@ -175,6 +176,7 @@
 <ul><li><b>Conversion = buy-write + long put.</b> The covered call is already a synthetic short put; the long put cancels it. That's how a buy-write book turns into a conversion book when someone buys the puts.</li><li><b>Conversion = married put − call.</b> Long stock plus long put is a synthetic long call; selling the call leaves cash.</li><li><b>Conversion at K₁ + reversal at K₂, same expiry = box spread.</b> The stock cancels and what's left pays K₂ − K₁ at expiry. See the <a href="st-box.html">box page</a>.</li><li><b>Conversion in one expiry + reversal in another, same strike = jelly roll.</b> The stock cancels and what's left is the carry between the two expiries. See the <a href="st-jelly-roll.html">jelly roll page</a>.</li><li><b>The site's buy-write identity</b> C − (S − K) = P + r/c, with S − K signed, is the conversion read at one leg (<a href="parity.html">parity.html chapter 04</a>).</li></ul>
 </div>
 <div data-prob="conversion"></div>
+  <p class="todo"><b>What to do</b>Use this sum to find the borrowing fee or the dividend that the options assume. Do it before you sell calls that look expensive.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -223,6 +225,7 @@
 <p><b>The American put biases the screen.</b> With no dividend, the American put's early-exercise right makes the put more expensive and the package cheaper than European parity says. At 30 days and 30 vol that premium is 0.025 on the 100 put, 30 <b>bp of implied rate</b>; on the 110 put it's 0.130, <b>142 bp</b>. A screen that backs a rate out of American prices with the European formula shows ITM-put strikes as cheap to reverse and expensive to convert. The converter owns that right and earns it back only if it exercises when optimal; the reverser is short it.</p>
 <p><b>Why the American bounds matter on a desk:</b> the package isn't one number per expiry. Each strike carries its own call and put early-exercise premia, so the implied rate varies across strikes even when funding doesn't. Quote and compare at strikes where both premia are small: near the money, and away from the dividend.</p>
 </div>
+  <p class="todo"><b>What to do</b>If an apparent gap involves a deep put or a dividend, assume that early exercise explains it. Do not trade the gap.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -263,6 +266,7 @@
 <p>Go from 20 days left after the ex-date to 3. <b>Predict</b> which way the line moves.</p>
 <div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"K":95,"tau":20}' data-focus="cv_c3">20 days</button><button class="act ghost" data-preset="c3" data-patch='{"K":95,"tau":10}' data-focus="cv_c3">10 days</button><button class="act ghost" data-preset="c3" data-patch='{"K":95,"tau":3}' data-focus="cv_c3">3 days</button></div>
 </div>
+  <p class="todo"><b>What to do</b>If you are short the call in a package like this, check the night before each ex-dividend date. Expect to be assigned on the deep ones.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -299,6 +303,7 @@
 <p><b>Borrow.</b> The reverser is short stock and pays the fee every day; the package was fixed on the day of the trade. A rise in the fee is a straight loss of S × Δb × days left / 360. The converter is long the shares and can lend them at the new fee.</p>
 <p><b>The greeks American exercise adds back.</b> Near an ex-date, an ITM short call makes the conversion behave like a small short-delta position. The 95-strike conversion with 10 days left after the ex-date loses nothing below 100.34 and 0.33 at 105 (chapter 03): an effective delta of about −0.07 across that range, which no Black–Scholes greek shows. On the reversal, a deep ITM short put does the same through interest: the 120 put with 30 days left should be exercised at once (chapter 07).</p>
 </div>
+  <p class="todo"><b>What to do</b>Do not rely on a screen that shows zero greeks. Write the rate, the dividend and the borrowing fee beside the trade.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -331,6 +336,7 @@
 <div class="prose">
 <ul><li><b>The ITM-call strike (90) is a dividend trade.</b> The short call is worth 0.23–0.28 more as an American, because its holder will exercise the day before ex. The converter is short that right, so the 90 conversion is worth 0.23–0.28 less than European, and a screen reading American mids with the European formula shows 300–380 bp of phantom rate.</li><li><b>The ITM-put strike (110) is an interest trade.</b> The long put carries 0.08–0.09 of early-exercise value that the converter owns; the reverser is short it and will be assigned once the dividend is paid. The screen misreads the rate by 80–96 bp the other way.</li><li><b>ATM is the clean read.</b> Both premia are small (0.05 call, 0.02 put), the misread is 34 bp, and skew cannot touch it because the ATM vol is 30 in every regime. Quote and compare rates here.</li><li><b>Regular skew lowers the 90 strike's call premium and raises the 110's put premium.</b> At 90 the put vol rises to 33.2, which raises the put the call holder gives up (the exercise hurdle goes 0.146 → 0.176), so fewer calls go early. At 110 vol drops to 27.1, so the put is relatively deeper and earlier to exercise. Inverse skew does the reverse. With no dividend, the 110 put premium is 0.130 flat, 0.153 regular, 0.114 inverse.</li><li><b>The American greeks are small but real.</b> Delta about −0.02 at 90, −0.016 ATM, −0.007 at 110 per share: on 1,000 conversions at 90 that is 2,000 shares short that no European risk report shows. Vega is under 0.01 per point, the only vol exposure a revcon has.</li><li><b>Assignment risk follows placement.</b> Converter at 90: expect early assignment on the call the day before ex when spot is above the critical level. Reverser at 110: expect early assignment on the put after the ex-date. At 100: assignment risk is mostly a pin at expiry.</li><li><b>Desk takeaway.</b> Skew is not a revcon risk; the exercise map is. Back implied rates and borrow out of ATM strikes, price ITM strikes with an American model, and size the dividend-day and post-ex assignment residuals.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>When the call and the put at one strike show different vols, correct the forward first. Sell neither until they agree.</p>
 </section>
 
 <section class="chapter" id="c6">
@@ -349,6 +355,7 @@
 <ul><li><b>What it earns.</b> At 4.50% against 4.25% funding, 25 bp on the 100 strike is 0.00069 a share a day, $2.08 a contract over 30 days. The edge per contract is tiny; the business is size, balance sheet and capped fees (chapter 00).</li><li><b>What you hedge instead of delta.</b> Rate exposure (0.25 a share per 1% at 90 days) with your funding desk or rate futures; borrow by locking a term stock loan for the reversal's tenor; dividends by reading the implied dividend before an announcement (<a href="carry.html">carry.html chapter 02</a>).</li><li><b>Path matters only through exercise.</b> The European payoff is the same on every path (<a href="parity.html">parity.html chapter 03</a>). An American conversion's path matters on one day: the day before an ex-date, when spot above the critical level takes the dividend away.</li></ul>
 <p><b>Two rulers.</b> There is no distribution in the payoff, so the average move and the variance have nothing to measure.</p>
 </div>
+  <p class="todo"><b>What to do</b>Compare what the package earns with a Treasury bill, after all costs. In a small account the bill will usually win.</p>
 </section>
 
 <section class="chapter" id="c7">
@@ -392,6 +399,7 @@
 <div class="prose">
 <ul><li><b>Signs.</b> The package r/c is negative when the dividend outweighs the interest (−0.125 here) and on hard-to-borrow names (−1.292 at 20% borrow), positive otherwise. The implied rate formula is the same for both sides; what changes is the benchmark (4.25% converting, 4.75% reversing). Commission is a cost to both: it lowers the rate a converter earns and raises the rate a reverser pays, so it subtracts on one side and adds on the other.</li><li><b>Dates.</b> Interest runs from trade settlement to expiry settlement, ACT/360. A Friday trade settles Monday; a holiday adds a day. On the 100 strike, one day is 1.25 cents a share at 4.5% (<a href="parity.html">parity.html chapter 05</a>).</li><li><b>Rate convention.</b> The site's simple rate, interest / K × 360 / days, is a discount-basis rate. EFFR is a money-market rate on the amount lent, interest / (K − interest) × 360 / days. At 4.5% the first reads lower by 1.7 bp at 30 days and 5.1 bp at 90. Compare like with like.</li><li><b>Early assignment of the conversion's short call.</b> The holder exercises the day before ex when D &gt; K(1 − e^(−rτ)) + p(S − D), τ being the time left after the ex-date (<a href="early-exercise.html">page 04</a>). With the $0.50 dividend and 10 days left, the interest floor on the 100 strike is 0.123. At S = 100 the 90 call clears the hurdle (0.146) and gets exercised: the converter loses the dividend net of interest and the put, <b>0.354 a share, $35 a contract</b>. The 95 call misses (hurdle 0.553) but flips at 100.34.</li><li><b>Assignment is random.</b> "OCC randomly assigns exercise notices to its clearing members," who allocate to customers by their own method, and an assigned call writer "must deliver the stock plus the dividend" even if notice arrives after the ex-date (<a href="https://www.optionseducation.org/referencelibrary/faq/options-exercise" target="_blank" rel="noopener">OIC</a>). Your fraction is a binomial draw; size the residual, don't assume the mean.</li><li><b>Early assignment of the reversal's short put.</b> Puts run on interest. The 120 put with 30 days left is worth exactly its 20.00 intrinsic as an American option against 19.62 European: exercise now. The reverser is assigned, buys back its short at 120, keeps a call worth 0.06, and gives up <b>0.378</b> of value the European model counted. Exchanges cap fees on this "short stock interest strategy" because market makers run it systematically.</li><li><b>Pin.</b> Equity options are exercised by exception at $0.01 in the money, and exercise notices are due by 5:30 p.m. ET, earlier at most brokers (<a href="https://www.optionseducation.org/referencelibrary/faq/options-exercise" target="_blank" rel="noopener">OIC</a>). Settle at exactly 100.00 on 1,000 conversions and your Monday position is anywhere from flat to 100,000 shares, depending on assignment and on whether you exercised your puts. One trading day at 30 vol is a 1.89% move: <b>$189,000 a standard deviation</b>. Close or roll before the bell.</li><li><b>Borrow.</b> The reverser's fee floats while the package is fixed. A recall forces a buy-in at market and turns a financing trade into a directional one (<a href="parity.html">parity.html chapter 09</a>). The converter is on the other side: long the shares, it can lend them at the new fee.</li><li><b>Special dividends.</b> A special declared after you trade changes r/c one-for-one, and OCC may or may not adjust the contracts depending on size; read the memo before assuming you're covered.</li><li><b>Margin.</b> Under the standard strategy-based rule (Cboe Margin Manual): a conversion pays for the put in full, has no requirement on the short call, and 50% on the stock, about <b>$4,963 a contract</b> initial here (50.00 + 3.239 − 3.614 call proceeds); maintenance is 10% of the exercise price, <b>$1,000</b>. A reverse conversion pays for the call, carries the short sale at proceeds plus 50%, and maintains 10% of the strike plus any amount the put is in the money (<a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf" target="_blank" rel="noopener">Cboe Margin Manual</a>). Portfolio margin sees a flat scan and charges close to its minimum, which is why these trades run in size (later: <a href="capital.html">page 24</a>).</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Before the last day, close any package whose strike is close to the stock. You cannot know what you will own on Monday.</p>
 </section>
 
 <section class="chapter" id="c8">
@@ -443,6 +451,7 @@
 <p><b>B. HTB reversal, borrow doubles.</b> 20% borrow, no dividend. The fair package is −1.292: the reverser takes in 1.292 a share for the rich put. Ten days in, the fee goes to 40%. The package is fixed; the extra fee for the last 20 days is 100 × 0.20 × 20/360 = <b>1.111 a share, $111 a contract</b>, as much again as the package priced for those days, and against a rate edge measured in basis points. If the shares are recalled instead, the reverser buys in at market and is left long a call and short a put: synthetic long stock, unhedged.</p>
 <p><b>C. Dividend cut before the ex-date.</b> You're long the 100-strike conversion priced with the $0.50 dividend. The company suspends it before day 20 and the stock doesn't move. The package should now be +0.375, not −0.125: the converter loses <b>0.50 a share, $50 a contract</b>, at every strike; the reverser makes it. On the 90 strike there's a second effect: with no dividend, nobody exercises the call early, so the 0.354 assignment loss from chapter 07 goes away. A dividend change moves both the carry and the exercise map.</p>
 </div>
+  <p class="todo"><b>What to do</b>Write the edge in dollars beside the cost of one accident: a dividend cut, a recall, a missed exercise. If one accident takes years of edge, do not start.</p>
 </section>
 
 <section class="chapter" id="c9">
@@ -461,6 +470,7 @@
 <tr><td>"The implied rate is the same at every strike."</td><td>Only European. American put and call early-exercise premia move it: 30 bp at the 100 put, 142 bp at the 110 put, 30 days out.</td></tr>
 <tr><td>"Dividends before the trade settles matter."</td><td>Only ex-dates between trade settlement and expiry settlement count.</td></tr>
 <tr><td>"The conversion's short call won't be exercised: it still has time value."</td><td>It's exercised when the dividend beats interest floor plus put, not when time value is zero. The 90 call at 100 clears it by 0.35.</td></tr></table></div>
+  <p class="todo"><b>What to do</b>If somebody calls this riskless, ask about the dividend, the borrowed shares and the assignment. One of the three is the risk.</p>
 </section>
 
 <section class="chapter" id="c10">
@@ -509,6 +519,7 @@
 <div class="prose">
 <p><i>Ask the desk: &ldquo;What did the last forced buy-in cost, and what did we change?&rdquo;</i></p>
 </div>
+  <p class="todo"><b>What to do</b>Do not raise the size after a run of quiet trades. Set it by the cost of one forced exit.</p>
 </section>
 
 </main>

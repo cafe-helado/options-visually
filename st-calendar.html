@@ -105,6 +105,7 @@
 <tr><td>JPMorgan Hedged Equity Fund</td><td>Quarterly collar, reset at quarter-end</td><td>It resets an SPX put spread and short call once a quarter; the June 2022 roll was about 140,000 contracts, which dealers hedge in futures (<a href="https://ca.finance.yahoo.com/news/explainer-massive-options-trade-jp-195603875.html" target="_blank" rel="noopener">Reuters via Yahoo</a>).</td><td>A known lump of open interest sits on one quarterly expiry and strike. A calendar whose front leg is that expiry carries the pin and dealer-hedging flows around it.</td></tr>
 <tr><td>Event-vol traders</td><td>Short calendar into the print, or long it</td><td>They sell the event-heavy front and buy the back to isolate the event (<a href="catalyst.html">page 08</a> chapter 06).</td><td>An equal-contract calendar is short the event and long the diffusive level at the same time (chapter 05). Ask which of the two they mean to own.</td></tr></table></div>
 <aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+  <p class="todo"><b>What to do</b>If you buy a calendar, ask who is selling the front month and whether there is a date behind it. If there is one, you are trading that date.</p>
 </section>
 
 <section class="chapter" id="c1">
@@ -138,6 +139,7 @@
 <p><b>The twins a desk uses:</b></p>
 <ul><li><b>The gamma-neutral calendar is the pure forward-vol trade.</b> Short √(T₁/T₂) = 0.577 front calls per back call. At the money, gamma scales with 1/√T, so this ratio cancels it: gamma −0.0002, theta −0.002, vega +0.130, delta +0.25 to hedge with stock. It earns +0.131 per point of 30→90-day forward vol and nothing when the front vol moves alone (chapter 05).</li><li><b>1×1 calendar = forward-vol calendar + 0.423 short front calls.</b> The equal-contract ticket is the pure forward-vol trade plus a naked slice of short front gamma. That slice is where the theta comes from, and where a big move hurts.</li><li><b>Reverse calendar.</b> Short the back, long the front: long gamma, short vega. It is the only way into that corner (later: <a href="atlas.html">page 19</a>).</li><li><b>Double calendar.</b> A 95 put calendar plus a 105 call calendar, which is a short 30-day strangle against a long 90-day strangle. Debit 4.56, vega +0.178, gamma −0.028, theta +0.034. At front expiry it peaks at the two strikes, +2.16 at 105 and +1.24 at 95, and breaks even at 93.32 and 109.11. The tent is wider and flatter than the single calendar's, and it is short more <span class="term" data-t="Volga" data-def="How vega changes when implied vol moves: exposure to the vol of vol.">volga</span> (chapter 04).</li><li><b>Straddle calendar.</b> Calls and puts at one strike, both rolled: twice the single calendar's greeks. It is how a vol desk usually quotes term structure in a name.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Write what you will own on the day the front option ends. If you would not buy that option on that day, plan to close both together.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -208,6 +210,7 @@
 <p><b>Calendar arbitrage.</b> Total variance can't fall with maturity at fixed moneyness: σ₂²T₂ ≥ σ₁²T₁. With the back at 30, a front above 30 × √3 = 51.96 vol makes the forward variance negative (<a href="surface.html">page 07</a>, chapter 06). The call-calendar floor above is the same rule in price form.</p>
 <p><b>The max gain moves with the back vol.</b> If the 60-day trades at 25 vol when the front expires, the peak is +1.55 and the breakevens close in to 96.82 / 104.14. At 35 vol the peak is +3.15 and they widen to 92.98 / 109.57. A calendar's tent is drawn in pencil.</p>
 </div>
+  <p class="todo"><b>What to do</b>Treat the price you pay as the money you can lose. Do not trust a chart that shows a maximum profit without saying which vol it assumes.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -239,6 +242,7 @@
 <div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"days":0,"v":0.3,"S":100}' data-focus="cv_c3">Back at 30</button><button class="act ghost" data-preset="c3" data-patch='{"days":0,"v":0.25,"S":100}' data-focus="cv_c3">Back at 25</button><button class="act ghost" data-preset="c3" data-patch='{"days":0,"v":0.35,"S":100}' data-focus="cv_c3">Back at 35</button></div>
 </div>
 <div data-prob="calendar"></div>
+  <p class="todo"><b>What to do</b>Put the strike where you expect the stock to be at the front expiry. If it has left that area, close early and do not wait for the last ten days.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -288,6 +292,7 @@
 <div class="prose">
 <p>Reads as: a calendar away from spot has less gamma and theta but more vega, because the front leg's vega falls off faster with distance than the back's. Its volga turns negative from 95 up (it is a hair positive at 90): the out-of-the-money front option has more volga per unit of vega than the back. The double calendar (95/105) carries volga −0.0008, so a jump in vol-of-vol hurts it even when the level of vol rises.</p>
 </div>
+  <p class="todo"><b>What to do</b>Do not describe a calendar as quiet income. You want a still stock and a firm back month, so check both every week.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -411,6 +416,7 @@
 <div class="prose">
 <ul><li><b>Neither leg is rich on this surface.</b> The standard skew has the same slope at every tenor, so skew sets the level a strike's calendar trades at, not the term structure. On a real surface the front skew is steeper (roughly 1/√T), which makes the front leg rich on the put side under regular skew and on the call side under inverse skew.</li><li><b>Cost follows the strike's vol.</b> Regular skew makes the 90 calendar more expensive (2.29 vs 2.01 flat) and the 110 cheaper (1.80 vs 2.11). Inverse skew flips both. The ATM price doesn't move: the skew pivots there.</li><li><b>Hidden delta flips with the regime.</b> A calendar is long vega, so it takes on delta equal to vega times the fixed-strike vol move. Regular skew: −0.025 at the strike, which cancels the +0.025 Black–Scholes delta and leaves the ATM calendar truly flat. Inverse skew: +0.025, so the true delta doubles to +0.050. Hedge the sum, not the Black–Scholes number.</li><li><b>ATM is the forward-vol and short-gamma trade.</b> All the gamma (−0.0197) and theta (+0.024) sit there. Ten points away both nearly vanish while vega stays at 0.09–0.11.</li><li><b>Off the strike it is a directional bet with a vega kicker.</b> The 110 call calendar is +0.16 delta: it needs the stock to travel to 110 by front expiry, plus a firm back vol. The 90 is −0.10 delta, a bet on a drift down. ITM and OTM calendars have low hit rates and little theta; they pay when spot arrives on schedule.</li><li><b>Vanna stays small</b> (−0.0006 to −0.0015 above spot, +0.0004 to +0.0010 below). The inverse-skew 90 even turns long gamma (+0.0013) because at 26.8 vol the short 30-day 90 call is deep enough in the money that its gamma drops below the back call's.</li><li><b>Desk takeaway:</b> quote off-strike calendars as the forward vol at that strike, and add the skew term to the hedge. On a regular-skew equity, the ATM calendar's real delta is about zero; on a call-skew name it is twice what the screen shows.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Before you count on the vega, ask which month will move more. Reprice with the front month up by more than the back.</p>
 </section>
 
 <section class="chapter" id="c6">
@@ -450,6 +456,7 @@
 <p><b>The forward leg doesn't hedge.</b> Delta hedging does nothing for the +0.131 per forward point. A vega-hedged calendar (sell some back-month straddle) loses the forward view; the gamma-neutral calendar keeps the forward and drops the gamma. Decide which one you are running.</p>
 <p><b>Two rulers.</b> The calendar's realized-vol leg is a short front gamma position, and the split between average move and variance on the <a href="st-straddle.html">straddle page</a>, chapter 06, applies to it unchanged.</p>
 </div>
+  <p class="todo"><b>What to do</b>If you want only the difference between two months of vol, you must hedge the stock. If you will not hedge, accept that where it ends decides the trade.</p>
 </section>
 
 <section class="chapter" id="c7">
@@ -483,6 +490,7 @@
 <p><b>Margin.</b> Under the standard strategy-based rule a calendar counts as a spread only if the short expires on or before the long (<a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf" target="_blank" rel="noopener">Cboe Margin Manual</a>). Long calendar: pay the debit, <b>$286 a contract</b>, nothing more. Reverse calendar: the short back call outlives the long front, so it is margined as naked: 6.47 + 20% × 100 = <b>$2,647 a contract</b>, and the long front call is paid for in full ($361). Portfolio margin is far less for both.</p>
 </div>
 <div data-prob="forward-vol"></div>
+  <p class="todo"><b>What to do</b>Work out the forward vol before you buy. If it is higher than you expect the stock to move in those weeks, the calendar is expensive.</p>
 </section>
 
 <section class="chapter" id="c8">
@@ -563,6 +571,7 @@
 <div class="prose">
 <p>The risk report says long vega, so a vol spike should help. Under the two realistic shock models it loses. Spot and a day of time cost −0.35 in every row; the vol part ranges from +0.53 to −0.18.</p>
 </div>
+  <p class="todo"><b>What to do</b>Before a report, look at which side of it each expiry falls. If only the back month contains it, you own the event and pay for it.</p>
 </section>
 
 <section class="chapter" id="c9">
@@ -581,6 +590,7 @@
 <tr><td>"The put calendar is cheaper."</td><td>By exactly the jelly roll, 0.73 here. Same greeks, same trade.</td></tr>
 <tr><td>"Calendars are neutral."</td><td>Delta-neutral near the strike only. +0.118 at 95, −0.060 at 105: it is a short-gamma tent, and the tent's height depends on the back vol at front expiry.</td></tr>
 <tr><td>"Theta is free money."</td><td>The +0.024 a day is rent on −0.0197 of gamma, the same 1.57% breakeven as any flat-vol structure. By the last day the rent and the risk are both about eleven times larger.</td></tr></table></div>
+  <p class="todo"><b>What to do</b>If your reason is “long vega,” reread these. Then write the case in which both vols rise and you still lose.</p>
 </section>
 
 <section class="chapter" id="c10">
@@ -627,6 +637,7 @@
 <div class="prose">
 <p><i>Ask the desk: &ldquo;If vol doubles tomorrow, does this calendar make money?&rdquo;</i></p>
 </div>
+  <p class="todo"><b>What to do</b>Set a price above and below the strike at which you leave. A large move is what hurts here, and no rise in vol is certain to save you.</p>
 </section>
 
 </main>

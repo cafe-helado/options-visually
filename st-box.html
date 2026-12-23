@@ -111,6 +111,7 @@
 <p>The four questions to ask of any print live on the <a href="st-straddle.html">straddle page</a>.</p>
 </div>
 <aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+  <p class="todo"><b>What to do</b>If you need to borrow against a large account, compare the rate in an index box with your broker’s margin rate. If the amount is small, take the simpler loan.</p>
 </section>
 
 <section class="chapter" id="c1">
@@ -161,6 +162,7 @@
 <ul><li><b>Two revcons.</b> A long box is a reversal at K₁ plus a <span class="term" data-t="Conversion" data-def="Long stock, long put, short call at one strike: a loan in disguise.">conversion</span> at K₂: long C(K₁) − P(K₁) is synthetic long stock, short C(K₂) − P(K₂) is synthetic short; the shares cancel. That's why the box keeps the revcon's rate and loses its dividend and borrow terms.</li><li><b>Long synthetic at K₁, short synthetic at K₂.</b> Same thing, read as two combos: (C − P at K₁) − (C − P at K₂) = PV(K₂) − PV(K₁).</li><li><b>Long box = lending; short box = borrowing.</b> The buyer pays 9.9626 and receives 10.00; the seller takes 9.9626 now and owes 10.00.</li><li><b>A box with a jelly roll.</b> Boxes are one expiry and two strikes; jelly rolls are one strike and two expiries. The box trades the rate to one date, the roll trades carry between two dates.</li><li><b>Iron butterfly = call butterfly minus a box.</b> Short the 100 straddle, long the 95 put and 105 call: by <span class="term" data-t="Parity" data-def="Call minus put equals stock minus the present value of the strike. It ties any option to its twin.">parity</span> it's worth the 95/100/105 call fly less PV(5). The credit you take on an iron fly is partly a 5-wide loan, which is why iron flies and call flies on the same strikes differ by exactly the discounted <span class="term" data-t="Wing" data-def="The far out-of-the-money strikes on either side.">wing</span> width.</li></ul>
 </div>
 <div data-prob="box"></div>
+  <p class="todo"><b>What to do</b>If someone shows you a box as free money, turn its price into a yearly rate. If that is close to a Treasury bill, it is a loan and nothing more.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -200,6 +202,7 @@
 <p><b>Why the American box can beat the width.</b> With no dividend the American calls are European, so all the extra value is in the put spread. When the stock falls, the long 105 put is exercised for 105 − S while the 95 put you're short is exercised against you for 95 − S: you net 10 now. If both are exercised you net 10 now and still hold the 95/105 call spread, so the box can be worth up to 10 plus the call spread. At S = 80 with 90 days left: the long 105 put is worth its 25.00 intrinsic, the short 95 put 15.30 (still 0.30 above intrinsic, not yet worth exercising), the call spread 0.70: 25.00 − 15.30 + 0.70 = 10.40.</p>
 <p><b>The short side's mirror.</b> A borrower short an American box can be <span class="term" data-t="Assignment" data-def="The short option holder being made to deliver on the contract.">assigned</span> on the 105 put deep in the money, exercise the 95 put to pay out 10 at once, and still be short the call spread. The loan is repaid early and there's a short call spread left over with no cash behind it. That's the field-guide card's warning, in numbers (<a href="structures.html">page 09</a>).</p>
 </div>
+  <p class="todo"><b>What to do</b>Do not sell a box on a single stock. If early exercise is possible, you can end up owing more than the width.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -230,6 +233,7 @@
 <p>Drop the stock to 80 with 90 days left. <b>Predict</b> how far above 10 it goes.</p>
 <div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"S":90,"days":30,"v":0.3}' data-focus="cv_c3">90, 30 days</button><button class="act ghost" data-preset="c3" data-patch='{"S":80,"days":90,"v":0.3}' data-focus="cv_c3">80, 90 days</button><button class="act ghost" data-preset="c3" data-patch='{"S":94,"days":7,"v":0.3}' data-focus="cv_c3">94, 7 days</button></div>
 </div>
+  <p class="todo"><b>What to do</b>If you own an index box, ignore the stock price and look at the days left. If you hold one on a stock, check it again after every fall.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -264,6 +268,7 @@
 <p><b>No dividend, no borrow.</b> The stock legs cancel in the twin (chapter 01), so neither appears. That's the difference from a revcon.</p>
 <p><b>American greeks.</b> The 30-day American box goes from 9.972 at S = 110 to 10.018 at 100 and 10.162 at 90: an effective delta of about −0.014 per share between 90 and 100, and convexity, because the put-spread exercise right grows as the stock falls. Near the strikes it is short vol, not long: at S = 100 the box is 10.060 at 20 vol, 10.018 at 30, 10.001 at 40, because higher vol delays the 105 put's exercise (at S = 90: 10.244 / 10.162 / 10.070). Far from the strikes the sign flips (S = 80: 10.002 / 10.070 / 10.156). None of this shows on a European risk report.</p>
 </div>
+  <p class="todo"><b>What to do</b>Match the length of the box to the time for which you have the money. If you may need to leave early, a rise in rates is what would hurt a lender.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -327,6 +332,7 @@
 <div class="prose">
 <ul><li><b>Placement decides how much American value there is.</b> With no dividend, the calls are European and all the extra value sits in the put spread. Below spot it is under a cent; straddling, 5.5 cents; above spot, with both puts in the money, 13–26 cents on a 10-wide box. An above-spot box is not a loan; it is a put-exercise trade.</li><li><b>Regular skew makes the above-spot box worth more, inverse skew less.</b> Regular skew puts the in-the-money puts at lower vol (28.5 and 25.8), which makes early exercise come sooner and lifts the premium from 0.180 to 0.261. Inverse skew raises their vols and cuts it to 0.131. Below spot, skew does nothing that matters.</li><li><b>The rate read is garbage away from the money.</b> A screen backing a rate out of American mids with the European formula shows 3.6% for the below-spot box, about −2% straddling, and −11% to −26% above spot. Only a European index box gives a clean rate.</li><li><b>The American greeks are short vol and short delta.</b> At these placements higher vol delays the put exercise, so vega is negative (−0.002 to −0.020 per point) and delta is −0.002 to −0.023 per share. The regular-skew above-spot box sits right at the 115 put's exercise boundary, which is why its gamma and theta flip sign.</li><li><b>With a dividend the call side wakes up.</b> Add a $0.50 dividend ex on day 20 and the below-spot 85/95 box gains 0.22 of early-exercise value (flat skew), because both in-the-money calls get exercised the day before ex.</li><li><b>Assignment risk follows placement.</b> Short an above-spot box: expect the 105/115 puts assigned early for interest. Short a below-spot box on a dividend payer: expect the calls assigned the day before ex. Either way you are left short a vertical with the loan repaid early.</li><li><b>Desk takeaway.</b> For a box, skew is noise and placement is everything. Borrow and lend with European cash-settled index boxes; on single stocks, price the box with an American model and only trade it near the money when you are paid for the rights you give away.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Do not look for a vol view in a box. If its price seems wrong, check the rate, the dates and the exercise style.</p>
 </section>
 
 <section class="chapter" id="c6">
@@ -345,6 +351,7 @@
 <ul><li><b>What it earns.</b> A borrower who funds at SOFR + 50 bp and can sell boxes at SOFR + 31 bp (CME's 30-day median) saves 19 bp: on $100 million for 30 days, about $15,800.</li><li><b>What you hedge.</b> Rate risk with rate futures or by matching tenors to the liability. On a single-stock American box, hedge the exercise right's delta (about −0.014 per share near S = 95 at 30 days) or don't trade it.</li><li><b>Path.</b> None for European. For American, the path matters through when the deep-ITM put leg becomes worth exercising.</li></ul>
 <p><b>Two rulers.</b> The payoff has no distribution, so there is nothing for them to measure.</p>
 </div>
+  <p class="todo"><b>What to do</b>Before you trade one, write the rate that you would pay or earn elsewhere. The difference, after costs, is all you can make.</p>
 </section>
 
 <section class="chapter" id="c7">
@@ -388,6 +395,7 @@
 <div class="prose">
 <ul><li><b>Why boxes are wide.</b> Costs are per contract and the rate is per dollar of width. On a 10-wide box at 30 days, a penny of price is <b>about 120 bp</b> of rate, and four legs at $0.25 each is another $1.00 a box, also about 120 bp. On a 1,000-point SPX box, $1 is about <b>1.2 bp</b>. CME's standard E-mini box is 100/2100, 2,000 points wide (<a href="https://www.cmegroup.com/articles/2024/index-options-box-spreads-as-financing-tool.html" target="_blank" rel="noopener">CME</a>).</li><li><b>Quoting.</b> Price = width / (1 + i × d/360). A 30-day SPX box at 4.30% is $99,642.95; at 4.61% (31 bp over) $99,617.30. The 25.64 difference on $100,000 is the whole negotiation.</li><li><b>European, cash-settled index boxes</b> have no early exercise and no delivery, so no pin: the settlement value is the width whatever the settlement price is. On SPX, "exercise" just nets to cash.</li><li><b>OCC liquidity margin.</b> OIC notes that OCC's liquidity margin call policy starts 30 days before expiration with thresholds at 30 and 5 days, and suggests non-quarterly expiries to avoid it (<a href="https://www.optionseducation.org/getmedia/2ae6c8bd-9a8e-4d2f-8168-19b6ff9e3589/listed-options-box-spread-strategies-for-borrowing-or-lending-cash.pdf" target="_blank" rel="noopener">OIC</a>).</li><li><b>Tax.</b> SPX box P&amp;L may get Section 1256 60/40 treatment if the investor and strategy qualify (<a href="https://www.optionseducation.org/getmedia/2ae6c8bd-9a8e-4d2f-8168-19b6ff9e3589/listed-options-box-spread-strategies-for-borrowing-or-lending-cash.pdf" target="_blank" rel="noopener">OIC</a>). That's a reason borrowers prefer boxes to margin loans; it's not a pricing input for the desk.</li><li><b>Single-stock early exercise.</b> Short legs are the 105 call and the 95 put on a long box (the 95 call and 105 put on a short box). The short put is exercised deep in the money for interest (<a href="early-exercise.html">page 04</a> chapter 04); the short call is exercised the day before an ex-date when the dividend beats interest plus the put. Each exercise removes a leg and leaves a naked vertical.</li><li><b>Single-stock pin.</b> Physically settled boxes have two pins. Settle at 105: your short 105 call may or may not be assigned while you decide on your long 105 put. Settle at 95: the same with the long 95 call and short 95 put. Close or roll before the bell.</li><li><b>Margin.</b> Under the standard strategy-based rule (Cboe Margin Manual): a long European box has loan value, 50% of the width; a short box in a cash account deposits cash equal to the width, and in a margin account carries the spread rule's maximum potential loss; only European cash-settled index boxes may sit in a cash account (<a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf" target="_blank" rel="noopener">Cboe Margin Manual</a>). Portfolio margin treats it as near-riskless, and the borrower's real exposure is the collateral behind it (<a href="https://www.cboe.com/insights/posts/spx-box-spreads-what-every-advisor-should-know" target="_blank" rel="noopener">Cboe</a>).</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>If you use a box at all, use a wide one on an index with cash settlement, and send it as one order with a limit. One cent on a narrow box ruins the rate.</p>
 </section>
 
 <section class="chapter" id="c8">
@@ -435,6 +443,7 @@
 <div class="prose">
 <p><b>C. Borrowing with an American single-stock box.</b> You sell the 95/105 box at 9.9626, planning to borrow at 4.50% for 30 days. Ten days later the stock is at 80. With 20 days left, the American 105 put is worth exactly its 25.00 intrinsic, so the holder exercises; you buy stock at 105 and exercise your 95 put to sell it at 95. You've repaid 10.00 after 10 days: <b>13.5% annualized</b> instead of 4.5%. You're still short the 95/105 call spread (0.016 now) with no cash against it: if the stock rebounds above 95 you owe up to 10 more.</p>
 </div>
+  <p class="todo"><b>What to do</b>Work out the dollars you will owe at the end, and put the date in your calendar. Then check the exercise style once more.</p>
 </section>
 
 <section class="chapter" id="c9">
@@ -452,6 +461,7 @@
 <tr><td>"Narrow boxes are just as good."</td><td>A penny is about 120 bp on a 10-wide, 30-day box and fees are per contract. Wide index boxes exist for that reason.</td></tr>
 <tr><td>"A box's theta is decay."</td><td>It's interest accreting: +0.00125 a day toward the width.</td></tr>
 <tr><td>"Cash-settled index boxes have pin risk."</td><td>No: the settlement value is the width at any settlement price. Physically settled single-stock boxes have two pins.</td></tr></table></div>
+  <p class="todo"><b>What to do</b>If anyone calls a box riskless, ask one question: can an option in it be exercised early? If yes, walk away.</p>
 </section>
 
 <section class="chapter" id="c10">
@@ -498,6 +508,7 @@
 <div class="prose">
 <p><i>Ask the desk: &ldquo;Is the rate in our model one we could actually borrow or lend at?&rdquo;</i></p>
 </div>
+  <p class="todo"><b>What to do</b>Divide the bid and ask of the whole box by its price, and turn that into a yearly rate. If it is larger than what you hope to gain, there is nothing to trade.</p>
 </section>
 
 </main>

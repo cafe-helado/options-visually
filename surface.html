@@ -118,7 +118,7 @@
       <button class="act ghost" data-preset="c1" data-patch='{"beta":-0.7,"gam":0.5}' data-focus="cvSmile">Crisis-shaped</button>
     </div>
   </div>
-
+  <p class="todo"><b>What to do</b>Look at the vol of the strike you trade, not at one vol for the stock. Write it down when you open, so that you can see later whether it changed.</p>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -202,6 +202,7 @@
 <li>Check it another way. One standard deviation is about 100 × 0.30 × √(30 ÷ 365) = <b data-e="30*sqrt(30/365)">$8.60</b>. The top of a bell curve has height 0.399 ÷ 8.60 = <b data-e="39.9/(30*sqrt(30/365))">4.64%</b> for each dollar. The two agree.</li>
 </ol>
 </details>
+  <p class="todo"><b>What to do</b>Read the price of a narrow spread as the chance of finishing past it, as the market charges for it. If you disagree with that chance, the spread is the trade.</p>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -265,6 +266,7 @@
     </div>
     <div class="ans"><b>Event risk.</b> A jump's lopsidedness does not survive aggregation: over a long horizon many jumps sum toward a normal, so the skewness they add falls like 1/√T and their effect on the shape fades with maturity. (A single scheduled event is the stronger version — its variance is fixed outright, which is page 08.) Persistent skew into the long end points at a regime property instead. This distinction has a direct trade behind it, which is <a href="catalyst.html" style="color:var(--blue)">page 08's</a> subject: if the front-month skew is event-driven you can strip out the event and price what is left.</div>
   </div>
+  <p class="todo"><b>What to do</b>Ask why a smile is there. If it is a date, trade the date. If it lasts through every expiry, do not expect it to go away next week.</p>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -354,7 +356,7 @@
       <button class="act ghost" data-preset="c4" data-patch='{"decay":4}' data-focus="cvTerm">Very fast decay</button>
     </div>
   </div>
-
+  <p class="todo"><b>What to do</b>Before you sell a front month because its vol is high, find the date behind it. If there is one, decide whether you want to be paid for that date.</p>
 </section>
 
 <!-- ══════════ 05 ══════════ -->
@@ -431,6 +433,7 @@
 <li>If the vol of the strike stays put, the formula was right. If vol rises as the stock falls, the delta is more negative than the formula says. The hedge depends on which of the three you expect, so say it before you hedge.</li>
 </ol>
 </details>
+  <p class="todo"><b>What to do</b>Find out which rule your screen uses. On an index whose vol rises when it falls, assume that your short puts are longer than the plain delta says, and hedge a little more.</p>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -481,6 +484,7 @@
     </div>
     <div class="ans"><b>Buy it, or distrust the surface.</b> A butterfly is a bet on landing near the middle strike and cannot be worth less than zero, so a negative price is either free money or, far more often, a fitting artifact in a vendor surface. In practice the second is overwhelmingly more likely — which makes this a good automated check to run across every surface you consume, because it flags exactly the strikes where the fit has come apart.</div>
   </div>
+  <p class="todo"><b>What to do</b>If a quote breaks one of these rules, assume that it is old. Do not send an order against it until both sides are updated.</p>
 </section>
 
 <!-- ══════════ 07 ══════════ -->
@@ -548,6 +552,7 @@
     </div>
     <div class="ans"><b>A kink from the interpolation.</b> Straight lines in vol produce corners at every quote, and a concave corner prices a tight fly below zero even when every quote is fine. Check the marks before you try to trade the market.</div>
   </div>
+  <p class="todo"><b>What to do</b>If your screen shows a vol for a strike that has hardly traded, treat it as a guess. Trade the strikes with narrow quotes and mark the others with care.</p>
 </section>
 
 <!-- ══════════ 08 ══════════ -->
@@ -591,6 +596,7 @@
     </div>
     <figcaption>The forward-variance questions are the ones worth getting automatic. Averaging volatilities instead of variances is a mistake that survives in spreadsheets for years.</figcaption>
   </figure>
+  <p class="todo"><b>What to do</b>Practice forward vol until it is quick. It is how you tell an expensive month from a month with an event in it.</p>
 </section>
 
 <!-- ══════════ quiz ══════════ -->

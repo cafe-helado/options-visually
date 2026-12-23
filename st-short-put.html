@@ -108,6 +108,7 @@
 <tr><td>Pension hedge programs</td><td>Long, then out</td><td>CalPERS dropped its Universa hedge in late 2019; it would have <a href="https://www.advisorperspectives.com/articles/2020/04/13/calpers-missed-a-1-billion-payday-by-scrapping-market-hedge" target="_blank" rel="noopener">paid more than $1 billion</a> in March 2020.</td><td>Demand rises after crashes and falls after calm. Their exits after calm years are when put premium is thinnest for the seller.</td></tr>
 <tr><td>Index hedgers</td><td>Long</td><td>Cboe saw SPX 1-month skew fall from the <a href="https://www.cboe.com/insights/posts/hedgers-capitulate-as-bullish-sentiment-rises-in-options" target="_blank" rel="noopener">99th to the 6th percentile</a> in three weeks in late 2025 as hedgers capitulated.</td><td>When hedgers leave, the put seller's skew premium shrinks fast. Sell skew when it is high in its range, not when it has just collapsed.</td></tr></table></div>
 <aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+  <p class="todo"><b>What to do</b>Before you sell a put, ask who else is selling the same one. On the day you want out, they will too, so size it for that.</p>
 </section>
 
 <section class="chapter" id="c1">
@@ -136,6 +137,7 @@
 <p><b>The twins a desk uses:</b></p>
 <ul><li><b>Cash-secured put = covered call.</b> The <span class="term" data-t="Overwriting" data-def="Selling calls against stock already owned.">overwriter</span> and the put writer at one strike hold one position. If anything differs it's financing, dividends and borrow: the covered call owns the stock (gets the dividend, can lend it), the put writer owns T-bills.</li><li><b>Naked put = covered call financed on margin.</b> The naked seller posts $1,632 instead of $9,500. The payoff is the same; the leverage is the difference, and leverage is what turns a drawdown into a forced exit (later: <a href="capital.html">page 24</a>).</li><li><b>Short put + long lower put = bull put spread.</b> Buying the 90 under the 95 caps the loss at width minus credit and cuts the margin by more than half. <a href="capital.html">Page 24</a> prices it: $93 credit, $407 max loss.</li><li><b>Short put + short OTM call = short strangle; + short call spread = jade lizard.</b> Each adds premium on the upside and leaves the downside a naked put (<a href="structures.html">page 09</a>).</li><li><b>Short put = synthetic long stock minus a long call.</b> Long call + short put at one strike is a forward; a short put is that forward without the upside call.</li><li><b>A paid limit order, with two differences.</b> A buy limit at 93.68 fills the moment the stock trades there. The put fills at expiry if the stock is below 95 then (or earlier, if it goes deep enough to be <span class="term" data-t="Assignment" data-def="The short option holder being made to deliver on the contract.">assigned</span> early), and you keep the 1.32 either way. In between, it is marked to market every day.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Compare the put with a covered call at the same strike. If you would not hold that, do not sell the put.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -165,6 +167,7 @@
 <p><b>European vs American.</b> A short European put deep in the money is worth less than intrinsic: at S = 80 the 30-day 95 European put is 14.72 against 15 intrinsic. The 0.28 cushion is the strike's carry (0.35) less the small call value left. The American holder exercises instead. For the 30-day 95 put, exercise is optimal below about 80.7 (binomial, 2,000 steps). Index puts sold European, like SPX or Berkshire's contracts, can't be put to you early.</p>
 <p><b>The ratio is the trade.</b> Max gain over max loss is 1.4% for the 95 put and 3.4% for the 100 put. The edge, if any, is that implied vol prices the loss as more likely than it is. It is never in the ratio.</p>
 </div>
+  <p class="todo"><b>What to do</b>Write the loss from a 20% fall beside the premium. Size the trade by the first number.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -195,6 +198,7 @@
 <p>Put the stock at 95 with a week left. <b>Predict</b> whether you are up or down.</p>
 <div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"days":7,"S":95}' data-focus="cv_c3">At 95, a week left</button><button class="act ghost" data-preset="c3" data-patch='{"days":30,"S":95}' data-focus="cv_c3">At 95, day one</button><button class="act ghost" data-preset="c3" data-patch='{"days":7,"S":90}' data-focus="cv_c3">At 90, a week left</button></div>
 </div>
+  <p class="todo"><b>What to do</b>When most of the premium is earned, buy the put back. There is little left to gain and the whole risk is still there.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -242,6 +246,7 @@
 <p>Seller's signs throughout.</p>
 <ul><li><b>Delta.</b> +0.247 at 30 days: long a quarter share per share of option, 25 shares per contract. It nearly doubles to +0.466 if the stock drops to 95. The short put gets longer as the stock falls, which is how a put book ends up longest at the bottom.</li><li><b><span class="term" data-t="Charm" data-def="How delta drifts as a day passes with the stock still.">Charm</span>.</b> With the stock still at 100 the delta bleeds −0.0027 a day toward zero. Time is on your side only while the stock stays away.</li><li><b>Gamma and theta.</b> Theta is the gamma rent less carry: ½ΓS²σ²/365 = 0.0453 a day, minus 0.0032 of interest on the strike you may have to pay. A week out and at the strike, the seller collects 0.107 a day against −0.101 of gamma: a 1% move costs about 0.05 in gamma, a 3% move 0.41.</li><li><b>Vega.</b> −0.091 per point at 30 days, −0.175 at 90. Long-dated put selling is mostly a vega trade; short-dated is a gamma trade.</li><li><b><span class="term" data-t="Vanna" data-def="How delta changes when implied vol moves.">Vanna</span> +0.0063 per vol point, <span class="term" data-t="Volga" data-def="How vega changes when implied vol moves: exposure to the vol of vol.">volga</span> −0.0012.</b> A vol rise makes the short put longer delta (the put acts closer to the money) and shorter vega. In a sell-off with vol up, both effects pile on: more delta to sell at the low, more vega lost per point (later: <a href="dynamics.html">page 21</a>).</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Look at the greeks at the strike before you sell. If the stock falls there, you will own that position and not today’s.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -336,6 +341,7 @@
 <div class="prose">
 <ul><li>Regular skew pays the OTM seller: the 90 put brings 0.56 instead of 0.40 (+42%), and the breakeven drops to 89.44. That extra 0.16 is the skew premium; whether it's edge depends on how far vol actually rises as spot falls (the R ≈ 2 test above).</li><li>Inverse skew starves the put seller: 0.26 for the same 90 strike, theta down to +0.017. On a meme or takeover name the premium is in the calls; selling downside there is selling the cheap side.</li><li>Hidden delta flips with the regime. Regular skew: a sell-off lifts the strike's vol, so the seller is longer than the screen (+0.133 against +0.116 on the 90; +0.500 against +0.466 at the money). Inverse skew: shorter (+0.061, +0.432). Under regular skew, hedging off the screen leaves you long into the drop.</li><li>OTM is the classic income trade: it wins often (the 90 put finishes worthless 89% of the time on these odds), pays little, and has a tail loss many times the credit; margin ($1,040) is 26 times the $40 taken in. ATM is a balanced short-vol, long-delta trade with the most gamma and vega per contract.</li><li>ITM (110) is mostly long stock: delta +0.85, and only about 0.26 of the 10.26 is time value. Regular skew makes it look slightly cheaper (10.07) because the 110 strike sits at lower vol; you're paid less to own the stock synthetically.</li><li>Desk takeaway: the skew decides how much you're paid per unit of tail, the placement decides whether you're selling vol (OTM/ATM) or buying stock (ITM), and the dynamics rule decides your hedge. State all three with the ticket.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Assume that the stock, the vol and the skew all go against you in the same hour. If you could not take the three together, sell a spread.</p>
 </section>
 
 <section class="chapter" id="c6">
@@ -382,6 +388,7 @@
 <ul><li><b>Breakeven move:</b> 30/√365 = 1.57% a day on calendar-day theta, the same for every strike at flat vol (later: <a href="atlas.html">page 19</a>, chapter 05). On the skew, the 95 put sold at 31.5 vol breaks even at 1.65%: the skew buys the seller a wider band.</li><li><b>A flat day:</b> +0.045 a share, +$4.53 a contract. <b>A 3% day:</b> −0.165 of gamma against +0.045 of rent, −0.120 net, −$12.01 a contract. One 3% day eats almost three quiet days.</li><li><b>Over the month:</b> realized 20 against 30 implied gives about vega × (σi² − σr²) / (2σi) = +0.76 a share, $76 a contract.</li><li><b>Path matters.</b> The gamma sits at 95. With the stock drifting near 100 the hedged short put barely notices a volatile month; the same realized vol spent near 95 in the last week costs the most. Hedged put sellers fear a slow grind down to the strike, then chop.</li><li><b>Unhedged vs hedged.</b> Unhedged, the PUT-index style seller earns equity beta plus the variance premium and owns the crash. Hedged, the seller earns only the variance premium, and the crash shows up as gap gamma: the hedge can't be rebalanced through a 10% overnight move.</li></ul>
 <p>Held to expiry, the seller is judged on the size of the move; hedged, on its variance. The <a href="st-straddle.html">straddle page</a>, chapter 06, shows how the two can disagree.</p>
 </div>
+  <p class="todo"><b>What to do</b>If you do not hedge, call it a bullish trade. Then ask whether owning a few shares would be the simpler way to have it.</p>
 </section>
 
 <section class="chapter" id="c7">
@@ -418,6 +425,7 @@
 <div class="prose">
 <ul><li><b>Odds of assignment.</b> The 95 put's delta is 0.247, but the risk-neutral chance of finishing below 95 is N(−d₂) = 27.5%. Delta understates assignment odds on OTM puts. Neither is a real-world probability; both include the skew and variance premium the seller is paid for.</li><li><b>Margin, cash-secured.</b> In a cash account you deposit the aggregate strike: $9,500 a contract (<a href="https://www.cboe.com/us/options/strategy_based_margin" target="_blank" rel="noopener">Cboe</a>).</li><li><b>Margin, naked.</b> Under the standard strategy-based rule an uncovered equity put needs 100% of the premium plus 20% of the stock less the out-of-the-money amount, with a floor of premium plus 10% of the strike: 1.32 + max(20 − 5, 9.5) = $1,632 a contract. Maintenance uses the current option value, so the number moves daily (chapter 05's table). A risk-based ±15% scan asks $872 for the same put (later: <a href="capital.html">page 24</a>).</li><li><b>Return on capital.</b> The same $132 is 1.4% on cash, 8.1% on strategy margin and 15.2% on the risk-based scan. The rule sets the denominator, and it rises as the trade goes against you.</li><li><b>Early assignment.</b> It's rate-driven: the 30-day 95 put is optimally exercised below about 80.7. Expect it the day after an ex-date, when holders no longer give up a dividend by exercising. On a <span class="term" data-t="Hard to borrow" data-def="A stock with few shares to lend, so shorting it costs a fee.">hard-to-borrow</span> name, put holders who are long the stock keep the put and earn the fee, so assignment comes late (<a href="early-exercise.html">page 04</a>).</li><li><b>Assignment is a lottery.</b> OCC assigns exercises to clearing firms, and the firm allocates to accounts by its own method. You can be assigned on part of a position and not the rest.</li><li><b>Pin.</b> Stock at 95.00 at the close on expiry: you won't know until morning whether you own 100 shares. After-hours news can make holders exercise a put that closed out of the money. Close it or be ready to carry the stock over the weekend.</li><li><b>Dividends.</b> A dividend lowers the forward and makes puts richer. The extra premium is the dividend you'll miss on the way down, not free money.</li><li><b>Rolling.</b> Rolling a losing put down and out books the loss inside a new, longer put with more vega. It is a new trade; judge it as one.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Know the margin after a fall and the next ex-dividend date before you sell. If the put is deep in the money, expect to be assigned at any time.</p>
 </section>
 
 <section class="chapter" id="c8">
@@ -495,6 +503,7 @@
 <ul><li>Sold at 20 implied: 0.50 premium, delta 0.16. Fair at 25 realized is 0.89, so the seller gives away about 0.39.</li><li>Sold at 45 implied after a spike: 2.78 premium, delta 0.31, breakeven 92.21. Against the same 0.89, the expected edge is about 1.89.</li><li>The tail is the same strike either way, so the calm-market seller takes the same crash risk for a fifth of the premium. Systematic writers who sell on a calendar get both; the edge is in sizing up after spikes and down in calm.</li></ul>
 </div>
 <div data-prob="exit"></div>
+  <p class="todo"><b>What to do</b>Hold the cash for the full strike, or buy a lower put. Do not let the margin rule choose your size.</p>
 </section>
 
 <section class="chapter" id="c9">
@@ -514,6 +523,7 @@
 <tr><td>"Sell far OTM; it never gets hit."</td><td>It rarely gets hit, and the skew charges the buyer most there. The losses come all at once, as LJM found in two days (chapter 00).</td></tr>
 <tr><td>"Roll it down and out; you haven't lost until you close."</td><td>The mark is the loss. A roll is a new, longer, higher-vega put sold at a worse time.</td></tr>
 <tr><td>"Theta is on my side."</td><td>Only while the stock stays away from 95. At the strike a week out, one 3% day costs 0.41 of gamma against 0.107 of daily theta.</td></tr></table></div>
+  <p class="todo"><b>What to do</b>If you say “I would be happy to own it there,” imagine the news that brings the stock there. Then ask again.</p>
 </section>
 
 <section class="chapter" id="c10">
@@ -563,6 +573,7 @@
 <p><i>Ask the desk: &ldquo;Would you sell this put if you could never take delivery?&rdquo;</i></p>
 </div>
 <div class="prose"><p>Selling puts and then calls on the shares, month after month, is called the wheel. <a href="wheel.html">The wheel, on real months</a> lets you run it for a year and compares it with holding.</p></div>
+  <p class="todo"><b>What to do</b>If you want the shares at a lower price, place a limit order. Sell the put only if you also want to sell vol.</p>
 </section>
 
 </main>

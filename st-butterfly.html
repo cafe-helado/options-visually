@@ -110,6 +110,7 @@
 <p>Ask the four questions on the <a href="st-straddle.html">straddle page</a>, chapter 00, of any butterfly print before pricing it.</p>
 </div>
 <aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+  <p class="todo"><b>What to do</b>Before you buy a butterfly, name the price it is about and the reason for it. If you have a direction and no price, use a vertical.</p>
 </section>
 
 <section class="chapter" id="c1">
@@ -158,6 +159,7 @@
 <ul><li><b>Call fly = put fly.</b> With equal spacing the forwards in <span class="term" data-t="Parity" data-def="Call minus put equals stock minus the present value of the strike. It ties any option to its twin.">parity</span> cancel (+1 − 2 + 1), so the 95/100/105 put fly is also 1.12. If they differ, someone has an early-exercise or dividend assumption in one of them.</li><li><b>A spread of spreads.</b> Long the 95/100 call spread (3.06), short the 100/105 (1.94). That's how it's often quoted and legged.</li><li><b>Long fly = long strangle − straddle + PV(width).</b> 3.00 − 6.85 + 4.98 = 1.12. Equivalently, long call fly = PV(5) − the short iron fly's credit (3.86). Iron fly and call fly are the same risk plus a box (see the <a href="st-iron-butterfly.html">iron butterfly page</a>).</li><li><b>Broken wing = fly + short vertical.</b> The 95/100/110 call fly is the 95/100/105 fly minus the 105/110 call spread: 1.12 − 1.01 = 0.11. You've sold a call spread to pay for the fly. Above 110 you lose 5.11; below 95 you lose only the 0.11. Push the top wing to 110.90 and it costs nothing.</li><li><b>Stack flies and you get a condor.</b> A 90/95/105/110 condor is the sum of the 90/95/100, 95/100/105 and 100/105/110 flies (see the <a href="st-iron-condor.html">iron condor page</a>).</li></ul>
 </div>
 <div data-prob="fly"></div>
+  <p class="todo"><b>What to do</b>Add up the wings before you buy. If they are not equal, find the larger loss, because the cost of the trade does not show it.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -185,6 +187,7 @@
 <p><b>Call fly vs put fly, American.</b> Without dividends, American calls equal European, so the call fly's bounds hold. The put fly's in-the-money puts carry early-exercise premium, long at 105 and short twice at 100, so an American put fly can differ from the call fly by that net premium, either sign. A larger gap is a mark problem or a trade.</p>
 <p><b>Where it breaks.</b> Unequal wings, as above, and early exercise. Each one lets a real butterfly trade outside zero and the discounted width.</p>
 </div></details>
+  <p class="todo"><b>What to do</b>Compare the price with the width of a wing. If you see a quote below zero or above the width, treat it as an error and wait.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -227,6 +230,7 @@
 <p>Hold the stock at 100 and go from 30 days to 7. <b>Predict</b> how much of the maximum you have.</p>
 <div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":30,"S":100}' data-focus="cv_c3">30 days</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":7,"S":100}' data-focus="cv_c3">7 days</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":1,"S":100}' data-focus="cv_c3">1 day</button></div>
 </div>
+  <p class="todo"><b>What to do</b>Do not expect a gain in the first weeks, even if you are right. Choose an expiry close to the day on which you expect the price.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -283,6 +287,7 @@
 <div class="prose">
 <ul><li><b>Gamma and vega</b> flip together at 91.11 and 108.77. At one expiry vega is gamma × S²σT for every leg, so they can't cross at different spots (later: <a href="atlas.html">page 19</a>).</li><li><b>Theta</b> flips a little farther out, at 91.45 and 109.22: the rate term in each leg's theta isn't gamma rent.</li><li><b>Delta</b> peaks at +0.084 near 91 and −0.07 near 109: the fly is long below the body and short above it, a mean-reversion bet toward 100.</li><li><b><span class="term" data-t="Vanna" data-def="How delta changes when implied vol moves.">Vanna</span></b> is about zero at 100, −0.0053 at 95, +0.0051 at 105.</li><li><b><span class="term" data-t="Volga" data-def="How vega changes when implied vol moves: exposure to the vol of vol.">Volga</span> is positive at the body</b> (+0.0022) and turns negative past 93.94 and 105.50. You're short ATM vol, which has no volga, and long the wings, which do. So a vol spike hurts less than vega says: +10 points costs −0.27, not −0.35. A 10-point drop pays +0.51, not +0.35.</li><li><b><span class="term" data-t="Charm" data-def="How delta drifts as a day passes with the stock still.">Charm</span></b> at 100 is about zero (−0.00004 a day); the delta that matters comes from moving off the body.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>In the last week, look at the greeks every day and at both wings. If the stock sits at the middle strike, you hold something close to a short straddle inside the wings.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -371,6 +376,7 @@
 <div class="prose">
 <ul><li><b>A fly prices density, and skew moves density.</b> Regular skew shifts probability up: the 110 fly costs 0.672 against 0.575 flat (+17%) and the 90 fly 0.524 against 0.610 (−14%). Inverse skew does the reverse. Price a pin fly off ATM vol and you misprice it by that much.</li><li><b>ATM: price barely moves, delta does.</b> The 100 fly is 1.12 in every regime. Regular skew gives it −0.020 of Black–Scholes delta and +0.011 of skew delta, so about −0.01 all-in; inverse skew flips both signs (+0.019, −0.011). Small per fly, but 500 lots is 500 shares.</li><li><b>Off-center flies are directional.</b> With spot 100, the 90 fly is short about 7–10 shares per contract and the 110 fly long 6–9: it's a bet that the stock travels to the body, a low-hit-rate target (10–14% payout).</li><li><b>Off-center flies flip the greeks.</b> Spot sits near a wing, so the 90 and 110 flies are long gamma and long vega today, the opposite of the ATM fly. A vol rise helps them until the stock reaches the body.</li><li><b>Hidden delta is small but signed by the regime.</b> Under regular skew the ATM fly's skew delta is positive (it's short vega and vol falls as spot rises); under inverse skew it's negative. For OTM flies it's under 0.005 either way.</li><li><b>Desk takeaway:</b> in equity names an upside pin or deal fly is denser than flat vol says, so it costs more; a downside fly costs less. Read the fly's payout probability against your own view of the pin, and check the regime before you size the hedge.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Before you buy, reprice with vol higher and the stock unchanged. If a rise in vol hurts more than you accept, wait until after the event.</p>
 </section>
 
 <section class="chapter" id="c6">
@@ -448,6 +454,7 @@
 <p>Reads as: fat tails at the same σ put a third more density at the body, and the fly held to expiry is worth 29% more than its price. Same MAD, the expiry holder still wins (+0.17), while the hedged holder loses (−0.14) because σ is higher. Same ticket, opposite signs.</p>
 <ul><li><b>The fly is the straddle's mirror.</b> The straddle buyer held to expiry loses on fat tails at the same σ; the fly buyer wins. Both are reading the same fact: fat tails mean more quiet outcomes.</li><li><b>Broken wing.</b> The 95/100/110 BWB gains +0.55 against the normal case at the same σ and +0.29 at the same MAD; hedged, it loses −0.28 at the same MAD. Its arithmetic-normal baseline isn't zero (+0.04) because a normal move has a thinner right tail than the lognormal the BWB's upside wing is priced on.</li><li><b>Choose your ruler by how you'll manage it.</b> Expect a quiet stock with an occasional gap? Buy the fly and hold it: that's the density view, and the gap costs only the debit. Hedge it and you've turned it into a short-variance trade that pays for the gap.</li><li><b>Compare density with density.</b> For a pin or deal fly, line up the fly's implied probability of landing in the tent against your own, not the implied vol against realized. Background: <a href="rulers.html">page 18</a>, chapters 03–04.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Decide first whether you hold it to the end or hedge it. If you will hold it, do not judge it by its daily result.</p>
 </section>
 
 <section class="chapter" id="c7">
@@ -473,6 +480,7 @@
 <div class="prose">
 <ul><li><b>Price in your head.</b> An ATM fly is about h² × density, and the ATM density is about 0.4 ÷ (one-sigma move in dollars). Here: 25 × 0.4 ÷ 8.60 = 1.16, against 1.12 from the model. The shortcut runs high because a 5-wide tent averages the density over a range where it's falling.</li><li><b>Read it as a probability.</b> Fly ÷ PV(h) = 1.12 ÷ 4.98 = 23%: the market's price for a full payout, a blend of the 44% chance of landing between 95 and 105 and how close to 100 it lands.</li><li><b>Quoting and legging.</b> Quoted as one package or as a spread of call spreads. Legging the two verticals separately leaves you holding one vertical, about 0.22 of delta, until the second fill: against about zero for the finished fly at 100. Markets are wide in percent of premium; a 0.05 edge on a 1.12 fly is 4%.</li><li><b>Center on the forward.</b> Parity cancels the forward in the fly's price, but not in where the stock is likely to finish. With borrow or a dividend, the forward sits below spot; the body should too.</li><li><b><span class="term" data-t="Pin risk" data-def="Not knowing, at the close on expiry day, whether a short option at the money will be assigned.">Pin risk</span>, the real one.</b> Long 95, short two 100s, stock at 100.05 at the close. Your 95 is exercised automatically and you don't know whether one, both or neither 100 gets <span class="term" data-t="Assignment" data-def="The short option holder being made to deliver on the contract.">assigned</span>. Assigned on both and you're net short 100 shares over the weekend. Close or roll the body before the bell.</li><li><b>Dividends (American).</b> Before an ex-date, short in-the-money body calls can be assigned when the dividend beats their time value. Exercise your long lower wing in step or you wake up short stock owing the dividend. A put fly avoids the dividend problem but brings deep-ITM put early exercise when rates are high (<a href="early-exercise.html">page 04</a>).</li><li><b>Margin.</b> Under the standard strategy-based rule, a long balanced fly is paid for in full: the 1.12 debit, $112 a contract. The Cboe Margin Manual's unbalanced example adds the computed loss on the long side, so the 95/100/110 broken wing needs the 5-point loss above 110 plus the debit: about $511. Short flies aren't in the manual's examples; brokers margin them as their component verticals, the short vertical's max loss (<a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf" target="_blank" rel="noopener">Cboe Margin Manual</a>).</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Send it as one order with a limit near the middle. Close it before the last afternoon if the stock is near the strike you sold twice.</p>
 </section>
 
 <section class="chapter" id="c8">
@@ -529,6 +537,7 @@
 <div class="prose">
 <ul><li>Breakevens on the overnight move: −7.0% / +7.1%. The most it can lose is the 0.85 debit.</li><li>The event's variance is a 9.0% sd. If the move is normal with that sd, the fly finishes the morning in profit 56% of the time.</li><li>Compare the short straddle into the same event: +3.51 on no move, unlimited loss. The fly keeps about a seventh of that upside and caps the tail.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>If you use one for a report, size it by its full price. Count on losing all of it when the stock lands outside the wings.</p>
 </section>
 
 <section class="chapter" id="c9">
@@ -547,6 +556,7 @@
 <tr><td>"A broken wing is a free fly."</td><td>It's a fly plus a short vertical. The 95/100/110 costs 0.11 because it can lose 5.11 above 110.</td></tr>
 <tr><td>"Price the pin fly off ATM vol."</td><td>The fly reads the density at its body. On a put skew, upside bodies are denser than flat vol says (0.0427 against 0.0376 at 105).</td></tr>
 <tr><td>"Fat tails are bad for a long fly."</td><td>Held to expiry they help it: same σ, +0.32 on a 1.12 fly. Hedged at the same σ, about zero.</td></tr></table></div>
+  <p class="todo"><b>What to do</b>Read these again before you call a butterfly cheap. A small price with a small chance is not a bargain.</p>
 </section>
 
 <section class="chapter" id="c10">
@@ -592,6 +602,7 @@
 <div class="prose">
 <p><i>Ask the desk: &ldquo;What share of maximum value makes you take a fly off?&rdquo;</i></p>
 </div>
+  <p class="todo"><b>What to do</b>Set your target at what the trade can be worth on the day you plan to leave, and not at its maximum. If you must leave early, choose a nearer expiry.</p>
 </section>
 
 </main>

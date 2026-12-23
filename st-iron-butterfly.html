@@ -109,6 +109,7 @@
 <p>Ask the four questions on the <a href="st-straddle.html">straddle page</a>, chapter 00, of any iron fly print before pricing it.</p>
 </div>
 <aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+  <p class="todo"><b>What to do</b>If you sell iron butterflies on a schedule, check first that options are expensive this month. A schedule is not a reason.</p>
 </section>
 
 <section class="chapter" id="c1">
@@ -156,6 +157,7 @@
 <p>The twins a desk uses:</p>
 <ul><li><b>Short iron fly = long call fly + short box.</b> The call fly pays 5 − min(|S<sub>T</sub> − 100|, 5); the short iron fly pays −min(|S<sub>T</sub> − 100|, 5). The gap is a constant 5, a 95/100 box. So the iron fly is the fly with financing attached: you take in the box's PV now. If the iron fly credit plus the call fly price isn't PV(5) at your rate, the trade is in the box (<a href="parity.html">page 03</a>). For an American-style name, the box carries early-exercise value too, so check it against the box market, not just PV.</li><li><b>Same risk as the long fly.</b> Every greek in the base table matches the 95/100/105 call fly except theta (+0.0172 against +0.0179): the difference is the interest on the box, 4.98 × 4.5% ÷ 365 = 0.0006 a day.</li><li><b>Short straddle + long strangle.</b> That's how it's usually priced and legged. The <span class="term" data-t="Wing" data-def="The far out-of-the-money strikes on either side.">wings</span> cost 44% of the straddle.</li><li><b>Wider wings walk back toward the straddle.</b> The 90/100/110 takes in 5.80, risks 4.20, and carries −0.045 of gamma, 3.2× the 5-wide. At infinite width it is the short straddle.</li><li><b>Broken-wing iron fly</b> (unequal wings) = iron fly + a vertical on the wide side, the same decomposition as the broken-wing butterfly.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Before you send four legs, price the simple butterfly at the same strikes. If its quote is tighter, trade that one, because it is the same bet.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -185,6 +187,7 @@
 <p><b>Breakevens are ±3.87%,</b> inside the straddle's ±6.85%: the seller gives up the tails to keep the middle. The win zone is narrower and the loss is capped; chapter 06 shows what that does to the hit rate.</p>
 </div>
 <div data-prob="iron-fly"></div>
+  <p class="todo"><b>What to do</b>Look at what you risk and not at the large credit. Size from the width less the credit.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -216,6 +219,7 @@
 <p>One day left, stock at 100. <b>Predict</b> the cost of a 2-point move.</p>
 <div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":1,"S":100}' data-focus="cv_c3">100, a day left</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":1,"S":102}' data-focus="cv_c3">102, a day left</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":1,"S":108}' data-focus="cv_c3">Past the wing</button></div>
 </div>
+  <p class="todo"><b>What to do</b>Do not plan on the full credit. Set a target you could reach with a week to go, and leave when it comes.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -261,6 +265,7 @@
 <div class="prose">
 <ul><li><b>Across spot it's the butterfly</b>, sign for sign: short gamma and vega between 91.11 and 108.77, long outside; delta +0.083 at 90 and −0.070 at 110; <span class="term" data-t="Vanna" data-def="How delta changes when implied vol moves.">vanna</span> about zero at 100. The across-spot table is on the <a href="st-butterfly.html">butterfly page</a>, chapter 04.</li><li><b>Theta is 0.0006 a day below the fly's</b> (+0.0172 against +0.0179): the iron fly holds the box's cash instead of paying for it, and the rate term moves into the credit.</li><li><b><span class="term" data-t="Volga" data-def="How vega changes when implied vol moves: exposure to the vol of vol.">Volga</span> +0.0022 at the body.</b> The wings you bought are long volga and the ATM straddle you sold has none, so a vol spike costs less than vega says: +10 points costs −0.27, not −0.35. The short straddle loses −2.28 on the same move.</li><li><b>Sign flips:</b> gamma and vega at 91.11 / 108.77; theta at 91.45 / 109.22 for the fly, a touch inside for the iron fly because of its lower theta. Past a wing the seller is long gamma, which is why a blown-through iron fly stops hurting.</li><li><b><span class="term" data-t="Charm" data-def="How delta drifts as a day passes with the stock still.">Charm</span></b> at 100 is about zero; the delta comes from the stock leaving the body.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Be out before the last days unless you want a short straddle. The wings do nothing for you in the middle.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -323,6 +328,7 @@
 <div class="prose">
 <ul><li><b>At spot, skew changes the hedge, not the credit.</b> The 95/100/105 takes in 3.85–3.87 in every regime. Regular skew gives −0.020 of Black–Scholes delta plus +0.011 of skew delta, about −0.010 all-in; inverse skew flips both (+0.019, −0.011).</li><li><b>Off-center, the big credit is mostly intrinsic.</b> The 85/90/95 takes in 4.37, but with the stock at 100 it already sits at max loss (4.37 − 5 = −0.63 at expiry). It's a bearish bet that the stock falls to 90, about 7–10 shares short per contract, not a vol sale. The 105/110/115 is the bullish twin.</li><li><b>Off-center greeks flip.</b> Spot sits at a wing, so the off-center iron flies are long gamma and long vega today: a vol rise helps them until the stock reaches the body.</li><li><b>Regular skew favors downside bodies for the seller.</b> The downside fly is cheap under put skew (density moves up), so the 85/90/95 takes in 4.46 and risks 0.54; the upside 105/110/115 takes in only 4.31 and risks 0.69. Inverse skew reverses it (4.29 below, 4.49 above).</li><li><b>Hidden delta follows the regime's sign.</b> Short vega at the body plus vol falling as spot rises (regular) gives positive skew delta; inverse gives negative. It's 0.01 per lot at the body and under 0.005 off it.</li><li><b>Desk takeaway:</b> center the body on the forward and hedge by the name's spot–vol rule. An iron fly struck away from spot is a directional fly with a box attached; judge it on the probability of reaching the body, not on the size of the credit.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Compare the vol you sell at the center with the vols you buy at the wings. If the wings are far more expensive, the credit is worse than it looks.</p>
 </section>
 
 <section class="chapter" id="c6">
@@ -403,6 +409,7 @@
 <p>What this means on the desk:</p>
 <ul><li><b>Width decides how much of the straddle seller's fat-tail edge you keep.</b> At the same σ the short straddle seller held to expiry gains +0.77 (<a href="st-straddle.html">straddle page</a>); the 90/110 iron fly keeps +0.76 of it, the 95/105 only +0.30. The wings sell back the part of the edge that lives past them.</li><li><b>Win rate is shape.</b> Even at a fair price the seller is in profit only 35% of the time under a normal and loses the full 1.14 56% of the time. That's the mirror of the long fly and it is fine; judge it on the average.</li><li><b>Don't hedge a capped-MAD view.</b> Selling an iron fly because moves are "usually small" is the expiry ruler. Delta-hedging it converts it to a short-variance trade that pays for exactly the fat tails you thought you'd capped. Background: <a href="rulers.html">page 18</a>, chapters 02–04.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Decide whether you hedge or hold. If you hold, one wild month costs you the whole limit, so keep that amount small.</p>
 </section>
 
 <section class="chapter" id="c7">
@@ -458,6 +465,7 @@
 <div class="prose">
 <ul><li><b>Price in your head, two ways.</b> Straddle minus wings: 0.8 × σ√T × S = 6.88, less the Bachelier strangle 2.99 = 3.89. Or PV(h) minus the fly shortcut: 4.98 − 1.16 = 3.82. The model says 3.86; the two shortcuts bracket it.</li><li><b>The box check.</b> Iron fly credit + call fly price should equal PV(h) at your financing rate: 3.86 + 1.12 = 4.98 = 5 × e^(−0.045 × 30/365). Solve for the rate the screen implies and compare it with your funding. A gap is a box trade, and on American single names it's partly early-exercise value (<a href="parity.html">page 03</a>).</li><li><b>Quoting and legging.</b> Trade it as one package. Selling the straddle first and buying the wings later leaves you naked short the straddle in between, 6 times the gamma of the finished position.</li><li><b><span class="term" data-t="Pin risk" data-def="Not knowing, at the close on expiry day, whether a short option at the money will be assigned.">Pin risk</span>, the worst kind.</b> Both short strikes sit at 100. Stock at 100.03 at the close: the short call is in the money, the short put isn't, and either could be exercised by holders reacting to after-hours news. Close the body before the bell on physically settled names. Cash-settled European index versions (BFLY trades SPX) don't have this problem.</li><li><b>Early exercise and dividends (American).</b> After a move, the in-the-money short leg can be <span class="term" data-t="Assignment" data-def="The short option holder being made to deliver on the contract.">assigned</span> early: the put once its time value is below the interest on the strike, the call the day before an ex-date if the dividend beats its time value (<a href="early-exercise.html">page 04</a>). Assignment turns the capped position into stock plus three options; exercise the matching wing or close.</li><li><b>Borrow and dividends</b> move the forward. Center the body on the forward, not spot, or the iron fly starts with delta.</li><li><b>Margin.</b> Under the standard strategy-based rule a short iron fly is margined as its larger spread, the 5-point width, with the credit applied: $500 required against $386 taken in, $114 at risk per contract (<a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf" target="_blank" rel="noopener">Cboe Margin Manual</a>). The short straddle alone needs about $2,685 (<a href="st-straddle.html">straddle page</a>).</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Send all four legs as one order. If the stock is at the center strike on the last afternoon, pay to close.</p>
 </section>
 
 <section class="chapter" id="c8">
@@ -511,6 +519,7 @@
 <div class="prose">
 <ul><li>Breakevens on the overnight move: −7.0% / +7.1%.</li><li>The event's variance is a 9.0% sd. If the move is normal with that sd, the iron fly is in profit the next morning 56% of the time.</li><li>The cap costs most of the upside: on no move the iron fly keeps a seventh of the straddle's +3.51. That's the price of not being the seller who loses 6.34 on a 15% gap.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Before a report, compare the wings’ distance with the move that is priced. If a normal surprise takes you past them, count on the full loss when you choose the size.</p>
 </section>
 
 <section class="chapter" id="c9">
@@ -528,6 +537,7 @@
 <tr><td>"It's cheaper to sell an iron fly than a straddle on margin, so it's better."</td><td>$114 at risk against about $2,685 margin for the straddle, but for 56% of the premium. Capital and edge are different questions (later: <a href="capital.html">page 24</a>).</td></tr>
 <tr><td>"High implied vol: sell iron flies."</td><td>Sell where ATM is rich relative to the wings. Two points of extra wing vol cut the credit by 10%.</td></tr>
 <tr><td>"Fat tails hurt short premium."</td><td>Held to expiry they help the iron fly seller even at the same MAD (+0.16). Hedged at the higher σ, they hurt.</td></tr></table></div>
+  <p class="todo"><b>What to do</b>If you hear “limited risk,” write the limit in dollars for your own size. Then ask how many of those in a row you can take.</p>
 </section>
 
 <section class="chapter" id="c10">
@@ -573,6 +583,7 @@
 <div class="prose">
 <p><i>Ask the desk: &ldquo;Is your exit rule there for the edge or for your sleep?&rdquo;</i></p>
 </div>
+  <p class="todo"><b>What to do</b>If you want to take profits early, take a small share of the credit. If you wait for half, know that most of the wait is spent at the riskiest time.</p>
 </section>
 
 </main>

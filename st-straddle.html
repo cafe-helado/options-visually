@@ -131,6 +131,7 @@
     </ol>
     <p class="rule"><b>Rule of thumb:</b> a price-insensitive buyer on a schedule is the best counterparty you will get; an informed one hedging to own realized is the worst.</p>
   </aside>
+  <p class="todo"><b>What to do</b>Before you trade a straddle, ask who wants the other side and why. If the answer is a report tomorrow, you are trading the report.</p>
 </section>
 
 <!-- ══════════ 01 ══════════ -->
@@ -157,6 +158,7 @@
       <li><b>The short straddle</b> is the other side of the same ticket, and the default product for selling the variance risk premium.</li>
     </ul>
   </div>
+  <p class="todo"><b>What to do</b>Check whether you already hold a call and a short position in the stock. That is a straddle too, so count it before you add another.</p>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -206,6 +208,7 @@
       <p><b>Where it breaks.</b> American exercise: the put can be exercised at once, so the ceiling needs the full K on hand rather than PV(K), and the floor can sit at intrinsic |S &minus; K|. A hard-to-borrow or dividend-paying stock moves the forward, so both bounds should use the forward, not spot.</p>
     </div>
   </details>
+  <p class="todo"><b>What to do</b>Use the limits to throw out bad quotes and for nothing else. To judge the price, compare it with how far the stock moves.</p>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -262,6 +265,7 @@
 
   <div class="mline">straddle(T) &asymp; 0.8 &middot; S &middot; &sigma; &middot; &radic;T</div>
   <p class="mread">Reads as: <b>the at-the-money value shrinks with the square root of time</b>, so with one day left it is 6.85 &times; &radic;(1/30), about 1.25, not a thirtieth of it.</p>
+  <p class="todo"><b>What to do</b>If you buy one and the stock does not move, leave before the last two weeks. The loss in value speeds up toward the end.</p>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -320,6 +324,7 @@
     <tr><td>100 strike</td><td>+0.07</td><td>0.000</td><td>0.000</td></tr>
     <tr><td>110 strike</td><td>&minus;0.69</td><td>+0.017</td><td>+0.005</td></tr>
   </table></div>
+  <p class="todo"><b>What to do</b>For movement in the next days, buy a short one. For a rise in vol, buy a long one. Say which you want before you choose the date.</p>
 </section>
 
 <!-- ══════════ 05 ══════════ -->
@@ -396,6 +401,7 @@
       <li><b>Theta follows the strike's vol:</b> the regular-skew 110 straddle bleeds &minus;0.044 a day against &minus;0.072 for the inverse-skew 110.</li>
     </ul>
   </div>
+  <p class="todo"><b>What to do</b>If you hedge, ask whether vol falls when the stock rises. If it does, your straddle is shorter than the screen says.</p>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -520,6 +526,7 @@
     </ul>
   </div>
 <div data-prob="hedged-week"></div>
+  <p class="todo"><b>What to do</b>Compare the daily move you need with the moves of the last month. If the stock rarely gets there, do not own the straddle.</p>
 </section>
 
 <!-- ══════════ 07 ══════════ -->
@@ -544,6 +551,7 @@
       <li><b>Margin.</b> Under the standard strategy-based rule (generic, not any one firm's), a short straddle needs the larger naked requirement plus the other leg's premium: 3.61 + 20 + 3.24 = <b>$2,685</b> a contract here. Portfolio margin is much less, sized to a &plusmn;15% stress.</li>
     </ul>
   </div>
+  <p class="todo"><b>What to do</b>Divide the straddle by the stock price and compare that with past moves of the same length. If you are short one on the last day, close it.</p>
 </section>
 
 <!-- ══════════ 08 ══════════ -->
@@ -611,6 +619,7 @@
 
   <div class="mline">J&sup2; = &sigma;<sub>pre</sub>&sup2;T<sub>30</sub> &minus; &sigma;<sub>post</sub>&sup2;T<sub>29</sub></div>
   <p class="mread">Reads as: <b>the event's variance is what the pre-event price charges beyond what the morning-after price still charges</b>: 0.40&sup2;&times;30/365 &minus; 0.25&sup2;&times;29/365, a 9.0% standard deviation. The 36% assumes that move is normal; a fatter-tailed event moves it, in the direction chapter 06's rulers predict.</p>
+  <p class="todo"><b>What to do</b>If you buy for a report, use an amount you can lose twice out of three times. If the vol drop alone would beat you, pass.</p>
 </section>
 
 <!-- ══════════ 09 ══════════ -->
@@ -632,6 +641,7 @@
     <tr><td>"Buying the weekly straddle is a vega trade."</td><td>A one-day straddle has 0.04 of vega against 0.51 of gamma. It is a bet on tomorrow's move.</td></tr>
     <tr><td>"A short straddle is income."</td><td>It is selling the tail. The margin call arrives at the worst price, and the premium was the pay for taking that risk.</td></tr>
   </table></div>
+  <p class="todo"><b>What to do</b>If your reason is “it has to move,” write how far and by when. Then compare it with the break-even.</p>
 </section>
 
 <section class="chapter" id="c10">
@@ -678,6 +688,7 @@
 <div class="prose">
 <p><i>Ask the desk: &ldquo;What would make you hedge off something other than implied?&rdquo;</i></p>
 </div>
+  <p class="todo"><b>What to do</b>Choose how you will hedge before you buy, and keep to it. Changing the rule in the middle hides what the trade earned.</p>
 </section>
 
 </main>

@@ -109,6 +109,7 @@
 <p>Ask the four questions on the <a href="st-straddle.html">straddle page</a>, chapter 00, of any strangle print before pricing it.</p>
 </div>
 <aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+  <p class="todo"><b>What to do</b>If you sell strangles by a rule, find out what the rule did in February 2018. If you cannot, buy the wings.</p>
 </section>
 
 <section class="chapter" id="c1">
@@ -137,6 +138,7 @@
 <p>The twins a desk uses:</p>
 <ul><li><b>Guts = strangle + box.</b> The in-the-money strangle (95 call + 105 put) is worth 12.96. Subtract the OTM strangle and you're left with PV(10) = 9.96, a 95/105 box. So any guts quote that isn't the OTM strangle plus the box at your financing rate is a box trade, not a vol trade (<a href="parity.html">page 03</a>). Desks quote the OTM side because it carries no financing.</li><li><b>Straddle − strangle = long iron butterfly.</b> 6.85 − 3.00 = 3.86, which is PV(5) − the 95/100/105 call fly (4.98 − 1.12). So a short straddle plus a long strangle is a short iron fly. The strangle is the straddle with the center sold off.</li><li><b>Short strangle + long wider strangle = short iron condor.</b> Short 95/105, long 90/110 caps the loss at 5 less the credit.</li><li><b>Vega-matched strangle.</b> 1.18 lots of the 95/105 carry the same vega (0.228), gamma (0.092) and theta (−0.114) as one ATM straddle at today's spot, for 3.55 instead of 6.85. Same greeks today, half the cash: the difference is where the gamma goes later (chapter 04) and the <span class="term" data-t="Volga" data-def="How vega changes when implied vol moves: exposure to the vol of vol.">volga</span> (chapter 05).</li><li><b>Short strangle</b> is the other side of the ticket and the default retail way to sell the variance risk premium.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Compare the price of the strangle with its two spreads and wings. If a condor costs you only a little of the credit, take the condor.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -167,6 +169,7 @@
 <p><b>Breakevens are ±8.0%,</b> 1.17 times the 6.85% straddle-implied move and 0.93 of a one-sigma move (8.60%). A strangle needs a bigger move than the straddle, for less money.</p>
 </div>
 <div data-prob="strangle"></div>
+  <p class="todo"><b>What to do</b>Do not buy a strangle because it costs less than a straddle. Compare the moves that each one needs.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -209,6 +212,7 @@
 <p>Set the stock to 100 and a day left. <b>Predict</b> what the strangle is still worth.</p>
 <div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":1,"S":100}' data-focus="cv_c3">100, a day left</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":1,"S":105}' data-focus="cv_c3">105, a day left</button><button class="act ghost" data-preset="c3" data-patch='{"set":1,"days":7,"S":105}' data-focus="cv_c3">The wide one at 105</button></div>
 </div>
+  <p class="todo"><b>What to do</b>If you own one and the stock is between the strikes with a week left, sell it. What remains can reach zero before the last day.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -268,6 +272,7 @@
 <p><b>Volga</b> is the strangle's own axis: +0.0022 of vega per vol point per vol point, against about zero for the ATM straddle. Per unit of vega the 90/110 carries four times the volga of the 95/105 (0.044 against 0.011). Wider <span class="term" data-t="Wing" data-def="The far out-of-the-money strikes on either side.">wings</span> are a purer vol-of-vol bet. <a href="atlas.html">page 19</a> shows the same split: the straddle has about no volga, the strangle a large positive one, on its normalized scale.</p>
 <p><b>Sign flips, long strangle:</b> delta at 99.14; vanna at about 100.25; theta below about 81. Gamma, vega and volga stay positive everywhere.</p>
 </div>
+  <p class="todo"><b>What to do</b>Look at the greeks at both strikes and not at the center. If you are short, decide now what you do when one is reached.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -321,6 +326,7 @@
 <div class="prose">
 <ul><li><b>Regular skew:</b> the put wing is rich (31.5) and the call wing cheap (28.5). They offset, so price and breakevens barely move (3.00 → 2.99). Delta is what changes: Black–Scholes drops to +0.048 and the skew delta adds −0.058, so under local-vol-like dynamics the strangle is about −0.01, flat to slightly short.</li><li><b>Inverse skew:</b> the call wing is rich and the hidden delta flips sign. Black–Scholes +0.087 plus skew +0.058 is about +0.145: roughly 15 shares short per contract to hedge, double what a flat-vol system shows.</li><li><b>Wide strangles are mostly a skew-delta story.</b> The 90/110 sits 3 vol points rich or cheap on each wing, yet the price only ranges 1.04–1.12. Its delta ranges from −0.024 (regular, all-in) to +0.139 (inverse, all-in).</li><li><b>Guts = strangle + box in every regime.</b> Each strike's call and put share one vol, so the guts has the same greeks and breakevens as the OTM strangle at every skew; only the 9.96 box separates them.</li><li><b>Moneyness sets the bet.</b> Near OTM (±8% breakevens) behaves like a straddle, a MAD bet. Far OTM (±11%) is a low-hit-rate tail bet with 60% of the vega and four times the volga per unit of vega (chapter 04).</li><li><b>Desk takeaway:</b> in equity names the put you'd sell is the rich wing, and a long strangle is close to delta-flat once the skew delta is counted. On call-skew names (meme, takeover) the same strangle hides long delta. Set the hedge by the name's spot–vol rule, not by flat-vol delta.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Write the vol of each option and not one vol for the pair. If you sell, check that the call’s vol is worth selling too.</p>
 </section>
 
 <section class="chapter" id="c6">
@@ -400,6 +406,7 @@
 <p>What this means on the desk:</p>
 <ul><li><b>Narrow strangles are MAD bets in disguise.</b> A 25-delta strangle held to expiry behaves like the straddle: fat tails at the same σ hurt the holder, and the seller's win rate goes up (25.8% of outcomes past the breakevens against 35.2%).</li><li><b>Wide strangles are tail bets.</b> Past about 1.15σ, the holder gets paid for kurtosis even when σ is fairly priced. That's the structural reason wings stay bid.</li><li><b>Hedged, the distinction disappears.</b> The hedged strangle earns realized variance near its strikes, whatever the shape. Same σ, about zero; higher σ, +0.78 on the 95/105 and +0.47 on the 90/110.</li><li><b>Don't mix the bets.</b> Selling a 16-delta strangle because "it rarely gets hit" is a statement about the tail ruler. Then delta-hedging it turns it into a variance trade you didn't intend. Pick one before you trade. Background: <a href="rulers.html">page 18</a>, chapters 02–04.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>If you hold it to expiry, ask how far past a strike the stock could land. If you hedge it, ask how much it moves each day.</p>
 </section>
 
 <section class="chapter" id="c7">
@@ -425,6 +432,7 @@
 <div class="prose">
 <ul><li><b>Price in your head.</b> Use the normal (Bachelier) formula per wing, with k = strike distance ÷ one-sigma move: S·σ√T·[n(k) − k(1 − N(k))]. Here k = 5 ÷ 8.60 = 0.58, so each wing is 8.60 × 0.174 = 1.50 and the pair is 2.99, against 3.00 from the model.</li><li><b>Pick strikes by delta, not dollars.</b> The 95/105 isn't delta-neutral (+0.068) because equal dollar distances aren't equal in vol terms. The true 25-delta pair is 95.06 / 106.76, worth 2.57 and flat on delta. The 16-delta pair tastylive sells is 92.48 / 109.74, worth 1.45.</li><li><b>Quoting and legging.</b> Both legs are wings, where spreads are widest as a share of premium. Quote it as a package in the complex book. Legged, you're naked on direction and on skew until the second fill.</li><li><b>Early exercise (American).</b> OTM legs aren't exercised early. After a big down move the short put can be: a deep in-the-money put is exercised once its time value drops below the interest on the strike (<a href="early-exercise.html">page 04</a>). A short strangle that has gone wrong on the downside can turn into long stock overnight.</li><li><b>Dividends (American).</b> If the call wing is in the money before an ex-date and the dividend beats its time value, expect <span class="term" data-t="Assignment" data-def="The short option holder being made to deliver on the contract.">assignment</span> the day before. You wake up short stock and owe the dividend.</li><li><b><span class="term" data-t="Hard to borrow" data-def="A stock with few shares to lend, so shorting it costs a fee.">Hard to borrow</span>.</b> Borrow lowers the forward like a dividend, so the put wing looks rich against the call. Center on the forward and read each wing through parity before calling the strangle rich (<a href="carry.html">page 06</a>).</li><li><b>Pin.</b> A short strangle pins at a strike, not at the center. With the stock at 105 at the close you don't know if you'll be assigned on the call. Close the threatened leg before expiry.</li><li><b>Margin.</b> Under the standard strategy-based rule, a short strangle needs the larger naked requirement plus the other side's premium. Naked 105 call: 1.67 + max(20 − 5, 10) = 16.67. Naked 95 put: 1.32 + max(20 − 5, 9.5) = 16.32. Requirement: 16.67 + 1.32 = 17.99, about $1,800 a contract, for $300 of premium (<a href="https://www.cboe.com/en/markets/us/options/margin/strategy-based-margin/" target="_blank" rel="noopener">Cboe</a>, <a href="capital.html">page 24</a>).</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Choose the strikes by delta and not by equal dollars. Then set the size from a gap through the worse side.</p>
 </section>
 
 <section class="chapter" id="c8">
@@ -507,6 +515,7 @@
 <div class="prose">
 <ul><li>Breakeven on the overnight move: +7.9% / −9.2%, against +7.8% / −8.8% for the straddle. The strangle costs 45% less and needs almost the same move.</li><li>The event's variance is a 9.0% standard deviation, a 7.2% expected absolute move. If the move is normal with that sd, the strangle clears its breakeven 35% of the time, the straddle 36%.</li><li>So the earnings strangle isn't a cheaper version of the same bet. It loses less on a dud and wins less on a hit, with a lower hit rate.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>For a sudden jump in vol, compare a strangle and a straddle with the same vega. For a report, compare the moves that they need.</p>
 </section>
 
 <section class="chapter" id="c9">
@@ -525,6 +534,7 @@
 <tr><td>"An 83% win rate proves the edge."</td><td>A high win rate is what a fair price looks like on a short wing. The edge is the average after the big losses, judged on the worst week.</td></tr>
 <tr><td>"The risk is the stock moving."</td><td>LJM's book was hurt about nine times more by a 20-point vol rise than by a 5% index drop (chapter 00). Short strangles are short vega and short volga.</td></tr>
 <tr><td>"Guts and strangles are different trades."</td><td>Guts = strangle + box. The difference is financing, not vol.</td></tr></table></div>
+  <p class="todo"><b>What to do</b>If the high win rate is what attracts you, write the loss on the worst day beside it.</p>
 </section>
 
 <section class="chapter" id="c10">
@@ -571,6 +581,7 @@
 <div class="prose">
 <p><i>Ask the desk: &ldquo;Do our vega limits look at the book after a shock?&rdquo;</i></p>
 </div>
+  <p class="todo"><b>What to do</b>Set your vega limit at a vol fifteen points higher and not at today’s. If you are over it there, sell fewer now.</p>
 </section>
 
 </main>

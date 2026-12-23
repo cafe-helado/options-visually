@@ -367,6 +367,7 @@
     </div>
     <div class="ans"><b>−2.</b> The option is worth 3 at expiry, which is real money you get back — it did not expire worthless. But you paid 5 for it, so you're down 2. This is why "the option finished in the money" and "the trade made money" are different statements, and why the breakeven on a long call is K + premium = 105, not the strike.</div>
   </div>
+  <p class="todo"><b>What to do</b>Before you trade an option, write who holds the right and who holds the duty. If you are the one with the duty, write what it could cost you.</p>
 </section>
 
 <!-- ══════════ 01 ══════════ -->
@@ -445,7 +446,7 @@
       <p>And the sanity check that the correction is right: E[S<sub>T</sub>] = S·e<sup>μT</sup>, with the σ²/2 canceling exactly. The <em>mean</em> grows at μ; the <em>median</em> grows at μ − σ²/2. Chapter two's histogram shows those two numbers sitting in different places.</p>
     </div>
   </details>
-
+  <p class="todo"><b>What to do</b>Treat vol as the number that decides how wide the future is, and the drift as something nobody can tell you. Do not buy an option only because the stock has been rising.</p>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -508,7 +509,7 @@
     </div>
     <div class="ans"><b>The skew comes from the exponential.</b> Log returns are symmetric, but the price is e raised to that, and the exponential stretches the upside far more than the downside. The stock can never go below zero, yet it can in principle triple. So the distribution has a long right tail that drags the mean above the median, and the gap is exactly the σ²T/2 term from chapter one's derivation. Positive drift shifts <em>both</em> statistics up together and doesn't explain a gap between them.</div>
   </div>
-
+  <p class="todo"><b>What to do</b>Before you trade, ask where the stock could end and how often. Do not plan around the one path you have in mind.</p>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -599,7 +600,7 @@
       <p><b>What this does not say.</b> It is not a claim that investors are indifferent to risk, or that stocks really return the T-bill rate. Q is a computational device, not a forecast. Real-world probabilities and risk-neutral probabilities differ substantially — which is why N(d₂) is not a betting man's estimate of the chance of finishing in the money, and why selling far out-of-the-money puts is not the free money the model's probabilities make it look like.</p>
     </div>
   </details>
-
+  <p class="todo"><b>What to do</b>When someone offers you an option, compare its price with the average payoff at the vol you expect. If you cannot name that vol, you have no view on the price.</p>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -716,6 +717,7 @@
   </details>
 
 <div data-prob="bs-hand"></div>
+  <p class="todo"><b>What to do</b>Do not try to beat the formula. Ask which of its inputs you disagree with. For most trades that is the vol, and if it is none of them you have no trade.</p>
 </section>
 
 <!-- ══════════ 05 ══════════ -->
@@ -1012,7 +1014,7 @@
       <p>Note that vanna carries a factor of d₂ and volga carries d₁d₂. Those factors set their signs. Vanna changes sign once, near the strike, where d₂ passes through zero. Volga has two factors, so it is positive on both sides and slightly negative only in the narrow band between d₂ = 0 and d₁ = 0. Delta, gamma and vega have no such factor and never change sign.</p>
     </div>
   </details>
-
+  <p class="todo"><b>What to do</b>When you buy an at-the-money option for its gamma, expect to pay theta for it. If someone shows you a trade with much gamma and no daily cost, look for the risk that pays for it.</p>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -1152,7 +1154,7 @@
       <p><b>Where it breaks in practice.</b> The derivation assumed you rebalance continuously. Rebalancing N times a day instead leaves a residual whose standard deviation falls like 1/√N — visible in the histogram above and not removable by being cleverer. It also assumed σ is a known constant and that S moves continuously. Real stocks gap, and real volatility is itself volatile, which is why every desk that uses this model also runs a book of corrections to it.</p>
     </div>
   </details>
-
+  <p class="todo"><b>What to do</b>If you do not hedge, accept that direction will decide most of your result. If you do hedge, compare the vol you paid with the vol you expect, because that is then your trade.</p>
 </section>
 
 <!-- ══════════ 07 ══════════ -->
@@ -1251,6 +1253,7 @@
 </details>
 
 <div data-prob="theta-rent"></div>
+  <p class="todo"><b>What to do</b>Work out the daily move that pays for one day of time. If the stock does not usually move that much, do not own the option for its gamma.</p>
 </section>
 
 <!-- ══════════ 08 ══════════ -->
@@ -1454,6 +1457,7 @@
     </div>
     <div class="ans"><b>About 320 shares long.</b> A 2% move on an $80 stock is $1.60. Gamma of 0.05 means delta rises 0.05 per $1, so 0.08 per share over that move, times 100 times 40 contracts is 320 shares. The lesson under the arithmetic: a delta hedge is only good at the spot where you set it. Gamma is precisely the rate at which your hedge goes stale, which is why "hedged" is a statement about a moment rather than a state.</div>
   </div>
+  <p class="todo"><b>What to do</b>Turn every greek on your screen into dollars for your own position before you act: shares, dollars a day, dollars a vol point. Then decide whether each one is a size you chose.</p>
 </section>
 
 <!-- ══════════ 09 ══════════ -->
@@ -1592,6 +1596,7 @@
     </div>
     <div class="ans"><b>No — stock only moves delta.</b> A share has a delta of exactly 1 and a gamma, vega and theta of exactly zero, because its payoff is a straight line with no time dimension. That is precisely why delta is the only greek you can hedge with the underlying, and why every other exposure has to be traded away in the options market itself. It's also the reason a delta-hedged book still has a P&amp;L: you neutralized the one risk stock can touch and kept all the others on purpose.</div>
   </div>
+  <p class="todo"><b>What to do</b>Reread the chapter behind each miss before you trade. A gap here is cheaper to find on this page than in your account.</p>
 </section>
 
 <!-- ══════════ APPENDIX ══════════ -->

@@ -157,6 +157,7 @@
       <p><b>Where it breaks.</b> Four places, and three of them are later chapters. The argument assumed the share pays nothing over the option's life, which chapter 03 removes. It assumed rates are positive, and at exactly zero the strict inequality becomes weak. And it assumed the only thing you can do with a share is hold it, which chapter 09 removes when a tender offer makes shares temporarily worth more than their own market price, and which chapter 10 removes when the stock is expensive to borrow. Outside those four, this is not a heuristic. It is a theorem, and the residual panel is what a theorem looks like when you plot it.</p>
     </div>
   </details>
+  <p class="todo"><b>What to do</b>If your call is on a stock with no dividend and free to borrow, never exercise it early. Sell it instead.</p>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -236,6 +237,7 @@
       <p><b>Where it breaks.</b> The parity relation used here is the European one, so <b>p</b> must be a European put value — not the American put quoted on the screen beside it, which is worth more, and chapter 04 shows by how much. For short-dated options on a liquid name the difference is pennies and the screen quote is fine. For a long-dated put on a high-rate, low-volatility name it is not, and substituting the quote will make you exercise calls you should have kept. The second failure is the dividend the derivation assumed away: once the stock pays one before expiry, parity itself picks up a term — which is precisely what makes the next chapter possible.</p>
     </div>
   </details>
+  <p class="todo"><b>What to do</b>Before you exercise, subtract what the option is worth beyond its exercise value. That is what you throw away.</p>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -334,6 +336,7 @@
 <li>A shortcut gives the same answer. By waiting you give up the $1.50 dividend. You keep the interest on the strike, <b data-e="90*(1-exp(-0.045*19/365))">$0.21</b>, and the value of the matching put, <b data-e="put(98.5,90,19,20)">$0.03</b>. Exercise when the dividend is larger than the two together, and 1.50 − 0.21 − 0.03 is <b data-e="1.5-90*(1-exp(-0.045*19/365))-put(98.5,90,19,20)">$1.26</b>.</li>
 </ol>
 </details>
+  <p class="todo"><b>What to do</b>If you own a deep call, check each ex-dividend date. If the dividend is less than the interest left on the strike, stop there: do not exercise.</p>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -418,6 +421,7 @@
       <p><b>Where it breaks.</b> The tree's boundary is only as good as its assumptions, and two matter here. It assumes constant volatility, while the real boundary depends on the volatility you will face <em>after</em> the decision, which nobody knows. And it assumes you can hold the position — a put you are long is your decision, but the boundary is also being used to guess whether the person long the put against your short will exercise, and they may be margin-constrained, taxed differently, or simply not paying attention. Chapter 06 is about the gap between what should be exercised and what is.</p>
     </div>
   </details>
+  <p class="todo"><b>What to do</b>If you own a deep put, compare the interest on the strike with the price of the call at the same strike. If the interest is smaller, do not exercise. If it is larger, that is not enough: check with a tree, or sell the put.</p>
 </section>
 
 <!-- ══════════ 05 ══════════ -->
@@ -515,6 +519,7 @@
     </div>
     <div class="ans"><b>It flips to exercise.</b> The hurdle is interest plus insurance, and only the insurance moves with spot. A rally pushes the put further out of the money, the hurdle drops, and a row that missed by two cents clears. This is why the screen is run late rather than at lunchtime: the dividend side is fixed by announcement but the hurdle side is live until the close, and the marginal strike can change hands in the last twenty minutes.</div>
   </div>
+  <p class="todo"><b>What to do</b>The afternoon before an ex-dividend date, go through every in-the-money call you own and every one you are short. Act before your broker’s cutoff.</p>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -579,6 +584,7 @@
     </div>
     <div class="ans"><b>Hedge for the expectation and size for the spread.</b> The correct exercise fraction is never 100% in practice — some holders are asleep, some are constrained, some have tax reasons, and some simply do not run the screen from chapter 05. That is the same fact from the other side: the money left on the table by non-exercisers is money that lands on somebody short, at random. The second answer is the dangerous one, because "it averages out" is true across many ex-dates and irrelevant on this one, which is the only one you are exposed to tonight.</div>
   </div>
+  <p class="todo"><b>What to do</b>If you are short a call that should be exercised, plan as if it will be. If you would not like the result, close it today.</p>
 </section>
 
 <!-- ══════════ 07 ══════════ -->
@@ -643,6 +649,7 @@
     </div>
     <div class="ans"><b>File the instruction, or trade out.</b> Exercise by exception means the default is exercise, and the default does not care that the option is worth a cent. The first answer is the expensive one and it is the most commonly held: "worthless" describes the option's value, not its deliverable, and the deliverable is $100,000 of stock. The fourth answer looks prudent and is actively bad — if the stock ticks down a cent in the closing auction the calls are not exercised, and you are now short a thousand shares you chose deliberately.</div>
   </div>
+  <p class="todo"><b>What to do</b>Do not leave a short option near its strike at the close. A few cents spent on Friday buys you a weekend with a known position.</p>
 </section>
 
 <!-- ══════════ 08 ══════════ -->
@@ -721,6 +728,7 @@
       <p><b>Where it breaks.</b> Three ways, and none of them is arithmetic. Rounding: strikes are published to a fixed number of decimals, so a three-for-two adjustment produces a strike that is not exactly two-thirds, and on a large position the difference is real money. Non-standard deliverables: an adjusted contract may deliver cash plus shares plus a stub of something else, and it no longer nets against the standard contract on the same name — which quietly destroys the spread you thought you had on. And liquidity: adjusted series stop being quoted properly, because market makers price the standard deliverable and the adjusted one is a different instrument wearing a familiar ticker. The greeks survive; the ability to trade out of the position frequently does not.</p>
     </div>
   </details>
+  <p class="todo"><b>What to do</b>When a merger or a split is announced, read the notice for your option before you trade it. If the deal is in cash, expect the time value to disappear.</p>
 </section>
 
 <!-- ══════════ 09 ══════════ -->
@@ -793,6 +801,7 @@
     </div>
     <div class="ans"><b>The net-long requirement.</b> A call gives you a claim on shares, not shares, and tendering what you do not own is exactly what the rule exists to prevent. This is why the decision has to be made <em>before</em> the tender deadline and therefore before you know the proration outcome — you convert first and find out second, which is what makes the arithmetic an expected value rather than a certainty. The fourth answer invents a tax rule; the real constraint is a securities one, and it is about the sequence rather than the treatment.</div>
   </div>
+  <p class="todo"><b>What to do</b>If a company offers to buy back its shares above the market, check whether your calls need exercising to take part. Look up the deadline first.</p>
 </section>
 
 <!-- ══════════ 10 ══════════ -->
@@ -865,6 +874,7 @@
     </div>
     <div class="ans"><b>Hold.</b> Exercising hands over the stock and collects the strike. The strike earns 4.5%; the stock was earning the lending fee, which is higher. The first answer is the rule from chapter 04 applied to a stock that is no longer free to borrow. The third is a view on direction, which a hedged position does not have.</div>
   </div>
+  <p class="todo"><b>What to do</b>Write three numbers before you exercise: the dividend, the interest and the borrowing fee. Exercise only if together they beat the option you give up.</p>
 </section>
 
 <!-- ══════════ 11 ══════════ -->
@@ -1014,6 +1024,7 @@
     </div>
     <div class="ans"><b>Zero.</b> The stock goes up and every call on it goes down, including the deep ones, because their prices contained time value and time value requires uncertainty. Nothing was mispriced — greeks describe a deliverable, and this deliverable stopped being a random variable. Note that the answer flips entirely for a stock-for-stock deal, where the deliverable becomes acquirer shares and stays volatile.</div>
   </div>
+  <p class="todo"><b>What to do</b>Practice until the subtraction takes a few seconds. Then run it on your own positions before every ex-dividend date.</p>
 </section>
 
 </main>

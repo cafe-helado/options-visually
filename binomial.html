@@ -202,6 +202,7 @@
 <li>The shares cost <b data-e="10/18*100">$55.56</b>. You pay the difference yourself: <b data-e="10/18*100-10/18*92*exp(-0.045*30/365)">$4.63</b>. That is the price of the call, and no step asked how likely the rise is.</li>
 </ol>
 </details>
+  <p class="todo"><b>What to do</b>When you want to know what an option is worth, ask what it would cost to copy it with the stock and cash. Do not pay more only because you feel sure of the direction.</p>
 </section>
 
 <!-- ══════════ 02 ══════════ -->
@@ -269,6 +270,7 @@
     </div>
     <div class="ans"><b>It is a price, expressed in the units of a probability.</b> Risk-neutral probabilities systematically overweight bad outcomes relative to reality, because people pay up for protection — which is exactly the risk premium the option price contains and the real-world probability does not. The third answer over-corrects: the number is highly informative, it just answers "what does this cost" rather than "what will happen".</div>
   </div>
+  <p class="todo"><b>What to do</b>Do not read the odds on your screen as a forecast. Use them as the odds you are being charged, and trade only if your own are different and you can say why.</p>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -337,6 +339,7 @@
     </div>
     <div class="ans"><b>Ten times the steps, a hundred times the work.</b> First-order convergence combined with quadratic cost is why nobody brute-forces a tree to high precision — you either use the closed form where one exists, or you use the averaging trick in the next chapter, which buys about two decimal places for one extra tree.</div>
   </div>
+  <p class="todo"><b>What to do</b>Use the quick formula for European options and a tree when early exercise matters. If your broker’s tool does not say which it uses, check it on one deep put.</p>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
@@ -399,6 +402,7 @@
     </div>
     <div class="ans"><b>Nothing is wrong — that is the sawtooth.</b> This is worth recognizing on sight, because the natural response is to hunt for a bug that does not exist. The disagreement between the two trees is itself the useful signal: it is roughly twice the error in either one, so it tells you how far off you are, and averaging removes most of it.</div>
   </div>
+  <p class="todo"><b>What to do</b>If a calculator lets you choose the number of steps, average the answers for two neighboring numbers. Do not trust a difference of a few cents between two tools.</p>
 </section>
 
 <!-- ══════════ 05 ══════════ -->
@@ -466,6 +470,7 @@
     </div>
     <div class="ans"><b>There is nothing in between.</b> The closed form is a single expression for today's value; the American problem is a free-boundary problem whose answer is a decision rule across the whole price-time plane. The last answer is a common trap: parity is a European relation and does not hold as an equality for American options, which is precisely why page 04's put chapter needs a tree.</div>
   </div>
+  <p class="todo"><b>What to do</b>Before you compare a stock put with a formula price, remember that you may exercise it early. The formula price is then the lower limit and not the fair price.</p>
 </section>
 
 <!-- ══════════ 06 ══════════ -->
@@ -519,6 +524,7 @@
     </div>
     <div class="ans"><b>Vega, and rho for the same reason.</b> Delta, gamma and theta are differences between nodes the tree already contains, because price and time <em>are</em> its two coordinates. Anything that changes the geometry of the lattice itself has to be priced by building a second lattice.</div>
   </div>
+  <p class="todo"><b>What to do</b>Check any greek you rely on by moving the stock a dollar and pricing again. If the two answers differ a lot, use the second one.</p>
 </section>
 
 <!-- ══════════ 07 ══════════ -->
@@ -584,6 +590,7 @@
     </div>
     <div class="ans"><b>The tree contains an arbitrage.</b> p above one means <b>e<sup>r·dt</sup> &gt; u</b>: cash grows faster than the stock's best case, so shorting the stock and lending is riskless profit. The dangerous part is that nothing throws an error — you get a plausible number back. The fourth answer inverts the fix: it is <em>low</em> volatility, not high, that causes this.</div>
   </div>
+  <p class="todo"><b>What to do</b>When a tool gives an odd price, look at the inputs before you look for a bargain. Very low vol, high rates or very few steps can break a tree.</p>
 </section>
 
 <!-- ══════════ 08 ══════════ -->
@@ -708,6 +715,7 @@
     </div>
     <div class="ans"><b>Low volatility, high rates, long steps.</b> At 5% volatility and 10% rates a one-year single step gives p = 1.5388 — and the tree returns a number rather than an error, which is what makes the condition worth checking rather than assuming.</div>
   </div>
+  <p class="todo"><b>What to do</b>Do ten of these by hand. When you can find the hedge ratio without the steps, move on to the greeks.</p>
 </section>
 
 </main>

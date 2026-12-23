@@ -121,6 +121,7 @@
 <p>The four questions to ask of any print live on the <a href="st-straddle.html">straddle page</a>; they apply unchanged here.</p>
 </div>
 <aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+  <p class="todo"><b>What to do</b>If you sell a lizard, know that someone is paid to take the other side. Try the middle of the quote, and pass if you have to give up much of the credit.</p>
 </section>
 
 <section class="chapter" id="c1">
@@ -143,6 +144,7 @@
 <p><b>The twins a desk uses:</b></p>
 <ul><li><b>Short strangle + long OTM call.</b> Same ticket as the jade. It's how a market maker books it: short the 98/102 strangle (5.05 credit), long the 104 call (1.98 debit).</li><li><b>Iron condor without its put wing.</b> Add a long 94 put to the jade and you have a 94/98/102/104 iron condor. The jade is the condor with the downside cap sold back for 1.07 (the 94 put's value), which is why it has unlimited downside to zero.</li><li><b>Big lizard = jade with K₁ = K₂.</b> A short 100 straddle plus a long 105 call. Width is measured from the straddle strike: 105 − 100 = 5.</li><li><b>Twisted sister = reverse jade.</b> Short call plus a short put spread. Its condition is on the put spread's width, and its open side is the upside, which has no cap.</li><li><b>Through <span class="term" data-t="Parity" data-def="Call minus put equals stock minus the present value of the strike. It ties any option to its twin.">parity</span>,</b> a short put is long stock, short a call at the same strike, and borrowing PV(K₁). So the jade is also a covered call at 98 with a second call sold at 102 and the 104 bought back: a covered ratio-call with a lid on the extra call. That's the version you'd see after a put <span class="term" data-t="Assignment" data-def="The short option holder being made to deliver on the contract.">assignment</span> if the trader keeps the calls.</li><li><b>When the condition holds,</b> the jade is a short 98 put plus a 102/104 call spread you were paid to own the risk of. The site's field-guide card says the same: "a short put plus a free call spread."</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Find the side that is not protected and write its loss first. That is the side that sets your size.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -223,6 +225,7 @@
 <p><b>European vs American.</b> The expiry algebra is the same. What changes is that the short legs can be assigned before expiry, which removes a leg and breaks the expiry argument. Chapter 07 has when that happens.</p>
 </div>
 <div data-prob="lizard"></div>
+  <p class="todo"><b>What to do</b>Check the condition at today’s vol before you open. If vol is low, the promise often fails, so move the strikes or skip it.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -254,6 +257,7 @@
 <p>Take the stock to 110 at expiry, then to 88. <b>Predict</b> both.</p>
 <div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":0,"S":110}' data-focus="cv_c3">110</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":0,"S":88}' data-focus="cv_c3">88</button><button class="act ghost" data-preset="c3" data-patch='{"set":2,"days":0,"S":115}' data-focus="cv_c3">Twisted, 115</button></div>
 </div>
+  <p class="todo"><b>What to do</b>Look at the left side of the picture. If you would not sell that put by itself, do not sell the lizard.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -294,6 +298,7 @@
 <p><b><span class="term" data-t="Vanna" data-def="How delta changes when implied vol moves.">Vanna</span> and <span class="term" data-t="Volga" data-def="How vega changes when implied vol moves: exposure to the vol of vol.">volga</span>.</b> Vanna is +0.0056 delta per vol point at spot: five points of vol up adds +0.024 of delta (0.287 to 0.311). That's the wrong way for a short put seller: a sell-off lifts vol, and the delta gets longer just as the stock falls. At S = 90 vanna turns to −0.010. Volga is about zero (+0.0002), so the jade carries almost no vol-of-vol view.</p>
 <p><b><span class="term" data-t="Charm" data-def="How delta drifts as a day passes with the stock still.">Charm</span>.</b> At 30 days the delta drifts −0.0022 a day toward the expiry payoff's slope, which at 100 is zero.</p>
 </div>
+  <p class="todo"><b>What to do</b>In the last week, check whether the stock is between the two calls. If it is, the greeks have changed sign, and you should close or decide again.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -356,6 +361,7 @@
 <div class="prose">
 <ul><li><b>Regular skew makes the OTM jade's put the rich leg and its call spread the cheap one.</b> Credit goes 1.82 → 1.99, nearly meeting the condition, and the downside breakeven drops from 93.18 to 93.01. Inverse skew does the opposite: 1.65, missing by 0.35, breakeven 93.35. An inverse-skew name is the twisted sister's setup, not the jade's.</li><li><b>ATM, skew barely matters.</b> The short put and short call both sit at 30 vol; only the long 102 call moves, so credit changes by 0.06–0.07. This is the most theta per unit of gamma and the position closest to a short straddle.</li><li><b>ITM, the condition is meaningless.</b> Credit − width of +4.35 to +4.67 is mostly the 105 put's 5 points of intrinsic, not edge. Delta +0.65 makes it a capped long-stock position: a directional bet that the stock gets back above 105. Regular skew even lowers its credit (6.51 → 6.35), because the in-the-money put strike sits above spot where regular skew marks vol lower.</li><li><b>Gamma and vega hardly move across regimes</b> (vega −0.099 to −0.117). Skew changes the price of the condition, not the shape of the risk.</li><li><b>Hidden delta flips with the regime.</b> Regular skew adds about +0.034 under the local-vol-like rule, so the OTM jade's true delta is about 0.21, not 0.176: hedge roughly a fifth more shares short. Inverse skew subtracts the same amount. Flat has none.</li><li><b>Vanna flips with placement, not regime.</b> OTM it is about +0.008 delta per vol point (a vol spike makes you longer as the stock falls); ITM it is about −0.008.</li><li><b>Desk takeaway.</b> Check the condition on the skewed screen quotes, not a flat-vol model. On a regular-skew name the textbook jade is a coin flip on the condition; on an inverse-skew name it fails clearly, and an ITM "jade" is a short put with a cap, sized and hedged as such.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Sell the side that skew makes expensive. On a normal stock that is the put, so use the jade version and not its mirror.</p>
 </section>
 
 <section class="chapter" id="c6">
@@ -401,6 +407,7 @@
 <ul><li><b>Breakeven move:</b> σ/√365 = 1.57% on calendar-day theta, the same as any single-expiry structure on a flat surface (later: <a href="atlas.html">page 19</a>).</li><li><b>A 3% day:</b> −0.21 gamma loss, +0.054 theta, <b>−0.16 net</b>. A flat day: <b>+0.054</b>.</li><li><b>Over the month:</b> if realized comes in at 20 against 30 implied, the expected gain is about |vega| × (σi² − σr²)/(2σi), with |vega| = 11.5 per unit of vol, = <b>+0.96 a share</b>, $96 a contract. At 40 realized it's <b>−1.34</b>.</li><li><b>Path matters.</b> Gamma is largest between the put and the short call (−0.054 at 95, −0.047 at 100) and turns positive inside the call spread in the last days (chapter 04). A stock that drifts up into 103–105 late hands the hedged seller long gamma it didn't ask for; one that grinds down to 95 is the worst path, short gamma and longer delta at once.</li><li><b>What the hedge does to the lizard's pitch.</b> Unhedged, the jade is a short put with a free call spread. Hedged, the call spread's shape is just a gamma profile, and the trade is a plain short-variance bet at roughly half the straddle's vega (0.115 against 0.228).</li></ul>
 <p><b>Two rulers.</b> The gap between average move and variance is the straddle's argument applied to a short put; see the <a href="st-straddle.html">straddle page</a>, chapter 06.</p>
 </div>
+  <p class="todo"><b>What to do</b>If you plan to hedge, forget the promise about the upside. You then hold a short vol trade, so size it as one.</p>
 </section>
 
 <section class="chapter" id="c7">
@@ -455,6 +462,7 @@
 <div class="prose">
 <ul><li><b>Price the call spread in your head:</b> a narrow call spread is about PV(width) × N(d₂) at its midpoint strike, the chance it finishes in the money. Here 2 × 0.996 × 0.366 = 0.728, against 0.729 from the model. So the condition reads: <b>the put must be worth at least width − call spread</b>, 2 − 0.73 = 1.27. The 98 put is 2.34.</li><li><b>Check it at the fill.</b> The jade trades as a three-leg complex order. Giving up a nickel on each of three legs costs 0.15 of credit; for the textbook 95/105/107, which misses by 0.18 at mid, that's the difference between close and clearly failing.</li><li><b>Legging.</b> Selling the put first leaves you a naked short put until the call spread fills; selling the call spread first leaves you a bear call spread with no premium cushion. Work it as a package.</li><li><b>Early assignment of the short call (American).</b> The 102 call gets exercised early when its time value is less than an upcoming dividend. You're then short 100 shares from 102, still long the 104 call and short the 98 put. The upside stays capped, since short stock from 102 plus a long 104 call loses at most 2, but you <b>owe the dividend</b>. The real upside floor becomes credit − width − dividend: 1.07 − D. A lizard that clears the condition by less than the dividend doesn't clear it. Base market has no dividend; this is the case to check on any name that pays one.</li><li><b>Early assignment of the short put.</b> Deep in the money, an American put is exercised early when its time value is less than the interest on the strike. You become long stock at 98 and keep the short 102/104 call spread: below 98 the expiry P&amp;L is the same, less the interest on the $98 you have now paid. Above 98 you own the rebound, which the short put never gave you.</li><li><b>Pin risk lives inside the call spread.</b> Settle at 103: the 102 call is assigned, the 104 call expires worthless, and you're short 100 shares into the weekend with nothing capping it. The condition doesn't help, because it assumed you'd still hold the 104 call. Close the call spread, or the whole lizard, when spot is between 102 and 104 on expiry day. The same applies at 98 for the put.</li><li><b><span class="term" data-t="Hard to borrow" data-def="A stock with few shares to lend, so shorting it costs a fee.">Hard to borrow</span>.</b> A borrow fee lowers the forward like a dividend does, so puts get richer and calls cheaper. That raises the credit and makes the condition easier to meet, but it's borrow, not edge. If the short call is assigned you're short a hard-to-borrow stock and pay the fee or face a buy-in.</li><li><b>Margin.</b> Under the standard strategy-based rule, brokers commonly treat a short put plus a short call spread with the combination rule: the larger requirement plus the other side's premium. The naked 98 put needs 2.34 + max(20 − 2, 9.8) = 20.34; the call spread needs its width, 2. So <b>20.34 + 0.73 = 21.07, $2,107 a contract</b>. Some brokers instead add the two (22.34). Portfolio margin is sized to a ±15% stress: the jade loses 9.77 at 85 and makes 1.18 at 115, so about <b>$977</b>. Either way, margin is charged on the downside, which is where the risk is.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Check the credit you were really filled at against the width of the calls. If it came in smaller, you have a risk above that you did not plan for.</p>
 </section>
 
 <section class="chapter" id="c8">
@@ -510,6 +518,7 @@
 <div class="prose">
 <p><b>C. The side the name doesn't mention.</b> Ten days in, the stock is at 92 and vol is up to 40. The 98/102/104 jade marks at <b>−4.29 a share, −$429 a contract</b>. A naked 98 put sold for 2.34 would mark at −4.80. The call spread's 0.73 of credit is the only cushion, so the jade is 89% of a short put's loss here. The upside protection didn't help, because the move went the other way.</p>
 </div>
+  <p class="todo"><b>What to do</b>Before you open, write what you lose if the stock falls 10%. The protected side does not help you there.</p>
 </section>
 
 <section class="chapter" id="c9">
@@ -528,6 +537,7 @@
 <tr><td>"Once it qualifies, it's safe to hold through expiry."</td><td>Pin inside the call spread leaves you short stock with no cap. Early assignment into a dividend lowers the floor by the dividend.</td></tr>
 <tr><td>"The jade is always short gamma."</td><td>With a day left and spot at 104, gamma is +0.13 and theta −0.17.</td></tr>
 <tr><td>"Vol going up after entry hurts the condition."</td><td>The floor is set at entry. Vol after entry moves the mark, not the expiry guarantee.</td></tr></table></div>
+  <p class="todo"><b>What to do</b>When you hear “no upside risk,” ask what happens below. Answer in dollars for your size.</p>
 </section>
 
 <section class="chapter" id="c10">
@@ -575,6 +585,7 @@
 <div class="prose">
 <p><i>Ask the desk: &ldquo;Would you sell the 98 put by itself today? If not, why this?&rdquo;</i></p>
 </div>
+  <p class="todo"><b>What to do</b>Size the trade by the put, as if you had sold nothing else. If you want a limit, buy a further put too.</p>
 </section>
 
 </main>

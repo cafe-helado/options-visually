@@ -109,6 +109,7 @@
 <tr><td>Retail, same-day index options</td><td>Both, mostly defined-risk</td><td>Retail is about 50–60% of SPX 0DTE; over 95% of 0DTE trades are long outright or short through spreads, and only 4% is naked short (<a href="https://www.cboe.com/insights/posts/0-dt-es-decoded-positioning-trends-and-market-impact" target="_blank" rel="noopener">Cboe, May 2025</a>).</td><td>Small tickets, many strikes, gamma concentrated into one session. The credit-spread seller is short gamma near the short strike into the close: pin and gap risk are theirs.</td></tr>
 <tr><td>Directional funds and desks</td><td>Long verticals</td><td>The workhorse directional trade: less vega and theta than an outright, short strike at the target (<a href="structures.html">structures.html field guide</a>).</td><td>Informed on direction more often than retail. Check whether the short strike is a published price target or a deal price.</td></tr></table></div>
 <aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+  <p class="todo"><b>What to do</b>If you trade spreads on the same day they expire, keep a separate record for them. Compare the total with what you paid in costs.</p>
 </section>
 
 <section class="chapter" id="c1">
@@ -145,6 +146,7 @@
 <div class="prose">
 <ul><li><b>Theta differs on the screen, not in the trade.</b> Bull call −0.0274, bull put −0.0286. The difference, 0.0012 a day, is r × PV(10) / 365: the credit-spread holder is sitting on 7.01 of cash that earns interest the Black–Scholes theta of the options doesn't see. Add the cash's interest and they match.</li><li><b>Box = bull call spread + bear put spread.</b> Buy the 100/110 call spread and the 100/110 put spread: worth 2.950 + 7.013 = 9.963 = PV(10) in every state. A vertical is half a box; that's why the debit and credit sum to the box price. If you price boxes for implied financing, you already price verticals' interest gap.</li><li><b>Per unit of width, a digital.</b> CS / W → e^(−rT) × Prob(S<sub>T</sub> &gt; K) as the width shrinks. 2.950 / 10 = 0.295, close to the 105 digital at 0.284. Treat a narrow vertical as a binary bet on the midpoint and a wide one as a smeared binary.</li><li><b>Collar = call spread + bond.</b> Long stock + K1 put − K2 call = PV(K1) + the K1/K2 call spread (<a href="st-collar.html">collar page</a>). A collared holder is long a vertical.</li><li><b>Butterfly = two verticals.</b> Long the 95/100 call spread, short the 100/105: a fly. The fly is the difference of adjacent digitals, i.e. a density bet.</li><li><b>Covered call / short put.</b> Stock + short K2 call = PV(K2) − P(K2) (covered call ≡ short put). Add a long K1 put and you hold PV(K2) plus the bull put spread. Same collar, read through puts.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Say the direction first. Then compare the call version and the put version, and send the one with the narrower quotes.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -176,6 +178,7 @@
 <p><b>American.</b> With no dividend the calls are never exercised early, so the call spread is unchanged. The puts are: the short 110 put in the bull put spread is 10 in the money, and a 1,500-step tree puts the American credit at 7.119 against 7.013 European. Debit + credit is then 10.07, not 9.963. Credit = debit up to interest is a European statement; on single-stock American puts the credit seller is also short 0.106 of early-exercise value. The site says the same in its "where it breaks" note (later: <a href="spreading.html">page 10</a>).</p>
 </div>
 <div data-prob="vertical"></div>
+  <p class="todo"><b>What to do</b>Divide the price by the width to read the chance you are paying for. Buy only if you think it is higher, after costs.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -207,6 +210,7 @@
 <p>Hold the stock at 110 and run the days down. <b>Predict</b> whether time is for you or against you.</p>
 <div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":30,"S":110}' data-focus="cv_c3">At 110, a month left</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":2,"S":110}' data-focus="cv_c3">At 110, two days left</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":2,"S":100}' data-focus="cv_c3">At 100, two days left</button></div>
 </div>
+  <p class="todo"><b>What to do</b>Do not expect the full width when the stock reaches your target early. If you want to be paid soon, choose strikes that are closer or a shorter expiry.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -266,6 +270,7 @@
 <div class="prose">
 <ul><li><b>The flip.</b> Gamma and vega cross zero at 104.1, just below the midpoint; theta crosses at about 104.9. Below it you hold a long call; above it, a short call. A bull call spread that works becomes a short-vol position. Rallying into it, you start wanting vol to fall and time to pass.</li><li><b>Delta peaks between the strikes,</b> at 0.42 at 104.1, where gamma is zero, and falls on both sides. Far from both strikes the spread is either worthless or worth the full width, and delta is zero at both ends.</li><li><b>Vega per delta.</b> 0.046 against 0.114 for the 100 call alone. The spread keeps 38 of the call's 53 deltas and drops 60% of its vega. That is the whole case for spreading (<a href="spreading.html">spreading.html ch. 01</a>).</li><li><b><span class="term" data-t="Vanna" data-def="How delta changes when implied vol moves.">Vanna</span> is negative at spot</b> (−0.0087): vol up, delta down. Higher vol pushes probability mass past the short strike where it pays nothing extra, so the spread looks less like the stock.</li><li><b><span class="term" data-t="Charm" data-def="How delta drifts as a day passes with the stock still.">Charm</span> is small and positive</b> at spot: delta drifts up 0.004 a day toward 0.5 as the long call becomes the only live leg.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>When the stock passes the middle of the spread, look at it again. You now want quiet, so take the gain or accept the wait.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -369,6 +374,7 @@
 <ul><li><b>ATM, regular skew: you buy the rich strike and sell the cheap one.</b> The 95/105 costs 5.288 against 4.999 flat; debit / width goes from 0.500 to 0.529 and the breakeven moves up from 100.02 to 100.31. Inverse skew does the reverse: 4.711, breakeven 99.73.</li><li><b>OTM, the two skew effects cancel.</b> On a regular smile both legs sit on lower vols, which lowers the odds of reaching 110, while the short leg is cheaper still. Net: 1.424 against 1.451 flat. A 105/115 is a cheap tail bet: 14% of width, about a one-in-seven hit rate, long gamma and vega.</li><li><b>ITM is a short-vol position with a high hit rate.</b> The 85/95 is worth 87% of its width, short gamma and vega, and earns theta. It loses on a sell-off through 95, and is mostly a bet that nothing big happens.</li><li><b>Vanna is a placement story.</b> −0.013 at the money in every regime: vol up pushes probability past both strikes. Near zero when both strikes are on the same side.</li><li><b>Hidden delta flips with the regime.</b> Regular skew: the long-vega OTM spread hedges with 0.023 fewer shares than its BS delta (0.246, not 0.269); the short-vega ITM spread needs 0.020 more. Inverse skew flips both signs (+0.017 OTM, −0.024 ITM).</li><li><b>Desk takeaway.</b> Read debit / width as a probability. Skew moves the ATM spread's price by three points of probability; it barely moves the OTM spread's price but changes its hedge ratio by a tenth.</li></ul>
 </div>
 <div data-prob="skew-digital"></div>
+  <p class="todo"><b>What to do</b>Look at the vol of both strikes. If the one you sell has the lower vol, you pay more than a single vol suggests, so aim for a price near the middle.</p>
 </section>
 
 <section class="chapter" id="c6">
@@ -404,6 +410,7 @@
 <ul><li><b>Breakeven move, flat vol:</b> σ/√365 = 1.57% (calendar-day theta), identical to the straddle (<a href="atlas.html">atlas.html ch. 05</a>). A 3% day: +0.061. A flat day: −0.023.</li><li><b>Breakeven with skew</b> (regular skew, each leg at its own vol): the 100/110 call spread needs 1.76% a day, because you own the 30-vol strike and sold the 27.1-vol one, so theta per unit of gamma is higher. The 100/90 put spread needs 1.42%: you own 30 and sold 33.2. Same mechanism as the atlas's skewed breakevens, different strikes and slope.</li><li><b>Over the month:</b> at spot, realized 40 against 30 implied is worth about vega × (40² − 30²) / (2 × 30) = 0.046 × 11.7 = +0.54 a share, if spot stays near 100. That "if" is the trade.</li><li><b>Path dependence is the vertical's defining hedged risk.</b> Gamma is positive below 104.1 and negative above. A stock that rallies early to 110 and then chops turns a long-vol hedged position into a short-vol one, and it pays out realized vol instead of collecting it. The hedged P&amp;L is realized variance weighted by a gamma that changes sign along the path.</li><li><b>Why few desks hedge verticals for vol:</b> the gamma per unit of premium is a fraction of the straddle's and it flips. Verticals are hedged for delta to carry them as skew or digital positions, not to scalp gamma.</li></ul>
 <p>The straddle page's two rulers don't apply here. A vertical pays on the probability of finishing past a strike, not on the size of the move; MAD vs σ doesn't separate holders here the way it does for straddles and flies.</p>
 </div>
+  <p class="todo"><b>What to do</b>If you hedge a spread, check the sign of its gamma each day. If you do not, treat it as a bet on where the stock ends.</p>
 </section>
 
 <section class="chapter" id="c7">
@@ -447,6 +454,7 @@
 <div class="prose">
 <ul><li><b>Price in your head.</b> Narrow spread: width × the digital. The 105 digital ≈ N(d2) = 0.28, so the 100/110 is about 2.8 before skew (2.95 in the model; the gap is the spread's curvature over a 10-wide range). Add skew: + vega × slope × width ≈ +0.2.</li><li><b>Quoting.</b> Verticals trade as one package in the complex order book, quoted in price, not vol. Legging one side leaves you with an outright option and its full vega until the second fill. When you must leg, leg the short strike first only if you're happy to own the naked short for a minute.</li><li><b>Credit or debit, which one to do.</b> Same risk. Choose by (1) which short leg is less likely to be assigned early: the bull call spread's short call (no dividend) versus the bull put spread's deep-in-the-money short 110 put; (2) margin treatment at your broker; (3) where you want the cash. For American single-stock options, (1) usually favors the call version when the short put would be deep in the money.</li><li><b>Early exercise.</b> With 20 days left, the 110 put should be exercised once the stock is below 95.73 (800-step tree, no dividend): below there, taking 110 − S now and earning interest on it beats holding the option. Short it in a bull put spread and you will be assigned into long stock; exercise your 100 put the same day or carry stock plus a put.</li><li><b>Dividends.</b> The bull call spread's short call can be assigned the day before an ex-date if the dividend exceeds its remaining time value. You wake up short stock and owe the dividend. A $1 dividend going ex in 15 days lowers the 100/110 call spread by 0.37 (to 2.58).</li><li><b>Borrow.</b> A borrow fee lowers the forward like a dividend: at a 10% fee the call spread drops to 2.65 and the put credit rises to 7.32. Debit + credit is still 9.963, because the forward term cancels between the two strikes. A <span class="term" data-t="Hard to borrow" data-def="A stock with few shares to lend, so shorting it costs a fee.">hard-to-borrow</span> name moves both versions together; it does not open a gap between them (European).</li><li><b>Pin.</b> Spot at the short strike into the close is the worst place to be: you don't know whether you'll be assigned. Spot at the long strike decides whether you exercise. Close or roll the spread when spot is within a strike's bid–ask of either strike late on expiry day.</li><li><b>Margin.</b> Under the standard strategy-based rule (<a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf" target="_blank" rel="noopener">Cboe Margin Manual</a>): long must expire with or after the short; the requirement is the lesser of the short option's requirement and the spread's maximum potential loss, with longs paid in full. - Bull call spread: pay the 2.95 debit, $295. Nothing more. - Bull put spread: max loss 10 − 7.013 = 2.987, or $299, with the $701 credit applied. The naked short 110 put alone would need 10.26 + 20.00 = $3,026. - Under portfolio margin both are near their max loss; the vertical is one of the few structures where the two regimes roughly agree (later: <a href="capital.html">page 24</a>).</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>If a dividend is coming, prefer the version whose short option will not be exercised for it. Close either version before the last hour.</p>
 </section>
 
 <section class="chapter" id="c8">
@@ -526,6 +534,7 @@
 <div class="prose">
 <p>Reads as: the spread carries 0.027 of vega at 40 vol against the call's 0.114, so the crush costs it a third as much. It wins on no move, on a down move and on a modest up move; the outright only wins on the big one. If your view is "up, but not 10%", the vertical is the structure.</p>
 </div>
+  <p class="todo"><b>What to do</b>Before you open, write the three results: above both strikes, between them and below. If you can stand only two of them, reduce the size.</p>
 </section>
 
 <section class="chapter" id="c9">
@@ -544,6 +553,7 @@
 <tr><td>"Debit + credit is always the discounted width."</td><td>Only European. With American puts the 100/110 credit is 7.119, and the sum is 10.07.</td></tr>
 <tr><td>"A vertical is just a cheap outright."</td><td>It's a digital on the strike range. Per unit of width it is a probability, and skew changes it through the digital (+0.18 for the call spread here).</td></tr>
 <tr><td>"Max loss is the debit, so there's no tail risk."</td><td>No price tail risk, but assignment, pin and dividend events are operational tails, and the short leg owns them.</td></tr></table></div>
+  <p class="todo"><b>What to do</b>If you hear “sell the credit spread, it wins more often,” compare it with the debit spread at the same strikes. The odds are the same.</p>
 </section>
 
 <section class="chapter" id="c10">
@@ -590,6 +600,7 @@
 <div class="prose">
 <p><i>Ask the desk: &ldquo;Is this spread cheap against my odds, or only against its width?&rdquo;</i></p>
 </div>
+  <p class="todo"><b>What to do</b>If a spread looks very cheap, ask what the market expects at that price. Then test it with the stock at your target five days from now.</p>
 </section>
 
 </main>

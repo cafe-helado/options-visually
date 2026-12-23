@@ -107,6 +107,7 @@
 <tr><td>Buffer / defined-outcome ETFs</td><td>Long ATM put, short OTM put, short call</td><td>The buffer is the put spread; the call sets the cap. Outcome ETFs grew from about $5 billion in 2018 to $181 billion by end-2024 (<a href="https://alphaarchitect.com/how-buffer-etfs-promise-to-protect-you-and-why-they-cant-do-it-all/" target="_blank" rel="noopener">Alpha Architect</a>, citing BlackRock and Morningstar).</td><td>A seagull with the long put at the money. Set by formula on a calendar; caps move with vol, skew and rates at each reset.</td></tr>
 <tr><td>Systematic collar indices</td><td>Seagull</td><td>Cboe's CLLZ buys a monthly 2.5%–5% S&amp;P 500 put spread and sells a call to cover it (<a href="https://www.cboe.com/insights/posts/benchmark-indices-series-hedging-downside-exposure-with-pput-cll-and-cllz-indices" target="_blank" rel="noopener">Cboe</a>).</td><td>Rule-based, so the strikes are knowable in advance.</td></tr></table></div>
 <aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about <span class="term" data-t="Realized vol" data-def="How much the stock actually moved, as an annual rate.">realized vol</span>, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+  <p class="todo"><b>What to do</b>If you own a fund that resets options by a formula, read the date and the three strikes. Do not buy it in the middle of the period without checking what is left.</p>
 </section>
 
 <section class="chapter" id="c1">
@@ -134,6 +135,7 @@
 <div class="prose">
 <ul><li><b>Put-spread collar.</b> Stock + seagull = stock + 95/85 put spread − 105 call. At expiry it pays S<sub>T</sub> + 10 below 85, 95 from 85 to 95, S<sub>T</sub> from 95 to 105, and 105 above. Protection over a 10-point band; the stock comes back below 85.</li><li><b>Through <span class="term" data-t="Parity" data-def="Call minus put equals stock minus the present value of the strike. It ties any option to its twin.">parity</span>, all calls.</b> P(K) = C(K) − S + PV(K), so P(95) − P(85) = PV(10) − [C(85) − C(95)]. The seagull is PV(10) − CS(85,95) − C(105) = 9.963 − 8.721 − 1.674 = −0.432: a bond worth the band, short the call spread below it, short the call above.</li><li><b>Hedged seagull = collar − 85 put.</b> Stock + 95P − 105C is the collar, worth PV(95) + CS(95,105) (<a href="st-collar.html">collar page</a>). Subtract the 85 put. The hedger is long a collar and short a crash put.</li><li><b>Buffer ETF version.</b> Move the long put to the money (100/90 put spread, cap call) and you have the buffer-ETF shape: the first 10% of losses absorbed, everything below given back.</li><li><b>Bullish seagull.</b> Long call spread funded by a short put: +C(K<sub>m</sub>) −C(K<sub>h</sub>) −P(K<sub>l</sub>). Same algebra, flipped; it is a risk reversal with the upside capped.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Compare it with a plain collar and see what the lower put pays you. If it is a few cents, keep the full protection.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -162,6 +164,7 @@
 <p><b>American.</b> The long 95 put and short 85 put both carry early-exercise value. The short 85 is the one that matters: deep in, it can be <span class="term" data-t="Assignment" data-def="The short option holder being made to deliver on the contract.">assigned</span> and you buy stock at 85 while still long the 95 put; exercise the 95 and you've collected the full 10-point band early, on top of the credit. The ceiling becomes 105 undiscounted with no dividend.</p>
 <p><b>Where it breaks.</b> The bounds are for the package with its stock. Take the stock away and the short call has no ceiling on its losses.</p>
 </div></details>
+  <p class="todo"><b>What to do</b>Write the price below which you have no protection. If your worry lies below it, this is the wrong hedge.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -205,6 +208,7 @@
 <div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":30,"S":86}' data-focus="cv_c3">Seagull at 86, 30 days</button><button class="act ghost" data-preset="c3" data-patch='{"set":0,"days":0,"S":86}' data-focus="cv_c3">Seagull at 86, expiry</button><button class="act ghost" data-preset="c3" data-patch='{"set":1,"days":0,"S":75}' data-focus="cv_c3">Collar at 75, expiry</button></div>
 </div>
 <div data-prob="seagull"></div>
+  <p class="todo"><b>What to do</b>Look at the position on the way down and not only at expiry. Before the last day you lose more between the strikes than the picture shows.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -263,6 +267,7 @@
 <div class="prose">
 <ul><li><b>Delta flattens in the band.</b> The options delta is about −0.52 from 90 to 95, so the hedged delta is +0.48 there: the put spread is doing its job. Below 85 the options delta shrinks back toward −0.24 at 80, and the hedged position is long 0.76 of stock again.</li><li><b>Gamma is short almost everywhere.</b> Only near 95 is it long (+0.0025). At 85 it is −0.031: the short put sits exactly where a sell-off takes you. Compare the collar, whose gamma turns positive in a sell-off.</li><li><b>Vega short, and shortest in the wings.</b> −0.056 at 85, −0.079 at 110. A sell-off that lifts vol hurts the seagull holder where the collar holder would gain.</li><li><b><span class="term" data-t="Vanna" data-def="How delta changes when implied vol moves.">Vanna</span></b> −0.009 at spot: vol up, the seagull gets shorter delta (hedged: less long). It turns positive between 95 and 90 (+0.008 at 90).</li><li><b><span class="term" data-t="Charm" data-def="How delta drifts as a day passes with the stock still.">Charm</span></b> pushes delta toward zero at +0.005 a day now, +0.033 a day in the last week.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Test it with a fall that takes the stock to the lower put. If the hedge stops working where you need it, buy that put back.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -364,6 +369,7 @@
 <div class="prose">
 <ul><li><b>Regular skew makes the crash put the richest leg.</b> At 34.9 vol the 85 put pays 0.184 instead of 0.080. Skew still costs the seagull 0.185 of credit, against 0.289 for the collar, and the zero-cost call is 105.86 against the collar's 105.21.</li><li><b>Inverse skew removes the reason to do it.</b> The 85 put drops to 0.024 at 25.1 vol, so the seagull's zero-cost call (108.07) is only 0.14 above the collar's (107.93). You take the whole crash tail for almost no extra cap.</li><li><b>ATM, the buffer-ETF shape, is close to skew-neutral at spot.</b> The 100/90/110 costs 2.19 flat and 2.20 on regular skew: the rich 90 put sold offsets the cheap 110 call. Its zero-cost call even moves out slightly under regular skew (101.91 against 101.66). Gamma and vega are near zero at spot.</li><li><b>ITM is a short-stock position with a band.</b> A 105/95 put spread costs about 4.7, so the zero-cost call lands below spot (97.6 flat, 98.2 regular). Hedged, the stock is mostly sold. Vanna turns positive.</li><li><b>Hidden delta flips with the regime.</b> The OTM seagull is short vega, so under regular skew a rally that lowers fixed-strike vols makes it +0.010 longer than its BS delta; under inverse skew the sign flips to −0.007.</li><li><b>Desk takeaway.</b> The seagull is a regular-skew trade placed out of the money. Check the regime first: the steeper the put skew, the more cap the crash put buys; in a call-skew name you are selling the tail for pennies.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Take this trade only if the low put is expensive against its own past. If skew is flat, a collar gives more for nearly the same.</p>
 </section>
 
 <section class="chapter" id="c6">
@@ -409,6 +415,7 @@
 <ul><li><b>Flat vol.</b> Net gamma −0.0112 and the usual identity: breakeven move σ/√365 = 1.57% (calendar days). Quieter days pay the hedged holder, bigger days cost.</li><li><b>Skewed vol.</b> Each leg at its own vol (31.5 / 34.9 / 28.5): gamma −0.0164 and the breakeven falls to 1.33%. That is worse for the holder: theta per unit of gamma scales with each leg's σ², and the biggest short-gamma leg, the 105 call, is marked at the lowest vol on the ticket. You collect less rent per unit of gamma sold, so a smaller day already costs you.</li><li><b>Skew carry vs R.</b> Delta-hedged, stock realizing 30, repricing the whole seagull over a one-day move. Expected $ per day per seagull: −1.22 at R = 0 (sticky delta), −0.57 at R = 1 (<span class="term" data-t="Sticky strike" data-def="The assumption that each strike keeps its implied vol when the stock moves.">sticky strike</span>), +0.04 at R = 2, +0.60 at R = 3 (fixed-strike vols move −(R − 1) × 0.30 × ln(S/S0); expectation by 80-point Gauss–Hermite, no Monte Carlo). Breakeven R ≈ 1.9, as for the collar (<a href="dynamics.html">dynamics.html ch. 04</a>), but each unit of R is worth less (about $0.60 a unit here against about $0.90 for the collar page's vega-neutral collar side, a rough comparison since the sizing differs) because the short 85 put offsets part of the skew position.</li><li><b>Path dependence.</b> The hedged P&amp;L is realized variance weighted by a gamma that is short almost everywhere and most short at the lower strike. A grind down to 85 with high realized vol is the worst path: short gamma, short vega, and R jumping above 2 all at once.</li></ul>
 <p>The straddle page's two rulers don't separate anyone here. The seagull's tail matters through the short 85 put, but that is a strike-location and skew question (sections 5, 8B), not a MAD-vs-σ split between holders.</p>
 </div>
+  <p class="todo"><b>What to do</b>If you hedge it, price each option at its own vol. A single vol makes the trade look safer than it is.</p>
 </section>
 
 <section class="chapter" id="c7">
@@ -424,6 +431,7 @@
 <div class="prose">
 <ul><li><b>Price in your head.</b> Start from the collar, then add the lower put: seagull credit = collar credit + P(K<sub>l</sub>). 0.352 + 0.080 = 0.432 flat. On skew, mark the lower put at its own (higher) vol first: that leg moves most.</li><li><b>Zero-cost strike.</b> The client names floor and buffer; you solve the call. The 105 call loses about 0.30 per strike point on the skewed surface (<a href="st-verticals.html">verticals page</a>), so every 0.03 of edge in the package is about 0.1 of a strike.</li><li><b>Tied to stock.</b> At 54 deltas a contract (options only), the package crosses with stock so the price is about vol and skew. Agree on the reference and delta at execution.</li><li><b>Legging.</b> Three legs, three chances to be left with an outright. The worst one to be missing is the short 85 put: without it you're running a collar you didn't price.</li><li><b>Early exercise.</b> The short 85 put is the assignment risk. In a sell-off below about 85 with time left, expect assignment: you buy stock at 85, still long the 95 put. Exercise the 95 and the full 10-point band is collected early, on top of the credit. The short call can be assigned the day before an ex-date when the dividend exceeds its remaining time value.</li><li><b>Pin.</b> Three strikes, three pins. The one that matters at expiry is the short 85 put (you don't know if you'll own stock) and the short 105 call (you don't know if you'll lose it).</li><li><b>Dividends and borrow.</b> Both lower the forward: puts richer, calls cheaper. The zero-cost call comes in, exactly as for the collar (a $1 dividend moved the collar's call from 105.21 to 103.34). A hedger in a <span class="term" data-t="Hard to borrow" data-def="A stock with few shares to lend, so shorting it costs a fee.">hard-to-borrow</span> name can lend the shares.</li><li><b>Margin.</b> Under the standard strategy-based rule (<a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf" target="_blank" rel="noopener">Cboe Margin Manual</a>) there is no seagull rule. Against stock, the call is covered (no requirement; stock at 50% initial, 25% maintenance) and the 95/85 put spread is a debit spread paid in full ($124). Whether the collar's reduced maintenance (lower of 10% of the put strike plus out-of-the-money amount, or 25% of the call strike) still applies once the floor is a spread is a firm-level question; check it. Options only, the short call is naked: 1.67 + max(20% × 100 − 5, 10% × 100) = 16.67, or $1,667, plus the put spread.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>When it is quoted at zero cost, ask for the price of each option. Compare the call strike with what the middle prices would give you.</p>
 </section>
 
 <section class="chapter" id="c8">
@@ -485,6 +493,7 @@
 <p><b>C. A quarterly reset at the JPMorgan moneyness.</b> 90 days, long 95 put, short 80 put, call sold to make it zero cost.</p>
 <ul><li>Flat 30 vol: call at 109.49 (collar with no short put: 108.32).</li><li>Skewed: call at 108.47 (collar: 106.34).</li><li>Selling the −20% put buys 2.14 of cap on the skewed surface, against 1.17 on a flat one. Steeper skew makes the deep put worth more to sell, and that is the economic case for the put-spread collar over the plain one. The dealer who takes the other side every quarter accumulates long deep puts and short near puts.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Before you agree, look at a 20% gap. If the result is close to having no hedge, say so to yourself in writing.</p>
 </section>
 
 <section class="chapter" id="c9">
@@ -502,6 +511,7 @@
 <tr><td>"Seagulls are long vol like collars are."</td><td>The collar options are long vega below spot; the seagull is short vega almost everywhere (−0.056 at 85, −0.027 at 100).</td></tr>
 <tr><td>"Steeper skew makes hedging more expensive, period."</td><td>It makes the floor more expensive and the crash put more valuable to sell. At 90 days the short −20% put buys 2.14 of cap on skew, 1.17 flat.</td></tr>
 <tr><td>"Hedged, it's just theta income."</td><td>It's short gamma with a skewed breakeven of 1.33% a day, and skew carry that turns against you when R is below 2.</td></tr></table></div>
+  <p class="todo"><b>What to do</b>If you call it protection, add “down to” and the price. If you cannot say the price, you do not know what you own.</p>
 </section>
 
 <section class="chapter" id="c10">
@@ -549,6 +559,7 @@
 <div class="prose">
 <p><i>Ask the desk: &ldquo;Would the client still choose this if we showed the &minus;30% line first?&rdquo;</i></p>
 </div>
+  <p class="todo"><b>What to do</b>Judge it on the bad day in the first week and not on the last day. If that loss is too large, choose the collar.</p>
 </section>
 
 </main>

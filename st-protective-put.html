@@ -111,6 +111,7 @@
 <p>Whether the insurance is worth it is contested. AQR's <a href="https://www.aqr.com/insights/research/white-papers/pathetic-protection-the-elusive-benefits-of-protective-puts" target="_blank" rel="noopener">"Pathetic Protection"</a> finds puts "quite ineffective at reducing drawdowns versus the simple alternative of statically reducing exposure", because of path dependence and the volatility risk premium.</p>
 </div>
 <aside class="lens"><span class="lab">Before you trade against any of these</span><p>Ask whether they trade on price or on a schedule, whether they know something about realized vol, whether they could be forced to reverse, and how crowded the trade is. The <a href="st-straddle.html#c0">straddle page</a> works through the four questions.</p></aside>
+  <p class="todo"><b>What to do</b>Before you buy protection, write the loss you cannot take and the date until which you need cover. If you have neither, own fewer shares.</p>
 </section>
 
 <section class="chapter" id="c1">
@@ -140,6 +141,7 @@
 <ul><li><b>Protective put = long call + T-bills.</b> Stock replacement in reverse: an investor who owns the stock and buys the put holds what the call buyer holds, with the strike's cash parked in bills instead of in the stock. What differs is dividends (the stock holder gets them), borrow (the stock holder can lend), and tax and voting.</li><li><b>Protective put = <span class="term" data-t="Conversion" data-def="Long stock, long put, short call at one strike: a loan in disguise.">conversion</span> − short call.</b> A conversion is long stock, long put, short call, and earns the financing rate. Buy back its call and you're left with the protective put. To a revcon desk, the hedger is a conversion that has bought back its call.</li><li><b>Protective put + short OTM call = collar.</b> Sell upside to pay for the floor; a zero-cost collar is a protective put financed by a covered call. See the <a href="st-collar.html">collar page</a>.</li><li><b>Protective put + short lower put = put-spread protection.</b> Buy the 95, sell the 85: cheaper, with the floor gone below 85. The disaster case comes back.</li><li><b>Protective put vs long put alone.</b> Same put; the stock leg adds +1 delta and nothing else. The hedge changes direction, never the volatility position (later: <a href="atlas.html">page 19</a>).</li><li><b>Deep in-the-money protective put = a T-bill.</b> Long stock with a 120 put: 100 + P(120) is about PV(120) plus a small call. You've locked in a sale at 120 and own the residual upside above it.</li></ul>
 </div>
 <div data-prob="floor"></div>
+  <p class="todo"><b>What to do</b>Compare the shares with a put to a call with the rest in Treasury bills. If the second is cheaper to trade and you do not mind selling the shares, use it.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -180,6 +182,7 @@
 <p><b>Breakeven against what.</b> Money in the position could have been in bills at 4.5%. Against cash the stock must finish at 101.70, not 101.32.</p>
 <p><b>European vs American.</b> Deep in the money the American put is exercised early: you deliver the stock you hold at 95 and start earning interest on the cash. For the 30-day 95 put that happens below about 80.7 (binomial, 2,000 steps). The European version trades below its expiry floor of 95 there, at 80 + 14.72 = 94.72, just above PV(95).</p>
 </div>
+  <p class="todo"><b>What to do</b>Remember that the floor holds on the last day. If you may need the money earlier, look at what the pair is worth on that earlier day.</p>
 </section>
 
 <section class="chapter" id="c3">
@@ -210,6 +213,7 @@
 <p>Hold the stock at 95 and run the days down. <b>Predict</b> how much the wait costs.</p>
 <div class="btnrow"><button class="act ghost" data-preset="c3" data-patch='{"days":30,"S":95}' data-focus="cv_c3">At 95, day one</button><button class="act ghost" data-preset="c3" data-patch='{"days":0,"S":95}' data-focus="cv_c3">At 95, at expiry</button><button class="act ghost" data-preset="c3" data-patch='{"days":7,"S":80}' data-focus="cv_c3">At 80, a week left</button></div>
 </div>
+  <p class="todo"><b>What to do</b>Write the premium as a yearly cost before you roll it. If it takes most of what you expect to earn, stop rolling.</p>
 </section>
 
 <section class="chapter" id="c4">
@@ -246,6 +250,7 @@
 <p>Position greeks, per share of stock held.</p>
 <ul><li><b>Delta.</b> +0.753 = 1 − 0.247. <span class="term" data-t="Charm" data-def="How delta drifts as a day passes with the stock still.">Charm</span> +0.0027 a day: with the stock still at 100 the put's delta fades and the position drifts back toward plain stock. A month-end protective put that hasn't been hit is nearly no protection in its last week.</li><li><b>Gamma.</b> Positive: the position gets shorter as the stock falls (+0.534 at 95) and longer as it rises. That's the floor, expressed locally.</li><li><b>Theta is rent less carry.</b> The put pays ½ΓS²σ²/365 = 0.0453 a day of gamma rent and earns 0.0032 of interest on the strike it would receive: −0.0421. Same rent as the 95 call; the carry runs the other way.</li><li><b>Vega.</b> +0.091 per point at 30 days, +0.175 at 90. Protection bought long-dated is mostly a vol-level position.</li><li><b><span class="term" data-t="Vanna" data-def="How delta changes when implied vol moves.">Vanna</span> −0.0063 per vol point, <span class="term" data-t="Volga" data-def="How vega changes when implied vol moves: exposure to the vol of vol.">volga</span> +0.0012.</b> A vol rise makes the put's delta more negative, so the position gets shorter: protection kicks in harder when vol jumps. Its vega also grows as vol rises.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Do not expect the put to cover the first few points of a fall. If those hurt, use a higher strike or hold less.</p>
 </section>
 
 <section class="chapter" id="c5">
@@ -338,6 +343,7 @@
 <div class="prose">
 <ul><li>Regular skew is the insurance markup: the OTM 90 put costs 0.56 instead of 0.40 (+42%), more in percentage terms than the 95 (+11%). The cheaper the policy looks in dollars, the bigger the markup in vol.</li><li>Inverse skew makes downside cover cheap (0.26 for the 90) because the bid is in the calls. On a meme or takeover name the put is the inexpensive side; the risk you're insuring against may also be smaller than the call <span class="term" data-t="Wing" data-def="The far out-of-the-money strikes on either side.">wing</span>'s.</li><li>Hidden delta flips with the regime. Regular skew: a fall lifts the strike's vol, so the put gains delta and you're more hedged than the screen (+0.867 against +0.884 on the 90; +0.500 against +0.534 at the money). Inverse skew: less hedged (+0.939, +0.568).</li><li>OTM placement is catastrophe cover: delta 0.88–0.93, a 10-point deductible, and a low hit rate; it pays only on a large fall. ATM halves the delta and costs 3.24 a month, a vol trade more than a hedge. ITM (110) is a locked-in sale at 110 with a small call on top: delta 0.11–0.18, and max loss under 0.50 is mostly carry and time value.</li><li>The ITM version under regular skew is the cheapest lock (0.07 of loss to the floor) because the 110 strike sits at low vol; under inverse skew the same lock costs 0.46.</li><li>Desk takeaway: price the floor off the skew at its strike, compare the markup with what vol does in your sell-offs (the breakeven test above), and quote the hedge ratio with its dynamics rule.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Buy protection when nobody asks for it. If vol has already jumped, use a put spread or sell shares.</p>
 </section>
 
 <section class="chapter" id="c6">
@@ -384,6 +390,7 @@
 <ul><li><b>The hedge.</b> Sell 75 of the 100 shares per contract. You're left long 25 shares and one put: delta-flat, long gamma.</li><li><b>Breakeven move:</b> 30/√365 = 1.57% a day on calendar-day theta (later: <a href="atlas.html">page 19</a>, chapter 05). Bought on the skew at 31.5 vol, 1.65%: the markup widens the band you need to beat.</li><li><b>A flat day:</b> −0.045 a share, −$4.53 a contract. <b>A 3% day:</b> +0.165 of gamma against −0.045 of rent, +0.120 net, +$12.01 a contract.</li><li><b>Over the month:</b> realized 40 against 30 implied gives about +1.06 a share, $106 a contract.</li><li><b>Path.</b> The gamma sits at 95. A sharp fall to 95 and chop there pays the most; a slow drift up from 100 pays nothing and bleeds rent.</li><li><b>Unhedged is what most holders run.</b> They keep the stock, so day to day it's 75% stock delta plus a long-vol overlay paying the skew. That's why AQR finds simply holding less stock often caps drawdowns more cheaply (chapter 00).</li></ul>
 <p>The <a href="st-straddle.html">straddle page</a>, chapter 06, covers how a trade held to expiry and the same trade hedged can be judged differently.</p>
 </div>
+  <p class="todo"><b>What to do</b>If you want protection, do not hedge it away. If you want movement, buy a straddle and leave the shares out.</p>
 </section>
 
 <section class="chapter" id="c7">
@@ -417,6 +424,7 @@
 <div class="prose">
 <ul><li><b>Strike = deductible.</b> The 100 put costs 3.24 with no deductible; the 95 costs 1.32 with a 5-point deductible. Another 5 points (the 90 put, 0.40) cuts it by 70% again. Choose it from the loss you can't take, not from the premium you like.</li><li><b>Tenor = bill shape.</b> One 1-year 95 put costs 7.36; rolling monthly at today's price costs 15.87. Monthly rolling re-strikes the floor each month (it follows the stock up), and you pay for that with gamma rent (<a href="structures.html">page 09</a> calls monthly at-the-money rolling "one of the most expensive habits in options").</li><li><b>Protect the window.</b> Hedge through the event or the lock-up that matters, then stop. The put's theta is highest in its last weeks.</li><li><b>Quote as a package.</b> A married put trades stock and put together at a net price (101.32). Check it through parity against the 95 call plus PV(95); a mismatch is a mispriced leg or a forward (dividend, borrow) you didn't account for (<a href="parity.html">page 03</a>).</li><li><b>Early exercise.</b> Deep in the money the American put should be exercised: below about 80.7 for the 30-day 95. Exercising delivers your stock at 95 and starts the interest on the proceeds. Wait until after an ex-date if a dividend is due: the stock you hold earns it (<a href="early-exercise.html">page 04</a>).</li><li><b><span class="term" data-t="Hard to borrow" data-def="A stock with few shares to lend, so shorting it costs a fee.">Hard to borrow</span>.</b> Don't exercise: the stock you own earns the lending fee, and puts on HTB names trade rich because the forward is low. That richness is borrow, not insurance markup.</li><li><b>Expiry.</b> OCC exercises puts a cent or more in the money automatically. If you want to keep the stock, file a do-not-exercise or sell the put before the close.</li><li><b>Corporate actions.</b> After a special dividend, split or merger the put is adjusted and may deliver something other than the 100 shares you hold. Check the memo; a protective put that no longer matches its stock is a position in two things.</li><li><b>Margin.</b> Under the Cboe margin rules the put is paid in full and the stock carries 50% initial. Maintenance on the stock is the lower of 10% of the put strike plus any out-of-the-money amount, or 25% of the stock's value: min(9.50 + 5, 25) = $1,450 a contract here (<a href="https://cdn.cboe.com/resources/membership/Margin_Manual.pdf" target="_blank" rel="noopener">Cboe Margin Manual</a>).</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Choose the deductible first and the length second. Take the lowest strike with which you could still sleep.</p>
 </section>
 
 <section class="chapter" id="c8">
@@ -510,6 +518,7 @@
 <div class="prose">
 <ul><li>The 95 put is worth 15.90 (14.73 if vol had stayed at 30). Position P&amp;L: −5.43, against −20 for the stock.</li><li>That beats the expiry floor of −6.32: the put still holds 0.90 of time value, most of it from the vol spike.</li><li>Sell the put now and you've monetized 14.57 of protection at a 60-vol mark; hold it and the stock may recover through 95, taking the vol premium with it. Many hedgers monetize and re-strike lower, which is a fresh trade at the most expensive vol of the year.</li></ul>
 </div>
+  <p class="todo"><b>What to do</b>Write today at what price you sell the put in a crash. If the day comes, do it, and buy a cheaper one if you still need cover.</p>
 </section>
 
 <section class="chapter" id="c9">
@@ -529,6 +538,7 @@
 <tr><td>"Exercise the put when the stock crashes."</td><td>Selling it usually beats exercising until it is deep (below about 80.7 at 30 days), and it captures the vol spike (scenario 8C).</td></tr>
 <tr><td>"Puts on hard-to-borrow names are expensive insurance."</td><td>Mostly borrow: the low forward makes puts rich through parity, not through the insurance markup.</td></tr>
 <tr><td>"Theta is the cost."</td><td>Gamma rent is 0.0453 a day; interest on the strike gives back 0.0032. Judge the rent against the moves you expect.</td></tr></table></div>
+  <p class="todo"><b>What to do</b>If you call a put a waste after a calm year, ask whether you say the same of your home insurance. Then check the price and not the outcome.</p>
 </section>
 
 <section class="chapter" id="c10">
@@ -576,6 +586,7 @@
 <div class="prose">
 <p><i>Ask the desk: &ldquo;Which of our hedges worked in the last slow decline?&rdquo;</i></p>
 </div>
+  <p class="todo"><b>What to do</b>If you fear a fast fall, a put fits. If you fear a slow decline, it helps you far less, so sell some shares instead.</p>
 </section>
 
 </main>
