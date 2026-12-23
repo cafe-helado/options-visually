@@ -99,6 +99,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 66. **Done** as `case-quotes.html` (24.06): August 5, 2024, an index built from quotes, and what wide quotes do to a stop.
 67. **Done** as `case-hedge.html` (24.07). April 2025 as a second recent case, if the closes can be sourced: a week with the largest one-day rise in years in the middle of a sell-off, and what a short call or a hedge did in it.
 68. **Done** as `calendar.html`: the dates of 2027 laid over one trade, event vol by evening, twelve weeks on real dates with a calendar file, and one line on `today.html`.
+69. **Done** as `themes.html`: two blind records, six questions that suggest two themes, the pair on four kinds of day, a plan to copy.
 
 ---
 

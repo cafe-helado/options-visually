@@ -528,6 +528,9 @@ FINRA Notice 26-10, whose phase-in ends on October 20, 2027. `verify.js` can onl
 **Where to look** (`where-to-look.html`) keeps a log of five vols a day under `ov-readings-v1`. Its `G` array is derived from `W` in
 `real-months.html`, and `verify.js` rebuilds it. The outside links were found through a search, not opened, because the build machine could not reach the sites.
 
+**Pick two themes** (`themes.html`) copies two rows of `R` from `book-lab.html` and the legs of `THEMES` in `paper.html`, both checked to be equal.
+The points in `Q` are a judgment. It keeps no state.
+
 **The calendar** (`calendar.html`) and one line on `today.html` read `assets/dates.js`, which covers 2027 and nothing later. Each December, look up the
 next year (Federal Reserve, BLS, NYSE), replace the lists and chapter 04, and change the year in the titles. Dates are day numbers in UTC, never `Date` objects. It keeps no state.
 

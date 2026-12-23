@@ -3702,6 +3702,25 @@ PAGES["case-oil"] = () => {
   { const s = M.sdOf(18, 1, 200); yes("a day before, even by dollars the settlement is too unlikely to print", (18 + 37.63) / s > 12); }
   eq("future at the settlement", M.fut4(-37.63), -55360, .01); eq("short put at the settlement", M.put4(-37.63, 5, .5), -42130, .01); eq("a put spread stops at its width", M.spr4(-37.63, 5, .5, 0), -4500, .01); eq("wherever it settles", M.spr4(-200, 5, .5, 0), -4500, .01);
 };
+PAGES["themes"] = () => {
+  const M = load("themes.html", ["RA", "RB", "TH", "KS", "Q", "points", "pick", "pair", "dayOf", "run", "DAYS4"]), B = load("book-lab.html", ["R", "CR"]), W = load("paper.html", []), P = proseOf("themes.html"), T = tablesOf("themes.html").filter(t => t.length > 1), n = c => +String(c).replace(/−/g, "-").replace(/[+$,%]/g, "");
+  yes("record A is the condor of the book lab, B the straddle", M.RA.join() === B.R.condor.join() && M.RB.join() === B.R.straddle.join());
+  const legs = Object.fromEntries(window.THEMES.map(t => [t.k, t.legs.split("\n").map(l => l.split(",")).filter(l => l[1] !== "stock").map(l => [+l[0], l[1], +l[2], +l[3], +l[4]])]));
+  yes("the six trades are those of the paper book", M.KS.slice().sort().join() === Object.keys(legs).sort().join() && M.KS.every(k => JSON.stringify(M.TH[k].legs.map(l => [l[0], l[1] ? "call" : "put", l[2], l[3], l[4]])) === JSON.stringify(legs[k])));
+  /* the box about A and B */
+  const add = a => a.reduce((s, x) => s + x, 0), up = a => a.filter(x => x > 0).length; let r = 0, long = 0; M.RB.forEach(x => { r = x < 0 ? r + 1 : 0; long = Math.max(long, r); });
+  says(P, "It gained in {} of the 59 months, and in its worst month it lost {}. The 59 months add up to +{}", [up(M.RA), -Math.min(...M.RA), add(M.RA)]);
+  says(P, "It gained in {} months, once lost for {} months in a row, and made {} in its best one. The 59 months add up to {}", [up(M.RB), long, Math.max(...M.RB), add(M.RB)]);
+  says(P, "the condor lost {} and the straddle made {}", [-B.CR.condor, B.CR.straddle]); eq("months in the record", M.RA.length, 59, 0); eq("the running total", M.run(M.RA, 20)[20], add(M.RA.slice(0, 20)), 1e-9);
+  /* the four days, by the second pricer, worst loss found at the strikes and far away */
+  const day = [[100, 5, 0], [103, 5, -1], [90, 1, 10], [108, 1, -2]], pv = (k, S, d, dv) => 100 * legs[k].reduce((s, l) => s + l[0] * (l[3] - d <= 0 ? Math.max(0, l[1] === "call" ? S - l[2] : l[2] - S) : WK[l[1]](S, l[2], l[3] - d, l[4] + dv)), 0), v0 = k => pv(k, 100, 0, 0);
+  const risk = k => { const d = Math.min(...legs[k].map(l => l[3])); return v0(k) - Math.min(...[0.01, 1000].concat(legs[k].map(l => l[2])).map(S => pv(k, S, d, 0))); }, G = k => day.map(([S, d, dv]) => 100 * (pv(k, S, d, dv) - v0(k)) / risk(k)), t = tableAt(T, ["For $100 at risk"]), order = ["event", "premium", "skew", "term", "cheap", "hedge"];
+  order.forEach((k, i) => G(k).forEach((x, j) => { eq("day table, " + k + " " + (j + 1), n(t[i + 1][j + 1]), x, 0.51); eq("  the page's own", M.dayOf(k, j), x, 0.35); }));
+  const both = (a, b) => G(a).map((x, i) => (x + G(b)[i]) / 2); says(P, "half in each loses {} of the $100", [-both("event", "premium")[2]]); says(P, "the same day makes {}", [both("premium", "cheap")[2]]); yes("and almost nothing in quiet weeks", Math.abs(both("premium", "cheap")[0]) < 1); yes("low puts and protection lose most of a stake on a fast rise", G("skew")[3] < -60 && G("hedge")[3] < -60); yes("premium loses more on the rise", G("premium")[3] < G("premium")[2]); yes("news loses about as much as premium in the fall", Math.abs(G("event")[2] - G("premium")[2]) < 5);
+  /* every one of the 324 ways to answer */
+  let c = 0, bad = 0, same = 0, seen = new Set(), penal = 0; const rec = (i, A) => { if (i === 6) { c++; const z = M.pick(A), s = {}; M.KS.forEach(k => s[k] = A.reduce((q, a, j) => q + (M.Q[j][1][a][1][k] || 0), 0)); if (s[z.first] < Math.max(...Object.values(s))) bad++; if (z.first === z.second) same++; const net = k => s[k] + Math.min(0, ...both(z.first, k)) / 10; if (M.KS.some(k => k !== z.first && net(k) > net(z.second) + 0.05)) penal++; seen.add(z.first).add(z.second); return; } M.Q[i][1].forEach((_, a) => rec(i + 1, A.concat(a))); }; rec(0, []);
+  eq("ways to answer", c, 3 ** 5 * 2, 0); eq("  the first theme has the most points", bad, 0, 0); eq("  the second is another one", same, 0, 0); eq("  and is the best after the points taken off", penal, 0, 0); eq("  every theme is somebody’s answer", seen.size, 6, 0); yes("every answer that gives a point says why", M.Q.every(q => q[1].every(o => !Object.values(o[1]).some(x => x > 0) || typeof o[2] === "string")));
+};
 PAGES["calendar"] = () => {
   const M = load("calendar.html", ["DATES", "trade", "fairVol", "weeks", "ics", "JOB"]), D = M.DATES, P = proseOf("calendar.html"), T = tablesOf("calendar.html").filter(t => t.length > 1), J = s => { const [y, m, d] = s.split("-"); return new Date(Date.UTC(y, m - 1, d)); }, W = s => J(s).getUTCDay(), of = k => D.EV.filter(e => e.k === k).map(e => D.iso(e.d));
   /* holidays from their rules, not from the list */

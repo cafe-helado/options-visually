@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Pick two themes</title>
+<meta name="description" content="Which reasons for trading suit you? Live through two real five-year records, answer six questions, test the suggested pair of themes on four kinds of day, and copy a one-page plan for your paper book.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Pick two themes">
+<meta property="og:description" content="Which reasons for trading suit you? Live through two real five-year records, answer six questions, test the suggested pair of themes on four kinds of day, and copy a one-page plan for your paper book.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<style>
+  .wide1{max-width:980px;margin:0 auto 26px;padding:0 16px}
+  .qz{border-top:1px solid var(--hair);padding:14px 0} .qz p{margin:0 0 8px;font-size:18px} .qz .btnrow{margin-top:0}
+  [data-q][aria-pressed=true],[data-p][aria-pressed=true]{background:var(--ink)!important;color:var(--card)!important}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px} @media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+  .card1{border:1px solid var(--hair);background:var(--card);padding:16px} .card1 h3{margin:0 0 8px} .card1 p{margin:0 0 8px} .card1 .no{font-family:var(--mono);font-size:12px;color:var(--ink2)}
+  #plan{white-space:pre-wrap;font-family:var(--mono);font-size:13px;line-height:1.6;border:1px solid var(--hair);background:var(--card);padding:14px;margin:0 0 12px;overflow-wrap:anywhere} .simmsg:empty{display:none}
+  .pk{display:block;width:100%;font-family:var(--mono);font-size:16px;padding:8px;margin:4px 0 14px;border:1px solid var(--hair);background:var(--card);color:var(--ink);min-height:42px} .lb{display:block;font-family:var(--mono);font-size:11px;color:var(--ink2)}
+</style>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">Companion &middot; Pick two themes</span>
+  </div>
+</header>
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>Two records</span><i></i></a>
+  <a href="#c2"><span>Six questions</span><i></i></a>
+  <a href="#c3"><span>Four days</span><i></i></a>
+  <a href="#c4"><span>Write it down</span><i></i></a>
+</nav>
+<main>
+<div class="orient">
+  <h2>Pick two themes</h2>
+  <p class="lede">A paper book works when you trade the same reason many times. This page helps you choose the reasons.</p>
+  <p>First you live through two records without knowing what they are. Then six questions suggest two of the six themes from the <a href="paper.html#c2">paper book</a>. Then you test the pair on four kinds of day.</p>
+</div>
+
+<section class="chapter" id="c1">
+  <div class="chead"><div class="cnum">01</div><h2>Which record could you keep?</h2><p class="dek">Two trades, repeated every month, on 59 real months. Each time you accept a loss of $100. Press on, and say when you would give one up.</p></div>
+  <figure class="bleed"><div class="split wide"><div>
+    <div class="figtop"><h3>Total so far, for $100 risked each month</h3></div>
+    <p class="simmsg" id="msg1" role="status"></p>
+    <canvas id="cv1"></canvas>
+    <div class="legend"><span><i class="swl" style="background:var(--blue)"></i>Record A</span><span><i class="swl" style="background:var(--verm)"></i>Record B</span></div>
+  </div><div class="rail panel"><h4 id="mo">Month 0</h4>
+    <div class="btnrow"><button class="act" type="button" data-n="1">Next month</button><button class="act ghost" type="button" data-n="6">Six months</button></div>
+    <div class="btnrow" style="margin-top:8px"><button class="act ghost" type="button" data-stop="0">Give up A</button><button class="act ghost" type="button" data-stop="1">Give up B</button><button class="act ghost" type="button" data-n="0">Start over</button></div>
+    <div class="kv" style="margin-top:18px" id="kv1"></div></div></div>
+  <figcaption>The index and the VIX are real, January 2014 to December 2018. How the options are priced is explained on <a href="practice.html#c1">Paper months</a>.</figcaption></figure>
+  <details class="drop"><summary>What A and B are (play first)</summary>
+    <p>A is an iron condor sold every month. It gained in 46 of the 59 months, and in its worst month it lost $48. The 59 months add up to +$225.</p>
+    <p>B is a straddle bought every month. It gained in 10 months, once lost for 15 months in a row, and made $122 in its best one. The 59 months add up to −$1,043.</p>
+    <p>That does not make A the better trade for you. These were five mostly calm years. In the 21 trading days after September 16, 2008, the condor lost $74 and the straddle made $226. The question here is a different one: which of the two would you have stopped at the wrong moment?</p></details>
+  <div class="prose"><p>Most people give up a trade after its worst month, and that is usually when they have learned the least. If you know in advance which kind of pain you handle badly, choose the other kind and make it smaller.</p></div>
+</section>
+
+<section class="chapter" id="c2">
+  <div class="chead"><div class="cnum">02</div><h2>Six questions</h2><p class="dek">Nobody else sees the answers, and there is no wrong one. The points are ours, and you can read them below.</p></div>
+  <div class="wide1" id="quiz"></div>
+  <div class="wide1"><p class="simmsg" id="msg2" role="status"></p><div class="two" id="res"></div></div>
+  <div class="wide1"><details class="drop"><summary>How the points work</summary>
+    <p>Each answer gives points to the themes it suits. The theme with the most points is the first one. For the second we take off one point for every $10 the pair would lose on the worst of the four days in the next chapter, so that you do not end up with one trade under two names.</p>
+    <div class="tblwrap"><table class="wtab num" id="pts"></table></div></details></div>
+</section>
+
+<section class="chapter" id="c3">
+  <div class="chead"><div class="cnum">03</div><h2>Do your two themes lose on the same day?</h2><p class="dek">Put $50 of risk into each and send four kinds of day through the pair.</p></div>
+  <figure class="bleed"><div class="split wide"><div>
+    <div class="figtop"><h3>Gain or loss on $100 of risk, half in each theme</h3></div>
+    <p class="simmsg" id="msg3" role="status"></p>
+    <canvas id="cv3"></canvas>
+    <div class="legend"><span><i class="sw" style="background:var(--blue)"></i>First theme</span><span><i class="sw" style="background:var(--ochre)"></i>Second theme</span><span><i class="sw" style="background:var(--ink)"></i>Together</span></div>
+  </div><div class="rail panel"><h4>The pair</h4><label class="lb" for="pa">First theme<select class="pk" id="pa"></select></label><label class="lb" for="pb">Second theme<select class="pk" id="pb"></select></label><div class="kv" id="kv3"></div></div></div>
+  <figcaption>The example trades of the paper book, just opened. For protection only the put spread is counted, not the shares it protects.</figcaption></figure>
+  <div class="tblwrap"><table class="wtab num" id="days">
+    <tr><th>For $100 at risk</th><th>Five quiet days</th><th>Up 3% in five days</th><th>Down 10%, vol up 10</th><th>Up 8%, vol down 2</th></tr>
+    <tr><td>Dated news, sold</td><td>+$43</td><td>+$30</td><td>−$42</td><td>−$27</td></tr>
+    <tr><td>Index premium, sold</td><td>+$4</td><td>−$6</td><td>−$38</td><td>−$47</td></tr>
+    <tr><td>Low puts</td><td>$0</td><td>−$49</td><td>+$96</td><td>−$88</td></tr>
+    <tr><td>One month against the next</td><td>+$8</td><td>+$3</td><td>−$6</td><td>−$22</td></tr>
+    <tr><td>Movement, bought</td><td>−$3</td><td>+$1</td><td>+$60</td><td>+$28</td></tr>
+    <tr><td>Protection</td><td>−$5</td><td>−$37</td><td>+$166</td><td>−$69</td></tr>
+  </table></div>
+  <div class="prose">
+  <p>Selling news and selling index premium feel like two businesses. On a day with a 10% fall they are one, and half in each loses $40 of the $100. Put movement you have bought beside the premium you have sold, and the same day makes $11. That pair has a price too: it earns almost nothing in quiet weeks.</p>
+  <p>Read the last column as well. Many people test their book for a crash only. Low puts and protection both lose most of a normal stake on a fast rise, and premium loses more on that day than in the fall. For protection that is fine if you own the shares, because they are what gains.</p></div>
+  <div class="check"><span class="lab">Check yourself</span><p class="q">Your first theme is selling index premium. You want a second one so that a crash does not decide your year. Which row helps least?</p>
+    <div class="opts"><button>Movement, bought</button><button data-ok="1">Dated news, sold</button><button>Protection</button></div>
+    <div class="ans"><b>Dated news, sold.</b> It loses about as much on the same day. It can still be a good theme, but the two then share one limit.</div></div>
+</section>
+
+<section class="chapter" id="c4">
+  <div class="chead"><div class="cnum">04</div><h2>Write it down, then open one trade</h2><p class="dek">This text is made from the pair in chapter 03. Copy it, change it, and put it where you will see it.</p></div>
+  <div class="wide1"><pre id="plan"></pre><div class="btnrow"><button class="act" type="button" id="copy">Copy the text</button></div><p class="simmsg" id="msg4" role="status"></p></div>
+  <div class="prose">
+  <p>Then start with the first theme only. <a href="builder.html">The trade builder</a> gives you three tickets for a real stock, and <a href="calendar.html#c3">the calendar</a> puts twelve weeks on real dates. The second theme waits until you can explain each day’s number of the first.</p>
+  <p>Can you change your mind? Yes, but not after a bad month alone. Each theme says what would prove it wrong, and that is the reason to drop it.</p></div>
+</section>
+</main>
+<footer>
+  <p class="n">The points in chapter 02 are a starting place and not a test of character. The trades in chapter 03 are examples around a stock at 100, priced with Black–Scholes at 4.5%. The page keeps nothing. Not advice to trade.</p>
+</footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+const $=id=>document.getElementById(id);
+const sg=(v,d=0)=>{const a=Math.abs(v).toFixed(d);return (+a?v<0?"−$":"+$":"$")+a;};
+/* ── 01 · two of the five records of the book lab, per $100 of accepted loss ── */
+const RA=[-10.3,-4.7,9.5,10.7,1.9,8.7,-10.4,8.4,5.9,7.8,9.7,-5.5,12.7,15.8,14.2,11,13.7,9.2,10.7,-46.8,14.9,0.9,-0.5,11.9,-2.8,10.5,10.8,6.9,8.9,7.5,8.6,12.5,7.3,-3.5,9.4,6.4,11.2,-2.1,6.5,7.9,7.3,3.3,7.4,3.3,2.3,4.1,-4,3.2,-47.7,16.7,-4.1,12,5.8,7.6,5.4,3.7,9.1,-26.7,10.5];
+const RB=[12.9,31.6,-42.7,-48.2,4.7,-27.2,8.8,-10.3,-28.1,-22.1,-22.2,-3,-45,-46.5,-48.8,-40.1,-45.1,-40.6,-51,104.8,-53.6,15.8,-13.3,-41.9,-1.9,-21.1,-23.9,-33.9,-26.7,-38.6,-17.4,-40.7,-35.2,-6.2,-12.6,-6,-38.8,6.2,-34.8,-32.3,-36.5,-31.9,-13.6,-35.3,0,-19.1,-4.5,1.2,121.5,-62.9,-1.5,-45.9,-4.8,-36.1,-7.2,-21.1,-39.4,52.3,-43.4];
+let mon=0,stop=[0,0];
+const run=(a,n)=>{const p=[0];for(let i=0;i<n;i++)p.push(p[i]+a[i]);return p;};
+function draw1(){
+  const P=[run(RA,mon),run(RB,mon)],all=P.flat(),o=Fig($("cv1"),{h:300,x0:0,x1:Math.max(12,mon),y0:Math.min(-60,...all)*1.1,y1:Math.max(60,...all)*1.15,pad:{l:58}});
+  axes(o,v=>v.toFixed(0),v=>(v<0?"−$":"$")+Math.abs(v).toFixed(0),6,5);line(o,[0,Math.max(12,mon)],[0,0],C("--hair"),1);
+  P.forEach((p,k)=>{const x=p.map((_,i)=>i),c=C(k?"--verm":"--blue"),s=stop[k];if(s){line(o,x.slice(0,s+1),p.slice(0,s+1),c,2.6);line(o,x.slice(s),p.slice(s),c,1.2,[4,4]);o.g.fillStyle=c;o.g.fillRect(o.X(s)-4,o.Y(p[s])-4,8,8);}else line(o,x,p,c,2.6);});
+  $("mo").textContent="Month "+mon+" of 59";
+  const last=k=>mon?[RA,RB][k][mon-1]:0,neg=k=>[RA,RB][k].slice(0,mon).filter(x=>x<0).length;
+  $("kv1").innerHTML=kvHTML([["A this month",mon?sg(last(0)):"–"],["B this month",mon?sg(last(1)):"–"],["A in total",sg(P[0][mon])],["B in total",sg(P[1][mon])],["Losing months, A",String(neg(0))],["Losing months, B",String(neg(1))]]);
+  document.querySelectorAll("[data-stop]").forEach(b=>{b.disabled=!mon||!!stop[+b.dataset.stop];});
+  document.querySelectorAll("[data-n]").forEach(b=>{b.disabled=+b.dataset.n?mon>=59:!mon;});
+  const say=k=>stop[k]?"You gave up "+"AB"[k]+" in month "+stop[k]+", at "+sg(P[k][stop[k]])+". Since then it "+(mon>stop[k]?"made "+sg(P[k][mon]-P[k][stop[k]])+".":"has not moved.")+" ":"";
+  $("msg1").textContent=!mon?"Press Next month. The two buttons below it are yours to use, or not.":(say(0)+say(1)||(mon<59?"You still hold both.":"You held both to the end."))+(mon===59?" The box below says what they were.":"");
+}
+/* ── the six themes: the trades of the paper book, [contracts, call, strike, days, vol] ── */
+const TH={
+ premium:{t:"Selling index premium",legs:[[-1,0,95,45,23],[1,0,90,45,26],[-1,1,105,45,18],[1,1,110,45,16]],why:"investors pay up for index protection",do:"sell an iron condor on an index, about 45 days out",out:"at half the credit, at 21 days left, or when a short strike is touched",wrong:"theta and gamma together make no money over a calm quarter",read:["variance.html","The variance premium"]},
+ event:{t:"Earnings and other dated news",legs:[[-1,0,100,8,60],[-1,1,100,8,60],[1,0,90,8,62],[1,1,110,8,58]],why:"options just after a report are often priced for more than arrives",do:"sell an iron butterfly in the first expiry after the news, the day before it",out:"the morning after, whatever the result",wrong:"after 20 reports the moves were as large as the options said",read:["event-days.html","Nine real evenings"]},
+ hedge:{t:"Protecting stock you want to keep",legs:[[1,0,95,60,32],[-1,0,80,60,38]],why:"I want to keep my shares through one bad quarter",do:"buy a put spread below the stock",out:"after 60 days, when I replace it, or after a fall, by the rule I wrote down",wrong:"there is no answer to two questions: what fall is it meant for, and what does it cost in a year",read:["case-hedge.html","The hedge that worked"]},
+ cheap:{t:"Movement that costs too little",legs:[[1,1,100,90,22],[1,0,100,90,22]],why:"after a long calm, options can be priced as if it will last",do:"buy a straddle about 90 days out and hedge it with stock",out:"with 45 days left, or when the vol is back at its average",wrong:"the stock keeps moving less than the vol that was paid",read:["simulators.html#c1","Practice hedging"]},
+ skew:{t:"Low puts that cost too much",legs:[[1,0,98,45,21],[-2,0,91,45,25],[1,0,84,45,30]],why:"the low put is in demand as a hedge and can cost more vol than the fall it covers",do:"buy one put, sell two lower ones, and buy one lower still",out:"with ten days left, or when the stock reaches the middle strike",wrong:"the vol of the low strike keeps rising against the others",read:["st-butterfly.html","The butterfly"]},
+ term:{t:"One month against the next",legs:[[-1,1,100,30,30],[1,1,100,60,28]],why:"the near month sometimes costs more than the next for no reason on the calendar",do:"sell the near option and buy the later one at the same strike",out:"at the near expiry, or when the stock has moved 8%",wrong:"there was a reason, and news landed inside the near month",read:["st-calendar.html","The calendar"]}
+};
+const KS=Object.keys(TH);
+/* the four days: stock, days gone, vol points */
+const DAYS4=[["Five quiet days","quiet",100,5,0],["Up 3% in five days","+3%",103,5,-1],["Down 10%, vol up 10","−10%",90,1,10],["Up 8%, vol down 2","+8%",108,1,-2]];
+const one=(l,S,d,dv)=>l[3]-d<=0?Math.max(0,l[1]?S-l[2]:l[2]-S):bs(S,l[2],(l[3]-d)/365,Math.max(1,l[4]+dv)/100,0.045,0,!!l[1]).price;
+const val=(k,S,d,dv)=>100*TH[k].legs.reduce((s,l)=>s+l[0]*one(l,S,d,dv),0);
+const RISK={};KS.forEach(k=>{const v=val(k,100,0,0),d=Math.min(...TH[k].legs.map(l=>l[3]));let w=0;for(let S=1;S<=300;S++)w=Math.min(w,val(k,S,d,0)-v);RISK[k]=-w;});
+const dayOf=(k,i)=>{const [, ,S,d,dv]=DAYS4[i];return 100*(val(k,S,d,dv)-val(k,100,0,0))/RISK[k];};
+const pair=(a,b)=>[0,1,2,3].map(i=>(dayOf(a,i)+dayOf(b,i))/2);
+/* ── 02 ── */
+const Q=[
+ ["How much time do you have for it?",[["Ten minutes after the close",{premium:2,hedge:2,skew:1,term:1},"ten minutes after the close are enough"],["An hour, also while the market is open",{event:2,cheap:2,premium:1,term:1},"you have time while the market is open"],["Once a week",{hedge:2,skew:1},"it does not need you every day"]]],
+ ["Which record could you keep trading?",[["A: many small gains, sometimes a large loss",{premium:2,event:2,term:1},"you could live with record A"],["B: many small losses, sometimes a large gain",{cheap:2,hedge:2,skew:2},"you could live with record B"],["I do not know yet",{}]]],
+ ["What do you follow already?",[["A few companies",{event:2,hedge:1},"you follow a few companies"],["The market as a whole",{premium:2,skew:2,hedge:1},"you follow the market as a whole"],["Neither yet",{premium:1},"an index needs no company news"]]],
+ ["Do you own shares or a fund that you will keep?",[["Yes",{hedge:3},"you own shares that you will keep"],["No",{hedge:-3}]]],
+ ["How many option trades have you closed, on paper or for real?",[["None",{premium:1,event:1,hedge:1,cheap:-1,term:-1,skew:-2},"you are new to this"],["A few",{}],["More than twenty",{skew:1,cheap:1,term:1},"you have closed more than twenty trades"]]],
+ ["When do you want to know how a trade went?",[["In days",{event:2},"it answers in days"],["In a month",{premium:1,skew:1,term:1},"it answers in about a month"],["A quarter is fine",{cheap:1,hedge:1},"you can wait a quarter"]]]
+];
+let ans=Q.map(()=>-1);
+const points=A=>{const s={};KS.forEach(k=>s[k]=0);A.forEach((a,i)=>{if(a>=0)Object.entries(Q[i][1][a][1]).forEach(([k,v])=>s[k]+=v);});return s;};
+function pick(A){const s=points(A),top=KS.reduce((b,k)=>s[k]>s[b]?k:b,KS[0]),net=k=>s[k]+Math.min(0,...pair(top,k))/10,rest=KS.filter(k=>k!==top);return {s,first:top,second:rest.reduce((b,k)=>net(k)>net(b)+1e-9?k:b,rest[0])};}
+const reasons=(k,A)=>A.map((a,i)=>a>=0&&(Q[i][1][a][1][k]||0)>0?Q[i][1][a][2]:"").filter(Boolean);
+let sel=["premium","cheap"];
+function drawQ(){
+  $("quiz").innerHTML=Q.map((q,i)=>`<div class="qz"><p>${i+1}. ${q[0]}</p><div class="btnrow">${q[1].map((o,j)=>`<button class="act ghost" type="button" data-q="${i}" data-j="${j}" aria-pressed="${ans[i]===j}">${o[0]}</button>`).join("")}</div></div>`).join("");
+}
+function drawRes(){
+  const left=ans.filter(a=>a<0).length;
+  if(left){$("msg2").textContent=left===6?"Your two themes appear here.":left+" to go.";$("res").innerHTML="";return;}
+  const r=pick(ans);sel=[r.first,r.second];
+  $("msg2").textContent="Start with the first one. Add the second after two or three weeks.";
+  $("res").innerHTML=sel.map((k,i)=>{const w=reasons(k,ans),x=TH[k];return `<div class="card1"><span class="no">${i?"Second":"First"} theme, ${r.s[k]} points</span><h3>${x.t}</h3><p>${w.length?"Because "+w.join(", ").replace(/, ([^,]*)$/," and $1")+".":"It has few points of its own. It is here because it does not lose on the same day as the first."}</p><p><b>The trade:</b> ${x.do}.</p><p><b>You are wrong if</b> ${x.wrong}.</p><p><a data-h="builder.html#${k}">Build it for my stock</a> · <a data-h="${x.read[0]}">Read: ${x.read[1]}</a></p></div>`;}).join("");
+  document.querySelectorAll("#res [data-h]").forEach(a=>a.setAttribute("href",a.dataset.h));
+  $("pa").value=sel[0];$("pb").value=sel[1];draw3();
+}
+$("pts").innerHTML="<tr><th>Answer</th>"+["Premium","News","Protection","Movement","Low puts","Months"].map(x=>"<th>"+x+"</th>").join("")+"</tr>"+Q.flatMap((q,i)=>q[1].map(o=>"<tr><td>"+(i+1)+". "+o[0]+"</td>"+KS.map(k=>"<td>"+(o[1][k]?(o[1][k]>0?"+":"−")+Math.abs(o[1][k]):"")+"</td>").join("")+"</tr>")).join("");
+/* ── 03 ── */
+["pa","pb"].forEach((id,i)=>{$(id).innerHTML=KS.map(k=>`<option value="${k}">${TH[k].t}</option>`).join("");$(id).value=sel[i];$(id).addEventListener("change",e=>{if(!TH[e.target.value])return;const o=sel[i];sel[i]=e.target.value;if(sel[0]===sel[1]){sel[1-i]=o;$(["pa","pb"][1-i]).value=o;}draw3();});});
+function draw3(){
+  const A=[0,1,2,3].map(i=>dayOf(sel[0],i)/2),B=[0,1,2,3].map(i=>dayOf(sel[1],i)/2),T=pair(...sel),v=[...A,...B,...T],o=Fig($("cv3"),{h:300,x0:0,x1:4,y0:Math.min(-20,...v)*1.18,y1:Math.max(20,...v)*1.18,pad:{l:52,b:42}}),c=o.g;
+  axes(o,()=>"",x=>(x<0?"−$":"$")+Math.abs(x).toFixed(0),0,5);line(o,[0,4],[0,0],C("--ink2"),1);
+  [A,B,T].forEach((q,j)=>q.forEach((x,i)=>{const a=o.X(i+0.14+j*0.25),b=o.X(i+0.36+j*0.25),y=o.Y(x),z=o.Y(0);c.fillStyle=C(["--blue","--ochre","--ink"][j]);c.fillRect(a,Math.min(y,z),b-a,Math.max(1,Math.abs(y-z)));}));
+  c.font="11px "+C("--mono");c.textAlign="center";c.fillStyle=C("--ink2");DAYS4.forEach((d,i)=>c.fillText(NARROW()?d[1]:d[0],o.X(i+0.5),o.P.t+o.ph+18));
+  $("kv3").innerHTML=kvHTML(DAYS4.map((d,i)=>[d[0],sg(T[i])]));
+  const w=Math.min(...T),i=T.indexOf(w);$("msg3").textContent="Their worst of the four days is “"+DAYS4[i][0].toLowerCase()+"”: "+sg(w)+". "+(A[i]<-2&&B[i]<-2?"Both lose on it, so give them one limit together.":"Only one of the two loses much on it.")+(sel.includes("hedge")&&i===3?" If you own the shares, they gain on that day.":"");
+  const x=TH[sel[0]],y=TH[sel[1]];
+  $("plan").textContent="My two themes\n\n"+[x,y].map((t,j)=>(j+1)+". "+t.t+"\n   Why: "+t.why+".\n   I "+t.do+".\n   I get out "+t.out+".\n   I drop the theme if "+t.wrong+".").join("\n\n")+"\n\nMost I risk on one trade: 1% of the account.\nA day with stocks down 10% may cost me at most 8% of the account, over both themes.\nI start the second theme on: ____________";
+}
+/* one handler for the page's buttons */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-n],[data-stop],[data-q]");if(!b||b.disabled)return;
+  if(b.dataset.n!==undefined){const n=+b.dataset.n;if(n)mon=Math.min(59,mon+n);else{mon=0;stop=[0,0];}draw1();}
+  else if(b.dataset.stop!==undefined){stop[+b.dataset.stop]=mon;draw1();}
+  else{const i=+b.dataset.q;ans[i]=+b.dataset.j;document.querySelectorAll('[data-q="'+i+'"]').forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));drawRes();}});
+$("copy").addEventListener("click",()=>{const t=$("plan").textContent,done=()=>{$("msg4").textContent="Copied.";},no=()=>{$("msg4").textContent="Copying did not work here. Select the text and copy it by hand.";};try{navigator.clipboard.writeText(t).then(done,no);}catch(x){no();}});
+drawQ();
+function drawAll(){draw1();drawRes();draw3();}
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>
