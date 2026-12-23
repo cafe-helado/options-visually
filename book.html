@@ -621,6 +621,18 @@
     </div>
     <div class="ans"><b>Marks and positions.</b> With no move in spot or vol, the greeks predict &minus;$5,000 and the unexplained is $45,000. Intraday movement cannot produce it in a book that did not trade, and gamma earns nothing on a zero close-to-close move. An unexplained gain is the same problem as an unexplained loss, and it tends to reverse.</div>
   </div>
+<details class="drop how">
+<summary>One day of a short straddle</summary>
+<ol>
+<li>You are short ten 30-day straddles at 30 vol, hedged. The next day the stock is at 103 and vol is 28.</li>
+<li>Per share the straddle has a delta of <b data-e="sdelta(30,30)">0.069</b>, a gamma of <b data-e="sgamma(30,30)">0.0924</b>, a vega of <b data-e="svega(30,30)">0.228</b> and a day of time worth <b data-e="str(30,30)-str(29,30)">$0.115</b>. Your hedge cancels the delta.</li>
+<li>Gamma costs half of 0.0924 × 3² × 1,000 shares: <b data-e="4.5*sgamma(30,30)*1000">$416</b>.</li>
+<li>Vega makes 2 points × 0.228 × 1,000: <b data-e="2*svega(30,30)*1000">$456</b>. Time makes <b data-e="1000*(str(30,30)-str(29,30))">$115</b>.</li>
+<li>The greeks say <b data-e="1000*(2*svega(30,30)+str(30,30)-str(29,30)-4.5*sgamma(30,30))">$155</b>.</li>
+<li>Price it again. The straddle is worth <b data-e="call(103,100,29,28)+put(103,100,29,28)">$6.932</b> against <b data-e="str(30,30)">$6.854</b> before, and the hedge made 3 × 0.069 × 1,000. The true result is <b data-e="1000*(str(30,30)-call(103,100,29,28)-put(103,100,29,28)+3*sdelta(30,30))">$127</b>.</li>
+<li>The difference is <b data-e="1000*(str(30,30)-call(103,100,29,28)-put(103,100,29,28)+3*sdelta(30,30))-1000*(2*svega(30,30)+str(30,30)-str(29,30)-4.5*sgamma(30,30))">−$28</b>. If a desk cannot say where that came from, it reprices each leg with one input changed at a time.</li>
+</ol>
+</details>
 </section>
 
 <!-- ══════════ 09 ══════════ -->

@@ -155,6 +155,16 @@
     </div>
   </details>
 <div data-prob="div-forward"></div>
+<details class="drop how">
+<summary>A six-month forward with one dividend</summary>
+<ol>
+<li>The stock is at 100. The rate is 4.5%, and a $1.20 dividend is paid in 60 days. You want the price for delivery in 182 days.</li>
+<li>Take the dividend out first. In today’s money it is 1.20 × e^(−0.045 × 60 ÷ 365) = <b data-e="1.2*exp(-0.045*60/365)">$1.191</b>.</li>
+<li>What is left of the stock is 100 − 1.191 = <b data-e="100-1.2*exp(-0.045*60/365)">$98.809</b>.</li>
+<li>Grow that at the rate for 182 days: <b data-e="(100-1.2*exp(-0.045*60/365))*exp(0.045*182/365)">$101.05</b>.</li>
+<li>Without the dividend the answer would be <b data-e="100*exp(0.045*182/365)">$102.27</b>. The gap is <b data-e="1.2*exp(-0.045*60/365)*exp(0.045*182/365)">$1.22</b>: the dividend plus its own interest to the delivery date.</li>
+</ol>
+</details>
 </section>
 
 <!-- ══════════ 02 ══════════ -->

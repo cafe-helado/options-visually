@@ -499,6 +499,16 @@
     </div>
     <div class="ans"><b>Negative.</b> The sign encodes cash-flow direction and nothing else, and here the money leaves you: borrow cost pushes the put up and the call down, so the converter pays for the package. Interest is −0.65 − 0.005 = −0.655, and the implied rate is −42.1%. That is the package's half of the trade; the converter's other half is lending the shares at the borrow fee, and only package rate plus that fee is compared with funding, which is why chapter 09 says negative implied rates are ordinary on HTB names. The tempting answer, "the stock loan is valuable, so it is a credit", enters +0.65 and reports +41.5%: the right size with the wrong sign, read against the wrong benchmark.</div>
   </div>
+<details class="drop how">
+<summary>Is this conversion worth doing?</summary>
+<ol>
+<li>Stock 100, strike 100, 30 days, 4.5%. You can sell the call at 3.66, buy the put at 3.24 and buy the stock at 100.</li>
+<li>You pay 100 + 3.24 − 3.66 = <b data-e="100+3.24-3.66">$99.58</b> now, and you receive exactly $100 in 30 days whatever the stock does.</li>
+<li>You earn <b data-e="100-(100+3.24-3.66)">$0.42</b> on that money. As a yearly rate it is ln(100 ÷ 99.58) × 365 ÷ 30 = <b data-e="100*ln(100/99.58)*365/30">5.12%</b>.</li>
+<li>The interest rate is 4.5%, so the position earns <b data-e="100*ln(100/99.58)*365/30-4.5">0.62%</b> a year more than cash. On one contract for 30 days that is 9,958 × 0.0062 × 30 ÷ 365 = <b data-e="9958*(ln(100/99.58)*365/30-0.045)*30/365">$5.08</b>.</li>
+<li>One option commission of $0.65 on two legs costs $1.30, and one cent worse on a fill costs $1.00. You would keep about <b data-e="9958*(ln(100/99.58)*365/30-0.045)*30/365-1.3">$3.78</b> before exercise fees. This is why only people with very low costs do it.</li>
+</ol>
+</details>
 </section>
 
 <!-- ══════════ 07 ══════════ -->

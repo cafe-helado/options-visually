@@ -337,6 +337,16 @@
     </div>
     <div class="ans"><b>The number is only as good as the spread behind it.</b> The fourth answer is the tempting one and it is exactly backwards: illiquidity does not merely make a market harder to trade, it makes the derived quantities imprecise, because they are computed from a midpoint that is a guess. Any screen comparison across names should carry the spread alongside the implied, and most do not.</div>
   </div>
+<details class="drop how">
+<summary>Is the wide quote cheap?</summary>
+<ol>
+<li>The 105 call has 30 days left. It is quoted 1.55 bid, 1.75 offered, with the stock at 100.</li>
+<li>At 30 vol it is worth <b data-e="call(100,105,30,30)">$1.67</b>, and one vol point is worth <b data-e="vg(100,105,30,30)">$0.102</b>.</li>
+<li>The bid is 0.12 lower than that. 0.12 ÷ 0.102 is <b data-e="(call(100,105,30,30)-1.55)/vg(100,105,30,30)">1.2</b> points, so the bid is a vol of about <b data-e="30-(call(100,105,30,30)-1.55)/vg(100,105,30,30)">28.8</b>.</li>
+<li>The offer is 0.08 higher, or <b data-e="(1.75-call(100,105,30,30))/vg(100,105,30,30)">0.7</b> points, a vol of about <b data-e="30+(1.75-call(100,105,30,30))/vg(100,105,30,30)">30.7</b>.</li>
+<li>Twenty cents looks small. In vol it is <b data-e="0.2/vg(100,105,30,30)">2.0</b> points wide. You need to be right by more than half of that before you earn anything.</li>
+</ol>
+</details>
 </section>
 
 <!-- ══════════ 05 ══════════ -->

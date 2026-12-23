@@ -577,6 +577,17 @@
 </div>
 <div class="ans"><b>Buy back about 124 shares.</b> Charm took delta away from the calls, so the short stock is now too big. The hedge went stale because time passed.</div>
 </div>
+<details class="drop how">
+<summary>Where the delta goes by tomorrow</summary>
+<ol>
+<li>You own ten 105 calls: stock 100, 10 days left, 30 vol. You are hedged tonight.</li>
+<li>The delta is <b data-e="delta(100,105,10,30)">0.175</b>, so the hedge is short <b data-e="1000*delta(100,105,10,30)">175</b> shares.</li>
+<li>Tomorrow the stock has not moved, and 9 days are left. The delta is <b data-e="delta(100,105,9,30)">0.161</b>. The calls now act like <b data-e="1000*delta(100,105,9,30)">161</b> shares.</li>
+<li>You are short <b data-e="1000*(delta(100,105,10,30)-delta(100,105,9,30))">14</b> shares too many, and nothing happened except a day.</li>
+<li>Vol moves it as well. If vol also falls from 30 to 27, the delta is <b data-e="delta(100,105,9,27)">0.135</b>, and the hedge is <b data-e="1000*(delta(100,105,10,30)-delta(100,105,9,27))">41</b> shares too large.</li>
+<li>Out-of-the-money options lose delta as time passes and as vol falls. Hedge for tomorrow morning, not for tonight.</li>
+</ol>
+</details>
 </section>
 
 <!-- ══════════ 09 ══════════ -->
@@ -624,6 +635,18 @@
 <div class="ans"><b>A convention mismatch.</b> Something that grows by the same amount daily is a day-count, rate or borrow difference. Gamma effects come and go with the size of the move.</div>
 </div>
 <div data-prob="explain"></div>
+<details class="drop how">
+<summary>Yesterday’s result, greek by greek</summary>
+<ol>
+<li>You are long a 60-day 110 call. The stock goes from 100 to 103 and vol goes from 30 to 27, in one day.</li>
+<li>Start with the greeks before the move: delta <b data-e="delta(100,110,60,30)">0.254</b>, gamma <b data-e="gam(100,110,60,30)">0.0264</b>, vega <b data-e="vg(100,110,60,30)">0.130</b>, and one day of time costs <b data-e="call(100,110,60,30)-call(100,110,59,30)">$0.035</b>.</li>
+<li>Delta: 0.254 × 3 = <b data-e="3*delta(100,110,60,30)">$0.762</b>. Gamma: half of 0.0264 × 3² = <b data-e="4.5*gam(100,110,60,30)">$0.119</b>.</li>
+<li>Vega: 3 points down cost <b data-e="3*vg(100,110,60,30)">$0.390</b>. Time costs <b data-e="call(100,110,60,30)-call(100,110,59,30)">$0.035</b>.</li>
+<li>The sum is <b data-e="3*delta(100,110,60,30)+4.5*gam(100,110,60,30)-3*vg(100,110,60,30)-(call(100,110,60,30)-call(100,110,59,30))">$0.455</b>.</li>
+<li>Price the call again and the true change is <b data-e="call(103,110,59,27)-call(100,110,60,30)">$0.396</b>. The greeks missed <b data-e="call(103,110,59,27)-call(100,110,60,30)-(3*delta(100,110,60,30)+4.5*gam(100,110,60,30)-3*vg(100,110,60,30)-(call(100,110,60,30)-call(100,110,59,30)))">−$0.059</b>.</li>
+<li>Most of the miss is vanna. While the stock rose, vega grew from 0.130 to <b data-e="vg(103,110,60,30)">0.153</b>, so the fall in vol cost more than the opening vega said. Half of the change in vega times three points is <b data-e="1.5*(vg(103,110,60,30)-vg(100,110,60,30))">$0.034</b>.</li>
+</ol>
+</details>
 </section>
 
 <!-- ══════════ 10 ══════════ -->

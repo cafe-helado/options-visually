@@ -192,6 +192,16 @@
     </div>
   </details>
 <div data-prob="one-step"></div>
+<details class="drop how">
+<summary>One step, from the prices to the hedge</summary>
+<ol>
+<li>Say the stock is at 100 and will be 110 or 92 in a month. A 100 call then pays <b data-e="110-100">$10</b> or $0.</li>
+<li>You want shares that match the call. The shares must cover a gap of 10 while the stock covers a gap of 18, so buy 10 ÷ 18 = <b data-e="10/18">0.5556</b> of a share.</li>
+<li>If the stock falls, those shares are worth 0.5556 × 92 = <b data-e="10/18*92">$51.11</b>. If it rises they are worth <b data-e="10/18*110">$61.11</b>, and you owe the call’s $10, which leaves the same <b data-e="10/18*110-10">$51.11</b>.</li>
+<li>A sure $51.11 in 30 days is worth <b data-e="10/18*92*exp(-0.045*30/365)">$50.92</b> today at 4.5%. So borrow that much.</li>
+<li>The shares cost <b data-e="10/18*100">$55.56</b>. You pay the difference yourself: <b data-e="10/18*100-10/18*92*exp(-0.045*30/365)">$4.63</b>. That is the price of the call, and no step asked how likely the rise is.</li>
+</ol>
+</details>
 </section>
 
 <!-- ══════════ 02 ══════════ -->

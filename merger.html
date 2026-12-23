@@ -138,6 +138,17 @@
     </div>
     <div class="ans"><b>Funding plus the premium.</b> Spreads are set so that arbitrageurs earn their cost of capital plus compensation for risk, so when the cost of capital rises spreads widen with it. The last answer names a real second-order effect — expensive financing can deter leveraged buyers — but it is not what sets the arbitrageur's return on deals already announced.</div>
   </div>
+<details class="drop how">
+<summary>The odds in a deal spread</summary>
+<ol>
+<li>A buyer offers $50 in cash, and the deal should close in 120 days. The target trades at 47.80. Before the offer it was at 38.</li>
+<li>If the deal closes you make 50 − 47.80 = <b data-e="50-47.8">$2.20</b>. If it breaks and the stock goes back to 38, you lose <b data-e="47.8-38">$9.80</b>.</li>
+<li>In today’s money the $50 is worth 50 × e^(−0.045 × 120 ÷ 365) = <b data-e="50*exp(-0.045*120/365)">$49.27</b>.</li>
+<li>The price sits between the two endings: (47.80 − 38) ÷ (49.27 − 38) = <b data-e="100*(47.8-38)/(50*exp(-0.045*120/365)-38)">87%</b>. That is the chance of closing at which the price is fair.</li>
+<li>If you think it is 92%, the stock is worth 0.92 × 49.27 + 0.08 × 38 = <b data-e="0.92*50*exp(-0.045*120/365)+0.08*38">$48.36</b>, which is <b data-e="0.92*50*exp(-0.045*120/365)+0.08*38-47.8">$0.56</b> more than it costs.</li>
+<li>And if it would fall to 34 on a break, the same price means <b data-e="100*(47.8-34)/(50*exp(-0.045*120/365)-34)">90%</b>. The guess about the bad ending matters as much as the odds.</li>
+</ol>
+</details>
 </section>
 
 <!-- ══════════ 02 ══════════ -->

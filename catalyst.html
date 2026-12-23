@@ -314,6 +314,17 @@
     </div>
     <div class="ans"><b>A single move above the implied move says almost nothing.</b> The straddle price is the <em>mean</em> absolute move, and the distribution of absolute moves is right-skewed: the majority of outcomes — about 58% — land <em>below</em> the mean, while a minority of large ones pull the average up to it. So roughly 42% of moves exceed the implied move, against 32% for a genuine one-sigma move. Being wrong would require the average of many such prints to miss, not one of them. Judging an implied move from one print is like judging a coin from one flip — and note the second answer's caveat, because a straddle buyer can still lose on an 8% move if the <span class="term" data-t="Vol crush" data-def="The collapse in implied volatility immediately after a scheduled event. Not a mispricing correcting — the event variance has simply been used up and is no longer in the remaining life.">vol crush</span> costs more than the gamma gained, which is chapter 05.</div>
   </div>
+<details class="drop how">
+<summary>From the straddle to the earnings move</summary>
+<ol>
+<li>The stock is at 100. Earnings come in two days. The option that expires in 7 days trades at 62 vol, and ordinary days run at 30.</li>
+<li>Total variance to expiry is 0.62² × 7 ÷ 365 = <b data-e="0.62^2*7/365">0.007372</b>.</li>
+<li>The six ordinary days take 0.30² × 6 ÷ 365 = <b data-e="0.3^2*6/365">0.001479</b> of it.</li>
+<li>What is left, <b data-e="0.62^2*7/365-0.3^2*6/365">0.005893</b>, belongs to the earnings day. Its square root is one standard deviation of that day: <b data-e="100*sqrt(0.62^2*7/365-0.3^2*6/365)">7.7%</b>.</li>
+<li>The average move is 0.80 of that, or <b data-e="79.79*sqrt(0.62^2*7/365-0.3^2*6/365)">6.1%</b>.</li>
+<li>If you believe the average move will be 5%, the straddle is too expensive by about <b data-e="79.79*sqrt(0.62^2*7/365-0.3^2*6/365)-5">1.1%</b> of the stock price, before costs. If you had read the 7-day straddle as the earnings move, you would have said <b data-e="str(7,62)">6.8%</b>.</li>
+</ol>
+</details>
 </section>
 
 <!-- ══════════ 05 ══════════ -->

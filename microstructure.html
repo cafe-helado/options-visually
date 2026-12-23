@@ -151,6 +151,16 @@
     <div class="ans"><b>Convert it to vol first.</b> Five cents on an option with a vega of roughly 0.014 per point is about 3.5 vol points, which sounds wide and is only a few ticks from the tightest market the grid allows — a single penny on that vega is still 0.7 of a vol point, twenty times what it is on a six-month at-the-money option, and further out the wing it runs to tens of points. The percentage-of-premium framing is the least useful one available, because the denominator is tiny by construction. The last answer is not wrong that delta matters, but it is vega, not delta, that sets the conversion.</div>
   </div>
 <div data-prob="tick-vol"></div>
+<details class="drop how">
+<summary>What the penny costs you</summary>
+<ol>
+<li>A 7-day 90 put on a 100 stock at 35 vol is worth <b data-e="put(100,90,7,35)">$0.023</b>.</li>
+<li>One vol point is worth <b data-e="vg(100,90,7,35)">$0.0047</b> on it. A tick of one cent is therefore <b data-e="0.01/vg(100,90,7,35)">2.1</b> vol points.</li>
+<li>Now take the 30-day at-the-money call at 35 vol. One vol point is worth <b data-e="vg(100,100,30,35)">$0.114</b>, and the same cent is <b data-e="0.01/vg(100,100,30,35)">0.09</b> of a point.</li>
+<li>Buying the put one cent too high is a <b data-e="100*0.01/put(100,90,7,35)">43%</b> mistake on its price. On the call it is <b data-e="100*0.01/call(100,100,30,35)">0.2%</b>.</li>
+<li>So quote cheap options in cents and long ones in vol, and never compare the vol of an option worth a few cents with anything.</li>
+</ol>
+</details>
 </section>
 
 <!-- ══════════ 02 ══════════ -->

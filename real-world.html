@@ -238,6 +238,17 @@
     </div>
   </details>
 <div data-prob="hedge-noise"></div>
+<details class="drop how">
+<summary>How noisy is a daily hedge?</summary>
+<ol>
+<li>You sell a 30-day at-the-money straddle at 30 vol and hedge once a day. The stock’s true vol turns out to be 30. On average you make nothing. How far from nothing?</li>
+<li>A rule for one option is √(π ÷ 4) × vega × vol ÷ √(number of hedges). A straddle has twice the vega of a call: <b data-e="svega(30,30)">$0.228</b> a point.</li>
+<li>There are 21 trading days, so 21 hedges. The spread is 0.886 × 0.228 × 30 ÷ √21 = <b data-e="sqrt(pi/4)*svega(30,30)*30/sqrt(21)">$1.32</b> a share.</li>
+<li>That is <b data-e="100*sqrt(pi/4)*svega(30,30)*30/sqrt(21)/str(30,30)">19%</b> of the $6.85 you collected.</li>
+<li>Hedge four times a day and it halves, to <b data-e="sqrt(pi/4)*svega(30,30)*30/sqrt(84)">$0.66</b>. You then pay four times as many spreads.</li>
+<li>An edge of two vol points is worth <b data-e="2*svega(30,30)">$0.46</b>. One month is therefore not enough to tell a good seller from a lucky one.</li>
+</ol>
+</details>
 </section>
 
 <!-- ══════════ 03 ══════════ -->

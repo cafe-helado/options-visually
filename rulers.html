@@ -194,6 +194,16 @@
     <div class="ans"><b>6.27%.</b> And the difference matters for more than pedantry: at 5% you expect a breach 31.7% of the time and get 42.5%. Any comparison between a straddle-implied move and a historical standard deviation has to convert one to the other first, or it is off by a quarter before it starts.</div>
   </div>
 <div data-prob="straddle-ruler"></div>
+<details class="drop how">
+<summary>From a straddle to the odds</summary>
+<ol>
+<li>A 30-day at-the-money straddle at 30 vol costs <b data-e="str(30,30)">$6.85</b>.</li>
+<li>That is the average move, in either direction, that the price allows for. It is not one standard deviation. One standard deviation is 100 × 0.30 × √(30 ÷ 365) = <b data-e="30*sqrt(30/365)">$8.60</b>.</li>
+<li>The ratio is 6.85 ÷ 8.60 = <b data-e="str(30,30)/(30*sqrt(30/365))">0.80</b>. It is close to 0.80 for any at-the-money straddle.</li>
+<li>How often does the buyer make money at expiry? The stock must move more than $6.85, which is 0.80 standard deviations. A bell curve is outside that <b data-e="200*N(-0.798)">42%</b> of the time.</li>
+<li>So the buyer loses a little more than half the time and is still paid a fair price, because the wins are larger than the losses.</li>
+</ol>
+</details>
 </section>
 
 <!-- ══════════ 03 ══════════ -->

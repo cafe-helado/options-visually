@@ -218,6 +218,16 @@
     </div>
   </details>
   </div>
+<details class="drop how">
+<summary>Two verticals with one payoff</summary>
+<ol>
+<li>Stock 100, 30 days, 30 vol. Sell a put spread: sell the 100 put and buy the 95 put. You collect <b data-e="put(100,100,30,30)-put(100,95,30,30)">$1.92</b>.</li>
+<li>Or buy the call spread at the same strikes: buy the 95 call and sell the 100 call. You pay <b data-e="call(100,95,30,30)-call(100,100,30,30)">$3.06</b>.</li>
+<li>At or above 100 the put spread keeps its credit. The call spread is worth $5 and makes 5 − 3.06 = <b data-e="5-(call(100,95,30,30)-call(100,100,30,30))">$1.94</b>.</li>
+<li>At or below 95 the put spread loses 5 − 1.92 = <b data-e="5-(put(100,100,30,30)-put(100,95,30,30))">$3.08</b>. The call spread loses what it cost.</li>
+<li>The two results differ by two cents, which is the interest on $5 for 30 days: <b data-e="5*(1-exp(-0.045*30/365))">$0.018</b>. Collecting money first changed nothing else.</li>
+</ol>
+</details>
 </section>
 
 <!-- ══════════ 03 ══════════ -->

@@ -192,6 +192,16 @@
     </div>
   </details>
 <div data-prob="read-density"></div>
+<details class="drop how">
+<summary>The odds hidden in three calls</summary>
+<ol>
+<li>Take 30-day calls at 30 vol on a 100 stock. The 99 is worth <b data-e="call(100,99,30,30)">$4.133</b>, the 100 is worth <b data-e="call(100,100,30,30)">$3.612</b> and the 101 is worth <b data-e="call(100,101,30,30)">$3.136</b>.</li>
+<li>Buy one 99, sell two 100s and buy one 101. The cost is <b data-e="call(100,99,30,30)-2*call(100,100,30,30)+call(100,101,30,30)">$0.046</b>.</li>
+<li>This butterfly pays up to $1 when the stock finishes at 100, and nothing below 99 or above 101. Averaged over that range it pays 50 cents, and the range is $2 wide. So its cost is close to the odds of finishing in a $1 band around 100.</li>
+<li>Add back the interest: 0.0463 × e^(0.045 × 30 ÷ 365) = <b data-e="100*(call(100,99,30,30)-2*call(100,100,30,30)+call(100,101,30,30))*exp(0.045*30/365)">4.63%</b>.</li>
+<li>Check it another way. One standard deviation is about 100 × 0.30 × √(30 ÷ 365) = <b data-e="30*sqrt(30/365)">$8.60</b>. The top of a bell curve has height 0.399 ÷ 8.60 = <b data-e="39.9/(30*sqrt(30/365))">4.64%</b> for each dollar. The two agree.</li>
+</ol>
+</details>
 </section>
 
 <!-- ══════════ 03 ══════════ -->
@@ -410,6 +420,17 @@
     </div>
     <div class="ans"><b>When the surface is flat.</b> The correction is vega × ∂σ/∂S, and ∂σ/∂S is proportional to the slope of the smile, so no slope means no correction and both rules return the Black–Scholes delta. It also means the disagreement is worst exactly where you have the most vega — at the money, in high-skew names — which is the least convenient place for a convention to matter.</div>
   </div>
+<details class="drop how">
+<summary>A put’s delta, with and without the skew</summary>
+<ol>
+<li>A 30-day 95 put on a 100 stock trades at 33 vol. The at-the-money vol is 30, and the skew adds about 0.6 of a point for each dollar below the stock.</li>
+<li>The formula’s delta at 33 vol is <b data-e="delta(100,95,30,33)-1">−0.265</b>.</li>
+<li>Now let the stock fall $1 with the smile moving along with it. The 95 strike is then $4 below the stock and not $5, so its vol drops by 0.6 to 32.4.</li>
+<li>One point of vol is worth <b data-e="vg(100,95,30,33)">$0.094</b> on this put. So the fall in vol takes away 0.6 × 0.094 = <b data-e="0.6*vg(100,95,30,33)">$0.056</b>.</li>
+<li>The put gains 0.265 from the stock and loses 0.056 from vol. Its delta is really <b data-e="delta(100,95,30,33)-1+0.6*vg(100,95,30,33)">−0.208</b>.</li>
+<li>If the vol of the strike stays put, the formula was right. If vol rises as the stock falls, the delta is more negative than the formula says. The hedge depends on which of the three you expect, so say it before you hedge.</li>
+</ol>
+</details>
 </section>
 
 <!-- ══════════ 06 ══════════ -->

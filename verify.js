@@ -3595,6 +3595,8 @@ const WK = (() => {
   Object.assign(o, { hund: x => Math.round(x / 100) * 100, max: Math.max, min: Math.min, abs: Math.abs });
   const st = (S, d, v) => o.call(S, 100, d, v) + o.put(S, 100, d, v);
   o.delta = (S, K, d, v) => (o.call(S + .01, K, d, v) - o.call(S - .01, K, d, v)) / .02;
+  o.gam = (S, K, d, v) => (o.call(S + .1, K, d, v) - 2 * o.call(S, K, d, v) + o.call(S - .1, K, d, v)) / .01;
+  o.vg = (S, K, d, v) => (o.call(S, K, d, v + .05) - o.call(S, K, d, v - .05)) / .1;
   o.str = (d, v) => st(100, d, v); o.svega = (d, v) => (st(100, d, v + .05) - st(100, d, v - .05)) / .1;
   o.sdelta = (d, v) => (st(100.05, d, v) - st(99.95, d, v)) / .1; o.sgamma = (d, v) => (st(100.2, d, v) - 2 * st(100, d, v) + st(99.8, d, v)) / .04;
   return o;

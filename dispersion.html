@@ -222,6 +222,16 @@
     <div class="ans"><b>Possibly neither.</b> Implied correlation is a derived quantity, not an observed one, and the derivation has at least three free choices in it. The practical rule is that a correlation number is only comparable with another number built the same way — which is why desks track their own series rather than a published one, and why cross-desk arguments about "the level of correlation" are usually arguments about methodology.</div>
   </div>
 <div data-prob="implied-corr"></div>
+<details class="drop how">
+<summary>Implied correlation from three numbers</summary>
+<ol>
+<li>An index holds many stocks of equal weight. The typical stock trades at 32 vol and the index at 18.</li>
+<li>If every stock moved together, the index would have a vol of 32. If none of them had anything in common, and there were very many, it would be close to 0.</li>
+<li>Between the two, index variance is about correlation × stock variance. So correlation is 18² ÷ 32² = <b data-e="18^2/32^2*100">32%</b>.</li>
+<li>Now the index vol rises to 24 and the stocks rise to 35. The correlation is 24² ÷ 35² = <b data-e="24^2/35^2*100">47%</b>.</li>
+<li>How much of the rise in the index was correlation? With correlation still at 32%, stocks at 35 give an index vol of 35 × √0.316 = <b data-e="35*18/32">19.7</b>. The other <b data-e="24-35*18/32">4.3</b> points came from stocks moving together more.</li>
+</ol>
+</details>
 </section>
 
 <!-- ══════════ 03 ══════════ -->

@@ -324,6 +324,16 @@
     </div>
   </details>
 <div data-prob="exercise"></div>
+<details class="drop how">
+<summary>Exercise the night before the dividend?</summary>
+<ol>
+<li>You own a 90 call with 20 days left. The stock closes at 100 and goes ex tomorrow for $1.50. Vol is 20.</li>
+<li>Exercise tonight and you hold the stock for 90: a value of <b data-e="100-90">$10.00</b>.</li>
+<li>Keep the call and the stock opens near 98.50. With 19 days left the call is then worth <b data-e="call(98.5,90,19,20)">$8.74</b>.</li>
+<li>Exercising is better by <b data-e="10-call(98.5,90,19,20)">$1.26</b> a share.</li>
+<li>A shortcut gives the same answer. By waiting you give up the $1.50 dividend. You keep the interest on the strike, <b data-e="90*(1-exp(-0.045*19/365))">$0.21</b>, and the value of the matching put, <b data-e="put(98.5,90,19,20)">$0.03</b>. Exercise when the dividend is larger than the two together, and 1.50 − 0.21 − 0.03 is <b data-e="1.5-90*(1-exp(-0.045*19/365))-put(98.5,90,19,20)">$1.26</b>.</li>
+</ol>
+</details>
 </section>
 
 <!-- ══════════ 04 ══════════ -->
