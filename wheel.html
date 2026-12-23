@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>The wheel, on real months</title>
+<meta name="description" content="Sell puts, take the shares, sell calls: run the most popular options plan through real months, see what one day of luck in the start does to it, and what is left of the income after a fall.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The wheel, on real months">
+<meta property="og:description" content="Sell puts, take the shares, sell calls: run the most popular options plan through real months, see what one day of luck in the start does to it, and what is left of the income after a fall.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<style>
+  .wide1{max-width:980px;margin:0 auto 26px;padding:0 16px}
+  .simmsg:empty{display:none}
+
+  [data-r][aria-pressed=true]{background:var(--ink)!important;color:var(--card)!important}
+  #log td,#log th{white-space:nowrap}
+  @media(max-width:700px){#log,#t5{min-width:0;font-size:14px}}
+</style>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">Companion &middot; The wheel</span>
+  </div>
+</header>
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>Run it for a year</span><i></i></a>
+  <a href="#c2"><span>One day later</span><i></i></a>
+  <a href="#c3"><span>One trade, not two</span><i></i></a>
+  <a href="#c4"><span>After a fall</span><i></i></a>
+  <a href="#c5"><span>In your account</span><i></i></a>
+</nav>
+<main>
+<div class="orient">
+  <h2>The wheel, on real months</h2>
+  <p class="lede">Sell a put. If you get the shares, sell a call on them. If they are taken away, sell a put again. It may be the most popular options plan there is.</p>
+  <p>Here you run it on real markets, then look at what it earned, and at what it earned if you had started a day later.</p>
+</div>
+
+<section class="chapter" id="c1">
+  <div class="chead"><div class="cnum">01</div><h2>Run it for a year</h2><p class="dek">$10,000, twelve real months. Each month you sell one option on the index and keep it to its last day.</p></div>
+  <figure class="bleed"><div class="split wide"><div>
+    <div class="figtop"><h3>Your $10,000</h3></div>
+    <p class="simmsg" id="msg1" role="status"></p>
+    <canvas id="cv1"></canvas>
+    <div class="legend"><span><i class="swl" style="background:var(--blue)"></i>Your wheel</span><span><i class="swl" style="background:var(--grey)"></i>The index, bought and held</span></div>
+  </div><div class="rail panel"><h4 id="mo">Month 1</h4>
+    <p id="ask" style="margin:0 0 10px"></p>
+    <div class="btnrow" id="choice"></div>
+    <div class="btnrow" style="margin-top:8px"><button class="act ghost" type="button" data-w="undo">Undo</button><button class="act ghost" type="button" data-w="new">Another year</button></div>
+    <div class="kv" style="margin-top:18px" id="kv1"></div></div></div>
+  <figcaption>The index and the VIX are real, from January 2014 to December 2018. A month is 21 trading days. We price the options ourselves, at the VIX less 3 points, and chapter 02 says why. No interest and no dividends.</figcaption></figure>
+  <div class="wide1"><table class="wtab num" id="log"><thead><tr><th>Month</th><th>You sold</th><th>It paid</th><th>Then</th></tr></thead><tbody id="logb"></tbody></table></div>
+  <div class="prose"><p>The amounts are for the whole account, so you own part of a contract. In a real account you deal in hundreds of shares, and chapter 05 comes back to that.</p>
+  <p>Play two or three years. Look for the months in which the index moved more than usual, up or down, and see which of them you got.</p></div>
+</section>
+
+<section class="chapter" id="c2">
+  <div class="chead"><div class="cnum">02</div><h2>Start one day later</h2><p class="dek">The same rule, on the same market, for almost five years. Only the first day moves.</p></div>
+  <figure class="bleed"><div class="split wide"><div>
+    <div class="figtop"><h3>$10,000 after 58 months, for each of 21 first days</h3></div>
+    <canvas id="cv2"></canvas>
+    <div class="legend"><span><i class="swl" style="background:var(--blue)"></i>The wheel</span><span><i class="swl" style="background:var(--grey)"></i>The index, bought and held</span><span><i class="swl" style="background:var(--verm)"></i>Your first day</span></div>
+  </div><div class="rail panel"><h4>The rule</h4>
+    <div class="btnrow" id="rules"></div>
+    <div id="ctl2" style="margin-top:14px"></div><div class="kv" id="kv2"></div></div></div>
+  <figcaption>Across: how many trading days after January 3, 2014 you began. Up: what the account is worth 58 months later.</figcaption></figure>
+  <div class="try"><span class="lab">Try this</span><ul>
+    <li><button data-preset="c2" data-patch='{"off":0,"rule":"five"}' data-focus="cv2">5% away, from January 3</button> The account ends at $16,300, ahead of the index.</li>
+    <li><button data-preset="c2" data-patch='{"off":1,"rule":"five"}' data-focus="cv2">The same rule, one day later</button> It ends at $12,606.</li>
+    <li><button data-preset="c2" data-patch='{"off":0,"rule":"at"}' data-focus="cv2">At today’s price</button> The first day matters much less, and no first day beats the index.</li>
+  </ul></div>
+  <div class="wide1"><table class="wtab num" id="t58"><thead><tr><th>Rule, 58 months</th><th>Worst first day</th><th>Middle</th><th>Best first day</th><th>First days that beat the index</th></tr></thead><tbody>
+    <tr><td>At today’s price</td><td>$12,505</td><td>$13,029</td><td>$14,232</td><td>0 of 21</td></tr>
+    <tr><td>2% away</td><td>$11,693</td><td>$12,923</td><td>$13,967</td><td>0 of 21</td></tr>
+    <tr><td>2% away, never below what you paid</td><td>$12,548</td><td>$14,018</td><td>$14,847</td><td>0 of 21</td></tr>
+    <tr><td>5% away</td><td>$10,659</td><td>$11,844</td><td>$16,300</td><td>3 of 21</td></tr>
+    <tr><td>The index, held</td><td>$14,310</td><td>$14,978</td><td>$16,007</td><td></td></tr>
+  </tbody></table></div>
+  <div class="prose"><p>Someone who began on January 3, 2014 can show you a real account at $16,300 and a rule that beats the market. The rule did not do that. On that calendar the shares were bought cheaply in the fall of January 2016. Then the index rose a little each month, never 5% in one, and the shares stayed for more than two years. Twenty other calendars ran the same rule, and the one in the middle made $1,844.</p>
+  <p>So when you read about somebody’s strikes and days, ask what happens if you move the first day.</p></div>
+  <details class="drop"><summary>Are our option prices fair to the wheel?</summary>
+    <p>The VIX adds up options at all strikes, and the low puts lift it above the vol of an option at the money. Priced at the VIX itself, the wheel would have beaten the index. No real seller got that.</p>
+    <p>There is a real record to compare with. Cboe publishes an index that sells a one-month put at the money on the S&amp;P 500, every month, with cash behind it. It returned 6.4%, 6.4%, 7.8%, 10.8% and −5.9% in the years 2014 to 2018, which is 27% in all. The S&amp;P 500 with dividends returned 50%.</p>
+    <p>At the VIX less 3 points our seller at today’s price makes 30% on the middle calendar. That is a little friendlier than the real record, which also holds December 2018, a month our data does not reach.</p></details>
+  <div class="check" data-ck><p class="q"><span class="lab">Check yourself</span>These were years of a rising market. In which market would you expect the wheel to beat the index?</p>
+    <button class="opt" data-ok="0">In one that rises even faster</button>
+    <button class="opt" data-ok="1">In one that goes sideways or falls a little</button>
+    <button class="opt" data-ok="0">In one that falls by half</button>
+    <p class="why">Sideways, or a little down. You are paid each month and give up nothing, since there is no rise to miss. In a large fall you lose less than the holder by the premiums, but you lose.</p></div>
+</section>
+
+<section class="chapter" id="c3">
+  <div class="chead"><div class="cnum">03</div><h2>One trade, not two</h2><p class="dek">Getting the shares feels like the plan going wrong, or like the second half of it. It is neither.</p></div>
+  <figure class="bleed"><div class="split wide"><div>
+    <div class="figtop"><h3>Two people with $10,000</h3></div>
+    <canvas id="cv3"></canvas>
+    <div class="legend"><span><i class="swl" style="background:var(--blue)"></i>The wheel, always at today’s price</span><span><i class="swl" style="background:var(--ochre)"></i>Never owns a share: sells a put every month</span></div>
+  </div><div class="rail panel"><h4>First day</h4><div id="ctl3"></div><div class="kv" id="kv3"></div></div></div>
+  <figcaption>One takes the shares and sells calls. The other settles the loss in cash and sells the next put. Both choose the strike at the price of the day.</figcaption></figure>
+  <div class="prose"><p>The lines never come more than $63 apart in almost five years. Even that is only because the wheel’s premiums lie idle while it owns shares. Shares with a call sold against them are a sold put at the same strike, as <a href="st-covered-call.html">the covered call page</a> shows in detail. So “selling puts” and “selling calls on my shares” are not two sources of income. Every month you hold the same position: most of the fall, and none of the rise above the strike.</p>
+  <p>Two habits follow from forgetting this.</p>
+  <ul><li>“I would be happy to own it at that price” makes a sold put feel free. You get the shares only in the months in which they are worth less than you pay.</li><li>“I am covered” makes the call feel safe. It is as safe as the put was.</li></ul></div>
+</section>
+
+<section class="chapter" id="c4">
+  <div class="chead"><div class="cnum">04</div><h2>The month after a fall</h2><p class="dek">Most wheels follow one more rule: never sell a call below what you paid. See what that pays when the stock has dropped.</p></div>
+  <figure class="bleed"><div class="split wide"><div>
+    <div class="figtop"><h3>What a 30-day call pays, on shares you got at $95</h3></div>
+    <canvas id="cv4"></canvas>
+    <div class="legend"><span><i class="swl" style="background:var(--blue)"></i>The 95 call</span><span><i class="swl" style="background:var(--ochre)"></i>A call 5% above the stock</span></div>
+  </div><div class="rail panel"><h4>After the fall</h4><div id="ctl4"></div><div class="kv" id="kv4"></div></div></div>
+  <figcaption>30 calendar days, 4.5% interest.</figcaption></figure>
+  <div class="prose"><p>At $100 you sold the 95 put for $1.32 at a vol of 30. Now the stock is at $76 and its vol is 45. The 95 call pays 20 cents. The income has stopped, and it stopped just when you wanted it. What is left is a stock that is 20% below what you paid for it.</p>
+  <p>The other choice is a call 5% above the stock, the 79.80. It pays $2.49. But if the stock comes back to $95 that month, your shares leave at $79.80, and the loss is then final.</p>
+  <p>This happened to an index too. Here are the three months from September 2, 2008.</p></div>
+  <div class="wide1"><table class="wtab num" id="t08"><thead><tr><th>Month</th><th>Index at the end</th><th>2% away: sold, paid</th><th>Account</th><th>Never below what you paid: sold, paid</th><th>Account</th></tr></thead><tbody>
+    <tr><td>1</td><td>90.88</td><td>98 put, $1.03</td><td>$9,379</td><td>98 put, $1.03</td><td>$9,379</td></tr>
+    <tr><td>2</td><td>74.68</td><td>92.70 call, $2.73</td><td>$8,004</td><td>98 call, $0.96</td><td>$7,824</td></tr>
+    <tr><td>3</td><td>70.15</td><td>76.17 call, $3.45</td><td>$7,894</td><td>98 call, $0.00</td><td>$7,362</td></tr>
+  </tbody></table></div>
+  <div class="prose"><p>The index lost 29.8%. The two wheels lost 21.1% and 26.4%. The first got more premium and lost less, but it has also promised to sell at a low price if the market turns. The second kept the whole recovery, and waited for it with no income at all.</p>
+  <p>Neither rule is right. What helps is to know before you start which of the two you would follow, since on that evening both feel wrong. The closes are real. The VIX of 2008 is the fitted one from <a href="live.html">Live through it</a>.</p></div>
+  <div class="check" data-ck><p class="q"><span class="lab">Check yourself</span>You got shares at $95, and they are at $76. You have collected $3 a share in premiums so far. What does the “$92 cost” that your app shows tell you about the next call?</p>
+    <button class="opt" data-ok="0">Sell nothing below 92, or you lock in a loss</button>
+    <button class="opt" data-ok="1">Nothing. Ask whether you would own the stock at 76, and up to which price</button>
+    <button class="opt" data-ok="0">That you are only down because the call was too low</button>
+    <p class="why">Nothing. The market does not know what you paid. If you would not buy the stock at 76 today, the call is not your question. Selling the shares is.</p></div>
+</section>
+
+<section class="chapter" id="c5">
+  <div class="chead"><div class="cnum">05</div><h2>In your own account</h2><p class="dek">One contract is 100 shares. For most accounts that is the whole difficulty.</p></div>
+  <div class="prose"><p>Take a $25,000 account and the 95 put on a $100 stock. It brings in $132. If you are assigned you pay $9,500, which is 38% of the account in one company. If that company falls 30% on its earnings, to $70, you are down $2,368, and the account is down 9.5% from one trade.</p>
+  <p>The usual limit of 1% to 2% for one trade cannot be kept here. You have three honest choices.</p></div>
+  <div class="wide1"><table class="wtab txt" id="t5"><thead><tr><th>Choice</th><th>What it means</th></tr></thead><tbody>
+    <tr><td>Treat it as buying shares</td><td>Ask whether you would put 38% of the account into this company. If not, the premium does not change the answer.</td></tr>
+    <tr><td>Use something cheaper, or broader</td><td>A $40 fund needs $4,000 or less for one contract, and one earnings report cannot take 30% off it.</td></tr>
+    <tr><td>Buy a lower put with some of the money</td><td>Buying the 85 put for $0.08 leaves $124 and limits the loss to $876. It is then a <a href="manage.html">put spread</a>, and it no longer ends in shares you keep.</td></tr>
+  </tbody></table></div>
+  <aside class="lens"><span class="lab">Trader’s lens</span><p>A desk would not call this income. It would ask two questions: do I want this much of the stock, and is the vol I sell above the vol I expect? The wheel lets you skip both, which is why it is so popular.</p><ul><li>If you want the stock, buying it is simpler, and you keep the rise.</li><li>If you think the vol is too high, sell it with a limited loss, and in more than one name.</li><li>If you want both, the wheel is fine. Compare it each quarter with owning the shares, not with zero.</li></ul><p class="rule"><b>Rule of thumb:</b> write down what the shares alone would have made, next to every result.</p></aside>
+  <div class="prose"><p>To try one on paper, enter the put in your <a href="paper.html#book">paper book</a>. When it ends in the money, open the shares as the next trade at the strike you paid, with the call beside them. Write in the plan, before the first put: how far the stock may fall before you sell the shares, and which call you will sell then. The rules on early exercise and on taxes are on <a href="account.html">Account rules</a>.</p></div>
+  <div data-prob="wh-fall"></div>
+</section>
+</main>
+<footer>
+  <p>Closes and VIX as on <a href="practice.html">Paper months</a> and <a href="live.html">Live through it</a>. The yearly returns of Cboe’s PutWrite index and of the S&amp;P 500 are from <a href="https://cdn.cboe.com/resources/indices/factsheet/CboeGlobalIndices_PUT-Index.pdf" target="_blank" rel="noopener">Cboe’s factsheet</a>, which we could read only through a search summary. The option prices are our own model. Education, not advice.</p>
+</footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const usd=v=>"$"+Math.round(v).toLocaleString("en-US");
+/* 1,239 daily changes of the S&P 500 in hundredths of a percent, and the VIX in hundredths, from January 3, 2014: the table of practice.html */
+const CH="-25 61 -2 3 23 -126 108 52 -13 -39 28 6 -89 -209 -49 61 -102 113 -65 -228 76 -20 124 133 16 111 -3 58 48 12 -65 60 -19 62 -13 0 49 28 -74 153 -1 17 5 -5 -51 3 -117 -28 96 72 -61 60 -29 -49 44 -70 -19 46 79 70 29 -11 -125 -108 38 109 -209 -95 82 68 105 14 38 41 -22 17 -81 32 48 30 -1 -13 19 -90 56 -14 15 97 4 -47 -94 37 38 -65 81 24 42 60 -11 54 18 7 -4 19 65 46 9 -2 -35 -71 31 8 22 77 13 17 -1 -64 49 -12 19 -4 67 7 55 -39 -70 46 -41 15 48 -19 42 -118 103 -23 50 18 5 -48 3 -45 1 -200 -29 72 -97 0 -56 115 28 -16 67 43 -1 85 50 25 29 -20 48 11 0 -17 33 -5 -8 -15 50 -31 -65 36 9 -60 -7 75 13 49 -5 -80 -58 78 -162 86 -25 -28 -132 0 112 -16 -151 175 -207 -115 -165 16 -81 1 129 91 196 -73 123 71 -15 119 -14 62 117 -1 -28 57 38 3 31 7 -7 5 2 7 51 -15 20 52 29 -12 28 -25 -68 64 38 -12 17 -73 -2 -164 45 -162 -63 -85 204 240 46 38 17 -1 33 9 -49 -103 -3 -183 -89 116 179 -84 -81 -26 -58 -92 134 15 47 153 -55 26 -134 -135 95 -130 130 144 -42 103 -34 -42 107 0 96 41 16 -3 -11 61 -3 28 -8 -15 -30 61 -45 -44 12 -142 39 -170 -19 126 -61 135 -33 122 -49 90 -17 -61 -146 -24 24 122 -88 -40 35 66 -21 27 45 52 -46 16 51 -8 -113 92 -15 51 24 23 -41 28 -37 -101 109 29 -118 -45 38 135 -51 -29 -3 108 8 30 -6 -9 23 -22 -103 92 -13 -63 21 -10 21 -86 -14 -65 4 120 17 -70 -46 57 20 99 -53 61 6 -74 -30 -4 -209 27 69 -3 -39 61 -167 23 123 111 45 -7 80 11 8 -43 -24 -57 -107 -58 124 73 0 -23 -28 -22 31 -78 -29 128 -96 10 -13 39 52 -26 -83 -211 -319 -394 -135 390 243 6 -84 -296 183 12 -153 251 -139 53 45 -41 128 87 -26 -162 46 -123 -20 -34 -5 -257 12 191 20 143 183 -36 80 88 7 13 -68 -47 149 46 3 -14 -58 166 110 -19 -26 118 -4 -48 119 27 -35 -11 -3 -98 15 -32 -140 -112 149 -13 162 -11 38 -12 12 -1 6 -46 107 -110 -144 205 -70 -65 -77 23 -194 48 106 145 -150 -178 78 88 124 -16 -22 106 -72 -94 -153 20 -131 -237 -108 9 78 -250 167 -216 5 -117 52 203 -156 141 -109 55 248 -4 -187 50 15 -185 -142 -7 -2 -123 195 165 165 -47 0 145 -125 44 113 -19 -81 239 41 35 33 9 -112 51 2 164 -13 -18 56 66 44 10 -9 -64 -4 5 88 44 -20 63 -32 -101 105 -120 28 -27 97 100 2 -10 65 31 8 -52 0 -18 19 16 -92 -51 78 -87 -59 -2 32 8 125 -96 -2 -85 98 -94 2 -37 60 -21 137 70 -2 43 -10 11 28 -29 49 13 33 -17 -92 -81 -18 -18 31 -33 58 27 -17 134 -359 -181 178 170 136 19 -68 54 -9 153 34 70 1 53 -9 24 -14 43 -36 46 -30 3 -12 16 16 -13 -64 31 2 86 -9 4 -29 47 -8 28 -55 19 22 -14 -6 20 -52 -14 -16 52 -20 -24 0 42 30 -1 -22 -245 147 -148 -6 101 -38 0 3 109 65 -57 -86 64 53 -93 80 -33 -50 43 5 -33 46 -124 11 -31 2 -30 62 22 -14 -1 47 -38 -17 -30 -31 -1 -68 -65 -44 -17 222 38 111 20 -14 -1 75 -16 47 -24 75 22 8 39 -53 13 -27 -35 4 58 34 132 22 59 -11 65 -81 39 -18 20 36 -25 -19 13 22 -84 -3 -46 85 57 -8 35 -35 0 28 -21 18 -30 18 -36 34 -27 66 80 -7 -9 -60 -9 3 6 73 -21 2 7 58 36 52 40 50 -9 17 60 -11 4 15 10 -26 137 -59 5 -33 -29 -23 8 33 4 -34 84 -16 -13 -20 -124 19 -11 -8 -10 73 11 29 -23 -16 6 -31 19 -8 7 -14 -38 -68 86 -29 -17 76 -30 108 61 -5 6 -19 17 12 -13 6 41 0 -10 11 -22 -15 48 -7 -182 37 68 52 18 25 44 3 -12 -5 76 37 -12 -28 16 3 -8 -10 45 -10 -22 3 83 -67 -6 -5 16 3 -81 88 -86 15 23 15 -94 64 9 -8 73 19 47 -1 6 54 -2 -4 -11 29 3 -10 -13 -7 24 5 -22 19 16 -24 -4 -145 13 100 -5 14 -154 -18 12 99 -35 -21 17 5 8 46 57 20 -76 31 -2 -15 108 34 8 -11 18 15 11 6 -30 6 -22 1 41 12 37 39 22 12 56 -11 -18 23 18 -17 9 18 7 7 3 51 -40 16 -47 13 81 -32 9 16 2 31 13 -2 14 -38 -9 10 -23 -55 82 -26 13 65 -8 21 -4 98 -4 82 -20 -11 -37 -1 29 55 32 15 -5 -41 90 54 -32 -8 20 -5 -11 8 18 -52 83 64 40 70 17 13 -11 70 67 -35 94 -16 44 81 22 -6 6 118 -67 -109 5 -6 -212 -410 174 -50 -375 149 139 26 134 121 4 -58 -55 10 160 118 -127 -111 -133 51 110 26 -5 45 174 -13 -64 -57 -8 17 -142 15 -18 -252 -210 272 -173 -29 138 -223 126 116 69 -219 33 167 -55 83 -29 81 107 8 -57 -85 1 -134 18 104 11 -82 25 -72 -23 128 35 -3 97 94 17 9 -68 41 -9 -26 74 -31 32 -20 -24 -116 127 -69 108 45 7 86 -7 31 11 17 -40 25 -10 -21 -40 17 -63 19 -137 22 -86 62 8 31 -49 86 85 88 35 -71 87 11 -10 40 22 -40 -9 18 48 91 -30 -66 -58 49 -10 49 46 35 28 -3 -14 -71 -40 64 -76 79 33 24 21 -4 -17 62 77 3 57 -44 1 -17 -28 -37 -22 19 37 4 53 3 -56 54 13 78 -4 -35 -13 -33 28 0 36 -4 7 -82 -55 -4 -14 -329 -206 142 -59 215 -3 -144 -4 -43 -55 -309 186 -173 -66 157 109 106 -63 56 63 212 -25 -92 -197 -15 -76 106 22 -166 -182 30 -66 155 33 230 -22 82 109 -324".split(" ").map(Number);
+const VX="1376 1355 1292 1287 1289 1214 1328 1228 1228 1253 1244 1287 1284 1377 1814 1742 1580 1735 1729 1841 2144 1911 1995 1723 1529 1526 1451 1430 1414 1357 1387 1550 1479 1468 1423 1367 1435 1404 1400 1600 1410 1389 1421 1411 1420 1480 1447 1622 1782 1564 1452 1512 1452 1500 1509 1402 1493 1462 1441 1388 1310 1309 1337 1396 1557 1489 1382 1589 1703 1611 1561 1418 1336 1325 1319 1327 1332 1406 1397 1371 1341 1325 1291 1329 1380 1340 1343 1292 1223 1213 1217 1317 1244 1242 1296 1191 1203 1136 1151 1168 1157 1140 1158 1187 1208 1168 1073 1115 1099 1160 1256 1218 1265 1206 1061 1062 1085 1098 1213 1159 1163 1126 1157 1115 1082 1032 1133 1198 1165 1259 1208 1182 1196 1100 1454 1206 1281 1224 1152 1184 1269 1256 1328 1333 1695 1703 1512 1687 1637 1666 1577 1423 1413 1290 1242 1315 1232 1221 1178 1176 1147 1170 1163 1178 1205 1198 1225 1236 1264 1209 1266 1350 1288 1280 1331 1412 1273 1265 1203 1211 1369 1493 1327 1564 1485 1598 1631 1671 1616 1455 1546 1720 1511 1876 2124 2464 2279 2625 2520 2199 1857 1608 1787 1653 1611 1604 1439 1515 1452 1403 1473 1489 1417 1367 1312 1267 1292 1302 1379 1331 1399 1386 1396 1358 1290 1262 1225 1207 1333 1429 1285 1247 1238 1182 1421 1489 1853 2008 2108 2042 2357 1944 1681 1649 1525 1480 1437 1450 1506 1592 1920 1779 1992 2112 1931 1701 1755 1960 2056 2148 2239 2095 1989 1885 1640 1666 1552 1722 2044 1876 2097 1943 1733 1833 1685 1729 1855 1723 1696 1534 1469 1580 1545 1529 1430 1456 1369 1384 1391 1334 1304 1386 1423 1404 1520 1506 1669 1687 1542 1600 1561 1566 1397 1407 1302 1341 1362 1544 1580 1507 1451 1529 1511 1467 1474 1478 1398 1309 1258 1394 1367 1284 1260 1389 1330 1325 1271 1248 1229 1312 1241 1339 1455 1270 1285 1431 1515 1513 1286 1385 1386 1376 1274 1238 1273 1285 1288 1211 1213 1406 1327 1331 1384 1397 1424 1366 1471 1421 1529 1447 1322 1285 1378 1539 1481 1450 1319 1396 1274 1211 1326 1401 1402 1885 1823 1609 1679 1701 1609 1966 1997 1683 1390 1337 1323 1211 1195 1225 1222 1212 1264 1374 1560 1344 1250 1213 1212 1256 1300 1251 1377 1339 1223 1371 1361 1349 1283 1302 1379 1525 1914 2803 4074 3602 3032 2610 2605 2843 3140 2609 2561 2780 2490 2623 2437 2320 2425 2254 2135 2114 2228 2014 2244 2213 2347 2362 2763 2683 2450 2255 2094 1954 1940 1840 1742 1708 1617 1767 1803 1605 1505 1498 1575 1670 1445 1446 1529 1543 1433 1461 1507 1415 1454 1551 1505 1433 1652 1529 1606 1837 2008 1816 1884 1685 1699 1547 1562 1593 1519 1512 1613 1467 1591 1811 1481 1584 1760 1961 1934 2439 2273 2095 1786 1894 2070 1870 1660 1557 1574 1691 1608 1729 1821 2070 1934 2059 2499 2701 2430 2247 2522 2395 2702 2605 2759 2669 2234 2415 2250 2311 2242 2020 1998 2198 2165 2184 2338 2600 2654 2629 2814 2540 2411 2231 2164 2053 1938 2098 2072 1911 1981 2055 1770 1709 1670 1686 1735 1867 1834 1805 1650 1692 1684 1499 1444 1402 1379 1417 1494 1474 1524 1382 1356 1395 1310 1412 1542 1409 1616 1536 1626 1485 1384 1372 1362 1335 1324 1328 1395 1322 1408 1396 1377 1522 1570 1468 1560 1605 1591 1472 1457 1363 1469 1441 1504 1468 1557 1595 1633 1520 1582 1442 1390 1343 1312 1419 1420 1363 1347 1365 1405 1408 1464 1703 2097 2050 2014 1937 1941 1837 1848 2117 1725 2576 2385 1875 1664 1563 1477 1558 1496 1476 1320 1354 1355 1304 1282 1267 1244 1197 1177 1274 1202 1287 1305 1283 1272 1187 1244 1337 1286 1242 1139 1150 1166 1205 1168 1155 1181 1264 1219 1143 1134 1227 1238 1345 1363 1365 1294 1312 1342 1348 1198 1202 1194 1251 1750 1516 1785 1814 1630 1537 1553 1592 1330 1202 1229 1450 1310 1239 1402 1329 1357 1363 1299 1284 1348 1338 1536 1591 1669 1612 1621 1528 1441 1375 1334 1302 1346 1424 1536 1619 1706 1856 1932 2208 2251 1871 1874 1438 1474 1417 1448 1337 1372 1335 1285 1242 1241 1243 1234 1315 1290 1333 1407 1412 1214 1179 1222 1264 1175 1264 1272 1319 1279 1220 1171 1145 1127 1143 1144 1199 1295 1337 1404 1285 1185 1167 1132 1156 1149 1126 1154 1123 1187 1248 1278 1154 1177 1107 1081 1063 1058 1188 1199 1181 1193 1097 1137 1129 1145 1088 1085 1107 1074 1197 1176 1149 1157 1174 1171 1147 1209 1292 1254 1181 1096 1124 1145 1186 1230 1166 1135 1230 1163 1121 1128 1134 1247 1281 1312 1296 1250 1153 1142 1154 1237 1238 1179 1289 1239 1287 1405 1507 1577 1596 1466 1442 1493 1415 1463 1084 1076 1085 1036 1082 1011 1059 1068 1046 1057 977 996 1021 1060 1040 1042 1065 1559 1466 1204 1093 1072 1002 999 981 1038 1041 989 975 1007 1045 1039 1016 1070 1146 1042 1064 1090 1038 1037 1086 1075 1048 1002 990 1106 1003 1144 1118 1122 1107 1254 1119 1111 1089 1030 990 951 982 989 979 958 936 943 943 960 1011 1029 1026 1009 1028 1044 1003 993 1096 1111 1604 1551 1233 1204 1174 1555 1426 1319 1135 1225 1223 1128 1132 1170 1122 1059 1013 1223 1163 1155 1212 1073 1058 1050 1044 1017 1015 1018 978 967 959 1021 1017 987 955 951 945 951 963 919 965 1033 1008 985 991 961 991 1031 1007 1005 997 1107 1116 1123 1130 980 1050 1018 1020 993 914 940 989 978 1050 1129 1150 1159 1313 1176 1143 1065 973 988 967 987 1003 1070 1128 1143 1168 1133 1102 1016 958 934 992 1018 1049 942 953 1003 972 962 990 1025 1047 1018 1104 977 915 922 922 952 1008 982 988 1016 1166 1191 1222 1127 1103 1110 1147 1158 1108 1384 1479 1354 1347 1731 3732 2998 2773 3346 2906 2561 2497 1926 1913 1946 2060 2002 1872 1649 1580 1859 1985 2247 1959 1873 1836 1776 1654 1464 1578 1635 1723 1659 1580 1902 1820 1786 2334 2487 2103 2250 2287 1997 2362 2110 2006 1894 2149 2177 2047 2024 1849 1741 1656 1525 1560 1596 1688 1634 1802 1784 1624 1541 1593 1549 1597 1590 1477 1475 1471 1342 1323 1265 1293 1463 1342 1343 1342 1308 1322 1258 1253 1322 1702 1494 1543 1346 1274 1240 1164 1213 1218 1235 1234 1294 1212 1198 1231 1335 1279 1464 1377 1733 1592 1791 1685 1609 1560 1614 1497 1337 1269 1264 1363 1258 1218 1283 1206 1210 1287 1286 1262 1241 1229 1214 1303 1426 1283 1315 1219 1164 1127 1093 1085 1127 1316 1478 1331 1464 1345 1264 1249 1286 1225 1241 1199 1216 1250 1225 1353 1286 1316 1391 1465 1488 1416 1322 1314 1237 1207 1368 1279 1175 1180 1168 1220 1242 1289 1241 1212 1200 1205 1161 1422 1482 1569 1595 2296 2498 2131 2130 1762 1740 2006 1989 1964 2071 2523 2422 2416 2470 2335 2123 1934 1951 1996 1991 1636 1672 1736 2045 2002 2125 1998 1814 2010 2248 2080 2152 1890 1902 1849 1879 1807 1644 2074".split(" ").map(x=>x/100);
+const IX=[100];CH.forEach((x,i)=>IX.push(IX[i]*(1+x/1e4)));
+const LEN=21,COST=.03;
+/* 21 trading days, no interest. The vol: VIX less 3, plus 0.6 a percent below the index, less 0.4 a percent above */
+const volK=(m,x)=>Math.max(5,x-3+(m<1?.6:.4)*100*(1-m))/100;
+const opt=(S,K,x,call)=>Math.max(0,bs(S,K,LEN/252,volK(K/S,x),0,0,call).price-COST);
+/* pts: index and VIX on each roll day. plan(i,s) says how far away to sell, as a share, and whether never below what was paid */
+function wheel(pts,plan){let cash=1e4,sh=0,paid=0;const E=[1e4],L=[];
+  for(let i=0;i+1<pts.length;i++){const [S,x]=pts[i],T=pts[i+1][0],call=sh>0,p=plan(i,{call,S,paid});if(!p)break;
+    const K=call?Math.max(S*(1+p.a),p.keep?paid:0):S*(1-p.a),q=call?sh:cash/K,pr=opt(S,K,x,call);cash+=q*pr;
+    const hit=call?T>K:T<K;if(hit&&call){cash+=q*K;sh=0;}else if(hit){cash-=q*K;sh=q;paid=K;}
+    E.push(cash+sh*T);L.push({call,S,K,pr,q,hit,T,e:cash+sh*T});}
+  return {E,L,call:sh>0,paid,sh,cash};}
+/* roll days from day a on, with the index at 100 on the first */
+const roll=(a,n)=>Array.from({length:n+1},(_,i)=>[100*IX[a+LEN*i]/IX[a],VX[a+LEN*i]]);
+const RULES={at:["At today’s price",{a:0}],two:["2% away",{a:.02}],keep:["2% away, never below what you paid",{a:.02,keep:1}],five:["5% away",{a:.05}]};
+const N58=58,after=(k,a)=>wheel(roll(a,N58),()=>RULES[k][1]);
+/* ── 01 ── */
+const LASTA=CH.length-12*LEN;
+let yr=0,ch=[];const first=y=>Math.floor(withSeed(100+y,()=>Math.random())*(LASTA+1));
+const OPTS=(s)=>{const o=[["At today’s price",{a:0}],["2% "+(s.call?"above":"below"),{a:.02}],["5% "+(s.call?"above":"below"),{a:.05}]];if(s.call&&s.paid>s.S*1.001)o.push(["At what you paid, "+s.paid.toFixed(2),{a:0,keep:1}]);return o;};
+function draw1(){
+  const P=roll(first(yr),12),r=wheel(P,i=>ch[i]),n=ch.length,S=P[n][0],hold=P.slice(0,n+1).map(p=>100*p[0]),xs=hold.map((_,i)=>i),all=[...hold,...r.E],o=Fig($("cv1"),{h:300,x0:0,x1:12,y0:Math.min(9500,...all)-200,y1:Math.max(10500,...all)+200,pad:{l:64}});
+  axes(o,v=>v.toFixed(0),v=>"$"+(v/1000).toFixed(1)+"k",6,5);line(o,[0,12],[1e4,1e4],C("--hair"),1);line(o,xs,hold,C("--grey"),2);line(o,xs,r.E,C("--blue"),2.6);
+  const st={call:r.call,S,paid:r.paid},end=n===12,f=wheel(P,()=>RULES.two[1]).E[12];
+  $("mo").textContent=end?"The year is over":"Month "+(n+1)+" of 12";
+  $("ask").textContent=end?"":r.call?"You own the index at "+r.paid.toFixed(2)+". It is at "+S.toFixed(2)+", with the VIX at "+P[n][1].toFixed(1)+". Which call do you sell?":"You have cash. The index is at "+S.toFixed(2)+", with the VIX at "+P[n][1].toFixed(1)+". Which put do you sell?";
+  $("choice").innerHTML=end?"":OPTS(st).map((x,j)=>`<button class="act" type="button" data-w="${j}">${x[0]}</button>`).join("");
+  $("kv1").innerHTML=kvHTML([["Your account",usd(r.E[n])],["The index, held",usd(hold[n])],["Premiums so far",usd(r.L.reduce((s,l)=>s+l.q*l.pr,0))]]);
+  const l=r.L[n-1];$("msg1").textContent=!n?"Choose how far away to sell. Closer pays more.":end?"You ended at "+usd(r.E[12])+". Holding the index made it "+usd(hold[12])+", and “2% away” every month "+usd(f)+".":l.call?(l.hit?"The index rose to "+l.T.toFixed(2)+". Your shares went at "+l.K.toFixed(2)+", and you have cash again.":"The index ended at "+l.T.toFixed(2)+". The call expired, and you keep the shares."):(l.hit?"The index fell to "+l.T.toFixed(2)+". You bought at "+l.K.toFixed(2)+".":"The index ended at "+l.T.toFixed(2)+". The put expired, and you keep the money.");
+  $("logb").innerHTML=r.L.map((x,i)=>`<tr><td>${i+1}</td><td>${x.K.toFixed(2)} ${x.call?"call":"put"}</td><td>${usd(x.q*x.pr)}</td><td>${x.hit?(x.call?"shares gone at ":"shares bought at ")+x.K.toFixed(2):"expired"}</td></tr>`).join("")||'<tr><td colspan="4">Nothing yet.</td></tr>';
+}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-w]");if(!b)return;const a=b.dataset.w;
+  if(a==="undo")ch.pop();else if(a==="new"){yr++;ch=[];}else if(ch.length<12){const P=roll(first(yr),12),r=wheel(P,i=>ch[i]);ch.push(OPTS({call:r.call,S:P[ch.length][0],paid:r.paid})[+a][1]);}
+  draw1();});
+/* ── 02 ── */
+const s2={off:0,rule:"five"};
+const memo={},ends=k=>memo[k]||(memo[k]=Array.from({length:LEN},(_,a)=>after(k,a).E[N58])),HOLD=Array.from({length:LEN},(_,a)=>1e4*IX[a+LEN*N58]/IX[a]);
+$("rules").innerHTML=Object.keys(RULES).map(k=>`<button class="act ghost" type="button" data-r="${k}" aria-pressed="${k===s2.rule}">${RULES[k][0]}</button>`).join("");
+$("rules").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;s2.rule=b.dataset.r;draw2();});
+sliders($("ctl2"),[{id:"off2",lbl:"",k:"off",name:"First day, trading days later",min:0,max:20,step:1,fmt:v=>v.toFixed(0)}],s2,draw2,"c2");
+function draw2(){
+  $("rules").querySelectorAll("[data-r]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.r===s2.rule?"true":"false"));
+  const E=ends(s2.rule),o=Fig($("cv2"),{h:320,x0:-.6,x1:20.6,y0:9500,y1:17000,pad:{l:60}}),c=o.g;axes(o,v=>v>=0&&v<=20?v.toFixed(0):"",v=>"$"+(v/1000).toFixed(0)+"k",6,5);
+  E.forEach((v,i)=>{const x=o.X(i-.3),w=o.X(i+.3)-x,y=o.Y(v);c.fillStyle=C(i===s2.off?"--verm":"--blue");c.fillRect(x,y,w,o.Y(9500)-y);});line(o,HOLD.map((_,i)=>i),HOLD,C("--grey"),2.4);
+  const z=E.slice().sort((a,b)=>a-b);$("kv2").innerHTML=kvHTML([["This first day",usd(E[s2.off])],["The index, held",usd(HOLD[s2.off])],["Worst of 21",usd(z[0])],["Middle",usd(z[10])],["Best",usd(z[20])]]);
+}
+/* ── 03 · the second person never owns a share ── */
+const s3={off:0};
+function putsOnly(pts){let v=1e4;const E=[v];for(let i=0;i+1<pts.length;i++){const [S,x]=pts[i],q=v/S;v+=q*(opt(S,S,x,false)-Math.max(0,S-pts[i+1][0]));E.push(v);}return E;}
+sliders($("ctl3"),[{id:"off3",lbl:"",k:"off",name:"First day, trading days later",min:0,max:20,step:1,fmt:v=>v.toFixed(0)}],s3,draw3,"c3");
+function draw3(){
+  const A=after("at",s3.off).E,B=putsOnly(roll(s3.off,N58)),xs=A.map((_,i)=>i),o=Fig($("cv3"),{h:300,x0:0,x1:N58,y0:9000,y1:15000,pad:{l:60}});axes(o,v=>v.toFixed(0),v=>"$"+(v/1000).toFixed(0)+"k",6,5);line(o,xs,A,C("--blue"),2.6);line(o,xs,B,C("--ochre"),2.6);
+  $("kv3").innerHTML=kvHTML([["The wheel",usd(A[N58])],["Puts only",usd(B[N58])],["Largest gap",usd(Math.max(...A.map((x,i)=>Math.abs(x-B[i]))))],["Months with shares",String(after("at",s3.off).L.filter(l=>l.call).length)]]);
+}
+/* ── 04 ── */
+const s4={S:76,v:45};const callAt=(S,K,v)=>bs(S,K,30/365,v/100,.045,0,true).price;
+sliders($("ctl4"),[{id:"s4",lbl:"",k:"S",name:"Stock now",min:55,max:100,step:1,fmt:v=>"$"+v.toFixed(0)},{id:"v4",lbl:"",k:"v",name:"Vol now",min:20,max:80,step:1,fmt:v=>v.toFixed(0)}],s4,draw4,"c4");
+function draw4(){
+  const xs=[],a=[],b=[];for(let S=55;S<=100;S+=.5){xs.push(S);a.push(callAt(S,95,s4.v));b.push(callAt(S,1.05*S,s4.v));}
+  const o=Fig($("cv4"),{h:300,x0:55,x1:100,y0:0,y1:Math.max(...a,...b)*1.12,pad:{l:52}});axes(o,v=>"$"+v.toFixed(0),v=>"$"+v.toFixed(0),6,4);line(o,xs,a,C("--blue"),2.6);line(o,xs,b,C("--ochre"),2.4);vline(o,s4.S,C("--verm"),"stock",[2,4]);
+  $("kv4").innerHTML=kvHTML([["The 95 call pays","$"+callAt(s4.S,95,s4.v).toFixed(2)],["The "+(1.05*s4.S).toFixed(2)+" call pays","$"+callAt(s4.S,1.05*s4.S,s4.v).toFixed(2)],["Your shares, against $95",(s4.S<95?"−$":"+$")+Math.abs(95-s4.S).toFixed(2)]]);
+}
+PROB.embed();
+function drawAll(){draw1();draw2();draw3();draw4();}
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>
