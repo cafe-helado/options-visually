@@ -92,6 +92,7 @@
   <div class="check"><span class="lab">Check yourself</span><p class="q">On your broker’s screen one put shows 44 vol. Its neighbors show 31 and 30, and the call at the same strike shows 31. What do you do?</p>
     <div class="opts"><button>Sell the put, since it is expensive</button><button>Buy the call against it</button><button data-ok="1">Refresh, and look at the time of the quote</button></div>
     <div class="ans"><b>Refresh first.</b> A price that good is nearly always old. If you send an order at it, you get filled only when it has turned into a bad price.</div></div>
+  <div data-prob="hidden-dividend"></div>
 </section>
 
 <section class="chapter" id="c3">
@@ -111,6 +112,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
 <script src="assets/position.js"></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 const $=i=>document.getElementById(i),R=0.045,f2=v=>(v<0?"−":"")+Math.abs(v).toFixed(2),usd=v=>(v<0?"−$":"$")+Math.abs(Math.round(v)).toLocaleString("en-US"),kf=k=>Number.isInteger(k)?String(k):k.toFixed(1);
@@ -182,6 +185,7 @@ function drawVols(){const o0=X.rows,show=at>0;$("hid").textContent=show?"":"Find
   const gaps=o0.map((_,i)=>i===X.bad[0]?NaN:V[0][i][2]-V[1][i][2]).filter(isFinite),g=gaps.reduce((a,b)=>a+Math.abs(b),0)/gaps.length,bi=X.bad[0],bk=X.bad[1]==="c"?0:1,bv=V[bk][bi][2],ov=V[1-bk][bi][2];
   $("kv2").innerHTML=kvHTML([["Price the options from",s2.by==="f"?"forward "+f2(X.Fq):"stock "+f2(X.S)],["Calls and puts differ by, on average",g.toFixed(1)+" points"],["Quotes that no vol fits",String(V[0].concat(V[1]).filter(z=>!isFinite(z[2])).length)],["Vol of the old quote",isFinite(bv)?bv.toFixed(1)+"%":"none fits"],["Same strike, other side",isFinite(ov)?ov.toFixed(1)+"%":"none fits"]]);}
 document.querySelectorAll("#seg2 button").forEach(b=>b.addEventListener("click",()=>{s2.by=b.dataset.by;document.querySelectorAll("#seg2 button").forEach(z=>z.setAttribute("aria-pressed",String(z===b)));drawVols();}));
+PROB.embed();
 LAB.boot(drawScreen);
 
 </script>

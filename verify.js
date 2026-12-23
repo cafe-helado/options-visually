@@ -3545,6 +3545,7 @@ PAGES["exam"] = () => {
   chk("spread cost by adding four tickets, against the credit", "own-spreadcost", (x, q, p) => { let c = 0; for (const o of ["in", "in", "out", "out"]) c += q.fee + q.b; return Math.abs(c / q.cr - p[0].ans) < 1e-6; });
   chk("at that many crashes the hedge makes nothing", "own-hedgecount", (x, q, p) => Math.abs(p[0].ans * q.y - q.n * q.h) < 1e-6);
   chk("eight crossings of the half-spread, as a share of the credit", "own-condorcost", (x, q, p) => { let c = 0; for (let leg = 0; leg < 4; leg++) for (let way = 0; way < 2; way++) c += q.h / 100; return Math.abs(100 * c / q.cr - p[0].ans) < 1e-9; });
+  chk("spreads added until the budget is passed", "own-spreads", (x, q, p) => { let n = 0, left = q.A / 100; for (;;) { left -= 100 * q.w - 100 * (q.b - q.a); if (left < -1e-9) break; n++; } return n === p[0].ans; });
   chk("months kept and months lost, one by one", "own-stay", (x, q, p) => { let s = 0; for (let i = 0; i < q.n; i++) s += i < q.w ? q.a : -q.b; return Math.abs(s / q.n - p[0].ans) < 1e-9; });
   chk("vega times points, then theta times nights", "own-evening", (x, q, p) => { let s = 0; for (let k = 0; k < q.n; k++) s += q.h; return Math.abs(s - q.v * q.d - p[0].ans) < 1e-9; });
   chk("the later vol puts the three months back together", "own-later", (x, q, p) => Math.abs(Math.sqrt((30 * q.v ** 2 + 60 * p[0].ans ** 2) / 90) - q.q) < 1e-9);
@@ -4438,6 +4439,7 @@ const PROBLEM_CLAIMS = {
   "later-vol": g => [100 * Math.sqrt((g.v / 100) ** 2 / 252), g.v - g.rr, PSOLVE(x => 30 * g.v ** 2 + 60 * x * x - 90 * g.q ** 2, 0, 200)],
   "four-sums": g => { const val = (S, v, t) => g.D * S + g.G * (S * S / 2) + g.V * v + g.H * t; return [val(0, g.dv, 0), (val(g.dS, 0, 0) - val(-g.dS, 0, 0)) / 2, (val(g.dS, 0, 0) + val(-g.dS, 0, 0)) / 2, val(g.dS, g.dv, g.N)]; },
   "when-time-shows": g => { const one = Math.sqrt((g.V * g.s) ** 2); return [one, Math.sqrt(g.m * one * one), Array(g.m).fill(g.H).reduce((a, b) => a + b, 0), PSOLVE(x => x * g.H - Math.sqrt(x * one * one), 0.01, 1e4)]; },
+  "hidden-dividend": g => { const T = g.d / 365, F = PSOLVE(x => Math.exp(-0.045 * T) * (x - g.K) - (g.C - g.P), g.K / 2, g.K * 2), S1 = PSOLVE(x => Math.log(x / g.S) / T - 0.045, g.S, g.S * 1.1); return [F, S1, S1 - F, PSOLVE(v => 0.8 * F * v / 100 * Math.sqrt(T) - g.C - g.P, 1, 200)]; },
   "book-on-a-day": g => { const m = g.b * g.mv, k = 20000; let dir = 0, all = 0; for (let i = 0; i < k; i++) { const x = (i + 0.5) * m / k; dir -= g.D * m / k / 100; all -= (g.D + g.G * x) * m / k / 100; } const v = -g.V * g.s * g.vx; return [dir, all - dir, v, -100 * (all + v) / g.A]; },
   "wins-and-average": g => { const x = [...Array(g.w).fill(g.a), ...Array(g.n - g.w).fill(-g.b)], av = x.reduce((s, y) => s + y, 0) / g.n; return [100 * x.filter(y => y > 0).length / g.n, av, g.L * av / 100, PSOLVE(p => p / 100 * g.a - (1 - p / 100) * g.b, 0, 100)]; },
   "same-risk": g => { let na = 0, nb = 0; while ((na + 1) * g.La <= g.B) na++; while ((nb + 1) * g.Lb <= g.B) nb++; const hundred = x => (g.p * x[0] + g.q * x[1] + (100 - g.p - g.q) * x[2]) / 100; return [na, hundred(g.a), hundred(g.b), nb * hundred(g.b)]; },

@@ -192,7 +192,7 @@ const PAGE = {
   "st-ratio": [3, "09.16", "Ratios and backspreads"],
   "st-conversion": [3, "09.19", "Conversion and reversal"],
   "st-box": [3, "09.20", "The box"],
-  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"], "notes": [6, "21.04", "Notes the public buys"], "last-day": [6, "21.05", "The last day"], "hedging": [7, "24.01", "Hedging a portfolio"], "case-vol": [7, "24.02", "Everyone had to buy"], "case-franc": [7, "24.03", "The floor that broke"], "case-oil": [7, "24.04", "Below zero"], "case-squeeze": [7, "24.05", "The squeeze"], "simulators": [7, "SM", "The simulators"], "manage": [7, "MG", "Managing a trade"], "book-lab": [7, "BL", "The book lab"], "account": [7, "AC", "Account rules"], "where-to-look": [7, "WL", "Where to look"], "builder": [7, "BD", "The trade builder"], "what-moved": [7, "WM", "What moved it?"], "practice": [7, "PM", "Paper months"], "small-print": [6, "21.06", "The small print"]
+  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"], "notes": [6, "21.04", "Notes the public buys"], "last-day": [6, "21.05", "The last day"], "hedging": [7, "24.01", "Hedging a portfolio"], "case-vol": [7, "24.02", "Everyone had to buy"], "case-franc": [7, "24.03", "The floor that broke"], "case-oil": [7, "24.04", "Below zero"], "case-squeeze": [7, "24.05", "The squeeze"], "simulators": [7, "SM", "The simulators"], "manage": [7, "MG", "Managing a trade"], "book-lab": [7, "BL", "The book lab"], "account": [7, "AC", "Account rules"], "where-to-look": [7, "WL", "Where to look"], "builder": [7, "BD", "The trade builder"], "what-moved": [7, "WM", "What moved it?"], "practice": [7, "PM", "Paper months"], "first-ticket": [7, "FT", "From the screen to a ticket"], "small-print": [6, "21.06", "The small print"]
 };
 /* chapter titles, for the "where this is taught" link under each answer */
 const CH = {
@@ -201,6 +201,7 @@ const CH = {
   "account": { c2: "What it costs" },
   "what-moved": { c2: "Four sums, in this order", c3: "An evening tells you little about the trade", c4: "What last night’s greeks cannot know" },
   "practice": { c4: "Stay or go?" },
+  "first-ticket": { c1: "One screen, eight questions" },
   "builder": { c2: "One view, three results", c3: "Does the stock fit your account?" },
   "where-to-look": { c2: "Five numbers a day", c3: "Would the gap have told you when to sell?" },
   "st-short-put": { c4: "Harmless at 100, dangerous at 95" },
@@ -1394,6 +1395,20 @@ mc("own-worstday", "book-lab", "c2", 2,
   "Over five years, a condor and a call spread have a correlation of 0.26 from evening to evening. Can you treat them as two separate risks?",
   ["No. On the condor’s worst evenings the call spread usually lost too", "Yes, since 0.26 is close to zero", "Yes, as long as each has a stop", "No, because any two option trades have the same risk"],
   "On the condor’s 20 worst evenings the call spread lost on 17. An average over calm evenings hides what happens on the bad ones, so look those up one by one.");
+mc("own-oldquote", "first-ticket", "c1", 1,
+  "On a chain with strikes every $5, call less put falls by about $5 from each strike to the next. At one strike it falls by $1 and then by $9. What is the likely reason?",
+  ["One quote at that strike is old", "The stock pays a dividend", "The vol is higher at that strike", "The market expects a jump to that strike"],
+  "A dividend moves every strike by the same amount. A higher vol adds the same amount to call and put, so their difference does not change. Only a wrong price at that strike breaks the steps.");
+mc("own-order", "first-ticket", "c1", 2,
+  "You read a chain to sell a put spread. Why find the forward before the vol?",
+  ["The vol is worked out from the forward, so a wrong forward gives a wrong vol", "The forward tells you which way the stock will go", "The forward sets the size of the trade", "The vol is only correct when the forward equals the strike"],
+  "Every vol on the screen is an answer to “which vol gives this price, from this forward?” With a dividend left out, calls look cheap in vol and puts look expensive, and nothing is for sale.");
+num("own-spreads", "first-ticket", "c1", 2, () => {
+  const w = pick([5, 10]), b = pick([1.35, 1.8, 2.15]), a = pick([0.45, 0.6, 0.75]), A = pick([75000, 120000, 200000, 250000]), one = 100 * (w - b + a), ans = Math.floor(A / 100 / one + 1e-9);
+  return { stem: "You sell a put at its bid of <b>$" + f2(b) + "</b> and buy one <b>$" + w + "</b> lower at its ask of <b>$" + f2(a) + "</b>. Your account is <b>$" + A.toLocaleString("en-US") + "</b>, and one trade may lose 1% of it. How many spreads can you sell?",
+    ans, tol: 0.001, unit: "spreads", q: { w, b, a, A },
+    why: "Credit " + f2(b - a) + ". One spread can lose (" + w + " − " + f2(b - a) + ") × 100 = $" + Math.round(one) + ". The budget is $" + Math.round(A / 100).toLocaleString("en-US") + ", so <b>" + ans + "</b>." };
+});
 num("own-evening", "what-moved", "c2", 1, () => {
   const v = pick([30, 45, 60, 80]), d = pick([1.5, 2, 2.5, 4]), h = pick([12, 15, 20]), n = pick([1, 3]), ans = h * n - v * d;
   return { stem: "A position with no delta makes <b>$" + h + "</b> a night from time and has a vega of <b>−$" + v + "</b> a point. After <b>" + n + "</b> " + (n === 1 ? "night" : "nights") + " the stock has not moved and the vol is <b>" + d + "</b> points higher. What did the position make? Use a minus sign for a loss.",
