@@ -112,6 +112,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 79. **Done** (`sheets/9-before-the-report.xlsx`): the twelve reports in a spreadsheet, and a ticket for the afternoon before a report of your own.
 80. **Done**: every chapter on every page (645 of them) ends with a “What to do” line, and `check.js` requires it.
 81. **Done** (`checklist.html`). Go or no go: seven questions before a trade, nine tickets to judge, five rules for each evening, and one card to print.
+82. **Done**: reread `first-ticket.html` and `account.html` as a beginner, and fix what is unclear or wrong. The limit for costs is now a fifth of the credit on every page.
 
 ---
 

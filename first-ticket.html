@@ -78,8 +78,8 @@
     <li>Sell it at 0.75, buy the 85 put at 0.35. You receive <b data-e="0.75-0.35">0.40</b>.</li>
     <li>One spread can lose <b data-e="(5-0.40)*100">460</b> dollars. One percent of $80,000 is $800, and 800 ÷ 460 = <b data-e="800/460">1.74</b>, so one spread.</li>
     <li>In and out costs 0.15 + 0.15 on a middle credit of 0.55: <b data-e="100*(0.15+0.15)/0.55">55</b>%.</li></ol></details>
-  <div class="prose"><p>Look at the last line. The trade fits the account, and more than half of what you are paid goes to the people who quote it. That is a reason to leave the first screen alone.</p></div>
-  <p class="todo"><b>What to do</b>Go through the eight questions in this order on every new trade. If crossing the quotes takes about half of the credit, pass and look at a more liquid name.</p>
+  <div class="prose"><p>Look at the last line. The trade fits the account, and more than half of what you are paid goes to the people who quote it. That is a reason to leave the first screen alone. A good limit is <a href="account.html#c2">a fifth</a>. Of the first 400 screens here only 95 stay inside it, so expect to say no far more often than yes.</p></div>
+  <p class="todo"><b>What to do</b>Go through the eight questions in this order on every new trade. If crossing the quotes takes more than a fifth of the credit, pass and look at a more liquid name.</p>
 </section>
 
 <section class="chapter" id="c2">
@@ -151,7 +151,7 @@ const STEPS=x=>{const a=x.rows[x.at],s=x.rows[x.si],l=x.rows[x.si-1],C=mid(a.c),
   {t:"The credit",q:`Buy the ${kf(l.K)} put as protection. What do you receive for each share if you trade at the prices on the screen?`,ans:x.cr,tol:0.011,u:"$",h:"You sell at the bid and buy at the ask.",w:`${f2(s.p[0])} − ${f2(l.p[1])} = ${f2(x.cr)}. The middle of the two quotes would be ${f2(mid(s.p)-mid(l.p))}, and nobody has offered you that.`},
   {t:"The size",q:`Your account is ${usd(x.A)} and you risk 1% on a trade. How many spreads is that?`,ans:x.sets,tol:0.001,u:"spreads",h:"The most one spread can lose is (distance between the strikes − credit) × 100. Divide the budget by it and round down.",w:`One spread can lose (${kf(x.g)} − ${f2(x.cr)}) × 100 = ${usd(x.lose)}. ${usd(x.A/100)} ÷ ${usd(x.lose)} = ${(x.A/100/x.lose).toFixed(2)}, so ${x.sets}.`+(x.sets?"":" Zero is an answer: this trade is too large for the account.")},
   {t:"The cost",q:"Suppose the quotes stay as wide as they are now. What percent of the credit, at the middle, do you give away by getting in and out?",ans:x.cost,tol:Math.max(1.5,0.04*x.cost),u:"%",h:"In and out costs one full bid-ask on each leg. Add the two and divide by the credit at the middle.",w:`(${f2(s.p[1]-s.p[0])} + ${f2(l.p[1]-l.p[0])}) ÷ ${f2(mid(s.p)-mid(l.p))} = ${x.cost.toFixed(0)}%`}];};
-const verdict=x=>x.sets===0?"The trade does not fit the account. Look for strikes that are closer together, or pass.":x.cost>40?"Costs take a large part of what you are paid. You would need to be very right about the calm. Try a more active stock.":"The trade fits. What it lacks is a reason: why should these options cost more than the stock will move?";
+const verdict=x=>x.sets===0?"The trade does not fit the account. Look for strikes that are closer together, or pass.":x.cost>20+1e-6?"Costs take more than a fifth of what you are paid, so pass. Try strikes further apart, or a more active stock.":"The trade fits. What it lacks is a reason: why should these options cost more than the stock will move?";
 const planOf=x=>({k:"premium",nm:"Screen "+x.n,S:x.S,a:x.A,r:1,h:cent((x.rows[x.si].p[1]-x.rows[x.si].p[0])/2),legs:[[-x.sets,x.rows[x.si],0],[x.sets,x.rows[x.si-1],1]].map(([q,o,i])=>[q,"put",o.K,x.d,+(POS.volFor("put",x.S,o.K,x.d,mid(o.p))).toFixed(1),o.p[i]])});
 const linkOf=x=>"paper.html#plan="+encodeURIComponent(JSON.stringify(planOf(x)));
 
