@@ -540,6 +540,9 @@ next year (Federal Reserve, BLS, NYSE), replace the lists and chapter 04, and ch
 **Dates that mattered** (`event-days.html`) takes its closes and VIX from `M` in `practice.html`. `N` is the overnight result of a straddle on all
 1,239 evenings, in hundredths. `verify.js` rebuilds both. The words about each event are typed by hand and no claim covers them.
 
+**Before the report** (`reports.html`) holds twelve Nvidia reports in `E`: priced move and next close, each with its source in chapter 05. They were read in search
+results, because the build machine could not open the sites. Add a row each quarter and the prose, the table and `D` in `verify.js` must follow. State key `ov-reports-v1`.
+
 **Managing a trade** (`manage.html`) follows one 95/90 put spread. `rule(vol,profit,stop)` carries the density of the stock from close to
 close, so its figures are exact and need no seed; `verify.js` checks it by simulation. Costs are 3 cents an option, each way.
 

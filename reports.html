@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Before the report</title>
+<meta name="description" content="Twelve real Nvidia earnings reports in a row. Decide before each one, then see what the options asked, what the stock did, and what wings are worth.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Before the report">
+<meta property="og:description" content="Twelve real Nvidia earnings reports in a row. Decide before each one, then see what the options asked, what the stock did, and what wings are worth.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<style>
+  .wide1{max-width:980px;margin:0 auto 26px;padding:0 16px}
+  .eve{font-family:var(--body,inherit);font-size:19px;line-height:1.5;margin:4px 0 14px;max-width:60ch}
+  .simmsg:empty{display:none}
+  .rows{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 10px;align-items:center;font-family:var(--mono);font-size:12.5px;max-width:460px;margin:10px 0 14px}
+  .in1{width:100%;box-sizing:border-box;font-family:var(--mono);font-size:16px;border:1px solid var(--hair);background:var(--card);color:var(--ink);padding:7px 8px;min-height:42px}
+  .in1:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+  .lb{display:block;font-family:var(--mono);font-size:11px;color:var(--ink2);max-width:460px}
+  @media(max-width:700px){#all,#wing{min-width:0;font-size:13px}#all th,#all td,#wing th,#wing td{padding:7px 5px}}
+</style>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">Companion &middot; Before the report</span>
+  </div>
+</header>
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>Twelve reports</span><i></i></a>
+  <a href="#c2"><span>All twelve</span><i></i></a>
+  <a href="#c3"><span>With a limit</span><i></i></a>
+  <a href="#c4"><span>Other companies</span><i></i></a>
+  <a href="#c5"><span>Your company</span><i></i></a>
+</nav>
+<main>
+<div class="orient">
+  <h2>Before the report</h2>
+  <p class="lede">The options say how far the stock should move tomorrow. Do you want to be on the side that says more, or the side that says less?</p>
+  <p>Twelve real earnings reports in a row from one company, Nvidia, from February 2024 to November 2026. You decide on the afternoon before. Then the stock moves.</p>
+</div>
+
+<section class="chapter" id="c1">
+  <div class="chead"><div class="cnum">01</div><h2>Twelve afternoons</h2><p class="dek">You have $25,000 and put $500 at risk on each report, or nothing.</p></div>
+  <figure class="bleed"><div class="split wide">
+    <div><div class="figtop"><h3 id="rT">Report 1 of 12</h3></div>
+      <p class="eve" id="rQ"></p>
+      <div class="btnrow"><button class="act" type="button" data-act="s">Sell it, with wings</button><button class="act ghost" type="button" data-act="0">Stay out</button><button class="act ghost" type="button" data-act="b">Buy the straddle</button></div>
+      <p class="simmsg" id="msg1" role="status">Decide before you read on.</p>
+      <canvas id="cv1"></canvas>
+      <div class="btnrow"><button class="act ghost" type="button" data-act="next">Next report</button><button class="act ghost" type="button" data-act="again">Start again</button></div></div>
+    <div class="rail panel"><h4>This afternoon</h4><div class="kv" id="kv1"></div><h4 style="margin-top:18px">Your account so far</h4><div class="kv" id="kv1b"></div></div>
+  </div></figure>
+  <div class="prose"><p>The priced move is what the call and the put at the stock’s price cost together, in percent of the stock. If you buy them, you need a larger move than that, in either direction. If you sell them, you want a smaller one.</p>
+  <p>The seller here also buys an option on each side, one and a half priced moves away. That makes the trade an <a href="st-iron-butterfly.html">iron butterfly</a>, and $500 is then the most it can lose. The buyer’s $500 is the price of the straddle. Each trade pays 3% of the straddle in costs. That is our assumption.</p></div>
+</section>
+
+<section class="chapter" id="c2">
+  <div class="chead"><div class="cnum">02</div><h2>The seller won nine, and that proves little</h2><p class="dek">Priced against delivered, three years of reports.</p></div>
+  <figure class="bleed"><div class="figtop"><h3>What the options asked, and what the stock did, in percent</h3><span class="legend" style="margin:0"><span><i class="sw" style="background:var(--grey)"></i>Priced</span><span><i class="sw" style="background:var(--moss)"></i>Moved less</span><span><i class="sw" style="background:var(--verm)"></i>Moved more</span></span></div><canvas id="cv2"></canvas></figure>
+  <div class="wide1"><div class="tblwrap"><table class="wtab num" id="all"><tr><th>Report, after the close</th><th>Priced</th><th>Next close</th><th>Seller, per $100</th></tr>
+    <tr><td>February 21, 2024</td><td>11.0%</td><td>+16.4%</td><td>−$5.40</td></tr>
+    <tr><td>May 22, 2024</td><td>8.7%</td><td>+9.3%</td><td>−$0.60</td></tr>
+    <tr><td>August 28, 2024</td><td>9.8%</td><td>−6.4%</td><td>+$3.40</td></tr>
+    <tr><td>November 20, 2024</td><td>9.1%</td><td>+0.5%</td><td>+$8.60</td></tr>
+    <tr><td>February 26, 2025</td><td>9.2%</td><td>−8.5%</td><td>+$0.70</td></tr>
+    <tr><td>May 28, 2025</td><td>6.7%</td><td>+3.2%</td><td>+$3.50</td></tr>
+    <tr><td>August 27, 2025</td><td>6.8%</td><td>−0.8%</td><td>+$6.00</td></tr>
+    <tr><td>November 19, 2025</td><td>7.0%</td><td>−3.1%</td><td>+$3.90</td></tr>
+    <tr><td>February 25, 2026</td><td>6.4%</td><td>−5.5%</td><td>+$0.90</td></tr>
+    <tr><td>May 20, 2026</td><td>6.2%</td><td>−1.8%</td><td>+$4.40</td></tr>
+    <tr><td>August 26, 2026</td><td>6.2%</td><td>+8.7%</td><td>−$2.50</td></tr>
+    <tr><td>November 17, 2026</td><td>8.5%</td><td>−2.9%</td><td>+$5.60</td></tr>
+  </table></div></div>
+  <div class="prose">
+    <p>The options asked 8.0% on average and the stock moved 5.6%. It moved more than priced in three reports of twelve. On a stock at $100, someone who sold the straddle each time made $28.50 a share in all, before costs.</p>
+    <p>Now ask how surprising that is. If the options had been priced exactly right, the stock would still beat the priced move only 42% of the time. Three or fewer in twelve would then happen to about 18% of companies by luck. So this record is a hint and not a finding.</p>
+    <p>And look just above the table. The report of May 24, 2023, three before the first row, moved the stock 24.4%. We found no reliable priced move for it. Take 11%, as high as any on this page. Even at that price the seller of the May straddle would have lost $13.40, nearly half of what the twelve reports earned.</p></div>
+  <div class="check"><span class="lab">Check yourself</span><p class="q">A site says: “This stock stays inside its expected move 75% of the time.” What does a seller still need to know?</p>
+    <div class="opts"><button>Nothing: 75% is better than a coin toss</button><button data-ok="1">How far outside it goes the rest of the time</button><button>Whether the company beat its forecast</button></div>
+    <div class="ans"><b>How far outside.</b> Even a fairly priced straddle holds the stock about 58% of the time. The seller’s gain is at most the premium, and the loss is as large as the move. The average decides, and a few reports decide the average.</div></div>
+</section>
+
+<section class="chapter" id="c3">
+  <div class="chead"><div class="cnum">03</div><h2>Wings decide what a 24% day does to you</h2><p class="dek">The same twelve reports, sold with a limit. Then add one more.</p></div>
+  <figure class="bleed"><div class="split wide">
+    <div><div class="figtop"><h3>Each report, for $500 at risk</h3><span class="legend" style="margin:0"><span><i class="sw" style="background:var(--moss)"></i>Gain</span><span><i class="sw" style="background:var(--verm)"></i>Loss</span><span><i class="sw" style="background:var(--ochre)"></i>The report we add</span></span></div><canvas id="cv3"></canvas><p class="simmsg" id="msg3" role="status"></p></div>
+    <div class="rail panel"><h4>Your trade</h4><div id="ctl3"></div><div class="kv" style="margin-top:18px" id="kv3"></div></div>
+  </div></figure>
+  <div class="prose"><div class="try"><span class="lab">Try this</span><ul>
+    <li><button data-preset="c3" data-patch='{"k":1}' data-focus="cv3">Wings at one priced move</button> Three reports now lose the whole $500.</li>
+    <li><button data-preset="c3" data-patch='{"k":2}' data-focus="cv3">Wings at two</button> The losses are smaller, and so are the gains.</li></ul></div></div>
+  <div class="wide1"><div class="tblwrap"><table class="wtab num" id="wing"><tr><th>Wings, in priced moves</th><th>Reports won</th><th>Twelve reports, $500 each</th><th>With a 24.4% day added</th></tr>
+    <tr><td>1</td><td>7</td><td>+$1,278</td><td>+$778</td></tr>
+    <tr><td>1.5</td><td>7</td><td>+$1,353</td><td>+$853</td></tr>
+    <tr><td>2</td><td>8</td><td>+$1,290</td><td>+$790</td></tr></table></div></div>
+  <div class="prose">
+    <p>The three rows are almost the same. If you size by what you can lose, the width of the wings changes the ride and hardly changes the result. That is good news, because it means you can choose the width for other reasons: how many contracts you want to trade, and how often you can stand a full loss.</p>
+    <p>Without wings the 24.4% day is another story. At a priced move of 8% it costs $16.64 a share, and the twelve reports together had made $25.63 after costs. With wings at one and a half it costs what you had agreed to lose, $500, and you trade the next report.</p>
+    <p>The buyer had the other side of all this. $500 of straddle before each report lost $2,056 over the twelve. It won three times.</p></div>
+  <details class="drop how"><summary>Work it through: May 2025, a priced move of 6.7%</summary><ol>
+    <li>On a $100 stock you sell the straddle at 6.70. The wings go 1.5 × 6.7 = <b data-e="1.5*6.7">10.05</b> dollars away.</li>
+    <li>A bell curve with that straddle has a standard deviation of 6.7 ÷ 0.7979 = <b data-e="6.7/0.7979">8.40</b>. At that spread the two wings cost 0.95 together.</li>
+    <li>You keep 6.70 − 0.95 = <b data-e="6.7-0.95">5.75</b>. The most you can lose is 10.05 − 5.75 + 0.20 of costs = <b data-e="10.05-5.75+0.2">4.50</b> a share.</li>
+    <li>The stock rose 3.2%. So you make 5.75 − 3.20 − 0.20 = <b data-e="5.75-3.2-0.2">2.35</b> a share.</li>
+    <li>For each dollar at risk that is 2.35 ÷ 4.50 = <b data-e="2.35/4.5">0.52</b>. On $500 it is <b data-e="500*2.35/4.5">$261</b>, the bar in the chart.</li></ol></details>
+</section>
+
+<section class="chapter" id="c4">
+  <div class="chead"><div class="cnum">04</div><h2>What about 800 other reports?</h2><p class="dek">Two people counted, with public code. Both found the gap. Both lost most of it to costs.</p></div>
+  <div class="wide1"><div class="tblwrap"><table class="wtab txt" id="stud"><tr><th></th><th>54 large US companies, 639 reports, 2023 to 2026</th><th>Tesla and 24 drug and biotech companies, 164 reports, 2024 to 2026</th></tr>
+    <tr><td>Median priced move</td><td>about 4.6%</td><td>5.4%</td></tr>
+    <tr><td>Median real move</td><td>about 3.7%</td><td>3.6%</td></tr>
+    <tr><td>Moved more than priced</td><td>42% of reports lost money for the seller</td><td>34%</td></tr>
+    <tr><td>Average trade, no costs</td><td>Seller +0.70% a report</td><td>Buyer +1.4% of the premium</td></tr>
+    <tr><td>Average trade, with costs</td><td>Seller +0.23% at half the spread, −0.24% at the whole spread</td><td>Buyer −4.2%, seller −7.3%, at 2.5% each way</td></tr></table></div></div>
+  <div class="prose">
+    <p>Look at the second column. The typical report moved the stock a third less than the options said. A buyer still came out ahead before costs, because a few reports moved it many times further. The middle report and the average report point in opposite directions.</p>
+    <p>Look at the last row next. Both sides lost. The quotes around a report are wide, and whoever trades in a hurry pays them twice. In the first study, what separates a gain from a loss is whether you trade near the middle price.</p>
+    <p>These are private projects, and nobody has reviewed them. The first one tested its trades on 164 of its 639 reports, the ones it could price. Take the direction from them and not the decimals.</p></div>
+  <aside class="lens"><span class="lab">Trader’s lens</span>
+    <p>A desk that sells reports does not have an opinion about one company. It sells many small ones, each with a limit, and refuses the ones where the quote is too wide.</p>
+    <ul><li>The size of one report is a share of the account you can lose ten times.</li><li>Put the order in at the middle price. If nobody takes it, there was no trade.</li><li>Do not sell five chip makers in one week and call it five trades.</li></ul>
+    <p class="rule"><b>Rule of thumb:</b> if getting in and out costs more than a tenth of what you collect, skip the report.</p></aside>
+</section>
+
+<section class="chapter" id="c5">
+  <div class="chead"><div class="cnum">05</div><h2>Now a company you know</h2><p class="dek">Eight reports are two years. They take a quarter of an hour to look up.</p></div>
+  <figure class="bleed"><div class="split wide">
+    <div><div class="figtop"><h3 id="yT">Eight reports</h3></div>
+      <label class="lb">Company<input class="in1" id="yN" maxlength="24" autocomplete="off"></label>
+      <div class="rows" id="yR"></div>
+      <div class="btnrow"><button class="act" type="button" data-act="save">Save</button><button class="act ghost" type="button" data-act="clear">Clear the form</button><button class="act ghost" type="button" data-act="ex">Show the example</button></div>
+      <p class="simmsg" id="msg5" role="status"></p></div>
+    <div class="rail panel"><h4>What they say</h4><div class="kv" id="kv5"></div></div>
+  </div></figure>
+  <div class="prose"><ol>
+    <li><b>Find the dates.</b> The company’s investor page lists its past reports. Note whether each came before the open or after the close.</li>
+    <li><b>Find the move.</b> Take the last close before the report and the first close after it, from any free price history.</li>
+    <li><b>Find the priced move.</b> This is the hard part. News stories before a large report often quote it, and some options sites list past ones. If you cannot find it, write down only the moves, and start collecting the price yourself from the next report on.</li>
+    <li><b>Compare with today’s chain.</b> Add the call and the put at the stock’s price, in the first expiry after the report. Divide by the stock price.</li></ol>
+    <p>The last line in the panel is the size of the single move that would take back everything a seller of these straddles made, if the next report were priced like the average one. Ask whether this company could do it. Nvidia did 24.4% once.</p>
+    <p>The page opens with the last eight Nvidia reports. Type over them, or clear the form. What you save stays in this browser, and the backup on <a href="today.html">Today</a> includes it.</p>
+    <p>When the next report is near, let <a href="builder.html">the trade builder</a> make the tickets and keep the trade in <a href="paper.html#c3">your paper book</a>. Then the ninth line writes itself.</p></div>
+  <div data-prob="rp-ticket"></div>
+  <details class="drop"><summary>Where the numbers come from, and what they leave out</summary>
+    <p>The moves run from the last close before the report to the next close. Those through February 2025 are in <a href="https://finance.yahoo.com/markets/stocks/articles/nvidia-earnings-august-26-history-005948101.html" target="_blank" rel="noopener">this table at Yahoo Finance</a>. The later ones are from <a href="https://optionomics.ai/earnings-moves/NVDA" target="_blank" rel="noopener">Optionomics</a> (May 2025), <a href="https://convexvalue.com/earnings/NVDA" target="_blank" rel="noopener">ConvexValue</a>, <a href="https://www.indexbox.io/blog/us-stocks-reverse-sharply-lower-despite-strong-nvidia-earnings-and-jobs-report/" target="_blank" rel="noopener">IndexBox</a> (November 2025) and <a href="https://www.cnbc.com/2026/11/18/nvidia-stock-earnings.html" target="_blank" rel="noopener">CNBC</a> (November 2026).</p>
+    <p>The priced moves were published before the reports by Reuters for <a href="https://wsau.com/2024/02/15/as-earnings-loom-nvidia-options-traders-brace-for-monster-share-move/" target="_blank" rel="noopener">February 2024</a>, <a href="https://www.benzinga.com/news/24/05/38933942/traders-brace-for-major-swing-in-nvidia-stock-ahead-of-earnings-report-expect-up-moves-to-be-as-viol" target="_blank" rel="noopener">May 2024</a>, <a href="https://investing.com/news/stock-market-news/nvidia-results-could-spur-record-300-billion-swing-in-shares-options-show-3589388" target="_blank" rel="noopener">August 2024</a>, <a href="https://www.tradingview.com/news/reuters.com,2025:newsml_L1N3WO100:0-nvidia-set-for-320-billion-price-swing-after-earnings-options-indicate/" target="_blank" rel="noopener">November 2025</a> and <a href="https://www.aol.com/articles/nvidia-shares-set-335-billion-110605000.html" target="_blank" rel="noopener">November 2026</a>. The one for May 2025 is from Optionomics and the rest are from ConvexValue. We found all of these through a search and read the results, not the pages. Where two sources gave a number for the same report, they differed by up to 1.8 points, because each measures in its own way. With the lower number for February 2024 the seller’s total would be $26.70.</p>
+    <p>The straddle usually runs to the Friday after the report, so at the next close it still has a day or two of life. On a quiet day that is worth up to $1.76 a share at a vol of 35. Over the twelve reports it adds up to $3.80, which the seller would make less. The wings are priced with a bell curve, and real ones cost more.</p>
+    <p>The two studies are <a href="https://github.com/erictao947/earnings-vol-study" target="_blank" rel="noopener">earnings-vol-study</a> and <a href="https://github.com/PurpleRhine/earnings-implied-moves" target="_blank" rel="noopener">earnings-implied-moves</a>, as published in December 2026. The second trades out at 10 the next morning. We chose Nvidia because its priced moves are printed before every report. It is one company in very unusual years.</p></details>
+</section>
+</main>
+<footer><p class="n">Real reports, a simple model for the wings. Not advice to trade.</p></footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),pt=(v,d=2)=>{const s=Math.abs(v).toFixed(d);return(v<0&&+s?"−":"")+s;},sg=(v,d=1)=>(v>0?"+":"")+pt(v,d),usd=v=>{const r=Math.round(v);return(r<0?"−$":r>0?"+$":"$")+Math.abs(r).toLocaleString("en-US");};
+/* report, priced move %, next close % */
+const E=[["February 21, 2024",11,16.4],["May 22, 2024",8.7,9.3],["August 28, 2024",9.8,-6.4],["November 20, 2024",9.1,0.5],["February 26, 2025",9.2,-8.5],["May 28, 2025",6.7,3.2],["August 27, 2025",6.8,-0.8],["November 19, 2025",7,-3.1],["February 25, 2026",6.4,-5.5],["May 20, 2026",6.2,-1.8],["August 26, 2026",6.2,8.7],["November 17, 2026",8.5,-2.9]];
+const BEFORE=[24.4,0.1,-2.5],COST=0.03;
+/* a straddle priced p has a bell curve of width p·√(π/2); two wings k priced moves away cost this much together */
+const wings=(p,k)=>{const sd=p*Math.sqrt(Math.PI/2),z=k*p/sd;return 2*sd*(npdf(z)-z*(1-ncdf(z)));};
+/* a stock at 100: sell the straddle, buy the wings. v is dollars a share, risk the most it can lose, r their ratio */
+const fly=(p,m,k)=>{const cr=p-wings(p,k),risk=k*p-cr+COST*p,v=cr-Math.min(Math.abs(m),k*p)-COST*p;return{v,risk,r:v/risk,cr};};
+const buy=(p,m)=>(Math.abs(m)-p*(1+COST))/(p*(1+COST));
+const RISK=500,made=(a,e)=>a==="s"?RISK*fly(e[1],e[2],1.5).r:a==="b"?RISK*buy(e[1],e[2]):0;
+const bar=(o,i,v,col,w=0.32)=>{const c=o.g;c.fillStyle=C(col);c.fillRect(o.X(i-w),Math.min(o.Y(0),o.Y(v)),o.X(i+w)-o.X(i-w),Math.max(1.5,Math.abs(o.Y(v)-o.Y(0))));};
+const lab=(o,i,y,t,up=1)=>{const c=o.g;c.fillStyle=C("--ink");c.textAlign="center";c.textBaseline=up?"bottom":"top";c.font=(NARROW()?"9.5px":"11px")+" 'IBM Plex Mono', monospace";c.fillText(t,o.X(i),o.Y(y)+(up?-3:4));};
+/* 01 */
+let at=0,pick=[];
+function draw1(){const e=E[at],p=pick[at],seen=p!==undefined,old=BEFORE.concat(E.slice(0,at).map(x=>x[2])).slice(-3),x=e[2];$("rT").textContent="Report "+(at+1)+" of 12";
+  $("rQ").textContent="It is "+e[0]+". Nvidia reports after the close. The options ask for a move of "+pt(e[1],1)+"%, up or down.";
+  $("kv1").innerHTML=kvHTML([["Priced move",pt(e[1],1)+"%"],["After the last three",old.map(v=>sg(v)).join(", ")+"%"]].concat(seen?[["Next close",sg(x)+"%"]]:[]));
+  const m=seen?made(p,e):0;$("msg1").textContent=!seen?"Decide before you read on.":"The stock "+(x>0?"rose ":"fell ")+pt(Math.abs(x),1)+"%, "+(Math.abs(x)>e[1]?"more":"less")+" than priced. "+(p==="0"?"You stayed out. Selling with wings would have "+(made("s",e)>0?"made ":"lost ")+usd(Math.abs(made("s",e))).slice(1)+".":"You "+(m>0?"made ":"lost ")+usd(Math.abs(m)).slice(1)+".");
+  const sum=f=>E.reduce((s,q,i)=>s+(pick[i]===undefined?0:made(f||pick[i],q)),0),n=pick.filter(q=>q!==undefined).length;
+  $("kv1b").innerHTML=kvHTML([["Account","$"+Math.round(25000+sum()).toLocaleString("en-US")],["You",n?usd(sum()):"–"],["Always selling",n?usd(sum("s")):"–"],["Always buying",n?usd(sum("b")):"–"]]);
+  const o=Fig($("cv1"),{h:230,x0:0.4,x1:12.6,y0:-600,y1:800});axes(o,v=>"",v=>usd(v).replace("+",""),1,7);line(o,[0.4,12.6],[0,0],C("--ink2"),1);
+  E.forEach((q,i)=>{if(pick[i]===undefined){lab(o,i+1,0,i===at?"?":"·");return;}const v=made(pick[i],q);if(pick[i]==="0"){lab(o,i+1,0,"out");return;}bar(o,i+1,v,v>0?"--moss":"--verm");lab(o,i+1,v,usd(v).replace(/[+$]/g,""),v>0);});}
+/* 02 */
+function draw2(){const o=Fig($("cv2"),{h:300,x0:0.4,x1:12.6,y0:-1.5,y1:18,pad:{b:24}});[0,5,10,15].forEach(v=>{const g=o.g;g.fillStyle=C("--ink2");g.textAlign="right";g.textBaseline="middle";g.font="11px 'IBM Plex Mono', monospace";g.fillText(v+"%",o.X(0.4)-6,o.Y(v));line(o,[0.4,12.6],[v,v],C(v?"--hair":"--ink2"),1);});const c=o.g;
+  E.forEach((e,i)=>{const w=0.19;c.fillStyle=C("--grey");c.fillRect(o.X(i+1-2*w),o.Y(e[1]),o.X(i+1)-o.X(i+1-2*w)-1,o.Y(0)-o.Y(e[1]));const a=Math.abs(e[2]);c.fillStyle=C(a>e[1]?"--verm":"--moss");c.fillRect(o.X(i+1),o.Y(a),o.X(i+1+2*w)-o.X(i+1),Math.max(1.5,o.Y(0)-o.Y(a)));
+    c.fillStyle=C("--ink2");c.textAlign="center";c.textBaseline="top";c.font=(NARROW()?"9px":"11px")+" 'IBM Plex Mono', monospace";const M=e[0].slice(0,3),Y="’"+e[0].slice(-2);c.fillText(M,o.X(i+1),o.Y(0)+5);c.fillText(Y,o.X(i+1),o.Y(0)+17);});}
+/* 03 */
+const s3={k:1.5,x:24.4};
+sliders($("ctl3"),[{id:"s3k",k:"k",lbl:"w",name:"Wings, in priced moves",min:0.75,max:3,step:0.05,fmt:v=>v.toFixed(2)},{id:"s3x",k:"x",lbl:"m",name:"One more report, priced at 8%, moves",min:0,max:30,step:0.1,fmt:v=>v.toFixed(1)+"%"}],s3,()=>draw3(),"c3");
+function draw3(){const R=E.map(e=>RISK*fly(e[1],e[2],s3.k).r),z=fly(8,s3.x,s3.k),extra=RISK*z.r,tot=R.reduce((a,b)=>a+b,0),bare=8-s3.x-COST*8,hi=Math.max(...R,extra),o=Fig($("cv3"),{h:290,x0:0.4,x1:13.6,y0:-600,y1:Math.ceil(hi/200+0.6)*200});
+  axes(o,v=>"",v=>usd(v).replace("+",""),1,6);line(o,[0.4,13.6],[0,0],C("--ink2"),1);R.concat(extra).forEach((v,i)=>{bar(o,i+1,v,i===12?"--ochre":v>0?"--moss":"--verm");lab(o,i+1,v,usd(v).replace(/[+$]/g,""),v>0);});
+  $("msg3").textContent="Twelve reports "+(tot>0?"make ":"lose ")+usd(Math.abs(tot)).slice(1)+". The thirteenth "+(extra>0?"makes ":"loses ")+usd(Math.abs(extra)).slice(1)+", and leaves "+usd(tot+extra)+".";
+  $("kv3").innerHTML=kvHTML([["Reports won",R.filter(v=>v>0).length+" of 12"],["Lost everything",R.filter(v=>v<-RISK+0.5).length+" times"],["Twelve reports",usd(tot)],["With the thirteenth",usd(tot+extra)],["The thirteenth without wings, per share",(bare<0?"−$":"+$")+Math.abs(bare).toFixed(2)]]);}
+/* 05 · your company */
+const KEY="ov-reports-v1",EX={name:"Nvidia",rows:E.slice(-8).map(e=>[e[1],e[2]])},ROWS=8;let mine=null;
+try{const j=typeof localStorage!=="undefined"&&JSON.parse(localStorage.getItem(KEY)||"null");if(j&&Array.isArray(j.rows))mine={name:String(j.name||"").slice(0,24),rows:j.rows.slice(0,ROWS).map(r=>Array.isArray(r)?r.slice(0,2).map(v=>typeof v==="number"&&isFinite(v)?v:null):[null,null])};}catch(e){}
+const numOf=s=>{s=String(s).trim().replace(/[−–]/g,"-").replace(",",".").replace(/[%+]/g,"");return s===""||!isFinite(Number(s))?null:Number(s);};
+/* what a list of [priced, moved] says; lines without a move are skipped, and lines without a price count only as moves */
+const tell=rows=>{const M=rows.filter(r=>r&&r[1]!==null&&r[1]!==undefined&&Math.abs(r[1])<=100),B=M.filter(r=>r[0]>0),avg=a=>a.reduce((x,y)=>x+y,0)/a.length,d=B.map(r=>r[0]-Math.abs(r[1])),mu=d.length?avg(d):NaN;
+  return{n:M.length,both:B.length,moved:M.length?avg(M.map(r=>Math.abs(r[1]))):NaN,most:M.length?Math.max(...M.map(r=>Math.abs(r[1]))):NaN,priced:B.length?avg(B.map(r=>r[0])):NaN,beat:B.filter(r=>Math.abs(r[1])>r[0]).length,sell:mu,fly:B.length?avg(B.map(r=>fly(r[0],r[1],1.5).r)):NaN,wipe:mu>0?mu*d.length+avg(B.map(r=>r[0])):NaN};};
+function form(D){$("yN").value=D.name;$("yR").innerHTML="<span></span><span>Priced, %</span><span>Moved, %</span>"+[...Array(ROWS).keys()].map(i=>{const r=D.rows[i]||[null,null];return"<span>"+(i+1)+"</span>"+[0,1].map(j=>'<input class="in1" inputmode="text" autocomplete="off" aria-label="Report '+(i+1)+(j?", moved":", priced")+', percent" data-r="'+i+'" data-c="'+j+'" value="'+(r[j]===null||r[j]===undefined?"":r[j])+'">').join("");}).join("");}
+const read=()=>{const R=[...Array(ROWS).keys()].map(()=>[null,null]);document.querySelectorAll("#yR input").forEach(x=>{R[+x.dataset.r][+x.dataset.c]=numOf(x.value);});return{name:$("yN").value.trim().slice(0,24),rows:R};};
+function draw5(D){const t=tell((D||read()).rows),f=(v,d=1)=>isFinite(v)?pt(v,d)+"%":"–";
+  $("kv5").innerHTML=kvHTML([["Reports",t.n],["Average move",f(t.moved)],["Largest move",f(t.most)],["Average priced move",f(t.priced)],["Moved more than priced",t.both?t.beat+" of "+t.both:"–"],["Selling the straddle, per $100",isFinite(t.sell)?(t.sell<0?"−$":"+$")+Math.abs(t.sell).toFixed(2):"–"],["Selling with wings, for $500 at risk",isFinite(t.fly)?usd(500*t.fly):"–"],["One more move that wipes that out",f(t.wipe)]]);return t;}
+document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+  if(a==="b"||a==="s"||a==="0"){if(pick[at]!==undefined){$("msg1").textContent="You have decided on this one. Take the next report.";return;}pick[at]=a;draw1();}
+  else if(a==="next"){if(pick[at]===undefined){$("msg1").textContent="Decide on this report first. Staying out is a decision too.";return;}if(at===11){$("msg1").textContent="That was the last one. Chapter 02 has all twelve side by side.";return;}at++;draw1();}
+  else if(a==="again"){at=0;pick=[];draw1();}
+  else if(a==="ex"){form(EX);draw5();$("msg5").textContent="These are the last eight Nvidia reports. Nothing you saved has changed.";}
+  else if(a==="clear"){form({name:"",rows:[]});draw5();$("msg5").textContent="The form is empty. Nothing you saved has changed until you press Save.";$("yN").focus();}
+  else if(a==="save"){const D=read(),t=tell(D.rows);if(!t.n){$("msg5").textContent="Type at least one move first.";return;}mine=D;try{localStorage.setItem(KEY,JSON.stringify(D));$("msg5").textContent="Saved "+t.n+(t.n===1?" report":" reports")+(D.name?" for "+D.name:"")+" in this browser.";}catch(e){$("msg5").textContent="This browser did not let the page save.";}}});
+document.addEventListener("input",ev=>{if(ev.target.closest&&ev.target.closest("#yR"))draw5();});
+form(mine||EX);
+function drawAll(){draw1();draw2();draw3();}
+PROB.embed();
+LAB.boot(drawAll);draw5(mine||EX);
+
+</script>
+</body>
+</html>

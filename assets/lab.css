@@ -163,6 +163,10 @@ button.act:hover{background:var(--blue);border-color:var(--blue)}
 button.act.ghost{background:transparent;color:var(--ink);border-color:var(--hair)}
 button.act.ghost:hover{background:transparent;border-color:var(--ink);color:var(--ink)}
 button.act:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* a preset written without a class of its own */
+button[data-preset]:not([class]){font-family:var(--mono);font-size:12px;line-height:1.35;text-align:left;color:var(--blue);background:var(--card);border:1px solid var(--hair);border-radius:2px;padding:6px 10px;margin:2px 4px 2px 0;cursor:pointer}
+button[data-preset]:not([class]):hover{border-color:var(--blue)}
+button[data-preset]:not([class]):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:6px}
 
 .seg{display:flex;border:1px solid var(--hair);border-radius:2px;overflow:hidden;background:var(--card)}

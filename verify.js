@@ -3477,6 +3477,7 @@ PAGES["exam"] = () => {
   eq("calculator: N(0) and powers bind tighter than minus", M.calcEval("N(0) - 2^2"), -3.5, 1e-7);
 
   /* 1 · distribution */
+  chk("a straddle bought before a report", "rp-buyer", (x, q, p) => { const T = q.S * (1 + q.m / 100); return Math.abs(p[0].ans - 100 * (Math.max(T - q.S, 0) - q.c + Math.max(q.S - T, 0) - q.p)) < 1e-6; });
   chk("a put that ends in the money, as a share of the account", "wh-cost", (x, q, p) => Math.abs(p[0].ans / 100 * q.A - (100 * q.K * q.f / 100 - 100 * q.p)) < 1e-6);
   chk("bs call = discounted payoff integrated over the lognormal", "n-bs-call", (x, q, p) => { const m = (q.r - q.v * q.v / 2) * q.T, s = q.v * Math.sqrt(q.T);
     const I = Math.exp(-q.r * q.T) * simpson(z => Math.max(q.S * Math.exp(m + s * z) - q.K, 0) * M.npdf(z), -9, 9, 6000); return Math.abs(I - p[0].ans) < 0.005; });
@@ -4192,6 +4193,35 @@ PAGES["what-moved"] = () => {
   let bad = 0; for (let r = 0; r < 300; r++) { const q = X.roundAt(r), E = X.evening(q.i, q.k, q.d, q.n), hand = X.sums(E).reduce((a, x) => a + x[1], 0), g = X.grade(E, X.biggest(E.p), hand); if (!g.c || !g.e || X.grade(E, "delta", hand + 3 * X.band(E.p) + 1).e) bad++; if (q.d < 1 || q.d > 21 || !X.TR[q.k]) bad++; } eq("the four sums by hand always pass, a wild guess never does", bad, 0, 0);
   yes("a damaged record is cleaned", X.clean({ r: -1, log: [1, null, { r: 1, c: 1 }, { r: 3, c: true, e: false, on: 5 }] }).log.length === 1 && X.clean("x").r === 0);
 };
+PAGES["reports"] = () => {
+  const X = load("reports.html", ["E", "BEFORE", "wings", "fly", "buy", "made", "tell", "numOf", "EX"]), P = proseOf("reports.html"), T = tablesOf("reports.html").filter(t => t.length > 1), abs = Math.abs, num = s => +String(s).replace(/−/g, "-").replace(/[$,+%]/g, "");
+  /* the record typed a second time, from the sources: priced, moved */
+  const D = [[11, 16.4], [8.7, 9.3], [9.8, -6.4], [9.1, 0.5], [9.2, -8.5], [6.7, 3.2], [6.8, -0.8], [7, -3.1], [6.4, -5.5], [6.2, -1.8], [6.2, 8.7], [8.5, -2.9]];
+  yes("twelve reports, in order, as typed from the sources", X.E.length === 12 && X.E.every((e, i) => e[1] === D[i][0] && e[2] === D[i][1] && (!i || Date.parse(e[0]) - Date.parse(X.E[i - 1][0]) > 70 * 864e5)));
+  grid("the twelve reports", T[0], (row, i) => [D[i][0], D[i][1], D[i][0] - abs(D[i][1])]);
+  const sum = f => D.reduce((s, d) => s + f(d), 0), tot = sum(d => d[0] - abs(d[1])), beat = D.filter(d => abs(d[1]) > d[0]).length;
+  says(P, "The options asked {}% on average and the stock moved {}%", [sum(d => d[0]) / 12, sum(d => abs(d[1])) / 12]); eq("beaten three times", beat, 3, 0); says(P, "sold the straddle each time made {} a share", tot);
+  /* a fair straddle costs the average size of the move: 0.7979 of a standard deviation */
+  const out = 2 * (1 - PN(Math.sqrt(2 / Math.PI))); let luck = 0; for (let k = 0, c = 1; k <= 3; c = c * (12 - k) / (k + 1), k++) luck += c * out ** k * (1 - out) ** (12 - k);
+  says(P, "would still beat the priced move only {}% of the time", 100 * out); says(P, "happen to about {}% of companies by luck", 100 * luck); says(P, "holds the stock about {}% of the time", 100 * (1 - out));
+  says(P, "of the May straddle would have lost {}, nearly half", 24.4 - 11); yes("nearly half", (24.4 - 11) / tot > 0.44 && (24.4 - 11) / tot < 0.5);
+  /* wings by adding up the bell curve, not from its formula */
+  const wing = (p, k) => { const sd = p / 0.797885, h = sd / 2000; let s = 0; for (let x = k * p + h / 2; x < 9 * sd; x += h) s += (x - k * p) * Math.exp(-x * x / 2 / sd / sd); return 2 * s * h / sd / Math.sqrt(2 * Math.PI); };
+  yes("the wings, priced by adding up the curve", D.every(d => [0.75, 1, 1.5, 2, 3].every(k => abs(wing(d[0], k) - X.wings(d[0], k)) < 2e-3)));
+  const sell = (p, m, k) => { const w = k * p, got = p - wing(p, k) - 0.03 * p, end = -abs(m) + 2 * Math.max(0, abs(m) - w) / 2; return 500 * (got + end) / (w - got); };
+  [1, 1.5, 2].forEach((k, i) => { const r = D.map(d => sell(d[0], d[1], k)), t = r.reduce((a, b) => a + b, 0), row = T[1][i + 1]; eq("wings " + k + ": won", +row[1], r.filter(v => v > 0).length, 0); eq("wings " + k + ": twelve", num(row[2]), t, 0.8); eq("wings " + k + ": with the large day", num(row[3]), t + sell(8, 24.4, k), 0.8); });
+  eq("three full losses with wings at one", D.filter(d => sell(d[0], d[1], 1) < -499.9).length, 3, 0); yes("at two the losses and the gains are smaller", Math.max(...D.map(d => sell(...d, 2))) < Math.max(...D.map(d => sell(...d, 1))) && D.every(d => sell(...d, 1) > 0 || sell(...d, 2) > sell(...d, 1)));
+  says(P, "At a priced move of 8% it costs {} a share, and the twelve reports together had made {} after costs", [24.4 - 8 + 0.24, tot - 0.03 * sum(d => d[0])]);
+  const buyer = D.map(d => 500 * (abs(d[1]) / (1.03 * d[0]) - 1)); says(P, "before each report lost {} over the twelve", -buyer.reduce((a, b) => a + b, 0)); eq("the buyer wins three", buyer.filter(v => v > 0).length, 3, 0);
+  yes("the game pays what the table says", D.every((d, i) => abs(X.made("s", X.E[i]) - sell(...d, 1.5)) < 0.3 && abs(X.made("b", X.E[i]) - buyer[i]) < 1e-6 && X.made("0", X.E[i]) === 0));
+  says(P, "the two wings cost {} together", wing(6.7, 1.5)); eq("the bar for May 2025", sell(6.7, 3.2, 1.5), 261, 0.6);
+  /* what the straddle still holds at the next close, at 35 vol: one day, and two for the last */
+  const held = (m, days) => WK.call(100, 100 - m, days * 365 / 252, 35) + WK.put(100, 100 - m, days * 365 / 252, 35) - abs(m); says(P, "worth up to {} a share at a vol of 35", held(0, 1), 0.012); says(P, "Over the twelve reports it adds up to {}, which", Math.round(10 * D.reduce((s, d, i) => s + held(d[1], i === 11 ? 2 : 1), 0)) / 10, 0.11);
+  says(P, "the lower number for February 2024 the seller’s total would be {}", tot - 1.8);
+  const t = X.tell(D.slice(-8)), d8 = D.slice(-8).map(d => d[0] - abs(d[1])), m8 = d8.reduce((a, b) => a + b, 0); eq("the last eight: beaten", t.beat, 1, 0); eq("the last eight: the seller", t.sell, m8 / 8, 1e-9); eq("one move wipes it out: the total comes to zero", m8 + t.priced - t.wipe, 0, 1e-9);
+  yes("the form reads what people type", X.numOf("−4.2%") === -4.2 && X.numOf("+3,5") === 3.5 && X.numOf("") === null && X.numOf("abc") === null && X.numOf("0") === 0);
+  const z = X.tell([[null, 5], [6, null], [7, -9], [null, null]]); yes("a line without a price counts only as a move, one without a move not at all", z.n === 2 && z.both === 1 && z.beat === 1 && z.moved === 7 && !isFinite(z.wipe));
+};
 PAGES["event-days"] = () => {
   const X = load("event-days.html", ["E", "N", "NINE", "YEARS", "after", "quiet", "beUp"]), M = load("practice.html", ["M"]).M, P = proseOf("event-days.html"), T = tablesOf("event-days.html").filter(t => t.length);
   /* the record laid end to end: date, VIX, change in percent */
@@ -4811,6 +4841,7 @@ const PROBLEM_CLAIMS = {
   "ep-lend": g => { const run = q => { let s = 0; for (let i = 0; i < 500; i++) s = (100 + s) * q / 100; return s; }, m = g.Fl * run(g.q) / 100; return [m, PSOLVE(q => run(q) - g.SI, 0, 90), 4 * m / g.v]; },
   "ep-short": g => { const sh = g.C0 * g.w / 100 / g.P0, eq = p => g.C0 + sh * (g.P0 - p), wt = n => n * g.P1 / eq(g.P1) * 100, n = PSOLVE(n => wt(n) - g.w, 0, sh); return [eq(g.P1), wt(sh), 100 * (sh - n) / sh, PSOLVE(p => -eq(p), g.P0, 1e5)]; },
   "cal-events": g => { let s = 0; for (let i = 0; i < g.T; i++) s += (i < g.n ? g.k * g.v : g.v) ** 2; return [s / g.v ** 2, Math.sqrt(s / g.T), g.seen - Math.sqrt(s / g.T)]; },
+  "rp-ticket": g => { const pay = T => g.st - g.wc - Math.abs(T - g.S) + Math.max(0, Math.abs(T - g.S) - g.W), worst = -100 * Math.min(pay(g.S * 3), pay(0)), n = Math.floor(g.A * g.pc / 100 / worst + 1e-9), p = 100 * g.st / g.S; return [p, g.past.reduce((a, b) => a + b, 0) / 8, g.past.filter(x => x > p + 1e-9).length, worst, n, n * 100 * pay(g.T)]; },
   "paid-less": g => { const d = g.vix - g.atm, a = g.avg - d * g.V; return [d, g.avg - a, a, g.n * a - g.n * g.c, g.avg / g.V]; },
   "wh-fall": g => { const cost = 100 * g.K - 100 * g.p; return [cost / g.A * 100 + 100 * g.p / g.A * 100, cost - 100 * g.S1, (cost - 100 * g.S1) / (g.c * 100), 100 * g.K2 + 100 * g.c2 - cost]; },
   "hw-multiple": g => { const own = 100 * g.n, start = own * g.S0 + own * g.c, half = own / 2; return [g.p / g.c, own * g.S1 + own * g.p - start, half * g.p, own * g.S2 + half * g.p + half * g.p2 - start]; },
