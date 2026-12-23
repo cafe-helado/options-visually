@@ -3942,6 +3942,24 @@ PAGES["practice"] = () => {
 };
 
 /* ═══ account.html ═══ the sums; the rules themselves are quoted from the sources listed on the page */
+PAGES["first-ticket"] = () => {
+  const X = load("first-ticket.html", ["screenAt", "STEPS", "judge", "planOf", "linkOf", "volsOf"]), P = proseOf("first-ticket.html"), mid = q => (q[0] + q[1]) / 2, disc = d => Math.exp(-0.045 * d / 365);
+  let n = 0, bad = "", say = (x, t) => { if (!bad) bad = "screen " + x.n + ": " + t; }, zero = 0; const PB = load("paper.html", ["planFrom", "POS"]);
+  for (let k = 1; k <= 400; k++) { const x = X.screenAt(k); if (!x) { bad = bad || "no screen " + k; continue; } n++; const D = disc(x.d), S0 = x.F * D, A = X.STEPS(x).map(s => s.ans), [bi, bk] = x.bad;
+    /* parity holds at every strike but one, and the odd quote is the one named */
+    x.rows.forEach((r, i) => { const off = mid(r.c) - mid(r.p) - D * (x.F - r.K), room = (r.c[1] - r.c[0] + r.p[1] - r.p[0]) / 2 + 0.03; if (i === bi ? Math.abs(off) < 0.015 * x.S : Math.abs(off) > room) say(x, "parity at " + r.K); ["c", "p"].forEach(z => { const m = WK[z === "c" ? "call" : "put"](S0, r.K, x.d, r.vk), out = m < r[z][0] - 0.03 || m > r[z][1] + 0.03; if (out !== (i === bi && z === bk)) say(x, "a price that does not fit at " + r.K + z); }); });
+    if (Math.abs(A[0] - x.F) > Math.max(0.12, 0.0015 * x.S)) say(x, "forward"); const a = x.rows[x.at], st = mid(a.c) + mid(a.p), Sq = A[0] * D; if (Math.abs(WK.call(Sq, a.K, x.d, A[1]) + WK.put(Sq, a.K, x.d, A[1]) - st) > 0.01) say(x, "vol");
+    const quick = 100 * st / 0.8 / A[0] * Math.sqrt(365 / x.d); if (!X.judge(X.STEPS(x)[1], quick) || !X.judge(X.STEPS(x)[2], A[0] * quick / 100 * Math.sqrt(x.d / 365))) say(x, "the quick vol is refused");
+    const sd = A[0] * A[1] / 100 / Math.sqrt(365 / x.d), below = x.rows.filter(r => r.K <= A[0] - sd / 2), s = below[below.length - 1], l = below[below.length - 2]; if (Math.abs(sd - A[2]) > 1e-6 || A[3] !== s.K) say(x, "strike"); if (Math.abs(A[4] - (s.p[0] - l.p[1])) > 1e-6) say(x, "credit");
+    const lose = -Math.min(...[0, l.K, s.K, 2 * x.S].map(S => 100 * (Math.max(0, l.K - S) - Math.max(0, s.K - S) + A[4]))); let N = 0; while ((N + 1) * lose <= x.A / 100) N++; if (N !== A[5]) say(x, "size"); if (N === 0) zero++;
+    if (Math.abs(A[6] - 100 * (s.p[1] - s.p[0] + l.p[1] - l.p[0]) / (mid(s.p) - mid(l.p))) > 1e-6) say(x, "cost");
+    if (N) { const q = PB.planFrom(X.linkOf(x).replace("paper.html", "")); if (!q) say(x, "the paper book refuses the ticket"); else { const L = PB.POS.readBook(q.legs).legs; if (L.length !== 2 || L[0].qty !== -N || L[0].paid !== s.p[0] || L[1].paid !== l.p[1] || Math.abs(WK.put(x.S, L[1].K, x.d, L[1].vol) - mid(l.p)) > 0.02) say(x, "the ticket changed on the way"); } } }
+  yes("400 screens: one old quote each, and every answer found again by hand" + (bad ? " (" + bad + ")" : ""), n === 400 && !bad); yes("  some screens have a size of zero", zero > 5 && zero < 100);
+  const x = X.screenAt(1), a = x.rows[4], f = X.volsOf(x, "f"), s = X.volsOf(x, "s"), root = (t, S, px) => { let lo = 1, hi = 300; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (WK[t](S, a.K, x.d, m) > px) hi = m; else lo = m; } return lo; };
+  yes("the first screen is the one worked by hand", x.S === 99.03 && x.d === 31 && x.A === 80000 && a.K === 100 && a.c.join() === "2.8,2.95" && a.p.join() === "4.15,4.35" && x.rows[2].p.join() === "0.75,0.9" && x.rows[1].p.join() === "0.2,0.35");
+  says(P, "both sides at 100 come out at {}%", [root("call", x.Fq * disc(31), 2.875)]); eq("  the put too", root("put", x.Fq * disc(31), 4.25), 30.6, 0.05); says(P, "The call at 100 says {}% and the put says {}%", [root("call", 99.03, 2.875), root("put", 99.03, 4.25)]);
+  yes("the two lowest calls have no vol from the stock, since they cost less than the stock less the strike", [0, 1].every(i => mid(x.rows[i].c) < 99.03 - x.rows[i].K * disc(31) && isNaN(s[0][i][2])) && s.flat().filter(z => isNaN(z[2])).length === 2 && f.flat().every(z => isFinite(z[2]))); yes("sixteen quotes", x.rows.length === 8);
+};
 PAGES["builder"] = () => {
   const X = load("builder.html", ["ticket", "sized", "leave", "judge", "VIEW", "DAYS", "SHAPES", "faults", "planLink"]), P = proseOf("builder.html"), T = tablesOf("builder.html").filter(t => t.length), B = { S: 100, v: 30, g: 1, v2: 28, sk: 4, h: 0.03, a: 100000, r: 1 }, TH = load("paper.html", ["planFrom", "planOf", "readBook"]);
   /* the same positions by hand: middle prices, the half-spread on each leg, and the loss from the payoff at its corners */

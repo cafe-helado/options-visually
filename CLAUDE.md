@@ -540,6 +540,9 @@ file was reachable; if one turns up, replace it and rerun the tables, which are 
 **The trade builder** (`builder.html`) turns a theme into three tickets with `SHAPES`, whose strikes are in normal moves. It keeps no state.
 `planLink` puts a ticket after `#plan=` and `planFrom` on `paper.html` checks it and fills in the form; nothing opens by itself.
 
+**From the screen to a ticket** (`first-ticket.html`) deals a made-up chain with one old quote. `screenAt(n)` is seeded and redeals until no answer
+sits on an edge, so screen n is the same for everybody. `verify.js` solves 400 of them by hand. Its ticket goes to `paper.html` through `#plan=`, prices included.
+
 **What moved it?** (`what-moved.html`) draws evenings from the same table as `practice.html` (`M`, checked to be equal), with its trades and
 vols. Rounds are numbered, and round r is the same for everybody. State key `ov-moved-v1`.
 
