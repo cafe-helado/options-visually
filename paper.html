@@ -34,12 +34,13 @@
   .thm h3{margin:0 0 6px;font-size:20px;line-height:1.25} .thm p{margin:0 0 6px;font-size:16px;line-height:1.5} .thm a,.trd a{color:var(--blue)}
   .thm dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 12px;margin:8px 0 0;font-size:15.5px;line-height:1.45} .thm dt{font-family:var(--mono);font-size:11px;color:var(--ink2);padding-top:4px} .thm dd{margin:0}
   .trd{border-top:3px solid var(--ink);background:var(--card);padding:14px 18px;margin:0 0 16px}
+  .planf{margin:0 0 8px} .planf>summary{cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--ink2);padding:6px 0}
   .trd h3{margin:0 0 4px;font-size:19px} .trd .q{font-size:15.5px;line-height:1.45;margin:0 0 8px}
   .bk{font-family:var(--mono);font-size:12px;border-collapse:collapse;width:100%} .bk th,.bk td{padding:5px 8px;border-bottom:1px solid var(--hair);text-align:right} .bk td:not(:first-child),.bk .nw{white-space:nowrap} .bk th:first-child,.bk td:first-child{text-align:left} .bk th{color:var(--ink2);font-weight:500}
   .wide1{max-width:980px;margin:0 auto 26px;padding:0 16px}
   .flag{color:var(--verm)} .fine{color:var(--moss)} .say1{font-family:var(--mono);font-size:13px;line-height:1.5;margin:8px 0} .say1:empty{display:none}
   @media(max-width:600px){.thm dl{grid-template-columns:1fr;gap:0} .thm dd{margin-bottom:6px}}
-  @media(max-width:700px){#path th:nth-child(2),#path td:nth-child(2){display:none} #path th,#path td{padding:6px 4px}}
+  @media(max-width:700px){.trd .fld{grid-template-columns:1fr 1fr;align-items:end}.trd .fld label:last-child{grid-column:1/-1}#path th:nth-child(2),#path td:nth-child(2){display:none} #path th,#path td{padding:6px 4px}}
   .sub1{font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.04em;margin:26px 0 8px}
 </style>
 <header class="serieshead">
@@ -64,6 +65,7 @@
 <div class="orient">
   <h2>The paper book</h2>
   <p class="lede">A place to run an options book with no money in it: pick a few themes, plan each trade, mark it, and find out what the results do and do not prove.</p>
+  <p id="jump" hidden></p>
   <p>The <a href="today.html#c3">weekly routine</a> is on one page you can print.</p>
   <ol>
     <li><b>Pick two themes</b> in chapter 02. A theme is a reason you expect to be paid.</li>
@@ -200,19 +202,19 @@
     <p>Before you press the button, say what you think moved the trade most. The page tells you if you were right and keeps the count. If that is hard, <a href="what-moved.html">practice on real evenings</a> first.</p>
     <p>You can also add a stock hedge at the price you just marked. A trade about movement, such as the straddle, needs one, or your result will be mostly direction.</p>
     <p>The limits compare the whole book with two bad days. In one, every stock falls 10% and every vol rises 10 points. In the other, every stock rises 10% and vol falls 3. The worse of the two should cost less than 8% of the account. Different names do not save you on days like these, so the page does not pretend they do.</p>
-    <p>Those two days are made up. Below them the page also runs your book through seven real ones, from 2015 to 2018. Look at which day hurts most. If you sold options, it is the day when the price and the vol both went the wrong way.</p>
+    <p>Those two days are made up. Under your trades, the page also runs your book through seven real ones, from 2015 to 2018. Look at which day hurts most. If you sold options, it is the day when the price and the vol both went the wrong way.</p>
   </div>
   <div class="wide1">
-    <div class="btnrow" id="bookbtns"><button class="act ghost" data-act="demo">Load an example book</button></div>
+    <div id="book" style="scroll-margin-top:60px"></div><div class="btnrow" id="bookbtns"><button class="act ghost" data-act="demo">Load an example book</button></div>
     <p class="say1" id="bookmsg" role="status"></p>
     <div class="tblwrap"><table class="bk" id="tot"></table></div>
     <div id="lims"></div>
-    <div id="days" hidden><h3>Seven real days, through your book</h3>
-      <div class="fld"><label>For each 1% in the index, my stocks move<select class="in1" id="dBeta"><option value="0.5">0.5%</option><option value="1" selected>1%</option><option value="1.5">1.5%</option><option value="2">2%</option></select></label><label>For each point in the VIX, my vols move<select class="in1" id="dVix"><option value="0.25">a quarter point</option><option value="0.5">half a point</option><option value="1" selected>1 point</option><option value="1.5">1.5 points</option></select></label></div>
-      <div class="tblwrap"><table class="bk" id="dtab" style="min-width:0"></table></div><p class="say1" id="dmsg"></p>
-      <p class="say1">The index moves and the VIX are real closes. How far your stocks and vols follow is your guess. Every trade starts from its last mark, no time passes, and moves inside the day are left out.</p></div>
     <div id="open"></div>
     <p class="say1" id="guessmsg"></p>
+    <details class="drop" id="days" hidden><summary>Seven real days, through your book</summary>
+      <div class="fld"><label>For each 1% in the index, my stocks move<select class="in1" id="dBeta"><option value="0.5">0.5%</option><option value="1" selected>1%</option><option value="1.5">1.5%</option><option value="2">2%</option></select></label><label>For each point in the VIX, my vols move<select class="in1" id="dVix"><option value="0.25">a quarter point</option><option value="0.5">half a point</option><option value="1" selected>1 point</option><option value="1.5">1.5 points</option></select></label></div>
+      <div class="tblwrap"><table class="bk" id="dtab" style="min-width:0"></table></div><p class="say1" id="dmsg"></p>
+      <p class="say1">The index moves and the VIX are real closes. How far your stocks and vols follow is your guess. Every trade starts from its last mark, no time passes, and moves inside the day are left out.</p></details>
     <div class="btnrow" id="icsb" hidden><button class="act ghost" data-act="ics">Save the expiry dates to a calendar file</button></div>
   </div>
   <div data-prob="book-on-a-day"></div>
@@ -433,12 +435,12 @@ function drawBook(){
       const m=last(t);if(t.legs.some(L=>L.type!=="stock"&&L.days<=m.day))msg.push([false,safe(t.name)+" has a leg past its expiry. Its last mark must be the closing price on expiry day. Then close the trade."]);});}
   $("lims").innerHTML=msg.map(m=>`<p class="say1 ${m[0]?"fine":"flag"}">${m[0]?"Inside the limit":"Act"}: ${m[1]}</p>`).join("");
   $("open").innerHTML=O.map(t=>{const m=last(t),n=t.marks.length-1,g=bookAt(heldAt(t,n),m.S,m.day,m.dv,t.S0).t,f=lifeOf(t),d=n?split(heldAt(t,n-1),t.S0,t.marks[n-1],m):null;
-    return `<div class="trd"><h3>${safe(t.name)} <span class="lb" style="display:inline">${TH(t.theme).t}, opened ${isoDay(t.d0)}</span></h3><p class="q">${t.legs.concat(t.adj.map(a=>({qty:a.qty,type:"stock",paid:a.px}))).map(L=>legName(L,t.d0)).join("; ")}</p><p class="q"><b>Why:</b> ${safe(t.why)}<br><b>Out:</b> ${safe(t.out)}</p>
-<div class="tblwrap"><table class="bk"><tr><th class="nw">Marked ${isoDay(t.d0+m.day)}</th>${GK.map(k=>"<th>"+PART[k]+"</th>").join("")}<th>Total</th></tr>${d?`<tr><td>Since the last mark</td>${partRow(d)}<td>${money(d.total)}</td></tr>`:""}<tr><td>Since the open</td>${partRow(f)}<td>${money(GK.reduce((s,k)=>s+f[k],0))}</td></tr></table></div>
+    return `<div class="trd"><h3>${safe(t.name)} <span class="lb" style="display:inline">${TH(t.theme).t}, opened ${isoDay(t.d0)}</span></h3><details class="planf"${NARROW()?"":" open"}><summary>Legs, reason and exit</summary><p class="q">${t.legs.concat(t.adj.map(a=>({qty:a.qty,type:"stock",paid:a.px}))).map(L=>legName(L,t.d0)).join("; ")}</p><p class="q"><b>Why:</b> ${safe(t.why)}<br><b>Out:</b> ${safe(t.out)}</p></details>
+${NARROW()?`<table class="bk" style="min-width:0"><tr><th>Marked ${isoDay(t.d0+m.day)}</th>${d?"<th>Last mark</th>":""}<th>Since open</th></tr>${GK.map(k=>`<tr><td>${PART[k]}</td>${d?`<td>${money(d[k])}</td>`:""}<td>${money(f[k])}</td></tr>`).join("")}<tr><td>Total</td>${d?`<td>${money(d.total)}</td>`:""}<td>${money(GK.reduce((s,k)=>s+f[k],0))}</td></tr></table>`:`<div class="tblwrap"><table class="bk"><tr><th class="nw">Marked ${isoDay(t.d0+m.day)}</th>${GK.map(k=>"<th>"+PART[k]+"</th>").join("")}<th>Total</th></tr>${d?`<tr><td>Since the last mark</td>${partRow(d)}<td>${money(d.total)}</td></tr>`:""}<tr><td>Since the open</td>${partRow(f)}<td>${money(GK.reduce((s,k)=>s+f[k],0))}</td></tr></table></div>`}
 <p class="say1">Stock ${m.S.toFixed(2)}, vol ${m.dv<0?"−":"+"}${Math.abs(100*m.dv).toFixed(1)} points since the open. Options worth ${money(bookAt(t.legs.filter(L=>L.type!=="stock"),m.S,m.day,m.dv,t.S0).t.val)}. P&amp;L after costs: <b>${money(netOf(t))}</b>. Delta ${cnt(g.delta)} shares, theta ${money(g.theta)} a day, vega ${money(g.vega)} a point.</p>
 <div class="fld"><label>Date<input class="in1" type="date" data-f="d" value="${isoDay(Math.max(t.d0+m.day,today()))}"></label><label>Stock price<input class="in1" data-f="S" inputmode="decimal" value="${m.S}"></label><label>Vol change since the open, points<input class="in1" data-f="v" inputmode="text" value="${+(100*m.dv).toFixed(2)}"></label><label>Or type what the options are worth now, $<input class="in1" data-f="w" inputmode="text" placeholder="${Math.round(bookAt(t.legs.filter(L=>L.type!=="stock"),m.S,m.day,m.dv,t.S0).t.val)}"></label><label>Before you mark: what moved it most?<select class="in1" data-f="g"><option value="">I have not guessed</option>${GK.slice(0,4).map(k=>`<option value="${k}">${GW[k]}</option>`).join("")}</select></label></div>
 ${(r=>r?`<p class="say1">You said ${GW[r.said].toLowerCase()}. ${r.ok?"Right.":"The largest was "+GW[r.top].toLowerCase()+"."}</p>`:"")(guessAt(t,n))}<div class="btnrow"><button class="act" data-act="mark" data-t="${t.id}">Mark it</button><button class="act ghost" data-act="flat" data-t="${t.id}">Hedge to flat with stock</button><button class="act ghost" data-act="close1" data-t="${t.id}">Close, as planned</button><button class="act ghost" data-act="close0" data-t="${t.id}">Close, off plan</button></div><p class="say1 flag" data-msg></p></div>`;}).join("")||'<p class="say1">No open trades. Plan one in chapter 03, or load the example to see how the page reads.</p>';
-  drawDays();
+  drawDays();$("jump").hidden=!O.length;$("jump").innerHTML=O.length?'<a href="#book">Go straight to your '+(O.length===1?"open trade":O.length+" open trades")+"</a>.":"";
   $("bookbtns").style.display=ST.trades.length?"none":"";const gs=guesses(ST.trades);$("guessmsg").textContent=gs.n?"Your guesses: "+gs.ok+" of "+gs.n+" right.":"";$("icsb").hidden=!O.some(t=>t.legs.some(L=>L.type!=="stock"&&L.days>last(t).day));
   drawReview();
 }

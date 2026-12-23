@@ -139,7 +139,7 @@ const many=(n,w)=>n+" "+w+(n===1?"":"s");
 function jobsFor(A,now){
   const day=localDay(now),wd=new Date(now).getDay(),J=[],S=obj(A["ov-study-v1"]),P=obj(A["ov-paper-v1"]),D=obj(A["ov-program-v1"]),M=obj(A["ov-practice-v1"]);
   const open=arr(P.trades).filter(t=>t&&!t.end&&arr(t.marks).length),stale=open.filter(t=>+t.d0+(+t.marks[t.marks.length-1].day||0)<day);
-  if(open.length&&wd>0&&wd<6)J.push({t:stale.length?"Mark "+many(stale.length,"paper trade"):"Paper trades are marked",p:stale.length?"After the close: the stock and the change in vol, then check every exit you wrote down.":"All "+many(open.length,"open trade")+" have a mark for today.",h:"paper.html#c4",go:"Open the book",ok:!stale.length});
+  if(open.length&&wd>0&&wd<6)J.push({t:stale.length?"Mark "+many(stale.length,"paper trade"):"Paper trades are marked",p:stale.length?"After the close: the stock and the change in vol, then check every exit you wrote down.":"All "+many(open.length,"open trade")+" have a mark for today.",h:"paper.html#book",go:"Open the book",ok:!stale.length});
   const at=Math.min(252,Math.max(1,+S.at||1)),x=STUDY.days[at-1],rev=Object.keys(obj(S.rev)).filter(n=>obj(S.rev[n]).due<=day),did=Object.values(obj(S.days)).some(d=>d&&d.on===day&&d.g),started=Object.keys(obj(S.days)).length>0;
   if(!started)J.push({t:"Start with the last day of an option",p:"One page, nothing assumed. It takes about half an hour.",h:"expiry.html",go:"Read it",ok:false});
   if(rev.length)J.push({t:"Review "+many(rev.length,"course day"),p:"Answer from memory first. "+(STUDY.days[rev[0]-1]?"The first is “"+STUDY.days[rev[0]-1].t+"”.":""),h:"study.html#day-"+rev[0],go:"Review",ok:false});

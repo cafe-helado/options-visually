@@ -83,7 +83,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 50. **Done.** In the paper book: seven real market days run through the reader's own open trades.
 51. **Done.** Practice for “Stay or go?”, the condor's worst evenings and the seven days: two problems and three exam questions.
 52. A theme tested on history before it is traded: for the calendar and skew themes, which the 59 months cannot price from the VIX alone, say what would be needed and what can be checked for free.
-53. Read `paper.html` from top to bottom on a phone as somebody with three open trades, and cut or fold what gets in the way of the daily mark.
+53. **Done.** Read `paper.html` from top to bottom on a phone as somebody with three open trades, and cut or fold what gets in the way of the daily mark.
 
 ---
 
