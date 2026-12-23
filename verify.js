@@ -5144,7 +5144,9 @@ const names = only ? [only.replace(/\.html$/, "")] : Object.keys(PAGES);
 /* every page: one process each, one at a time per core, printed in the usual
    order. The generator is seeded per page, so the numbers are the same. */
 if (!only) {
-  const { execFile } = require("child_process"), out = {}, queue = names.slice();
+  const { execFile } = require("child_process"), out = {};
+  /* the slowest first, or the run waits for one long page at the end */
+  const SLOW = ["problems-set-0", "st-strangle", "problems-set-11", "black-scholes", "problems"], queue = [...SLOW.filter(n => names.includes(n)), ...names.filter(n => !SLOW.includes(n))];
   const one = () => new Promise(done => {
     const name = queue.shift(); if (!name) return done(false);
     execFile(process.execPath, [__filename, name], { maxBuffer: 1 << 28 }, (err, text) => { out[name] = [text, err]; done(true); });
