@@ -70,7 +70,8 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 37. **Done**. Read `manage.html`, `book-lab.html`, `account.html` and chapter 05 of `sheets.html` again as a reader, and fix what is unclear.
 38. **Done**. Dates that mattered (`event-days.html`): real days from 2014 to 2018, half of them on the calendar (votes, rate decisions) and half not. Decide the evening before, then see the next close, the VIX and what a one-month straddle did.
 39. **Done** (`sheets/6-your-open-book.xlsx`). A sixth workbook: a tracker for the reader's own trades, with sizing, daily marks, the split by greek and a review by theme, for people who prefer a spreadsheet to `paper.html`.
-40. Read `practice.html`, `live.html`, `simulators.html` and `tools.html` again as somebody about to start a paper book, and fix what is unclear.
+40. **Done.** Read `practice.html`, `live.html`, `simulators.html` and `tools.html` again as somebody about to start a paper book, and fix what is unclear.
+41. **Done.** A trade builder (`builder.html`): choose a theme, type the stock, the vol, the strike spacing and the budget, and get three tickets for it, priced, sized and compared, with a button that opens the chosen one in the paper book.
 
 ---
 

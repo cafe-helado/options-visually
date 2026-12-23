@@ -537,6 +537,9 @@ close, so its figures are exact and need no seed; `verify.js` checks it by simul
 is pure, so undo, the fixed rules and the tables are all replays. The 2008 VIX is a fitted rule (`ruleVix`), because no daily
 file was reachable; if one turns up, replace it and rerun the tables, which are typed into the HTML and checked by `verify.js`.
 
+**The trade builder** (`builder.html`) turns a theme into three tickets with `SHAPES`, whose strikes are in normal moves. It keeps no state.
+`planLink` puts a ticket after `#plan=` and `planFrom` on `paper.html` checks it and fills in the form; nothing opens by itself.
+
 **Today** (`today.html`) reads every other page's saved state and writes none, except when a backup is loaded.
 `results()` keeps the latest result on each problem, exam question, drill and course day, and `weakList()` groups the
 misses by page. A new state key goes in its `KEYS`, and a new drill needs a line in its `DR` (the harness checks both).

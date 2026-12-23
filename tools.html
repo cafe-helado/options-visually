@@ -173,7 +173,7 @@
 <ol>
 <li>A 30-day straddle trades at 30 vol. You think the stock will realize 34.</li>
 <li>The straddle costs <b data-e="str(30,30)">$6.85</b>. At 34 vol it would be worth <b data-e="str(30,34)">$7.77</b>.</li>
-<li>If you are right and hedge well, you make the difference on average: <b data-e="str(30,34)-str(30,30)">$0.91</b> a share, or <b data-e="100*(str(30,34)-str(30,30))">$91</b> a contract.</li>
+<li>If you are right and hedge well, you make the difference on average. Before rounding it is <b data-e="str(30,34)-str(30,30)">$0.91</b> a share, or <b data-e="100*(str(30,34)-str(30,30))">$91</b> a contract.</li>
 <li>The quick way is vega times the gap. Vega is <b data-e="svega(30,30)">$0.228</b> a point, and four points make <b data-e="4*svega(30,30)">$0.91</b>.</li>
 <li>Now count the cost. If the quote is one vol point wide, you pay half a point to get in and half to get out: <b data-e="svega(30,30)*100">$23</b> a contract, a quarter of the edge.</li>
 </ol>

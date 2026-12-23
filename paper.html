@@ -72,7 +72,7 @@
     <li><b>Read the review</b> in chapter 05, once a week. It asks whether the money came from where you said it would.</li>
   </ol>
   <p>You bring the prices from any screen that shows an option chain, delayed quotes included. Your book stays in this browser. Nothing here places an order, and nothing here is advice to trade.</p>
-  <p>To practice the decisions first, trade ten <a href="practice.html">paper months</a>. A round there takes two minutes. For what to do once a trade is on, see <a href="manage.html">Managing a trade</a>.</p>
+  <p>To practice the decisions first, trade ten <a href="practice.html">paper months</a>. A round there takes two minutes. To turn a theme and a stock into three sized trades, use <a href="builder.html">the trade builder</a>. For what to do once a trade is on, see <a href="manage.html">Managing a trade</a>.</p>
 </div>
 
 <section class="chapter" id="c1">
@@ -385,6 +385,12 @@ function form(){const a=numOf($("acct").value),r=numOf($("riskp").value),h=numOf
   if(!(a>0))bad.push("an account size");if(!(r>0&&r<=100))bad.push("a risk between 0 and 100%");if(!(h>=0))bad.push("a half-spread");if(!(S>0))bad.push("a stock price");if(!isFinite(d))bad.push("a date");
   if(B.bad.length)bad.push("every field of leg "+B.bad.join(" and "));else if(!B.legs.length)bad.push("at least one leg");else if(B.legs.length>20)bad.push("no more than 20 legs");return {a,r,h,S,d,legs:B.legs,bad};}
 const ED=POS.editor($("legform"),$("legs"),()=>drawPlan(),()=>dayNo($("dt").value),()=>numOf($("spot").value));ED.load();
+/* a ticket from the trade builder arrives after #plan= and only fills the form. Nothing opens by itself */
+const planFrom=h=>{const m=/^#plan=(.+)$/.exec(h||"");if(!m)return null;try{const q=JSON.parse(decodeURIComponent(m[1])),txt=(Array.isArray(q.legs)?q.legs:[]).slice(0,20).map(l=>(Array.isArray(l)?l:[]).slice(0,5).map(x=>String(x).replace(/[^\w.\-]/g,"")).join(",")).join("\n"),B=readBook(txt),ok=x=>typeof x==="number"&&x>0&&isFinite(x);
+  if(!window.THEMES.some(t=>t.k===q.k)||B.bad.length||!B.legs.length||![q.S,q.a,q.r].every(ok)||!(ok(q.h)||q.h===0)||q.r>100)return null;return {k:q.k,S:q.S,a:q.a,r:q.r,h:q.h,nm:String(q.nm||"").slice(0,24),legs:txt};}catch(e){return null;}};
+const PF=typeof location==="undefined"?null:planFrom(location.hash);
+if(PF){$("thm").value=PF.k;$("spot").value=String(PF.S);$("acct").value=String(PF.a);$("riskp").value=String(PF.r);$("half").value=String(PF.h);$("nm").value=PF.nm;$("legs").value=PF.legs;ED.load();
+  $("planmsg").textContent="Filled in from the trade builder. Replace the prices with real ones, then write the reason and the exit.";setTimeout(()=>{const c=$("c3");if(c&&c.scrollIntoView)c.scrollIntoView();},300);}
 function drawPlan(){
   const f=form();$("legmsg").textContent=f.bad.length?"Needed: "+f.bad.join("; ")+".":"";if(f.bad.length){$("kv3").innerHTML="";return;}
   const p=planOf(f.legs,f.S,f.a,f.r,f.h),L=p.f.legs,op=L.filter(l=>l.type!=="stock"),end=op.length?Math.min(...op.map(l=>l.days)):0,x0=f.S*0.7,x1=f.S*1.3,xs=[],a=[],b=[];

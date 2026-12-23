@@ -287,7 +287,7 @@ def bsp(S, K, d, v, call):
     return c if call else c - S + K * math.exp(-0.045 * d / 365)
 wb = Workbook(); ws = wb.active; ws.title = "Book"; NT, NL = 20, 60
 head(ws, "Your open book", ["Type in the yellow cells of all three tabs. Everything else computes. The trades you see are made up, so type over them.",
-     "Each evening: today’s date here, then the stock and the vol change on the Trades tab. Two minutes for each trade."], {"A": 40, "B": 14, "C": 14, "D": 14, "E": 14, "F": 14, "G": 16, "H": 16})
+     "Each evening: today’s date here, then the stock and the vol change on the Trades tab. Two minutes for each trade."], {"A": 50, "B": 14, "C": 16, "D": 14, "E": 14, "F": 14, "G": 16, "H": 16})
 heads(ws, 5, ["Set once", "Value"])
 for r, (n, v, f) in enumerate([("Today", dt.date(2026, 1, 20), "yyyy-mm-dd"), ("Account", 100000, "$#,##0"), ("Most one trade may lose, share of the account", 0.01, "0.0%"), ("Most a bad day may cost, share of the account", 0.08, "0.0%"), ("Interest rate", 0.045, "0.0%")], 6):
     put(ws, f"A{r}", n); put(ws, f"B{r}", v, f, color=BLUE, fill=YELLOW)
