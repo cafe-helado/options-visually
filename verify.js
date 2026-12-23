@@ -3539,6 +3539,9 @@ PAGES["exam"] = () => {
   chk("call spread: the best case, dollar by dollar", "ex-spread", (x, q, p) => { let b = -1e9; for (let S = 0; S <= 400; S++) b = Math.max(b, Math.max(0, S - q.K) - Math.max(0, S - q.K - q.w)); return Math.abs(b * 100 * q.n - q.c * 100 * q.n - p[0].ans) < 1e-6; });
   chk("one more night: a year of nights, divided", "sp-night", (x, q, p) => { let fee = 0, int = 0; for (let i = 0; i < 365; i++) { fee += q.S * q.f / 365; int += q.K * 4.5 / 365; } return Math.abs((fee - int) / 365 - p[0].ans) < 1e-9; });
   chk("cash owed on a forward: the loss on each euro, added a cent at a time", "sm-cash", (x, q, p) => { let t = 0; for (let c = Math.round(q.s0 * 100); c < Math.round(q.s1 * 100); c++) t += q.n * 10; return Math.abs(t - p[0].ans) < 1e-6; });
+  chk("spread cost by adding four tickets, against the credit", "own-spreadcost", (x, q, p) => { let c = 0; for (const o of ["in", "in", "out", "out"]) c += q.fee + q.b; return Math.abs(c / q.cr - p[0].ans) < 1e-6; });
+  chk("at that many crashes the hedge makes nothing", "own-hedgecount", (x, q, p) => Math.abs(p[0].ans * q.y - q.n * q.h) < 1e-6);
+  chk("the later vol puts the three months back together", "own-later", (x, q, p) => Math.abs(Math.sqrt((30 * q.v ** 2 + 60 * p[0].ans ** 2) / 90) - q.q) < 1e-9);
   chk("condor buying power is the worst point of the expiry payoff", "n-hbcondor", (x, q, p) => { let w = 0; for (let s = 60; s <= 140; s += 0.5) w = Math.min(w, q.cr - Math.min(q.wp, Math.max(95 - s, 0)) - Math.min(q.wc, Math.max(s - 105, 0))); return Math.abs(-100 * w - p[0].ans) < 1e-6; });
   chk("call spread cap: deep in the money at no vol it is worth the discounted width", "n-csmax", (x, q, p) =>
     Math.abs(px(1e4, 100, q.T, 1e-4, q.r, 0, true) - px(1e4, 100 + q.w, q.T, 1e-4, q.r, 0, true) - p[0].ans) < 1e-6);
@@ -4301,6 +4304,13 @@ PAGES["study"] = () => {
 /* bisection: the x in [a, b] where f crosses zero */
 const PSOLVE = (f, a, b) => { let fa = f(a); for (let i = 0; i < 60; i++){ const m = (a + b) / 2, fm = f(m); if ((fm > 0) === (fa > 0)){ a = m; fa = fm; } else b = m; } return (a + b) / 2; };
 const PROBLEM_CLAIMS = {
+  "take-early": g => { const W = 100 * g.C - g.co / 2, H = 100 * (g.C - g.C / 2) - g.co, be = w => 100 * PSOLVE(p => p * w - (1 - p) * g.L, 0, 1); return [W, H, be(W), be(H), (g.w * H - (100 - g.w) * g.L) / 100]; },
+  "roll-ledger": g => { let cash = 0, k = g.c; cash += g.C - 2 * k; const open = cash; cash -= g.X + 2 * k; const first = cash; cash += g.Y - 2 * k; return [-100 * first, 100 * (cash - open), -100 * (cash - g.W)]; },
+  "cost-share": g => { let c = 0; for (let i = 0; i < 4; i++) c += g.fee + 100 * g.b / 100; return [c, 100 * c / (100 * (g.p95 - g.p94)), 100 * c / (100 * (g.p95 - g.p90)), c + c + c + c + c]; },
+  "assigned-put": g => { const sh = g.n * 100, all = sh * g.C - sh * g.K + sh * g.S2; return [sh * g.K, (sh * g.K - sh * g.C) / sh, all, all - all * (1 - g.st / 100)]; },
+  "hedge-or-shrink": g => { const acct = 1e4, day = (c, p, cr) => c * acct / 100 * (cr ? -g.x : g.a) / 100 + p * acct / 100 * (cr ? g.y : -g.h) / 100; return [day(g.B, g.hb, 0) / 100, day(g.B, g.hb, 1) / 100, day(g.B / 2, 0, 0) / 100, day(g.B / 2, 0, 1) / 100, PSOLVE(n => n * g.y - (60 - n) * g.h, 0, 60)]; },
+  "later-vol": g => [100 * Math.sqrt((g.v / 100) ** 2 / 252), g.v - g.rr, PSOLVE(x => 30 * g.v ** 2 + 60 * x * x - 90 * g.q ** 2, 0, 200)],
+  "how-many": g => { const se = Math.sqrt(g.sd ** 2 * g.n) / g.n, tail = n => 1 - PN(g.av * n / Math.sqrt(n * g.sd ** 2)); let N = 1; while (tail(N) > .05) N++; return [se, 100 * tail(g.n), N, Math.max(0, N - g.n) / g.wk]; },
   /* the page before page 01: walk the price in cents instead of using a formula */
   "exp-one": g => { const w = PSOLVE(x => x - Math.max((g.S - g.K) * (g.call ? 1 : -1), 0), -1, 1e3), all = 100 * g.n; return [w, w * all - g.P * all, PSOLVE(s => Math.max((s - g.K) * (g.call ? 1 : -1), 0) - g.P, g.call ? g.K : g.K, g.call ? 3 * g.K : 0)]; },
   "exp-corners": g => { const V = s => Math.max(0, g.K1 - s) - g.a - Math.max(0, g.K2 - s) + g.b, xs = Array.from({ length: 401 }, (_, i) => i / 2), v = xs.map(V), lose = -Math.min(...v); let n = 0; while ((n + 1) * 100 * lose <= g.L + 1e-6) n++; return [lose, Math.max(...v), PSOLVE(V, g.K2, g.K1), 100 * V(g.S), n]; },

@@ -80,6 +80,7 @@
     <p>A small account pushes you toward narrow spreads. The answer is not to sell five of them. Five $1 spreads cost $73 to trade, one $5 spread costs $14.60, and they risk about the same. Trade one wider spread, or trade less often.</p>
     <p>There are small regulatory fees on top, charged by the exchanges and passed on. They are listed on your confirmation. The bid and ask matter far more, and they are not listed anywhere.</p>
   </div>
+  <div data-prob="cost-share"></div>
 </section>
 
 <section class="chapter" id="c3">
@@ -139,6 +140,7 @@
   <div class="check"><span class="lab">Check yourself</span><p class="q">You sell a stock at a loss of $800 and buy a call on it the next week. What happens to the loss?</p>
     <div class="opts"><button>You deduct it this year as usual</button><button data-ok="1">It is added to the cost of the call</button><button>It is lost for good</button></div>
     <div class="ans"><b>It is added to the cost of the call.</b> You get it back when you close the call, unless you start the same thing again.</div></div>
+  <div data-prob="assigned-put"></div>
 </section>
 
 <section class="chapter" id="c6">
@@ -169,6 +171,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 const $=i=>document.getElementById(i),usd=(v,d)=>"$"+v.toLocaleString("en-US",{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
@@ -195,6 +199,7 @@ function draw5(){const t=taxed(s5.g,s5.st,s5.lt),o=Fig($("cv5"),{h:240,x0:0,x1:s
   [["Stock option",t.stock,1.5],["Broad index option",t.index,0.5]].forEach(([n,x,y])=>{const h=(o.Y(0)-o.Y(1))*0.4,top=o.Y(y)-h/2+8;c.fillStyle=C("--moss");c.fillRect(o.X(0),top,o.X(s5.g-x)-o.X(0),h);c.fillStyle=C("--verm");c.fillRect(o.X(s5.g-x),top,o.X(s5.g)-o.X(s5.g-x),h);c.fillStyle=C("--ink");c.font="12px 'IBM Plex Mono', monospace";c.textAlign="left";c.textBaseline="bottom";c.fillText(n+": "+usd(s5.g-x)+" left, "+usd(x)+" tax",o.X(0)+2,top-5);});
   $("kv5").innerHTML=kvHTML([["Tax as a stock option",usd(t.stock)],["Tax as an index option",usd(t.index)],["Blended index rate",(0.6*s5.lt+0.4*s5.st).toFixed(1)+"%"],["Difference",usd(Math.max(0,t.stock-t.index))]]);}
 function drawAll(){draw2();draw3();draw5();}
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

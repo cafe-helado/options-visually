@@ -192,10 +192,14 @@ const PAGE = {
   "st-ratio": [3, "09.16", "Ratios and backspreads"],
   "st-conversion": [3, "09.19", "Conversion and reversal"],
   "st-box": [3, "09.20", "The box"],
-  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"], "notes": [6, "21.04", "Notes the public buys"], "last-day": [6, "21.05", "The last day"], "hedging": [7, "24.01", "Hedging a portfolio"], "case-vol": [7, "24.02", "Everyone had to buy"], "case-franc": [7, "24.03", "The floor that broke"], "case-oil": [7, "24.04", "Below zero"], "case-squeeze": [7, "24.05", "The squeeze"], "simulators": [7, "SM", "The simulators"], "small-print": [6, "21.06", "The small print"]
+  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"], "notes": [6, "21.04", "Notes the public buys"], "last-day": [6, "21.05", "The last day"], "hedging": [7, "24.01", "Hedging a portfolio"], "case-vol": [7, "24.02", "Everyone had to buy"], "case-franc": [7, "24.03", "The floor that broke"], "case-oil": [7, "24.04", "Below zero"], "case-squeeze": [7, "24.05", "The squeeze"], "simulators": [7, "SM", "The simulators"], "manage": [7, "MG", "Managing a trade"], "book-lab": [7, "BL", "The book lab"], "account": [7, "AC", "Account rules"], "where-to-look": [7, "WL", "Where to look"], "small-print": [6, "21.06", "The small print"]
 };
 /* chapter titles, for the "where this is taught" link under each answer */
 const CH = {
+  "manage": { c2: "When it is going right", c3: "When it is tested", c5: "The last day" },
+  "book-lab": { c2: "Do they move together?", c3: "Hedge or shrink?" },
+  "account": { c2: "What it costs" },
+  "where-to-look": { c2: "Five numbers a day", c3: "Would the gap have told you when to sell?" },
   "st-short-put": { c4: "Harmless at 100, dangerous at 95" },
   "st-collar": { c3: "Stock outside the strikes, almost nothing between them" },
   "st-verticals": { c5: "Skew prices it through the odds" },
@@ -1308,6 +1312,46 @@ num("n-hbcondor", "capital", "c3", 2, () => {
   return { stem: "You sell an iron condor for a credit of <b>" + f2(cr) + "</b>. The put wing is <b>" + wp + "</b> wide and the call wing <b>" + wc + "</b> wide. On a standard retail margin account, how much buying power does one contract take, net of the credit?",
     ans, tol: 1, unit: "$", q: { wp, wc, cr },
     why: "Only one side can lose, so the broker holds the wider wing, " + Math.max(wp, wc) + ". Less the credit " + f2(cr) + ", times 100 = <b>" + usd(ans) + "</b>. That is also the most you can lose." };
+});
+
+/* your own account */
+mc("own-half", "manage", "c2", 1,
+  "You sell put spreads at a fair price and begin to buy them back at half of the profit. What changes?",
+  ["You win more often, and earn no more per trade", "You win more often, so you earn more per trade", "You win less often, but lose less", "Nothing, since the price was fair"],
+  "<b>More wins, no more money.</b> The wins are half as large and the losses are still there. At a fair price every rule loses about its costs, and this one trades more often.");
+mc("own-roll", "manage", "c3", 2,
+  "Your short put spread is losing. You roll it to next month at the same strikes and collect a small credit. What is that credit?",
+  ["Payment for a new month of risk", "Part of the loss, earned back", "A lower breakeven at no cost", "The time value left in the old spread"],
+  "<b>Payment for new risk.</b> The loss on the first spread is fixed when you buy it back. The second spread is a new trade at the market price, and it can lose as well.");
+mc("own-weekend", "manage", "c5", 2,
+  "The stock closes on expiration Friday between the strikes of the 95/90 put spread you sold. You do nothing. What do you hold on Monday?",
+  ["100 shares bought at 95, with no put under them", "Nothing, since the spread settles in cash", "100 shares bought at 95 and the 90 put", "A loss fixed at Friday’s price"],
+  "<b>Shares, unprotected.</b> The 95 put is exercised against you and the 90 put expires. Whatever the stock does over the weekend is yours, on far more money than the spread ever risked.");
+mc("own-mix", "book-lab", "c2", 2,
+  "A book sells iron condors and sells put spreads on the same index. In a crash the two trades together behave most like",
+  ["one larger trade", "two independent trades", "a trade and its hedge", "a trade with no delta"],
+  "<b>One larger trade.</b> Both lose when the index falls hard. Two names on a list are not two risks.");
+mc("own-gap", "where-to-look", "c3", 3,
+  "On 58 real months, the gap between the VIX and the past month’s vol said how much about the next month’s pay to the seller of vol?",
+  ["Almost nothing: the correlation was 0.13", "Most of it: wide gaps nearly always paid", "The reverse: wide gaps nearly always lost", "It cannot be measured, since the VIX is implied"],
+  "<b>Almost nothing.</b> A calm past makes the gap wide, and a calm past is what comes before a surprise. The gap tells you what you are paid. It does not tell you which month is safe.");
+num("own-spreadcost", "account", "c2", 1, () => {
+  const fee = pick([0.5, 0.65, 1]), b = pick([2, 3, 4]), cr = pick([0.25, 0.4, 0.6, 0.95]), ans = 100 * 4 * (fee + b) / (100 * cr);
+  return { stem: "A put spread brings <b>$" + f2(cr) + "</b> a share. Your broker takes <b>$" + f2(fee) + "</b> a contract, and you lose <b>" + b + "</b> cents a share on every option to the bid and ask, each way. What percent of the credit does it cost to open and close it?",
+    ans, tol: Math.max(0.6, 0.015 * ans), unit: "%", q: { fee, b, cr },
+    why: "Four options are traded: two in, two out. Each costs " + f2(fee) + " + " + b + " = $" + f2(fee + b) + ", so " + "$" + f2(4 * (fee + b)) + " in all, out of a credit of " + usd(100 * cr) + ". That is <b>" + ans.toFixed(0) + "%</b>." };
+});
+num("own-hedgecount", "book-lab", "c3", 2, () => {
+  const h = pick([15, 20, 25, 30]), y = pick([180, 220, 260, 300]), n = pick([48, 60, 72]), ans = n * h / y;
+  return { stem: "A bought put spread loses <b>" + h + "%</b> of its risk in an average calm month, and makes <b>" + y + "%</b> in a crash. Over <b>" + n + "</b> calm months, how many crashes must be added for it to break even?",
+    ans, tol: 0.06 + 0.01 * ans, unit: "crashes", q: { h, y, n },
+    why: "The calm months cost " + n + " × " + h + " = " + (n * h) + "%. One crash pays " + y + "%. So it takes " + (n * h) + " ÷ " + y + " = <b>" + ans.toFixed(1) + "</b> crashes." };
+});
+num("own-later", "where-to-look", "c2", 2, () => {
+  const v = pick([14, 16, 18, 24]), q = pick([19, 20, 22, 25]), ans = Math.sqrt((3 * q * q - v * v) / 2);
+  return { stem: "The 30-day vol is <b>" + v + "</b> and the 90-day vol is <b>" + q + "</b>. What vol is priced for days 31 to 90?",
+    ans, tol: 0.15, unit: "vol points", q: { v, q },
+    why: "Variance adds over time. (90 × " + q + "² − 30 × " + v + "²) ÷ 60 = " + ((3 * q * q - v * v) / 2).toFixed(1) + ", and the square root is <b>" + ans.toFixed(1) + "</b>. Averaging the vols instead of their squares is the usual slip." };
 });
 
 /* ══ papers ════════════════════════════════════════════════════════════

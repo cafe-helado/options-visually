@@ -66,7 +66,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 33. **Done** (`paper.html`, chapter 06: `habits`, `pathOf`), as a progress table that reads the book. Twelve weeks of paper trading: one page that takes a reader from an empty paper book to three themes. Each week has one thing to add, one to watch and one to review, and `today.html` shows the current week.
 34. **Done** (`where-to-look.html`), with a daily log and a test of the vol gap as a signal. Where to look: for each theme of the paper book, which free public page answers its question (vol level, term structure, skew, earnings dates, dividends), what to read there, and what to write down. Links checked.
 35. **Done** (`paper.html`, chapter 05: `needed`). A review of the reader's own closed trades in `paper.html`: result by theme, plan kept or broken, the share taken by costs, losses larger than planned, and how much the number of trades can prove.
-36. Practice for the newest pages: problem templates and exam questions on managing a trade, the mix of a book, and the account rules.
+36. **Done**: seven problems inside `manage.html`, `account.html`, `book-lab.html`, `where-to-look.html` and `paper.html`, and eight exam questions (`own-…`). Practice for the newest pages: problem templates and exam questions on managing a trade, the mix of a book, and the account rules.
 37. Read `manage.html`, `book-lab.html`, `account.html` and chapter 05 of `sheets.html` again as a reader, and fix what is unclear.
 
 ---

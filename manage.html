@@ -91,6 +91,7 @@
   <div class="check"><span class="lab">Check yourself</span><p class="q">A friend wins 85% of their trades since they began to close at half of the profit. What does that prove?</p>
     <div class="opts"><button>The rule has an edge</button><button data-ok="1">Nothing about their edge</button><button>They sell at the right vol</button></div>
     <div class="ans"><b>Nothing about their edge.</b> The rule wins 85% of the time even when it loses money on average. Look at the average result.</div></div>
+  <div data-prob="take-early"></div>
 </section>
 
 <section class="chapter" id="c3">
@@ -123,6 +124,7 @@
   <div class="check"><span class="lab">Check yourself</span><p class="q">You roll a losing spread to next month and collect a credit. What did the credit do?</p>
     <div class="opts"><button>It paid back part of the loss</button><button data-ok="1">It paid you for a new month of risk</button><button>It lowered your breakeven for free</button></div>
     <div class="ans"><b>It paid you for a new month of risk.</b> The new spread is worth more than the old one because more can happen to it.</div></div>
+  <div data-prob="roll-ledger"></div>
 </section>
 
 <section class="chapter" id="c4">
@@ -213,6 +215,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 const $=i=>document.getElementById(i),R0=0.045,H=0.03;
@@ -289,6 +293,7 @@ $("mPrev").addEventListener("click",()=>{mi=Math.max(0,mi-1);morn();});$("mNext"
 if(MB.length)morn();
 
 function drawAll(){draw1();draw2();draw3();draw4();draw5();}
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

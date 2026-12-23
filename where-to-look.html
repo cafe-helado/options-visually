@@ -90,6 +90,7 @@
     <li>The first month’s part: 30 × 17² = <b data-e="30*17*17">8,670</b>.</li>
     <li>What is left, over 60 days: <b data-e="(90*20*20-30*17*17)/60">455.5</b>.</li>
     <li>Its square root is the later vol: <b data-e="sqrt((90*20*20-30*17*17)/60)">21.3</b>.</li></ol></details>
+  <div data-prob="later-vol"></div>
 </section>
 
 <section class="chapter" id="c3">
@@ -141,6 +142,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 const $=i=>document.getElementById(i),KEY="ov-readings-v1",num=x=>{const s=String(x).trim();return s===""?NaN:Number(s);};
@@ -185,6 +188,7 @@ function draw3(){const o=Fig($("cv3"),{h:320,x0:-6,x1:20,y0:-30,y1:15}),c=o.g,g=
   $("kv3").innerHTML=kvHTML([["Months sold",String(R.n)],["Average",R.n?pt(R.avg,2)+" points":"–"],["Total",pt(R.tot)+" points"],["Worst month",R.n?pt(R.worst)+" points":"–"]]);}
 {const d=new Date();$("rd").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 drawSay();drawLog();if(LOG.length)$("msg").textContent=sayRank();
+PROB.embed();
 LAB.boot(()=>draw3());
 
 </script>

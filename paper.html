@@ -247,6 +247,7 @@
     </div>
     <div class="ans"><b>Unproven.</b> The theme predicted a profit from vol falling after the news. That part lost money. Twelve trades cannot prove the opposite either, so keep the size, make the entries more neutral, and go on counting.</div>
   </div>
+  <div data-prob="how-many"></div>
 </section>
 
 <section class="chapter" id="c6">
@@ -289,6 +290,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
 <script src="assets/position.js"></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 /* ═══════════ the paper book ═══════════
@@ -497,6 +500,7 @@ $("load").addEventListener("change",ev=>{const f=ev.target.files&&ev.target.file
 
 function drawAll(){draw1();drawPlan();}
 drawBook();
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

@@ -112,6 +112,7 @@
     <li>The condor earns 3.8% in an average month: 59 × 3.8 = <b data-e="59*3.8">224</b>%.</li>
     <li>One crash takes 74.2%. It can take 224 ÷ 74.2 = <b data-e="59*3.8/74.2">3.0</b> of them before the whole gain is gone.</li></ol></details>
   <aside class="lens"><span class="lab">Trader&rsquo;s lens</span><p>Desks ask of a hedge what they ask of any trade: what it costs in a normal month and what it pays on the day it is for. If the answer is worse than selling some of the position, they sell some of the position.</p><ul><li>Cut size first. Then see whether you still want the hedge.</li><li>A hedge earns its place when you cannot sell the position, or when it lets you keep something that pays much better.</li><li>If you buy one, count it as part of the trade and not as bad luck each month.</li></ul><p class="rule"><b>Rule of thumb:</b> if you would not hold the trade without the hedge, hold less of the trade.</p></aside>
+  <div data-prob="hedge-or-shrink"></div>
 </section>
 
 <section class="chapter" id="c4">
@@ -144,6 +145,8 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 const $=i=>document.getElementById(i);
@@ -200,6 +203,7 @@ function draw4(){const e=draws(s4.w,s4.p/100,sd4,2000),lo=Math.min(96,e[4]),hi=M
   const o=Fig($("cv4"),{h:280,x0:b0,x1:b0+h*(n+1),y0:0,y1:Math.max(...cnt)*1.08}),c=o.g;axes(o,v=>v.toFixed(0),v=>v.toFixed(0),6,4);cnt.forEach((q,j)=>{const x=b0+j*h;c.fillStyle=C(j>=k0?"--moss":"--verm");c.globalAlpha=0.8;c.fillRect(o.X(x)+0.5,o.Y(q),o.X(x+h)-o.X(x)-1,o.Y(0)-o.Y(q));});c.globalAlpha=1;vline(o,100,C("--ink"),"start",[2,4]);
   $("kv4").innerHTML=kvHTML([["End below 100",(e.filter(v=>v<100).length/20).toFixed(1)+"%"],["Middle record",e[1000].toFixed(1)],["One in twenty is below",e[100].toFixed(1)],["Records with no crash",(100*Math.pow(1-s4.p/100,59)).toFixed(0)+"%"]]);}
 function drawAll(){draw1();draw2();draw3();draw4();}
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>
