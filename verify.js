@@ -4131,7 +4131,7 @@ PAGES["real-months"] = () => {
 
 /* ═══ paper.html ═══ payoffs by hand at the strikes, chances from the breakevens, and a trade followed with WK's pricer */
 PAGES["paper"] = () => {
-  const M = load("paper.html", ["ahead", "THEMES", "best", "cleanBook", "lifeOf", "netOf", "costOf", "fillLegs", "oneSet", "planOf", "stress", "totals", "addMark", "endTrade", "review", "recordCSV", "demoBook", "heldAt", "POS", "needed", "habits", "pathOf", "guessAt", "guesses", "icsOf"]);
+  const M = load("paper.html", ["ahead", "THEMES", "best", "cleanBook", "lifeOf", "netOf", "costOf", "fillLegs", "oneSet", "planOf", "stress", "totals", "addMark", "endTrade", "review", "recordCSV", "demoBook", "heldAt", "POS", "needed", "habits", "pathOf", "guessAt", "guesses", "icsOf", "DAYS7", "onDay"]);
   const P = proseOf("paper.html"), px = (l, S, d, dv) => l[1] === "s" ? S : l[3] - d <= 0 ? Math.max(0, l[1] === "c" ? S - l[2] : l[2] - S) : (l[1] === "c" ? WK.call : WK.put)(S, l[2], l[3] - d, l[4] + 100 * dv);
   const L = { event: [[-1, "p", 100, 8, 60], [-1, "c", 100, 8, 60], [1, "p", 90, 8, 62], [1, "c", 110, 8, 58]], premium: [[-1, "p", 95, 45, 23], [1, "p", 90, 45, 26], [-1, "c", 105, 45, 18], [1, "c", 110, 45, 16]],
     skew: [[1, "p", 98, 45, 21], [-2, "p", 91, 45, 25], [1, "p", 84, 45, 30]], term: [[-1, "c", 100, 30, 30], [1, "c", 100, 60, 28]], cheap: [[1, "c", 100, 90, 22], [1, "p", 100, 90, 22]], hedge: [[1, "p", 95, 60, 32], [-1, "p", 80, 60, 38]] };
@@ -4199,6 +4199,12 @@ PAGES["paper"] = () => {
     yes("a guess is right when that cause was the largest", same && n > 10); const G = M.guesses(T); yes("  and the count adds up", G.n === n && G.ok === ok); const cb = M.cleanBook(JSON.parse(JSON.stringify({ trades: T }))); yes("  a saved book keeps the guesses, and drops nonsense", M.guesses(cb.trades).ok === ok && M.cleanBook({ trades: [{ ...T[0], marks: T[0].marks.map(m => ({ ...m, g: "<b>" })) }] }).trades[0].marks.every(m => m.g === undefined));
     const t = { id: 3, name: "Fund, one; two", d0: Date.UTC(2026, 11, 23) / 864e5, S0: 100, out: "At half, or\n21 days " + "é".repeat(60), legs: [{ qty: -1, type: "put", K: 95, days: 30, vol: 30, paid: 1 }, { qty: 1, type: "put", K: 90, days: 58, vol: 30, paid: 1 }, { qty: 100, type: "stock", paid: 100 }], marks: [{ day: 0, S: 100, dv: 0 }], adj: [], end: null }, I = M.icsOf([t, { ...t, end: { kept: true, cost: 0 } }], "20261223T120000Z"), un = I.replace(/\r\n /g, "");
     yes("calendar: a week left on January 15, expiries on January 22 and February 19", [...un.matchAll(/DTSTART;VALUE=DATE:(\d+)/g)].map(m => m[1]).join() === "20270115,20270122,20270219"); yes("  lines fold, text is escaped, closed trades stay out", I.split("\r\n").every(l => Buffer.byteLength(l) <= 75) && un.includes("SUMMARY:One week left: Fund\\, one\\; two") && un.includes("At half\\, or\\n21 days") && (un.match(/BEGIN:VEVENT/g) || []).length === 3 && new Set([...un.matchAll(/UID:(.*)/g)].map(m => m[1])).size === 3); }
+  { /* seven real days: from the table of closes, and the example book repriced leg by leg */
+    const Q = load("practice.html", ["M"]).M, when = s => new Date(s + " UTC").getTime() / 864e5, find = d => { for (const m of Q) { const k = m[1].findIndex(x => Date.parse(m[0]) / 864e5 + x === d); if (k >= 0) return [m[3][k] / 100, (m[2][k + 1] - m[2][k]) / 100]; } return [NaN, NaN]; };
+    M.DAYS7.forEach(d => { const f = find(when(d[0])); eq(d[0] + ": index", d[2], f[0], 0.006); eq("  VIX", d[3], f[1], 0.006); });
+    const T = M.demoBook().trades, val = (t, S, dv) => { const m = t.marks[t.marks.length - 1]; return M.heldAt(t, t.marks.length - 1).reduce((s, l) => s + l.qty * (l.type === "stock" ? S : 100 * (l.days <= m.day ? Math.max(0, l.type === "call" ? S - l.K : l.K - S) : WK[l.type](S, l.K, l.days - m.day, l.vol + 100 * dv))), 0); };
+    M.DAYS7.forEach(d => [[1, 1], [1.5, 0.5]].forEach(([b, s]) => eq("example book on " + d[0], M.onDay(T, d[2], d[3], b, s), T.filter(t => !t.end).reduce((x, t) => { const m = t.marks[t.marks.length - 1]; return x + val(t, m.S * (1 + b * d[2] / 100), m.dv + s * d[3] / 100) - val(t, m.S, m.dv); }, 0), 1)));
+    yes("a vol cannot fall through zero", isFinite(M.onDay(T, 1, -90, 1, 1))); }
 };
 
 /* ═══ simulators.html ═══

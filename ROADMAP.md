@@ -80,6 +80,10 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 47. **Done** as `practice.html` chapter 04, “Stay or go?”. The exit, practiced: real months stopped at the moment a rule fires, where the reader decides and then sees all the ways the month could have gone from days like it.
 48. **Done**, nothing worth cutting, one link added. Read the six newest companions (`builder`, `what-moved`, `manage`, `book-lab`, `account`, `event-days`) in one sitting for repeated advice, and keep each piece in one place.
 49. **Done.** In the paper book: guess the cause before each mark, with a running count, and a calendar file of the expiry dates.
+50. **Done.** In the paper book: seven real market days run through the reader's own open trades.
+51. Practice for “Stay or go?”, the condor's worst evenings and the seven days: two problems and three exam questions.
+52. A theme tested on history before it is traded: for the calendar and skew themes, which the 59 months cannot price from the VIX alone, say what would be needed and what can be checked for free.
+53. Read `paper.html` from top to bottom on a phone as somebody with three open trades, and cut or fold what gets in the way of the daily mark.
 
 ---
 

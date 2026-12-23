@@ -200,12 +200,17 @@
     <p>Before you press the button, say what you think moved the trade most. The page tells you if you were right and keeps the count. If that is hard, <a href="what-moved.html">practice on real evenings</a> first.</p>
     <p>You can also add a stock hedge at the price you just marked. A trade about movement, such as the straddle, needs one, or your result will be mostly direction.</p>
     <p>The limits compare the whole book with two bad days. In one, every stock falls 10% and every vol rises 10 points. In the other, every stock rises 10% and vol falls 3. The worse of the two should cost less than 8% of the account. Different names do not save you on days like these, so the page does not pretend they do.</p>
+    <p>Those two days are made up. Below them the page also runs your book through seven real ones, from 2015 to 2018. Look at which day hurts most. If you sold options, it is the day when the price and the vol both went the wrong way.</p>
   </div>
   <div class="wide1">
     <div class="btnrow" id="bookbtns"><button class="act ghost" data-act="demo">Load an example book</button></div>
     <p class="say1" id="bookmsg" role="status"></p>
     <div class="tblwrap"><table class="bk" id="tot"></table></div>
     <div id="lims"></div>
+    <div id="days" hidden><h3>Seven real days, through your book</h3>
+      <div class="fld"><label>For each 1% in the index, my stocks move<select class="in1" id="dBeta"><option value="0.5">0.5%</option><option value="1" selected>1%</option><option value="1.5">1.5%</option><option value="2">2%</option></select></label><label>For each point in the VIX, my vols move<select class="in1" id="dVix"><option value="0.25">a quarter point</option><option value="0.5">half a point</option><option value="1" selected>1 point</option><option value="1.5">1.5 points</option></select></label></div>
+      <div class="tblwrap"><table class="bk" id="dtab" style="min-width:0"></table></div><p class="say1" id="dmsg"></p>
+      <p class="say1">The index moves and the VIX are real closes. How far your stocks and vols follow is your guess. Every trade starts from its last mark, no time passes, and moves inside the day are left out.</p></div>
     <div id="open"></div>
     <p class="say1" id="guessmsg"></p>
     <div class="btnrow" id="icsb" hidden><button class="act ghost" data-act="ics">Save the expiry dates to a calendar file</button></div>
@@ -432,6 +437,7 @@ function drawBook(){
 <p class="say1">Stock ${m.S.toFixed(2)}, vol ${m.dv<0?"−":"+"}${Math.abs(100*m.dv).toFixed(1)} points since the open. Options worth ${money(bookAt(t.legs.filter(L=>L.type!=="stock"),m.S,m.day,m.dv,t.S0).t.val)}. P&amp;L after costs: <b>${money(netOf(t))}</b>. Delta ${cnt(g.delta)} shares, theta ${money(g.theta)} a day, vega ${money(g.vega)} a point.</p>
 <div class="fld"><label>Date<input class="in1" type="date" data-f="d" value="${isoDay(Math.max(t.d0+m.day,today()))}"></label><label>Stock price<input class="in1" data-f="S" inputmode="decimal" value="${m.S}"></label><label>Vol change since the open, points<input class="in1" data-f="v" inputmode="text" value="${+(100*m.dv).toFixed(2)}"></label><label>Or type what the options are worth now, $<input class="in1" data-f="w" inputmode="text" placeholder="${Math.round(bookAt(t.legs.filter(L=>L.type!=="stock"),m.S,m.day,m.dv,t.S0).t.val)}"></label><label>Before you mark: what moved it most?<select class="in1" data-f="g"><option value="">I have not guessed</option>${GK.slice(0,4).map(k=>`<option value="${k}">${GW[k]}</option>`).join("")}</select></label></div>
 ${(r=>r?`<p class="say1">You said ${GW[r.said].toLowerCase()}. ${r.ok?"Right.":"The largest was "+GW[r.top].toLowerCase()+"."}</p>`:"")(guessAt(t,n))}<div class="btnrow"><button class="act" data-act="mark" data-t="${t.id}">Mark it</button><button class="act ghost" data-act="flat" data-t="${t.id}">Hedge to flat with stock</button><button class="act ghost" data-act="close1" data-t="${t.id}">Close, as planned</button><button class="act ghost" data-act="close0" data-t="${t.id}">Close, off plan</button></div><p class="say1 flag" data-msg></p></div>`;}).join("")||'<p class="say1">No open trades. Plan one in chapter 03, or load the example to see how the page reads.</p>';
+  drawDays();
   $("bookbtns").style.display=ST.trades.length?"none":"";const gs=guesses(ST.trades);$("guessmsg").textContent=gs.n?"Your guesses: "+gs.ok+" of "+gs.n+" right.":"";$("icsb").hidden=!O.some(t=>t.legs.some(L=>L.type!=="stock"&&L.days>last(t).day));
   drawReview();
 }
@@ -443,6 +449,14 @@ window.icsOf=(T,stamp)=>{const E=x=>String(x).replace(/\\/g,"\\\\").replace(/\r?
   T.filter(t=>!t.end).forEach(t=>{const now=last(t).day,ends=[...new Set(t.legs.filter(x=>x.type!=="stock"&&x.days>now).map(x=>x.days))].sort((a,b)=>a-b),ev=[];if(ends.length&&ends[0]-7>now)ev.push([ends[0]-7,"One week left: "+t.name]);ends.forEach(d=>ev.push([d,"Options expire: "+t.name]));
     ev.forEach(([d,s])=>L.push("BEGIN:VEVENT","UID:paper-"+t.id+"-"+t.d0+"-"+d+(s[1]==="n"?"w":"x")+"@options-visually","DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+dt(t.d0+d),"DTEND;VALUE=DATE:"+dt(t.d0+d+1),"SUMMARY:"+E(s),"DESCRIPTION:"+E("Your exit rule: "+t.out),"TRANSP:TRANSPARENT","END:VEVENT"));});
   L.push("END:VCALENDAR");return L.map(fold).join("\r\n")+"\r\n";};
+/* seven real days: the index and the VIX from one close to the next, in percent and in points */
+const DAYS7=[["Aug 24, 2015","China worries, markets open in panic",-3.94,12.71],["Jun 24, 2016","Britain votes to leave the EU",-3.59,8.51],["Feb 5, 2018","The VIX doubles in one day",-4.10,20.01],["Oct 10, 2018","A slide in technology stocks",-3.29,7.01],["Aug 26, 2015","The rebound",3.90,-5.70],["Feb 6, 2018","The day after the VIX doubled",1.74,-7.34],["Mar 26, 2018","Trade fears ease",2.72,-3.84]];
+/* no vol may fall below one point */
+window.onDay=(T,mv,vx,beta,share)=>T.filter(t=>!t.end).reduce((s,t)=>{const m=last(t),lo=Math.min(...t.legs.filter(L=>L.type!=="stock").map(L=>L.vol/100),9)+m.dv-0.01;return s+stress(t,beta*mv/100,Math.max(share*vx/100,-Math.max(0,lo)));},0);
+function drawDays(){const T=ST.trades.filter(t=>!t.end),b=+$("dBeta").value||1,s=+$("dVix").value||1;$("days").hidden=!T.length;if(!T.length)return;
+  const r=DAYS7.map(d=>onDay(T,d[2],d[3],b,s)),w=r.indexOf(Math.min(...r));
+  $("dtab").innerHTML="<tr><th>Day</th><th>Your book</th><th>Of the account</th></tr>"+DAYS7.map((d,i)=>`<tr><td style="white-space:normal">${d[0]}<br><span style="color:var(--ink2)">${d[1]}<br>Index ${d[2]<0?"−":"+"}${Math.abs(d[2]).toFixed(1)}%, VIX ${d[3]<0?"−":"+"}${Math.abs(d[3]).toFixed(1)}</span></td><td>${i===w&&r[w]<0?"<b>"+money(r[i])+"</b>":money(r[i])}</td><td>${(100*r[i]/ST.acct).toFixed(1).replace("-","−")}%</td></tr>`).join("");
+  $("dmsg").textContent=r[w]<0?"The worst of the seven for this book is "+DAYS7[w][0]+", at "+money(r[w])+". Would you have kept to your plan the next morning?":"None of the seven costs this book money. Ask what does: probably a quiet month.";}
 /* add a mark; the same day replaces that day's mark unless a hedge hangs on it */
 window.addMark=(t,day,S,dv)=>{const m=last(t);if(!(S>0)||!isFinite(dv)||!isFinite(day))return "Enter a date, a price and a vol change.";if(day<m.day)return "That date is before the last mark, "+isoDay(t.d0+m.day)+".";if(t.legs.some(L=>L.vol&&L.vol/100+dv<=0))return "That vol change would take a leg to zero vol or below.";
   const n=t.marks.length-1;if(day===m.day&&n>0&&!t.adj.some(a=>a.i===n))t.marks[n]={day,S,dv};else t.marks.push({day,S,dv});return "";};
@@ -512,6 +526,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 $("open").addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.f,card=e.target.closest&&e.target.closest(".trd");if(!card||!k)return;const el=x=>card.querySelector('[data-f="'+x+'"]'),t=ST.trades.find(x=>x.id===+card.querySelector("[data-t]").dataset.t),say=card.querySelector("[data-msg]");
   if(k==="v"){el("w").value="";say.textContent="";return;}const w=numOf(el("w").value);say.textContent="";if(!t||!el("w").value.trim()||!isFinite(w))return;
   const day=dayNo(el("d").value)-t.d0;if(t.legs.every(L=>L.type==="stock"||L.days<=day)){say.textContent="By that date every option here has expired, so there is no vol to find.";return;}const x=POS.shiftFor(t.legs,numOf(el("S").value),day,w,last(t).dv);if(isFinite(x))el("v").value=String(+(100*x).toFixed(2));else say.textContent="No single vol change gives $"+w+" at this stock price and date. Check the sign: options you owe are worth less than zero.";});
+["dBeta","dVix"].forEach(i=>$(i).addEventListener("change",drawDays));
 $("dt").addEventListener("input",()=>ED.sync());
 ["spot","dt"].forEach(i=>$(i).addEventListener("input",()=>ED.requote()));["acct","riskp","half","spot","dt","thm"].forEach(i=>$(i).addEventListener("input",()=>drawPlan()));
 $("load").addEventListener("change",ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;if(f.size>5e6){$("iomsg").textContent="That file is too large.";return;}f.text().then(x=>{let o;try{o=JSON.parse(x);}catch(e){}if(!o||!Array.isArray(o.trades)){$("iomsg").textContent="That is not a backup of this book.";return;}
