@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Glossary: options words in plain English, with a quiz</title>
+<meta name="description" content="Fifty options terms in a sentence or two each, a link to the chapter that shows each one, and a ten-question quiz.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Glossary: options words in plain English, with a quiz">
+<meta property="og:description" content="Fifty options terms in a sentence or two each, a link to the chapter that shows each one, and a ten-question quiz.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<style>
+  .gl{max-width:900px;margin:0 auto;padding:0 16px} .gl dl{margin:0} .gl .g{border-top:1px solid var(--hair);padding:12px 0;display:grid;grid-template-columns:210px minmax(0,1fr);gap:4px 20px}
+  .gl dt{font-weight:600;font-size:18px} .gl dd{margin:0;font-size:17px;line-height:1.5} .gl a{color:var(--blue)}
+  .gq{display:block;width:100%;box-sizing:border-box;font-family:var(--mono);font-size:16px;padding:10px;border:1px solid var(--hair);background:var(--card);color:var(--ink);margin:4px 0 14px}
+  .gq:focus-visible,.qo button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+  .quiz{border:1px solid var(--hair);background:var(--card);padding:18px 20px;margin:0 0 20px} .quiz .d{font-size:19px;line-height:1.5;margin:0 0 12px}
+  .qo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .qo button{font:inherit;font-size:17px;text-align:left;padding:11px 14px;min-height:46px;border:1px solid var(--hair);background:var(--chalk);color:var(--ink);cursor:pointer}
+  .qo button.r{border-color:var(--moss);box-shadow:inset 4px 0 0 var(--moss)} .qo button.w{border-color:var(--verm);box-shadow:inset 4px 0 0 var(--verm)}
+  .qs{font-family:var(--mono);font-size:13px;min-height:1.5em;margin:10px 0 0}
+  @media(max-width:600px){.gl .g{grid-template-columns:1fr}.qo{grid-template-columns:1fr}}
+</style>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">Companion &middot; Glossary</span>
+  </div>
+</header>
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>Quiz</span><i></i></a>
+  <a href="#c2"><span>Every term</span><i></i></a>
+</nav>
+<main>
+<div class="orient">
+  <h2>Glossary</h2>
+  <p class="lede">The words the pages use, each in a sentence or two, with a link to the chapter where you watch it happen.</p>
+  <p>You do not have to learn these first. On every page, a word with a dotted line under it shows its meaning when you point at it or tap it.</p>
+</div>
+<section class="chapter" id="c1">
+  <div class="chead"><div class="cnum">01</div><h2>Which word is it?</h2><p class="dek">Ten at a time. A word you miss comes back before the round ends.</p></div>
+  <div class="gl"><div class="quiz"><p class="d" id="qd"></p><div class="qo" id="qo"></div><p class="qs" id="qs" role="status"></p><div class="btnrow"><button class="act" id="qn">Next</button></div></div></div>
+</section>
+<section class="chapter" id="c2">
+  <div class="chead"><div class="cnum">02</div><h2>Every term</h2><p class="dek">Type part of a word, or part of a meaning.</p></div>
+  <div class="gl"><label class="qs" for="gf">Find</label><input class="gq" id="gf" type="search" autocomplete="off"><p class="qs" id="gc" role="status"></p><dl id="gl"></dl></div>
+</section>
+</main>
+<footer><p class="n">Short on purpose. A definition here is the everyday meaning on a trading desk, and the linked chapter has the exact one.</p></footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+/* the list and the quiz both read GLOSS in lab.js */
+const $=i=>document.getElementById(i),T=[...GLOSS].sort((a,b)=>a[0].localeCompare(b[0]));
+function list(){
+  const q=String($("gf").value||"").trim().toLowerCase(),L=q&&q!=="0"?T.filter(g=>(g[0]+" "+g[2]).toLowerCase().includes(q)):T;
+  $("gl").innerHTML=L.map(g=>`<div class="g"><dt>${g[0]}</dt><dd>${g[2]} <a data-h="${g[3]}">Watch it happen</a></dd></div>`).join("");
+  $("gc").textContent=L.length?L.length+(L.length===1?" term":" terms"):"No term matches. Try a shorter piece of the word.";
+  $("gl").querySelectorAll("[data-h]").forEach(a=>a.setAttribute("href",a.dataset.h));
+}
+$("gf").addEventListener("input",list);
+/* a definition must not give away its own term */
+const blank=g=>g[2].replace(new RegExp("(^|[^\\w-])("+g[1]+")(?![\\w-])","gi"),"$1_____");
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+let deck=[],cur=null,done=false,right=0,asked=0;
+function start(){deck=mix(T).slice(0,10);right=0;asked=0;ask();}
+function ask(){done=false;cur=deck.shift();$("qd").textContent=blank(cur);$("qs").textContent="";$("qn").textContent=deck.length?"Next":"Finish the round";
+  $("qo").innerHTML=mix([cur,...mix(T.filter(g=>g!==cur)).slice(0,3)]).map(g=>`<button type="button">${g[0]}</button>`).join("");}
+$("qo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||done||!cur)return;done=true;asked++;const ok=b.textContent===cur[0];if(ok)right++;else deck.push(cur);b.className=ok?"r":"w";
+  $("qo").querySelectorAll("button").forEach(x=>{if(x.textContent===cur[0])x.className="r";});$("qs").textContent=(ok?"Yes. ":"It is “"+cur[0]+"”. It will come back. ")+right+" right of "+asked+", "+deck.length+" to go.";$("qn").textContent=deck.length?"Next":"Finish the round";});
+$("qn").addEventListener("click",()=>{if(!cur){start();return;}if(!done){$("qs").textContent="Pick one first. A guess is fine.";return;}if(deck.length)ask();else{$("qd").textContent="Round over: "+right+" right in "+asked+" tries.";$("qo").innerHTML="";$("qs").textContent="";$("qn").textContent="Another ten";cur=null;}});
+function drawAll(){}
+list();start();
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

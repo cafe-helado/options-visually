@@ -416,6 +416,9 @@ ten turns, a local cache of first-question answers, and a monthly cap the
 reader sets. Every reply prints its cost. Keep anything that varies out of
 `SYSTEM` and `outline()`, or every question pays full price.
 
+**The glossary.** `GLOSS` in `lab.js` is one list: name, pattern, definition, link. The first plain mention of a
+term on a page becomes a tooltip (`.term.auto`), unless the page defines that term with its own `.term`.
+
 `window.LABAPI` exposes `SYNC`, `preset` and `bs` to the module; `SYNC`
 entries now carry `specs` and `host` so the tutor can name and move figures.
 

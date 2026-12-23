@@ -3756,6 +3756,12 @@ PAGES["small-print"] = () => {
   { const s = { kv: 21, m: 100 }, net = x => 100 * ((x * x - 441) / 42 - (x - 20)); for (const x of [10, 14.5, 21, 27.5, 40]) eq("together at " + x, M.both5(x, s), net(x), 1e-9); eq("the worst case, at 21", net(21), -100, 1e-9); yes("nothing is worse", [...Array(400).keys()].every(i => net(5 + i / 10) >= -100 - 1e-9)); eq("break-even below", net(21 - Math.sqrt(42)), 0, 1e-9); says(P, "You make money below {} and above {}.", [21 - Math.sqrt(42), 21 + Math.sqrt(42)]); }
 };
 
+PAGES["glossary"] = () => {
+  const M = load("glossary.html", ["GLOSS", "blank"]);
+  yes("each term once", new Set(M.GLOSS.map(g => g[0])).size === M.GLOSS.length);
+  M.GLOSS.forEach(g => { const [p, c] = g[3].split("#"), h = fs.readFileSync(path.join(ROOT, p), "utf8"); yes(g[0] + ": the link lands, and its own pattern finds it", (!c || h.includes('id="' + c + '"')) && new RegExp("^(?:" + g[1] + ")$", "i").test(g[0])); });
+};
+
 /* ═══ paper.html ═══ payoffs by hand at the strikes, chances from the breakevens, and a trade followed with WK's pricer */
 PAGES["paper"] = () => {
   const M = load("paper.html", ["ahead", "THEMES", "best", "cleanBook", "lifeOf", "netOf", "costOf", "fillLegs", "oneSet", "planOf", "stress", "totals", "addMark", "endTrade", "review", "recordCSV", "demoBook", "heldAt", "POS"]);

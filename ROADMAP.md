@@ -45,8 +45,12 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 15. American English throughout, spelling and idiom: **done** (“expensive”, not “dear”; “bid-ask”, not “bid-offer”).
 16. The paper book: **done** (`paper.html`). Themes, a planner that sizes from the worst loss, daily marks split by greek, limits, a review by theme.
 17. Walk the course as a beginner from day 1: undefined terms, jumps, confusing sentences.
+    First pass **done**: block 1 of the course sent a new reader to 09.01, a desk reference; it now stays on expiry and page 01. `GLOSS` in `lab.js` gives every page a tooltip on the first use of each of fifty terms, and `glossary.html` lists and quizzes them.
 18. One list of weak spots from the sheets, the exam and the drills, with links to chapter and practice.
 19. More worked examples on the hardest topics: higher-order greeks, skew, variance, hedging P&L.
+20. Spreadsheets to work through: live formulas, blanks to fill, a check column.
+21. Real history: what S&P 500 options charged against what happened, month by month, from public data.
+22. A checked list of other sites: free chains, earnings dates, vol history, filings.
 
 ---
 

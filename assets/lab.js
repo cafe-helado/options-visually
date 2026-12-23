@@ -317,6 +317,76 @@ const pct=v=>(v*100).toFixed(1)+"%";
 const pct2=v=>(v*100).toFixed(2)+"%";
 
 
+/* ═══════════ glossary ═══════════
+   [name, how it appears in text, plain definition, where it is taught]. On every page the first plain mention of
+   each becomes a tooltip, unless the page defines the term itself. glossary.html lists them all. */
+const GLOSS=[
+["Premium", "premiums?", "The price of an option, paid by the buyer on the first day.", "expiry.html#c1"],
+["Strike", "strikes?", "The price at which an option lets you buy or sell the stock.", "expiry.html#c1"],
+["Intrinsic value", "intrinsic(?: value)?", "What an option would pay if today were the last day.", "black-scholes.html#c0"],
+["Time value", "time value|extrinsic(?: value)?", "The part of an option’s price above its intrinsic value. It pays for what could still happen.", "black-scholes.html#c0"],
+["At the money", "at[- ]the[- ]money|ATM", "The strike is at or near the stock price.", "black-scholes.html#c0"],
+["Out of the money", "out[- ]of[- ]the[- ]money|OTM", "The option would pay nothing if today were the last day.", "black-scholes.html#c0"],
+["In the money", "in[- ]the[- ]money|ITM", "The option would pay something if today were the last day.", "black-scholes.html#c0"],
+["Break-even", "break-?evens?", "The stock price, or the size of move, at which a trade makes exactly nothing.", "expiry.html#c1"],
+["Implied vol", "implied vol(?:atility)?", "The amount of movement a year that makes the model’s price equal the market’s price. It is the option’s price, in other units.", "black-scholes.html#c4"],
+["Realized vol", "realized vol(?:atility)?", "How much the stock really moved over a period, written as a yearly percentage.", "rulers.html#c5"],
+["Vol point", "vol points?", "One percentage point of volatility: from 30 to 31.", "black-scholes.html#c4"],
+["Standard deviation", "standard deviations?", "A typical size of move. About two results in three land within one of them, if the results are bell shaped.", "rulers.html#c1"],
+["Variance", "variance", "Volatility squared. Unlike vol, it adds up across days, which is why most of the arithmetic uses it.", "variance.html#c1"],
+["Lognormal", "lognormal", "The shape the basic model gives to future prices: percentage moves are bell shaped, and the price cannot go below zero.", "black-scholes.html#c2"],
+["Delta", "deltas?", "How many dollars the option moves when the stock moves one dollar. It is also the number of shares the position behaves like.", "atlas.html#c1"],
+["Gamma", "gammas?", "How much delta changes when the stock moves one dollar. Long gamma gets longer on the way up and shorter on the way down.", "black-scholes.html#c7"],
+["Theta", "thetas?", "What the position gains or loses in one day if nothing else changes.", "black-scholes.html#c7"],
+["Vega", "vegas?", "What the position gains or loses when implied vol rises by one point.", "atlas.html#c1"],
+["Vanna", "vannas?", "How much delta changes when vol moves. The same number says how much vega changes when the stock moves.", "atlas.html#c8"],
+["Volga", "volgas?", "How much vega changes when vol moves. Options far from the stock price have the most of it.", "atlas.html#c8"],
+["Charm", "charm", "How much delta changes when a day passes.", "atlas.html#c8"],
+["Delta hedge", "delta[- ]hedg(?:e|es|ed|ing)", "Trading stock so that a small move in it no longer makes or loses money. What is left is a position in movement and vol.", "black-scholes.html#c6"],
+["Skew", "skew(?:ed|s)?", "Different strikes trade at different implied vols. In stocks, low strikes usually cost more vol than high ones.", "surface.html#c3"],
+["Smile", "smiles?", "The curve of implied vol against strike when both ends are higher than the middle.", "surface.html#c3"],
+["Term structure", "term structures?", "Implied vol across expirations: what one month costs next to six months.", "surface.html#c4"],
+["Wing", "wings?", "An option far from the stock price. In a spread, the far option that limits the loss.", "surface.html#c3"],
+["Forward price", "forward prices?|the forward", "The price agreed today for buying the stock on a later date. It is the stock price plus interest, less dividends and borrow cost.", "forwards.html#c1"],
+["Put–call parity", "put[-–]call parity|parity", "A call less a put at the same strike must equal the forward less the strike, in today’s dollars.", "parity.html#c1"],
+["Synthetic", "synthetics?", "A position built from other pieces that pays the same. A call and a short put make synthetic stock.", "parity.html#c1"],
+["Borrow fee", "borrow fees?|the borrow|hard to borrow", "What it costs to borrow shares in order to sell them short.", "parity.html#c9"],
+["Carry", "carry", "What you earn or pay for holding a position while nothing happens.", "forwards.html#c1"],
+["Arbitrage", "arbitrage", "A trade that cannot lose and costs nothing. Real ones are rare, small and gone quickly.", "parity.html#c1"],
+["Risk-neutral", "risk[- ]neutral", "The set of chances that makes every price fair. It is a tool for pricing and not a forecast.", "binomial.html#c1"],
+["Straddle", "straddles?", "A call and a put at the same strike. It pays for a move in either direction.", "st-straddle.html"],
+["Strangle", "strangles?", "A put below the stock and a call above it. It is cheaper than a straddle and needs a larger move.", "st-strangle.html"],
+["Vertical spread", "vertical(?: spread)?s?|(?:call|put) spreads?", "Buy one strike and sell another, same type and same expiration. The gain and the loss are both limited.", "st-verticals.html"],
+["Butterfly", "butterfl(?:y|ies)", "Buy one, sell two in the middle, buy one. It pays the most if the stock finishes at the middle strike.", "st-butterfly.html"],
+["Iron condor", "(?:iron )?condors?", "A put spread and a call spread sold together. It keeps the premium if the stock stays between them.", "st-iron-condor.html"],
+["Calendar spread", "calendar spreads?|the calendar|calendars", "Sell a near expiration and buy a later one at the same strike.", "st-calendar.html"],
+["Risk reversal", "risk reversals?", "Buy a call and sell a put, or the other way around, both away from the stock price.", "st-seagull.html"],
+["Collar", "collars?", "Stock you own, a put bought below it and a call sold above it. Both the loss and the gain are limited.", "st-collar.html"],
+["Assignment", "assign(?:ed|ment)", "The seller of an option is told that the buyer has used it, and has to trade at the strike.", "early-exercise.html#c4"],
+["Ex-dividend", "ex-(?:dividend|date|div)", "The first day on which a buyer of the stock no longer gets the coming dividend.", "early-exercise.html#c3"],
+["Pin risk", "pin risk", "The stock closes at your short strike on the last day, so you cannot tell whether you will be assigned.", "last-day.html#c1"],
+["Notional", "notional", "The full size of what a contract covers, not what you paid for it.", "book.html#c1"],
+["Mark to market", "mark(?:ed)?[- ]to[- ]market", "Valuing a position at today’s prices, whether or not you trade.", "book.html#c8"],
+["Bid-ask spread", "bid[-–]ask(?: spread)?s?|half-spreads?", "The gap between the price at which you can sell and the price at which you can buy. Crossing half of it is the first cost of a trade.", "microstructure.html#c2"],
+["Kelly", "(?:half )?Kelly", "The bet size that makes money grow fastest if your chances are right. Most people use half of it or less.", "tools.html#c4"],
+["Correlation", "correlations?", "How far two things move together, from −1 to 1.", "dispersion.html#c1"],
+["Variance swap", "variance swaps?", "A contract that pays the difference between the variance that happens and the variance agreed at the start.", "variance.html#c3"],
+["VIX", "VIX", "An index of the 30-day implied vol of S&P 500 options, computed from many strikes.", "variance.html#c6"],
+["Contango", "contango", "Later futures cost more than near ones. The opposite is backwardation.", "forwards.html#c3"],
+["Convexity", "convex(?:ity)?", "A curve that bends in your favor: gains grow faster than losses as the move gets larger.", "black-scholes.html#c7"]
+];
+(function(){
+  if(/(^|\/)(exam|glossary|index|program|problems|study)\.html$/.test((typeof location!=="undefined"&&location.pathname)||""))return;
+  const ps=[...document.querySelectorAll("main .prose p, main .prose li, main .orient p, main .lens p, main .lens li")];if(!ps.length)return;
+  const page=location.pathname.split("/").pop(),have=[...document.querySelectorAll(".term")].map(e=>(e.dataset.t||"").toLowerCase());
+  const left=GLOSS.filter(g=>g[3]!==page&&!have.some(h=>h===g[0].toLowerCase()||h.replace(/[- ]/g,"")===g[0].toLowerCase().replace(/[- ]/g,""))).map(g=>[g,new RegExp("(^|[^\\w-])("+g[1]+")(?![\\w-])",g[0]==="Kelly"||g[0]==="VIX"?"":"i")]);
+  for(const p of ps){if(!left.length)break;let used=0;
+    const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest("a,button,summary,sup,sub,.term,.lab,[data-e],[data-prob]")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+    const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+    for(let n of nodes){for(let guard=0;guard<4&&used<4;guard++){let best=null;left.forEach((x,i)=>{const m=n.data.match(x[1]);if(m){const at=m.index+m[1].length;if(!best||at<best.at||(at===best.at&&m[2].length>best.len))best={i,at,len:m[2].length};}});
+        if(!best)break;const g=left[best.i][0],t=n.splitText(best.at),rest=t.splitText(best.len),s=document.createElement("span");s.className="term auto";s.dataset.t=g[0];s.dataset.def=g[2].replace(/&/g,"&amp;").replace(/</g,"&lt;");t.replaceWith(s);s.appendChild(t);left.splice(best.i,1);used++;n=rest;}}
+  }
+})();
 
 /* term tooltips */
 (function(){
