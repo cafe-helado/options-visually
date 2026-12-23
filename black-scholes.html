@@ -2340,7 +2340,7 @@ const sA={dS:1,dv:0,dt:1};
     const f=Fig(document.getElementById("cvAttr"),{h:230,
       x0:-span,x1:span,
       y0:Math.min(...xs.map(d=>bs(s5.S+d,s5.K,T,s5.sig,s5.r,s5.q,s5.cp).price-o.price))*1.15,
-      y1:Math.max(...xs.map(d=>bs(s5.S+d,s5.K,T,s5.sig,s5.r,s5.q,s5.cp).price-o.price))*1.15,
+      y1:Math.max(...xs.map(d=>bs(s5.S+d,s5.K,T,s5.sig,s5.r,s5.q,s5.cp).price-o.price))*1.15||.01,
       pad:{l:56}});
     axes(f,v=>(v>=0?"+":"")+v.toFixed(0),v=>v.toFixed(1),5,4);
     clip(f,()=>{
@@ -2401,7 +2401,7 @@ const D6={errs:[],last:null};
       cash*=Math.exp(s6.r*dt);
       cash+=dPrev*p[i-1]*(Math.exp(s6.q*dt)-1);
       const tau=T-i*dt;
-      const val=tau>1e-9?bs(p[i],s6.K,tau,s6.sig,s6.r,s6.q,true):Math.max(0,p[i]-s6.K);
+      const val=tau>1e-9?bs(p[i],s6.K,tau,s6.sig,s6.r,s6.q,true).price:Math.max(0,p[i]-s6.K);
       port.push(cash+dPrev*p[i]);
       opt.push(val);
       if(tau>1e-9){
@@ -2503,7 +2503,7 @@ function drawPDE(o){
     rows.map(([n,v,c])=>`<div class="brow"><span class="l"><i class="sw" style="background:${c}"></i>${n}</span>${bar(v,c)}<span class="a ${v>=0?"pos":"neg"}">${v>=0?"+":""}${v.toFixed(4)}</span></div>`).join("")+
     `<div class="brow tot"><span class="l">Sum</span>${bar(sum,C("--ink"))}<span class="a">${sum.toExponential(2)}</span></div>`;
   const thDay=-o.theta/365;
-  const be=Math.sqrt(Math.max(0,2*thDay)/Math.max(o.gamma,1e-12));
+  const be=Math.sqrt(Math.max(0,2*thDay)/Math.max(o.gamma,1e-12))||0;
   const pure=s5.S*s5.sig/Math.sqrt(365);
   document.getElementById("kv7").innerHTML=kvHTML([
     ["Theta per day",(o.theta/365).toFixed(4)],
@@ -2517,7 +2517,7 @@ function drawPDE(o){
   const lim=Math.max(be*2.7,.01),xs=[],ys=[];
   for(let i=0;i<160;i++){const d=-lim+2*lim*i/159;xs.push(d);ys.push(.5*o.gamma*d*d-thDay);}
   const f=Fig(document.getElementById("cv7"),{h:260,
-    x0:-lim,x1:lim,y0:Math.min(...ys)*1.15,y1:Math.max(...ys)*1.15,pad:{l:58}});
+    x0:-lim,x1:lim,y0:Math.min(...ys)*1.15,y1:Math.max(Math.max(...ys)*1.15,Math.min(...ys)*1.15+.001),pad:{l:58}});
   axes(f,v=>(v>=0?"+":"")+v.toFixed(1),v=>v.toFixed(3),5,4);
   line(f,xs,ys,C("--moss"),2.1);
   vline(f,be,C("--ochre"),"+BE");vline(f,-be,C("--ochre"),"−BE");
@@ -3124,7 +3124,7 @@ function hgStep(rehedge){
   HS.me.pnl.push(hgMark(HS.me, HS.p, d));
   const day = HS.me.pnl[d] - HS.me.pnl[d - 1];
   HS.msg = "Day " + d + ": the stock " + (mv < 0 ? "falls " : "rises ") + Math.abs(mv * 100).toFixed(2) + "% to $" + HS.p[d].toFixed(2) + ". Your book " + (day >= 0 ? "made $" : "lost $") + Math.abs(day).toFixed(0) + " today.";
-  if (d === HG.days) HS.msg += " Expiry. You finish at $" + HS.me.pnl[d].toFixed(0) + "; the daily hedger at $" + HS.daily.final.toFixed(0) + "; the book that never rehedged at $" + HS.never.final.toFixed(0) + ".";
+  if (d === HG.days) HS.msg += dollarSign(" Expiry. You finish at $" + HS.me.pnl[d].toFixed(0) + "; the daily hedger at $" + HS.daily.final.toFixed(0) + "; the book that never rehedged at $" + HS.never.final.toFixed(0) + ".");
 }
 (function(){
   sliders(document.getElementById("ctlH"), [

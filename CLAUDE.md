@@ -21,7 +21,16 @@ prose asserts. `check.js` cannot tell you that a sentence claims 58% where the f
 beside it computes 42% — this can, and that is exactly what it caught. Adding a claim is
 three lines. **If a number is in the prose and not in `verify.js`, it is not checked.**
 
-Run both before every commit.
+Run both before every commit. Each spreads the pages over the processor cores, one process
+per page, so together they take well under a minute.
+
+**`check.js` also moves the sliders.** Every slider in every group goes to both ends, alone and
+against the rest, and the run fails if a readout prints `NaN` or `Infinity`, a draw throws, or a
+canvas is handed a point that is not a number. A browser drops such a point without a word: the
+hedging chart in chapter 06 of page 01 was an empty box for a month because a line of prices held
+the whole result of `bs()` instead of its `.price`. So a figure needs an answer for “no solution”
+(“none below 180”), for a price of zero, and for a flat line (an axis with `y0 === y1`). One page
+froze the browser: `nice(0)` is not a number, and a loop that adds it never ends.
 
 ## The rule that produces everything else
 
@@ -142,6 +151,7 @@ twice; if a page ever looks like plain HTML, check which build it is before debu
 ## Engine API
 
 `bs(S,K,T,v,r,q,isCall)` returns price and all greeks including vanna, volga and charm.
+`callDelta(S,K,T,v,r,q)` is the delta alone, for loops over thousands of paths.
 `gbm(S0,mu,sig,T,n)` a price path; `gauss()` one normal draw; `ncdf`/`npdf`.
 `Fig(canvas,{h,x0,x1,y0,y1,pad})` → `{g,X(),Y(),P,pw,ph}`; then `axes`, `line`,
 `vline`, `clip`, `kvHTML`. `sliders(host,specs,state,onChange,key)` — the fifth

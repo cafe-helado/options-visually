@@ -965,7 +965,7 @@ const s5={impact:.0006,gamma:4000,steps:80,noise:.35};
     const path=keepPath?[S]:null;
     for(let i=0;i<n;i++){
       const tau=Math.max(1e-5,(1-i/n)*20/365);
-      const want=G*bs(S,K,tau,.28,.04,0,true).delta;
+      const want=G*callDelta(S,K,tau,.28,.04,0);
       const trade=want-hedge;hedge=want;
       S+=s5.noise*gauss()-imp*trade;
       if(S<1)S=1;

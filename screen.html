@@ -1040,7 +1040,9 @@ const s6={S:100,days:30,atm:0.28,skew:-0.35,step:5};
     const F=S*Math.exp(r*T);
     const rows=[];
     const first=Math.max(s6.step,Math.round((S-2.6*sd)/s6.step)*s6.step);
-    for(let K=first;K<=S+2.6*sd;K+=s6.step){
+    /* wide strikes on a cheap stock can leave none in the range: show the nearest one */
+    const last=Math.max(S+2.6*sd,Math.max(1,Math.round(S/s6.step))*s6.step);
+    for(let K=first;K<=last;K+=s6.step){
       const z=(K-S)/sd, cp=K>=F;
       const o=bs(S,K,T,vf(K),r,0,cp);
       const az=Math.abs(z);

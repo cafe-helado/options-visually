@@ -660,7 +660,7 @@ const s1={bps:5,lam:.5,vol:.28,days:90};
       x+=a+b*gauss();S=Math.exp(x);
       cash*=Math.exp(r*dt);
       const tau=T-i*dt;
-      if(tau>1e-9){const dn=bs(S,K,tau,sig,r,0,true).delta;
+      if(tau>1e-9){const dn=callDelta(S,K,tau,sig,r,0);
         const tr=Math.abs(dn-d)*S;cash-=(dn-d)*S;cash-=tr*k;cost+=tr*k;d=dn;}
     }
     const liq=Math.abs(d)*S*k;
@@ -680,7 +680,7 @@ const s1={bps:5,lam:.5,vol:.28,days:90};
     const costs=res.map(r=>r.cost), risks=res.map(r=>s1.lam*r.sd);
     const tot=res.map((r,i)=>costs[i]+risks[i]);
     const o=Fig(document.getElementById("cvU"),{h:310,x0:lx(2),x1:lx(512),
-      y0:0,y1:Math.max(...tot)*1.12,pad:{l:62}});
+      y0:0,y1:Math.max(...tot)*1.12||1,pad:{l:62}}); /* no cost and no risk aversion: every total is zero */
     const g=o.g;
     g.strokeStyle=C("--hair");g.fillStyle=C("--grey");g.textAlign="right";g.textBaseline="middle";
     const st=nice(o.y1-o.y0,4);

@@ -596,12 +596,14 @@ ST.fig("c5", {
   ],
   draw(s) {
     const xs = [], a = [], b = []; for (let x = -0.3; x <= 0.6001; x += 0.05) { xs.push(x); a.push(cap(s.lo, s.days, x)); b.push(cap(0, s.days, x)); }
-    const o = Fig(ST.el("cv_c5"), { h: 290, x0: -0.3, x1: 0.6, y0: Math.min(...b) - 0.6, y1: Math.max(...a) + 0.6, pad: { l: 54 } });
+    /* no strike below 180 is cheap enough at some settings: leave a gap in the curve */
+    const known = c => c.filter(isFinite), part = (c, col, w) => line(o, xs.filter((_, i) => isFinite(c[i])), known(c), col, w), tx = v => isFinite(v) ? v.toFixed(2) : "none below 180";
+    const o = Fig(ST.el("cv_c5"), { h: 290, x0: -0.3, x1: 0.6, y0: Math.min(...known(b)) - 0.6, y1: Math.max(...known(a), ...known(b)) + 0.6, pad: { l: 54 } });
     axes(o, v => ST.sg(v, 1), v => v.toFixed(0), 6, 5);
-    clip(o, () => { line(o, xs, b, C("--verm"), 2.2); line(o, xs, a, C("--blue"), 3); });
+    clip(o, () => { part(b, C("--verm"), 2.2); part(a, C("--blue"), 3); });
     vline(o, s.skew, C("--ochre"), "skew " + ST.sg(s.skew, 2));
     const x = cap(s.lo, s.days, s.skew), y = cap(0, s.days, s.skew);
-    return [["Seagull&rsquo;s cap", x.toFixed(2)], ["Collar&rsquo;s cap", y.toFixed(2)], ["Bought by the short put", (x - y).toFixed(2)], ["The short put is worth", ST.leg({ k: "P", K: s.lo, d: s.days }, 100, 0, { skew: s.skew }).price.toFixed(3)], ["  at a vol of", (ST.vol(s.lo, 100, { skew: s.skew }) * 100).toFixed(1) + "%"]];
+    return [["Seagull&rsquo;s cap", tx(x)], ["Collar&rsquo;s cap", tx(y)], ["Bought by the short put", isFinite(x - y) ? (x - y).toFixed(2) : "—"], ["The short put is worth", ST.leg({ k: "P", K: s.lo, d: s.days }, 100, 0, { skew: s.skew }).price.toFixed(3)], ["  at a vol of", (ST.vol(s.lo, 100, { skew: s.skew }) * 100).toFixed(1) + "%"]];
   }
 },"c5");
 ST.skew("k5", { sets: [{ n: "OTM", legs: GU }, { n: "ATM", legs: gull(100, 90, 110) }, { n: "ITM", legs: gull(105, 95, 115) }] },"k5");

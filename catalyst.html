@@ -714,9 +714,9 @@ const s1={sd:.25,J:.06,evDay:21,horizon:90};
       ["Diffusive vol",pct2(s1.sd)],
       ["Event move",(s1.J*100).toFixed(2)+"%"],
       ["Event variance J²",(s1.J*s1.J).toFixed(5)],
-      ["Vol just before",pct2(pre/100)],
-      ["Vol just after",pct2(post/100)],
-      ["Step",((post-pre)).toFixed(2)+" pts"],
+      ["Vol just before",s1.evDay>H?"—":pct2(pre/100)],
+      ["Vol just after",s1.evDay>H?"after the horizon":pct2(post/100)],
+      ["Step",s1.evDay>H?"—":((post-pre)).toFixed(2)+" pts"],
       ["Vol at horizon",pct2(q[q.length-1]/100)]
     ]);
   }

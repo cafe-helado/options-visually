@@ -552,7 +552,7 @@ function hedgeRun(N,o){
     const S1=S*Math.exp(step);
     cash*=Math.exp(r*dt);
     const tl=T-i*dt;
-    const nd=tl>1e-9?bs(S1,K,tl,sig,r,0,true).delta:(S1>K?1:0);
+    const nd=tl>1e-9?callDelta(S1,K,tl,sig,r,0):(S1>K?1:0);
     cash-=(nd-sh)*S1; sh=nd; S=S1;
   }
   cash+=sh*S; cash-=Math.max(0,S-K);
@@ -850,16 +850,17 @@ const s4={atm:0.25,skew:-0.30,T:0.5};
     const at=K=>{const cp=K>=F;
       const a=bs(S,K,T,surf(K),r,0,cp).price,b=bs(S,K,T,s4.atm,r,0,cp).price;
       return {a,b,e:100*(b-a)/a};};
+    const er=x=>x.a<.00005?"worth nothing":x.e.toFixed(1)+"%"; /* no percent of a zero price */
     let worst=0,worstK=0;
     ks.forEach((K,i)=>{if(Math.abs(flat[i]-mkt[i])>worst){worst=Math.abs(flat[i]-mkt[i]);worstK=K;}});
     document.getElementById("kv4").innerHTML=kvHTML([
       ["ATM vol",pct2(s4.atm)],
       ["Skew",s4.skew.toFixed(2)],
-      ["K=75 error",at(75).e.toFixed(1)+"%"],
-      ["K=85 error",at(85).e.toFixed(1)+"%"],
-      ["K=100 error",at(100).e.toFixed(1)+"%"],
-      ["K=115 error",at(115).e.toFixed(1)+"%"],
-      ["K=125 error",at(125).e.toFixed(1)+"%"],
+      ["K=75 error",er(at(75))],
+      ["K=85 error",er(at(85))],
+      ["K=100 error",er(at(100))],
+      ["K=115 error",er(at(115))],
+      ["K=125 error",er(at(125))],
       ["Worst dollar error",worst.toFixed(4)],
       ["  at strike",String(worstK)],
       ["Sign flips at","the forward"]

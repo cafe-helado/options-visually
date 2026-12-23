@@ -18,6 +18,8 @@
  *   6. every .check block has exactly one data-ok answer
  *      and every chapter ends with a p.todo ("What to do")
  *   7. every data-preset names a registered slider group
+ *   8b. every slider is moved to both ends, alone and against the rest,
+ *      and nothing prints or draws a value that is not a number
  *   8. the page executes end to end under a stubbed DOM, and every
  *      draw function in drawAll() runs without throwing
  */
@@ -58,6 +60,43 @@ function stubDom() {
   global.requestAnimationFrame = () => 0;
   global.cancelAnimationFrame = () => {};
   global.MutationObserver = class { observe() {} };
+}
+
+/* 8b. Every slider goes to both of its ends, and so does the whole group at
+   once. A reader can do that, and nothing here used to: five pages printed
+   "NaN" or "$Infinity" at an end and one threw. The page runs with a DOM that
+   reports what is written to it and a canvas that reports a coordinate that is
+   not a number (a browser drops that point without a word). */
+const NOTNUM = /\bNaN\b|\bInfinity\b|\$undefined|>undefined</;
+function sweep(LAB, js) {
+  stubDom();
+  let at = "group, as the page opens";
+  const bad = new Map(), note = x => { if (at && !bad.has(at)) bad.set(at, x); };
+  const seen = v => { v = String(v); const m = v.match(NOTNUM); if (m) note("prints " + v.slice(Math.max(0, m.index - 50), m.index + 12).replace(/<[^>]*>/g, " ").trim()); };
+  const el = document.getElementById("x");
+  for (const k of ["innerHTML", "textContent"]) { let t = ""; Object.defineProperty(el, k, { get: () => t, set: v => { t = v; seen(v); } }); }
+  const canvas = new Proxy({}, { get: (o, k) => (...a) => {
+    if (typeof a[0] === "string") seen(a[0]);
+    if (a.some(x => typeof x === "number" && !isFinite(x))) note("draws a point that is not a number (" + String(k) + ")");
+    return k === "measureText" ? { width: 40 } : canvas; } });
+  el.getContext = () => canvas;
+  const err = console.error; console.error = (...a) => note("fails: " + a.join(" "));
+  try {
+    new Function(LAB + "\n" + js + "\n;globalThis.__groups=typeof SYNC===\"undefined\"?{}:SYNC;")();
+    at = null;
+    for (const [key, g] of Object.entries(globalThis.__groups)) {
+      const t0 = Date.now();
+      const start = { ...g.state }, specs = (g.specs || []).filter(s => typeof g.state[s.k] === "number");
+      const go = (label, patch) => { at = label; Object.assign(g.state, patch); try { g.sync(); g.run(); } catch (e) { note("throws: " + e.message); } at = null; Object.assign(g.state, start); };
+      for (const s of specs) for (const v of [+s.min, +s.max]) go(`${key}, ${s.name} at ${v}`, { [s.k]: v });
+      for (const e of ["min", "max"]) go(`${key}, every slider at its ${e}imum`, Object.fromEntries(specs.map(s => [s.k, +s[e]])));
+      if (specs.length > 1) for (const s of specs) for (const [one, rest] of [["min", "max"], ["max", "min"]])
+        go(`${key}, ${s.name} at its ${one}imum and the rest at their ${rest}imum`, Object.fromEntries(specs.map(x => [x.k, +x[x === s ? one : rest]])));
+      g.sync(); g.run();
+      if (process.env.SWEEP_TIMES) console.log(`   ${key} ${Date.now() - t0}ms`);
+    }
+  } finally { console.error = err; }
+  return [...bad].map(([k, v]) => `slider ${k}: ${v}`);
 }
 
 function check(file) {
@@ -141,6 +180,7 @@ function check(file) {
     catch (e) { console.error = orig; problems.push("threw at runtime: " + e.message); return problems; }
     console.error = orig;
     if (drawErr) problems.push("a draw function failed: " + drawErr);
+    problems.push(...sweep(LAB, js));
   }
 
   // 4b2. line() takes ARRAYS (o, xs, ys, col, w). Handing it a function is a
@@ -194,9 +234,25 @@ const args = process.argv.slice(2);
 const files = args.length ? args
   : fs.readdirSync(ROOT).filter(f => f.endsWith(".html") && f !== "template.html");
 
+/* One process per core. A page is checked alone, so nothing is shared, and the
+   slowest pages (the simulations) are spread out rather than queued. */
+const { spawn } = require("child_process");
+if (process.env.CHECK_WORKER) {
+  process.on("message", f => { let p; try { p = check(f); } catch (e) { p = ["check.js itself failed: " + e.message]; } process.send([f, p]); });
+} else main();
+
+async function main() {
 let total = 0;
+const found = {}, queue = files.slice().sort((a, b) => cost(b) - cost(a));
+await Promise.all(Array.from({ length: Math.min(files.length, Math.max(1, require("os").cpus().length)) }, () => new Promise((done, fail) => {
+  const w = spawn(process.execPath, [__filename], { env: { ...process.env, CHECK_WORKER: "1" }, stdio: ["ignore", "inherit", "inherit", "ipc"] });
+  const next = () => queue.length ? w.send(queue.shift()) : (w.disconnect(), done());
+  w.on("message", ([f, p]) => { found[f] = p; next(); });
+  w.on("exit", code => { if (code) fail(new Error("a check worker died")); });
+  next();
+})));
 files.forEach(f => {
-  const p = check(f);
+  const p = found[f] || ["was not checked"];
   total += p.length;
   if (p.length) { console.log("\n✗ " + f); p.forEach(x => console.log("    " + x)); }
   else console.log("✓ " + f);
@@ -234,3 +290,6 @@ if (!args.length) {
 }
 console.log("\n" + (total ? total + " problem(s) found" : "all pages pass"));
 process.exit(total ? 1 : 0);
+}
+/* pages that draw thousands of random paths go first */
+function cost(f) { const s = fs.readFileSync(path.join(ROOT, f), "utf8"); return (/gauss\(|gbm\(/.test(s) ? 1e9 : 0) + s.length; }

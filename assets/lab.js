@@ -27,6 +27,11 @@ function bs(S,K,T,v,r,q,cp){
   const charm=cp?q*eq*N1-cc:-q*eq*(1-N1)-cc;
   return{price:t1-t2,d1,d2,N1,N2,n1,t1,t2,delta,gamma,vega,theta,vanna,volga,charm,eq,er};
 }
+/* a call's delta alone, the same arithmetic as bs(): for loops over thousands of paths */
+function callDelta(S,K,T,v,r,q){
+  T=Math.max(T,1e-9);v=Math.max(v,1e-9);S=Math.max(S,1e-9);
+  return Math.exp(-q*T)*ncdf((Math.log(S/K)+(r-q+.5*v*v)*T)/(v*Math.sqrt(T)));
+}
 let zSpare=null;
 function gauss(){
   if(zSpare!==null){const z=zSpare;zSpare=null;return z;}
@@ -263,7 +268,7 @@ function sliders(host,specs,state,onchange,key){
   </div>`).join("");
   const sync=()=>specs.forEach(s=>{
     document.getElementById("i_"+s.id).value=state[s.k];
-    document.getElementById("v_"+s.id).textContent=s.fmt(state[s.k]);});
+    document.getElementById("v_"+s.id).textContent=dollarSign(s.fmt(state[s.k]));});
   specs.forEach(s=>{
     document.getElementById("i_"+s.id).addEventListener("input",e=>{
       state[s.k]=parseFloat(e.target.value);sync();onchange(s.k);});
@@ -312,7 +317,9 @@ function focusSoft(el,within){
   const b=(within||el).getBoundingClientRect();
   if(b.top<window.innerHeight&&b.bottom>0)el.focus({preventScroll:true});
 }
-const kvHTML=rows=>rows.map(([k,v])=>`<span class="k">${k}</span><span class="v">${v}</span>`).join("");
+/* a loss reads −$58, never $-58 */
+const dollarSign=t=>typeof t==="string"?t.replace(/\$-(?=[\d.])/g,"−$"):t;
+const kvHTML=rows=>rows.map(([k,v])=>`<span class="k">${k}</span><span class="v">${dollarSign(v)}</span>`).join("");
 const pct=v=>(v*100).toFixed(1)+"%";
 const pct2=v=>(v*100).toFixed(2)+"%";
 

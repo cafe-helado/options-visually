@@ -627,14 +627,15 @@ ST.fig("c5", {
     { k: "skew", name: "Skew slope (vol pts per 1% of strike)", min: -0.3, max: 0.6, step: 0.05, fmt: ST.F.s2 }
   ],
   draw(s) {
-    const f = x => zeroCost(s.K, s.days, x), z0 = f(0), z = f(s.skew), [y0, y1] = [Math.min(f(0.6), 100) - 1, f(-0.3) + 1];
+    const cap = z => isFinite(z) ? z.toFixed(2) : "none below 180"; /* at these settings every call up to 180 costs more than the put */
+    const f = x => zeroCost(s.K, s.days, x), z0 = f(0), z = f(s.skew), [y0, y1] = [Math.min(f(0.6), 100) - 1, (f(-0.3) || 179) + 1];
     const o = Fig(ST.el("cv_c5"), { h: 290, x0: -0.3, x1: 0.6, y0, y1, pad: { l: 54 } });
     axes(o, v => ST.sg(v, 1), v => v.toFixed(0), 6, 5);
-    const xs = [], ys = []; for (let x = -0.3; x <= 0.6001; x += 0.025) { xs.push(x); ys.push(f(x)); }
+    const xs = [], ys = []; for (let x = -0.3; x <= 0.6001; x += 0.025) { const c = f(x); if (isFinite(c)) { xs.push(x); ys.push(c); } }
     clip(o, () => { line(o, [-0.3, 0.6], [z0, z0], C("--grey"), 1.5, [5, 4]); line(o, xs, ys, C("--blue"), 3); });
-    vline(o, s.skew, C("--ochre"), "cap " + z.toFixed(2));
-    return [["Zero-cost call, flat vol", z0.toFixed(2)], ["Zero-cost call, this skew", z.toFixed(2)], ["Upside given up", (z0 - z).toFixed(2)],
-      ["Vol at the floor", (ST.vol(s.K, 100, { skew: s.skew }) * 100).toFixed(1) + "%"], ["Vol at the cap", (ST.vol(z, 100, { skew: s.skew }) * 100).toFixed(1) + "%"]];
+    vline(o, s.skew, C("--ochre"), "cap " + cap(z));
+    return [["Zero-cost call, flat vol", cap(z0)], ["Zero-cost call, this skew", cap(z)], ["Upside given up", isFinite(z) ? ST.num(z0 - z, 2) : "none"],
+      ["Vol at the floor", (ST.vol(s.K, 100, { skew: s.skew }) * 100).toFixed(1) + "%"], ["Vol at the cap", isFinite(z) ? (ST.vol(z, 100, { skew: s.skew }) * 100).toFixed(1) + "%" : "—"]];
   }
 },"c5");
 ST.skew("k5", { sets: [{ n: "OTM", legs: RR }, { n: "ATM", legs: rr(100, 100) }, { n: "ITM", legs: rr(105, 95) }] },"k5");

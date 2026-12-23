@@ -729,7 +729,8 @@ function b76(F,K,T,v,r,cp){
 function futTree(F,K,T,v,r,N,cp,american){
   const dt=T/N, u=Math.exp(v*Math.sqrt(dt)), d=1/u;
   const p=(1-d)/(u-d), disc=Math.exp(-r*dt);
-  const px=(i,j)=>F*Math.pow(u,2*j-i);
+  const at=new Float64Array(2*N+1);for(let m=0;m<=2*N;m++)at[m]=F*Math.pow(u,m-N); /* every price in the tree, once */
+  const px=(i,j)=>at[2*j-i+N];
   const V=new Float64Array(N+1);
   for(let j=0;j<=N;j++)V[j]=Math.max(0,cp?px(N,j)-K:K-px(N,j));
   for(let i=N-1;i>=0;i--)for(let j=0;j<=i;j++){
@@ -743,7 +744,8 @@ function futTree(F,K,T,v,r,N,cp,american){
 function stkTree(S,K,T,v,r,N,cp,american){
   const dt=T/N,u=Math.exp(v*Math.sqrt(dt)),d=1/u;
   const p=(Math.exp(r*dt)-d)/(u-d),disc=Math.exp(-r*dt);
-  const px=(i,j)=>S*Math.pow(u,2*j-i);
+  const at=new Float64Array(2*N+1);for(let m=0;m<=2*N;m++)at[m]=S*Math.pow(u,m-N); /* every price in the tree, once */
+  const px=(i,j)=>at[2*j-i+N];
   const V=new Float64Array(N+1);
   for(let j=0;j<=N;j++)V[j]=Math.max(0,cp?px(N,j)-K:K-px(N,j));
   for(let i=N-1;i>=0;i--)for(let j=0;j<=i;j++){

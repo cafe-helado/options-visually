@@ -242,7 +242,7 @@ sliders($("ctl1"),[{id:"s1S",k:"S",lbl:"S",name:"Stock now",min:85,max:112,step:
 function draw1(){const v=sprd(s1.S,s1.d,95,90,30),X=range(82,112,120),f=x=>100*(v-sprd(x,0,95,90,30)),g=x=>100*(s1.got-sprd(x,0,95,90,30)),o=Fig($("cv1"),{h:300,x0:82,x1:112,y0:-520,y1:Math.max(330,100*Math.max(v,s1.got)+60),pad:{l:58}});
   axes(o,x=>"$"+x.toFixed(0),usd,6,5);line(o,[82,112],[0,0],C("--grey"),1);line(o,X,X.map(g),C("--grey"),1.8,[5,4]);line(o,X,X.map(f),C("--blue"),2.6);vline(o,s1.S,C("--ochre"),"stock");
   const left=100*v,risk=100*(5-v);$("msg1").textContent="If you leave it, you are selling this spread today for $"+v.toFixed(2)+": "+usd(left)+" to win, "+usd(risk)+" to lose.";
-  $("kv1").innerHTML=kvHTML([["Costs to buy back","$"+v.toFixed(2)],["Left to win",usd(left)],["Left to lose",usd(risk)],["Risked for each dollar left","$"+(risk/left).toFixed(1)],["Made so far, before costs",sgn(100*(s1.got-v))]]);}
+  $("kv1").innerHTML=kvHTML([["Costs to buy back","$"+v.toFixed(2)],["Left to win",usd(left)],["Left to lose",usd(risk)],["Risked for each dollar left",left<0.5?"nothing left to win":"$"+(risk/left).toFixed(1)],["Made so far, before costs",sgn(100*(s1.got-v))]]);}
 
 /* 02: the density of the stock, day by day, on a grid. Paths that meet the rule at a close leave it */
 const memo={};

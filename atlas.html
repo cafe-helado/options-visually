@@ -1300,15 +1300,16 @@ const s5 = { skew: 0.4, vol: 30, days: 30 };
       g.fillText(txt, tx, o.Y(y) + 0.26 * bh);
     });
     vline(o, imp, C("--ochre"), "σ/√365 = " + imp.toFixed(3) + "%");
+    const pc4 = v => isFinite(v) ? v.toFixed(4) + "%" : "none"; /* gamma and theta share a sign */
     const spread = rows.reduce((a, r) => isFinite(r.sk) ? Math.max(a, Math.abs(r.sk - imp)) : a, 0);
     document.getElementById("kv5").innerHTML = kvHTML([
       ["Implied daily move", imp.toFixed(4) + "%", "ochre"],
       ["Flat-vol breakeven", "identical for all", "grey"],
-      ["— every structure", rows[0].flat.toFixed(4) + "%"],
+      ["— every structure", pc4(rows[0].flat)],
       ["Skew", s5.skew.toFixed(2) + " pts per strike pt"],
-      ["Straddle, skewed", rows[0].sk.toFixed(4) + "%"],
-      ["Put spread, skewed", rows.find(r => r.n === "Put spread").sk.toFixed(4) + "%", "moss"],
-      ["Butterfly, skewed", rows.find(r => r.n === "Butterfly").sk.toFixed(4) + "%", "verm"],
+      ["Straddle, skewed", pc4(rows[0].sk)],
+      ["Put spread, skewed", pc4(rows.find(r => r.n === "Put spread").sk), "moss"],
+      ["Butterfly, skewed", pc4(rows.find(r => r.n === "Butterfly").sk), "verm"],
       ["Widest gap from implied", spread.toFixed(4) + " pts", "blue"],
       ["Trading-day convention", (V / Math.sqrt(252) * 100).toFixed(3) + "%", "grey"]
     ]);

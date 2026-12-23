@@ -5038,6 +5038,14 @@ const AUDIT = {
    Pages 02 to 25 were read again as prose. Each sentence that was wrong, and each number put in
    its place, has a claim here, by a route that does not touch the page's code. */
 const REREAD = {
+  "calendar"(P) { { const t = new Date(Date.UTC(2027, 5, 1)); let n = 0; while (true) { if (t.getUTCDay() === 5 && ++n === 3) break; t.setUTCDate(t.getUTCDate() + 1); } const third = t.getUTCDate(), off = new Date(Date.UTC(2027, 5, 19)).getUTCDay() === 6 ? 18 : 19;
+      says(P, "The third Friday is June {}, and the market is closed for Juneteenth", third); yes("June 19, 2027 is a Saturday, so the holiday is kept on the third Friday", off === third);
+      const w = new Date(Date.UTC(2027, 5, third - 2)); says(P, "the index options stop trading on Wednesday, June {}", w.getUTCDate()); yes("which is a Wednesday", w.getUTCDay() === 3); } },
+  "reports"(P) { { const kept = .70 / 4.6; says(P, "kept about {}% of the premium before costs", 100 * kept); yes("a fifth of the premium is more than the seller kept, a tenth is less", kept < .2 && kept > .1); } },
+  "black-scholes"(P) { /* the option line on the hedging chart was an object, so the chart was empty */
+    { const M = load("black-scholes.html", ["D6", "s6"]), L = M.D6.last, s = M.s6, at = i => AX.px(L.p[i], s.K, s.days * (1 - i / L.N), s.sig * 100, true, s.r, s.q);
+      eq("the hedging chart draws the option's price at every rehedge", Math.max(...L.opt.map((v, i) => Math.abs(v - at(i)))), 0, 2e-4);
+      eq("and the error printed on it is the gap at the end", L.err, L.port[L.N] - Math.max(0, L.p[L.N] - s.K), 1e-9); } },
   "binomial"() { yes("a longer step needs a quieter rate: sigma 5%, rate 5%, two years fails and half a year holds", 2 > (.05 / .05) ** 2 && .5 < 1); },
   "parity"(P) {
     yes("a converter is short the call and long the put, so only the call can be exercised against it", /the call on a conversion, the put on a reversal/.test(P));
@@ -5062,7 +5070,9 @@ const REREAD = {
     const w = K => { const p = AX.px(100, K, 30, 30, true, .04), iv = t => PSOLVE(v => AX.px(100, K, 30, v, true, .04) - t, 2, 90); return iv(p + .05) - iv(p - .05); };
     says(P, "ten cents is {} of a point at the money, {} on the 110 strike and {} on the 120", [w(100), w(110), w(120)]);
     { const sg = d => { const K = PSOLVE(k => .16 - AX.d(100, k, d, 30, true, .04), 100, 250); return (K - 100) / (30 * Math.sqrt(d / 365)); }; yes("the 16-delta rule: a tenth of a sigma at a month, a quarter at three", sg(30) - 1 < .15 && Math.abs(sg(91) - 1.25) < .03); } },
-  "atlas"(P) {
+  "atlas"(P) { { const M = load("atlas.html", ["STRUCTS", "BASE"]), L = M.STRUCTS.find(x => x.n === "Put spread").legs; let g = 0, t = 0;
+      L.forEach(([K, q]) => { const v = 30 - 1.2 * (K - 100); g += q * AX.g(100, K, 30, v, false, M.BASE.r, 0); t += q * AX.th(100, K, 30, v, false, M.BASE.r, 0); });
+      yes("“none”: a put spread at a skew of 1.2 has gamma and theta of the same sign", g * t > 0); }
     const v = K => 30 - .4 * (K - 100), sum = (L, f) => L.reduce((t, [K, q, c]) => t + q * f(100, K, 30, v(K), c, 0), 0), be = L => Math.sqrt(-2 * sum(L, AX.th) / sum(L, AX.g)), fly = [[95, 1, true], [100, -2, true], [105, 1, true]], rr = [[105, 1, true], [95, -1, false]];
     says(P, "a call spread needs {}%, and a butterfly sits at {}%", [be([[100, 1, true], [105, -1, true]]), be(fly)]); yes("the fly is short gamma and collects, so more is better", sum(fly, AX.g) < 0 && sum(fly, AX.th) > 0);
     says(P, "it is long gamma and collects {} cents of theta a day", 100 * sum(rr, AX.th)); yes("so the risk reversal is paid by both", sum(rr, AX.g) > 0);
@@ -5091,7 +5101,8 @@ const REREAD = {
   "st-verticals"(P) { yes("a buffer fund sells its far put, so it supplies the wing", /OTM put they sell is a supply of downside wing/.test(P)); },
   "st-long-options"(P) { const D = d => 100 * AX.d(100, 105, d, 30, true); says(P, "the 105 call needs {} shares a contract by then, not {}", [D(27), D(30)]); yes("short stock sold on Friday is too much by Monday", D(27) < D(30)); },
   "st-short-put"(P) { const p = AX.px(100, 90, 30, 30, false); says(P, "the 90 put finishes worthless {}% of the time", 100 * (1 - (AX.px(100, 90.01, 30, 30, false) - AX.px(100, 89.99, 30, 30, false)) / .02 * Math.exp(.045 * 30 / 365))); says(P, "is {} times the $40 taken in", (p + Math.max(20 - 10, 9)) / p); },
-  "st-collar"() { const V = S => Math.max(0, S - 95) - Math.max(0, 105 - S); yes("long 95 call, short 105 put: two for one between, one for one outside", V(103) - V(97) === 12 && V(120) - V(110) === 10 && V(90) - V(80) === 10); },
+  "st-collar"() { { const { zeroCost } = load("st-collar.html", ["zeroCost"]), vol = (K, k) => 30 - 100 * k * Math.log(K / 100), gap = K => AX.px(100, K, 365, vol(K, -.3), true) - AX.px(100, 80, 365, vol(80, -.3), false); let least = 9; for (let K = 80; K <= 180; K++) least = Math.min(least, gap(K));
+      yes("“none below 180”: at 365 days, floor 80, skew −0.3, every call costs more than the put", least > 0 && !isFinite(zeroCost(80, 365, -.3)) && isFinite(zeroCost(95, 30, -.3))); } const V = S => Math.max(0, S - 95) - Math.max(0, 105 - S); yes("long 95 call, short 105 put: two for one between, one for one outside", V(103) - V(97) === 12 && V(120) - V(110) === 10 && V(90) - V(80) === 10); },
   "st-iron-condor"(P) {
     /* what a short strike k sds out is worth in a fat-tailed month against a normal one, same sigma */
     const ow = (k, f) => { let t = 0; for (let x = k + .002; x < 300; x += x < 20 ? .004 : .1) t += (x - k) * f(x) * (x < 20 ? .004 : .1); return t; }, n = x => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI), t4 = x => .375 * Math.SQRT2 * (1 + x * x / 2) ** -2.5, rel = k => ow(k, t4) / ow(k, n) - 1;
@@ -5100,7 +5111,8 @@ const REREAD = {
   "st-ratio"() { const g = S => AX.g(S, 105, 10, 30, true) - 2 * AX.g(S, 115, 10, 30, true); yes("hedged, the 1x2 wants swings low down and quiet near 115", g(103) > 0 && g(115) < 0); },
   "st-ladder"() { const V = S => 2 * Math.max(0, S - 95) - 3 * Math.max(0, S - 100) + Math.max(0, S - 110); yes("2x3x1: steep left, gentle right, zero beyond both ends", V(94) === 0 && V(130) === 0 && V(100) === 10 && V(105) === 5 && V(98) === 6); },
   "st-lizards"() { const cs = S => Math.max(0, S - 102) - Math.max(0, S - 104), jade = S => 3.07 - Math.max(0, 98 - S) - cs(S), after = S => 3.07 + S - 98 - cs(S); yes("assigned on the put: the same below 98, better above", [70, 98].every(S => Math.abs(jade(S) - after(S)) < 1e-9) && Math.abs(after(110) - jade(110) - 12) < 1e-9); },
-  "st-seagull"() { const g = S => Math.max(0, 95 - S) - Math.max(0, 85 - S); yes("the band pays ten and the credit is kept on top", g(60) === 10 && g(85) === 10); },
+  "st-seagull"() { { const { cap } = load("st-seagull.html", ["cap"]), vol = (K, k) => 30 - 100 * k * Math.log(K / 100), pay = AX.px(100, 95, 365, vol(95, -.3), false) - AX.px(100, 92, 365, vol(92, -.3), false); let least = 9; for (let K = 90; K <= 180; K++) least = Math.min(least, AX.px(100, K, 365, vol(K, -.3), true) - pay);
+      yes("“none below 180”: at 365 days, lower put 92, skew −0.3, every call costs more than the put spread", least > 0 && !isFinite(cap(92, 365, -.3)) && isFinite(cap(85, 30, .3))); } const g = S => Math.max(0, 95 - S) - Math.max(0, 85 - S); yes("the band pays ten and the credit is kept on top", g(60) === 10 && g(85) === 10); },
   "st-calendar"() { const rev = S => AX.px(100, 100, 90, 30, true) - AX.px(100, 100, 30, 30, true) + Math.max(0, S - 100) - AX.px(S, 100, 60, 30, true); yes("the reverse calendar loses at the strike and wins far away", rev(100) < 0 && rev(75) > 0 && rev(130) > 0); yes("and gains when the front vol rises alone", AX.ve(100, 100, 30, 30, true) > 0); },
   "st-diagonal"(P) {
     const cu = (a, b) => b - a * Math.exp(-.045 * 60 / 365) - AX.px(100, a, 90, 30, true) + AX.px(100, b, 30, 30, true);
@@ -5110,6 +5122,27 @@ const REREAD = {
 };
 
 const names = only ? [only.replace(/\.html$/, "")] : Object.keys(PAGES);
+/* every page: one process each, one at a time per core, printed in the usual
+   order. The generator is seeded per page, so the numbers are the same. */
+if (!only) {
+  const { execFile } = require("child_process"), out = {}, queue = names.slice();
+  const one = () => new Promise(done => {
+    const name = queue.shift(); if (!name) return done(false);
+    execFile(process.execPath, [__filename, name], { maxBuffer: 1 << 28 }, (err, text) => { out[name] = [text, err]; done(true); });
+  });
+  const lane = async () => { while (await one()); };
+  Promise.all(Array.from({ length: Math.max(1, require("os").cpus().length) }, lane)).then(() => {
+    let n = 0, bad = 0;
+    for (const name of names) {
+      const [text, err] = out[name], t = text.match(/\n(?:all (\d+) numeric claims match|(\d+) of (\d+) claims do NOT match)[^\n]*\n$/), body = t ? text.slice(0, t.index) : text;
+      const c = t ? +(t[1] || t[3]) : 0, f = t ? +(t[2] || 0) : 1; /* a page that prints no total did not finish */
+      if (!t) console.log("    FAIL " + name + " stopped: " + String(err && err.message).slice(0, 300));
+      n += c; bad += f; console.log(body.replace(/\n+$/, ""));
+    }
+    console.log("\n" + (bad ? bad + " of " + n + " claims do NOT match what the pages compute" : "all " + n + " numeric claims match — " + names.length + " page(s)"));
+    process.exit(bad ? 1 : 0);
+  });
+} else {
 /* Every Monte Carlo claim used to draw from the real Math.random, so the
    harness could fail on a page nobody had touched (the vol cone did, about
    one run in four). The generator is now seeded per page: a failure is a
@@ -5131,4 +5164,6 @@ for (const name of names) {
 console.log("\n" + (fails
   ? fails + " of " + checks + " claims do NOT match what the pages compute"
   : "all " + checks + " numeric claims match — " + names.length + " page(s)"));
-process.exit(fails ? 1 : 0);
+/* let a pipe drain first: exiting at once cuts the output off at 64 KB */
+process.stdout.write("", () => process.exit(fails ? 1 : 0));
+}
