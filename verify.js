@@ -3646,7 +3646,7 @@ function workedSteps(name) {
    the WK pricers. The claims here check the figures' own functions against those pricers, and the
    few numbers that are typed. */
 PAGES["hedging"] = () => {
-  const M = load("hedging.html", ["ivAt", "hedged", "volAfter", "withPut", "sold", "STR", "res4", "mult", "grow", "best", "FU"]), P = proseOf("hedging.html"), T = tablesOf("hedging.html").filter(t => t.length);
+  const M = load("hedging.html", ["ivAt", "hedged", "mine", "volAfter", "withPut", "sold", "STR", "res4", "mult", "grow", "best", "FU"]), P = proseOf("hedging.html"), T = tablesOf("hedging.html").filter(t => t.length);
   const iv = K => K <= 100 ? 16 + (100 - K) / 2 : 16 - .35 * (K - 100), p = (K, d = 90) => WK.put(100, K, d, iv(K)), c = K => WK.call(100, K, 90, iv(K));
   for (const [K, v] of [[95, 18.5], [90, 21], [80, 26]]) { eq("skew at " + K, iv(K), v, 1e-9); eq("page skew at " + K, 100 * M.ivAt(K), v, 1e-9); }
   eq("skew at 75", iv(75), 28.5, 1e-9); eq("skew at 110", iv(110), 12.5, 1e-9); says(P, "sits at {}, which makes the collar look bad", iv(110));
@@ -3661,6 +3661,10 @@ PAGES["hedging"] = () => {
   { const g = (b, x) => 100 * (Math.pow(Math.pow(1.11 - b / 100, 9) * (.65 + b / 100 * (x - 1)), .1) - 1); for (const [b, x] of [[0, 10], [1, 10], [1, 5], [3, 10]]) eq(`growth, ${b}% at ${x} to one`, M.grow(b, x, 10, 35), g(b, x), 1e-9);
     let w = 0; for (let b = 0; b <= 10; b += .001) if (g(b, 10) > g(w, 10)) w = b; eq("best budget", M.best(10, 10, 35), w, .06); }
   { const C = WK.black(90, 100, 182, 35), Q = WK.black(90, 80, 182, 35) - (90 - 80) * Math.exp(-.045 * 182 / 365), paid = [x => 90, x => Math.min(x, 100) + C, x => Math.min(100, Math.max(80, x)) + C - Q]; for (const x of [60, 90, 130]) paid.forEach((f, i) => eq(M.FU[i][0] + ", oil at " + x, M.FU[i][1](x), f(x), 1e-3)); }
+  { const t = tableAt(T, ["Your stocks"]), prem = 500 * p(90); t.slice(1).forEach(r => { const V = +r[0].replace(/[$,]/g, ""), k = +r[2], end = V * 0.8 + k * 100 * Math.max(0, 450 - 400) - k * prem;
+      shown("contracts that fit", r[1], V / 5e4); yes("  rounded down, but for the smallest", k === Math.max(1, Math.floor(V / 5e4))); shown("own stocks, −20%", r[3], -0.2 * V); shown("  with puts", r[4], end - V); eq("  and the figure agrees", M.mine(V, k, 90, -20), end - V, 0.5); shown("  a year of them", r[5], 100 * k * prem * 365 / 90 / V); });
+    const q = .44, bills = 100 * (Math.exp(.045 * 90 / 365) - 1); eq("selling 44% loses the same at −20%", (1 - q) * -20 + q * bills, -10 - p(90), 0.1);
+    yes("puts win in a deeper fall, selling in a slow one", M.withPut(90, -30) > (1 - q) * -30 + q * bills && M.withPut(90, -8) < (1 - q) * -8 + q * bills); }
   { const t = tableAt(T, ["90-day put"]); t.slice(1).forEach(r => { const K = parseFloat(r[0]); shown("skew in the table " + K, r[1], iv(K)); shown("you bear the first, " + K, r[4], 100 - K); }); }
 };
 PAGES["notes"] = () => {

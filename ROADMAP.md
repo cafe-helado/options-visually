@@ -116,6 +116,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 83. **Done** (`paper.html`, chapter 03). Five lines under the plan check a trade before it is opened: reason, exit, costs, size, and the book on its bad day with the trade in it.
 84. **Done** (`program.html`, drill `ticket`). Go or no go as a timed drill with new tickets every time, which Today brings back after a miss.
 85. **Done** (`reports.html`, chapter 04). Close or peak: why a tracker can show a stock beating its priced move most of the time when the options are fairly priced.
+86. **Done** (`hedging.html`, chapter 08). Protecting your own account: whole contracts, when to round down, and when to sell stock instead. The six questions are now chapter 09.
 
 ---
 

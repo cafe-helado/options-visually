@@ -40,7 +40,8 @@
   <a href="#c5"><span>Before expiry</span><i></i></a>
   <a href="#c6"><span>How much</span><i></i></a>
   <a href="#c7"><span>A company</span><i></i></a>
-  <a href="#c8"><span>Routine</span><i></i></a>
+  <a href="#c8"><span>Your own account</span><i></i></a>
+  <a href="#c9"><span>Routine</span><i></i></a>
 </nav>
 
 <div class="hero">
@@ -439,6 +440,63 @@
 <section class="chapter" id="c8">
 <div class="chead">
 <div class="cnum">08</div>
+<h2>With your own money, one put may be too many</h2>
+<p class="dek">You cannot buy four tenths of a contract. In a small account that decides more than the strike does.</p>
+</div>
+<div class="prose">
+<p class="lead">There is a small index contract, a tenth of the size. With the index at 5,000 it covers <b data-e="5000/10*100">$50,000</b> of stocks. Divide your own stocks by that before you look at any price.</p>
+<p>Say you own $20,000 of a fund that follows the index. You need 0.4 of a contract. You can buy none or one. Buy one 90% put for <b data-e="500*put(100,90,90,21)">$326</b>, and drag the index down.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>Your stocks after 90 days, with whole contracts</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>No hedge</span><span><i class="swl" style="background:var(--blue)"></i>With your puts</span></span></div>
+<canvas id="cv_h8" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>Your account</h4>
+<div id="ctl_h8"></div>
+<div class="kv" style="margin-top:20px" id="kv_h8"></div>
+</div>
+</div>
+<figcaption>Dollars, for a fund with a beta of 1. If the blue line turns up on the left, you own more puts than stocks.</figcaption>
+</figure>
+<div class="prose">
+<p>At −20% your stocks lose $4,000 and you still finish <b data-e="100*50-4000-500*put(100,90,90,21)">$674</b> ahead. That is not protection. It is a bet on a crash that is larger than what you own. It also costs <b data-e="500*put(100,90,90,21)*365/90/20000*100">6.6%</b> of your stocks a year.</p>
+</div>
+<div class="tblwrap"><table class="wtab num" id="own">
+<tr><th>Your stocks</th><th>Contracts that fit</th><th>You buy</th><th>Index −20%, no hedge</th><th>Index −20%, with puts</th><th>A year of puts</th></tr>
+<tr><td>$20,000</td><td>0.4</td><td>1</td><td>−$4,000</td><td>+$674</td><td>6.6%</td></tr>
+<tr><td>$50,000</td><td>1.0</td><td>1</td><td>−$10,000</td><td>−$5,326</td><td>2.6%</td></tr>
+<tr><td>$75,000</td><td>1.5</td><td>1</td><td>−$15,000</td><td>−$10,326</td><td>1.8%</td></tr>
+<tr><td>$120,000</td><td>2.4</td><td>2</td><td>−$24,000</td><td>−$14,652</td><td>2.2%</td></tr>
+</table></div>
+<div class="prose">
+<p>When the number falls between two contracts, round down. Too few puts still leaves you with stocks, which you wanted. Too many turns you against the market you own. <a href="paper.html#c3">The paper book</a> takes the put as an ordinary trade.</p>
+<p>If that leaves you with none, the tool is the wrong size. You have two better ones. Sell some of the fund, which works to the dollar. Or look at options on a fund with a lower share price: at $100 a share, one contract covers <b data-e="100*100">$10,000</b>. Check that the bid and the ask are close there.</p>
+<p>If most of your money is in one stock, chapter 02 applies. An index put will not pay when only your company falls. One put on the stock covers 100 shares, and <a href="st-protective-put.html">the protective put</a> takes it apart.</p>
+</div>
+<details class="drop how"><summary>How much would you sell to get the same protection?</summary><ol>
+<li>You own $50,000 and one 90% put. At −20% you lose 10% plus the price: <b data-e="10+put(100,90,90,21)">10.65%</b>.</li>
+<li>Sell a share of the fund instead and hold bills. The bills earn <b data-e="100*(exp(0.045*90/365)-1)">1.12%</b> in 90 days.</li>
+<li>Each 1% you sell saves 20% + 1.12% on that part. You need to save 20 − 10.65 = <b data-e="10-put(100,90,90,21)">9.35</b> points.</li>
+<li>So sell 9.35 ÷ <b data-e="20+100*(exp(0.045*90/365)-1)">21.12</b> = <b data-e="100*(10-put(100,90,90,21))/(20+100*(exp(0.045*90/365)-1))">44%</b>, or about $22,000 of the $50,000.</li>
+<li>If stocks earn five points a year more than bills, that gives up <b data-e="5*(10-put(100,90,90,21))/(20+100*(exp(0.045*90/365)-1))">2.2%</b> a year. The puts cost 2.6%. The two are close, so choose by the kind of year you fear. The puts are better in a deeper fall. Selling is better in a slow one.</li></ol></details>
+<div class="check">
+<span class="lab">Check yourself</span>
+<p class="q">You own $75,000 of an index fund and one contract covers $50,000. How many puts do you buy for protection?</p>
+<div class="opts">
+<button>Two, to be safe</button>
+<button data-ok="1">One, and accept that a third is not covered</button>
+<button>None, since it does not fit</button>
+</div>
+<div class="ans"><b>One.</b> Two would cover $100,000, and in a crash you would be hoping for more of it. If the open third worries you, sell a little of the fund.</div>
+</div>
+  <p class="todo"><b>What to do</b>Divide your stocks by what one contract covers. Round down. If that is zero, skip the put and hold less stock. If not, try the hedge on paper for one quarter before you pay for it.</p>
+</section>
+<section class="chapter" id="c9">
+<div class="chead">
+<div class="cnum">09</div>
 <h2>Six questions before you buy protection</h2>
 <p class="dek">Answer them in order. Most bad hedges fail at the first.</p>
 </div>
@@ -524,6 +582,13 @@ ST.plot("h7", { state: { seg: 1, x: 130 }, seg: FU.map(z => z[0]), segKey: "seg"
   sliders: [{ k: "x", name: "Oil in six months", min: 40, max: 160, step: 1, fmt: v => "$" + nf(v, 0) }],
   curves: s => [[() => 106, "--ochre", 1.4, [2, 3]], [x => x, "--grey", 1.8, [5, 4]], [FU[s.seg][1], "--blue"]], at: s => [s.x, "$" + nf(s.x, 0)],
   read: s => [["Cost with no hedge", "$" + nf(s.x, 2)], ["Cost with it", "$" + nf(FU[s.seg][1](s.x), 2)], ["On 100,000 barrels", usd(1e5 * (s.x - FU[s.seg][1](s.x))) + " saved"], ["Budget of $106", FU[s.seg][1](s.x) <= 106 ? "Kept" : "Broken"]] },"h7");
+
+/* your own account: whole contracts of $50,000 each, beta 1 */
+const mine = (V, n, K, m) => V * m / 100 + n * 500 * (mx(K - 100 - m, 0) - P0(K));
+ST.plot("h8", { state: { V: 20000, n: 1, K: 90, m: -20 }, x: [-40, 20], y: s => [-0.45 * s.V, 0.35 * s.V], xf: v => ST.num(v, 0) + "%", yf: v => ST.num(v / 1000, 0) + "k", l: 54,
+  sliders: [{ k: "V", name: "Your stocks", min: 5000, max: 300000, step: 5000, fmt: v => usd(v) }, { k: "n", name: "Small contracts", min: 0, max: 6, step: 1, fmt: v => nf(v, 0) }, { k: "K", name: "Strike, % of index", min: 80, max: 100, step: 5, fmt: v => nf(v, 0) + "%" }, { k: "m", name: "Index move", min: -40, max: 20, step: 1, fmt: v => pc(v, 0) }],
+  curves: s => [[m => mine(s.V, 0, 90, m), "--grey", 2, [5, 4]], [m => mine(s.V, s.n, s.K, m), "--blue"]], at: s => [s.m, "index"],
+  read: s => [["Contracts that fit", nf(s.V / 50000, 1)], ["You cover", nf(5e6 * s.n / s.V, 0) + "%"], ["A year of these puts", nf(100 * s.n * 500 * P0(s.K) * 365 / 90 / s.V, 1) + "%"], ["No hedge", usd(mine(s.V, 0, 90, s.m))], ["With your puts", usd(mine(s.V, s.n, s.K, s.m))]] },"h8");
 
 function drawAll() { drawHero(); ST.drawAll(); }
 PROB.embed();
