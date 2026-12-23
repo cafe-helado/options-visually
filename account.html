@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>The rules around a small US options account</title>
+<meta name="description" content="Contracts, costs, settlement, margin, assignment and taxes for somebody who trades options with their own money, with sources.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The rules around a small US options account">
+<meta property="og:description" content="Contracts, costs, settlement, margin, assignment and taxes for somebody who trades options with their own money, with sources.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<style>
+  .wide1{max-width:980px;margin:0 auto 26px;padding:0 16px}
+</style>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">Companion &middot; Account rules</span>
+  </div>
+</header>
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>Which contract</span><i></i></a>
+  <a href="#c2"><span>What it costs</span><i></i></a>
+  <a href="#c3"><span>Cash or margin</span><i></i></a>
+  <a href="#c4"><span>Exercise and assignment</span><i></i></a>
+  <a href="#c5"><span>Taxes</span><i></i></a>
+  <a href="#c6"><span>Before the first trade</span><i></i></a>
+  <a href="#c7"><span>Sources</span><i></i></a>
+</nav>
+<main>
+<div class="orient">
+  <h2>The rules around a small account</h2>
+  <p class="lede">Contracts, costs, settlement, margin, assignment and taxes in the US, for somebody who trades their own money.</p>
+  <p>Rules change, and one large one changed in 2026. This page was checked in December 2026, and the <a href="#c7">sources</a> are at the end. Your broker may be stricter than any rule here. For taxes, ask a professional before you act on it.</p>
+</div>
+
+<section class="chapter" id="c1">
+  <div class="chead"><div class="cnum">01</div><h2>Which contract do you trade?</h2><p class="dek">Two options on the same market can end in very different ways.</p></div>
+  <div class="wide1"><div class="tblwrap"><table class="wtab txt"><tr><th></th><th>A stock, or a fund such as SPY</th><th>A small index option such as XSP</th><th>The monthly SPX option</th></tr>
+    <tr><td>One contract is</td><td>100 shares</td><td>$100 × one tenth of the S&amp;P 500</td><td>$100 × the S&amp;P 500</td></tr>
+    <tr><td>Exercise</td><td>Any day</td><td>Only at the end</td><td>Only at the end</td></tr>
+    <tr><td>At the end you get</td><td>Shares</td><td>Cash</td><td>Cash</td></tr>
+    <tr><td>Final price from</td><td>The last day’s close</td><td>The last day’s close</td><td>Friday’s opening prices. Trading stops the day before</td></tr>
+    <tr><td>Can you be assigned early?</td><td>Yes</td><td>No</td><td>No</td></tr>
+    <tr><td>Taxes, usually</td><td>As a stock option</td><td>60% long-term, 40% short-term</td><td>60% long-term, 40% short-term</td></tr></table></div></div>
+  <div class="prose">
+    <p>If the S&amp;P 500 is at 6,000, one SPX contract covers $600,000 of stocks and one XSP contract covers $60,000. For a small account that decides it.</p>
+    <p>A cash-settled option can never leave you with shares on Monday morning. It can still lose as much on the last day. And look at the monthly SPX option: it stops trading on Thursday, and its final value is set from Friday’s opening prices. You hold it overnight and cannot act.</p>
+  </div>
+  <div class="check"><span class="lab">Check yourself</span><p class="q">You are short a SPY call spread and a similar XSP call spread. SPY goes ex-dividend tomorrow. Which one can surprise you tonight?</p>
+    <div class="opts"><button data-ok="1">Only the SPY spread</button><button>Only the XSP spread</button><button>Both</button></div>
+    <div class="ans"><b>Only the SPY spread.</b> Its short call can be exercised any day. XSP options can be exercised only at the end. See <a href="manage.html#c4">Before a dividend</a>.</div></div>
+</section>
+
+<section class="chapter" id="c2">
+  <div class="chead"><div class="cnum">02</div><h2>What it costs</h2><p class="dek">The cost is the same for each option. So the smaller the spread, the more of it you give away.</p></div>
+  <figure class="bleed"><div class="split wide">
+    <div><div class="figtop"><h3>Share of the credit that costs take, by the width of the spread</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--verm)"></i>In and out</span><span><i class="swl" style="background:var(--grey)"></i>In only, if it expires worthless</span></span></div><canvas id="cv2"></canvas></div>
+    <div class="rail panel"><h4>One put spread, sold at 95</h4><div id="ctl2"></div><div class="kv" id="kv2"></div></div>
+  </div></figure>
+  <div class="prose">
+    <p>The stock is at $100, vol is 30 and there are 30 days left. You sell the 95 put and buy one below it. Suppose the broker takes $0.65 a contract and you lose 3 cents a share on each option to the bid and ask.</p>
+    <p>A spread that is $1 wide brings $<b data-e="100*(put(100,95,30,30)-put(100,94,30,30))">25</b>. Getting in and out costs $14.60, which is <b data-e="1460/(100*(put(100,95,30,30)-put(100,94,30,30)))">57</b>% of it. The $5 spread brings $<b data-e="100*(put(100,95,30,30)-put(100,90,30,30))">93</b> and costs the same $14.60, or <b data-e="1460/(100*(put(100,95,30,30)-put(100,90,30,30)))">16</b>%.</p>
+    <p>A small account pushes you toward narrow spreads. The answer is not to sell five of them. Five $1 spreads cost $73 to trade, one $5 spread costs $14.60, and they risk about the same. Trade one wider spread, or trade less often.</p>
+    <p>There are small regulatory fees on top, charged by the exchanges and passed on. They are listed on your confirmation. The bid and ask matter far more, and they are not listed anywhere.</p>
+  </div>
+</section>
+
+<section class="chapter" id="c3">
+  <div class="chead"><div class="cnum">03</div><h2>Cash or margin</h2><p class="dek">Which trades you may do, and what happens when you trade often.</p></div>
+  <div class="wide1"><div class="tblwrap"><table class="wtab txt"><tr><th></th><th>Cash account</th><th>Margin account</th></tr>
+    <tr><td>Buy options</td><td>Yes, paid in full</td><td>Yes, paid in full for most</td></tr>
+    <tr><td>Covered calls, cash-secured puts</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>Spreads</td><td>At some brokers</td><td>Yes, with approval</td></tr>
+    <tr><td>Uncovered short options</td><td>No</td><td>Highest approval level only</td></tr>
+    <tr><td>Least equity</td><td>None by rule</td><td>$2,000 by rule, more at some brokers</td></tr>
+    <tr><td>Trap</td><td>Using money that has not settled</td><td>A requirement that grows as you lose</td></tr></table></div></div>
+  <div class="prose">
+    <p><b>Settlement.</b> A stock trade settles one business day after the trade, since May 28, 2024. Options also settle the next business day. In a cash account, buying something and selling it before you have paid for it is called freeriding. The broker may freeze the account for 90 days. During that time you can still buy, but only with money that is there on the day of the trade.</p>
+    <p><b>Day trading.</b> Many guides still say that you need $25,000 to make more than three day trades in five days. That rule is gone. FINRA replaced it on June 4, 2026, and brokers have until October 20, 2027, to change over. Ask yours which rule it uses today.</p>
+    <p>The new rule does not count trades. It asks whether the account had enough margin during the day. If it did not, you have a deficit and must bring money or cut risk. People who make a habit of not covering it within five business days can have new borrowing and new short positions blocked for 90 days.</p>
+  </div>
+  <figure class="bleed"><div class="split wide">
+    <div><div class="figtop"><h3>Is this intraday deficit small enough not to count toward that habit?</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Largest that does not count</span></span></div><canvas id="cv3"></canvas><p class="simmsg" id="msg3" role="status"></p></div>
+    <div class="rail panel"><h4>Your account</h4><div id="ctl3"></div><div class="kv" id="kv3"></div></div>
+  </div></figure>
+  <div class="prose"><p>The line is 5% of your equity or $1,000, whichever is less. With $8,000 that is $400. You must cover a small deficit too. It only does not go on the list.</p>
+    <p>What margin does to a short option when the market falls is a page of its own: <a href="capital.html#c2">the requirement moves against you</a>.</p></div>
+  <div class="check"><span class="lab">Check yourself</span><p class="q">Your margin account holds $6,000. You buy and sell the same call four times in one day, and you always had the money. Under the new rule, what happens?</p>
+    <div class="opts"><button>You are marked as a day trader and must bring $25,000</button><button data-ok="1">Nothing, by the rule</button><button>The account is frozen for 90 days</button></div>
+    <div class="ans"><b>Nothing, by the rule.</b> Trades are no longer counted. A broker that has not changed over yet may still apply the old test.</div></div>
+</section>
+
+<section class="chapter" id="c4">
+  <div class="chead"><div class="cnum">04</div><h2>Exercise and assignment</h2><p class="dek">What happens by itself, what you can stop, and what you cannot.</p></div>
+  <div class="prose"><ul>
+    <li><b>One cent is enough.</b> An option that ends at least $0.01 in the money is exercised unless its owner says no. If you own one and do not want the shares, sell it before the close.</li>
+    <li><b>The owner decides until 5:30 p.m. Eastern.</b> That is 90 minutes after the stock market closes. News in between can turn a worthless option into an exercised one. Many brokers want to hear from you earlier.</li>
+    <li><b>Assignment is a lottery in two rounds.</b> The clearing house picks a broker at random. The broker picks a customer, at random or first in, first out. It has to tell you which.</li>
+    <li><b>Any short American option can be assigned on any day,</b> in the money or not. In practice it happens when the option has little time value left: just before a dividend for calls, and deep in the money for puts.</li>
+    <li><b>You learn about it the next morning.</b> By then you have the shares, or you are short them.</li></ul></div>
+  <div class="try"><span class="lab">Try this</span><p>Before you sell a put spread, write down the money you need if only the short put is assigned. For a 95 put it is $9,500. If you do not have it, your plan must include closing before the last day. <a href="manage.html#c5">The last day</a> shows what that weekend looks like.</p></div>
+</section>
+
+<section class="chapter" id="c5">
+  <div class="chead"><div class="cnum">05</div><h2>Taxes</h2><p class="dek">Two kinds of option, two kinds of tax. This is a map and not advice.</p></div>
+  <figure class="bleed"><div class="split wide">
+    <div><div class="figtop"><h3>Left after federal tax, from the same short-term profit</h3></div><canvas id="cv5"></canvas></div>
+    <div class="rail panel"><h4>Your rates</h4><div id="ctl5"></div><div class="kv" id="kv5"></div></div>
+  </div></figure>
+  <div class="prose">
+    <p><b>Broad index options</b> such as SPX and XSP fall under section 1256. Whatever the holding period, 60% of the result counts as long-term and 40% as short-term. On December 31 every open one is treated as if you had sold it, so you can owe tax on a trade that is still open. Wash sale rules do not apply to it.</p>
+    <p><b>Options on a stock</b> are taxed like short-term trades unless you held them for more than a year. When you sell an option and it expires or you buy it back, the result is short-term however long it was open. Options on a fund such as SPY are usually treated the same way.</p>
+    <p>Take a $1,000 profit on a one-month trade, with rates of 24% and 15%. As a stock option it is taxed at $240. As an index option it is taxed at 60% × $150 + 40% × $240 = $186.</p>
+    <p><b>If you are assigned</b> on a short put, there is no gain to report yet. The premium lowers what the shares cost you. On a covered call, the premium is added to the price you sold the shares for.</p>
+    <p><b>The wash sale trap.</b> You sell a stock at a loss, and within 30 days before or after that you buy it again, or buy a call on it. You cannot use the loss now. It is added to the cost of what you bought. Somebody who trades one name every week can meet this rule all year and carry the losses past December.</p>
+  </div>
+  <details class="drop how"><summary>Work it through: a put that was assigned</summary><ol>
+    <li>You sell one 95 put for $<b data-e="put(100,95,30,30)">1.32</b> a share. Nothing is taxed that day.</li>
+    <li>You are assigned and pay $95 for 100 shares: $<b data-e="95*100">9,500</b>.</li>
+    <li>For tax, the shares cost you 95 − 1.32 = $<b data-e="95-put(100,95,30,30)">93.68</b> each.</li>
+    <li>You sell them two weeks later at $97. The short-term gain is 100 × (97 − 93.68) = $<b data-e="100*(97-95)+100*put(100,95,30,30)">332</b>.</li></ol></details>
+  <div class="check"><span class="lab">Check yourself</span><p class="q">You sell a stock at a loss of $800 and buy a call on it the next week. What happens to the loss?</p>
+    <div class="opts"><button>You deduct it this year as usual</button><button data-ok="1">It is added to the cost of the call</button><button>It is lost for good</button></div>
+    <div class="ans"><b>It is added to the cost of the call.</b> You get it back when you close the call, unless you start the same thing again.</div></div>
+</section>
+
+<section class="chapter" id="c6">
+  <div class="chead"><div class="cnum">06</div><h2>Before the first trade</h2><p class="dek">Seven questions for your broker. Write the answers on one page.</p></div>
+  <div class="prose"><ol>
+    <li>Which strategies does my approval level allow?</li>
+    <li>What do I pay a contract, and what do I pay for an exercise or an assignment?</li>
+    <li>Do you use the new intraday margin rule, or still the old day-trading rule?</li>
+    <li>What time is your cutoff for exercise instructions on the last day?</li>
+    <li>Do you close expiring positions for me, from what time, and at what fee?</li>
+    <li>Do you assign at random, or first in, first out?</li>
+    <li>If I am assigned on one leg of a spread, what do you do that morning?</li></ol>
+    <p>Until you have those answers, everything here can be done in the <a href="paper.html">paper book</a>, where the broker is you.</p></div>
+  <aside class="lens"><span class="lab">Trader&rsquo;s lens</span><p>A professional has a clearing department to ask. You have a help page and a phone number, so use them before you need them.</p><ul><li>Pick two or three contracts and learn exactly how they end.</li><li>Prefer cash-settled options if you never want shares.</li><li>Keep some cash that is not needed by any trade.</li></ul><p class="rule"><b>Rule of thumb:</b> do not hold a contract to its last day until you can say, step by step, what happens after the close.</p></aside>
+</section>
+
+<section class="chapter" id="c7">
+  <div class="chead"><div class="cnum">07</div><h2>Sources</h2><p class="dek">Checked in December 2026. Read the original before you rely on a detail.</p></div>
+  <div class="prose"><ul>
+    <li>Contracts: Cboe on <a href="https://cboe.com/tradable-products/sp-500/xsp-options/specifications" target="_blank" rel="noopener">XSP</a> and on <a href="https://cdn.cboe.com/resources/spx/Settlement_of_Standard_AM_Settled_SP_500_Index_Options.pdf" target="_blank" rel="noopener">how the monthly SPX option settles</a>.</li>
+    <li>Day trading and margin: <a href="https://www.finra.org/rules-guidance/notices/26-10" target="_blank" rel="noopener">FINRA Regulatory Notice 26-10</a>.</li>
+    <li>Settlement and freeriding: <a href="https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/new-t1-settlement-cycle-what-investors-need-know-investor-bulletin" target="_blank" rel="noopener">the SEC on T+1</a> and <a href="https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/updated-9" target="_blank" rel="noopener">on cash accounts</a>.</li>
+    <li>Exercise: the Options Industry Council on <a href="https://www.optionseducation.org/referencelibrary/faq/options-exercise" target="_blank" rel="noopener">exercise</a> and <a href="https://www.optionseducation.org/referencelibrary/faq/options-assignment" target="_blank" rel="noopener">assignment</a>, and FINRA on <a href="https://www.finra.org/rules-guidance/notices/information-notice-020321" target="_blank" rel="noopener">the cutoff time</a>.</li>
+    <li>Taxes: <a href="https://www.irs.gov/publications/p550" target="_blank" rel="noopener">IRS Publication 550</a>, and <a href="https://www.law.cornell.edu/uscode/text/26/1256" target="_blank" rel="noopener">section 1256 of the tax code</a>.</li></ul></div>
+</section>
+</main>
+<footer><p class="n">This page describes US rules in general terms. It is not legal, tax or investment advice.</p></footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),usd=(v,d)=>"$"+v.toLocaleString("en-US",{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
+const range=(a,b,n)=>[...Array(n+1).keys()].map(i=>a+(b-a)*i/n);
+/* 02: what a 95 put spread of this width brings, and what it costs to trade */
+const s2={w:1,fee:0.65,half:3};
+const credit=w=>100*(bs(100,95,30/365,0.3,0.045,0,false).price-bs(100,95-w,30/365,0.3,0.045,0,false).price);
+const cost=(sides,fee,half)=>sides*(fee+half);
+sliders($("ctl2"),[{id:"s2w",k:"w",lbl:"w",name:"Width of the spread",min:1,max:15,step:0.5,fmt:v=>"$"+v.toFixed(2)},{id:"s2f",k:"fee",lbl:"f",name:"Broker, a contract",min:0,max:1.5,step:0.05,fmt:v=>"$"+v.toFixed(2)},{id:"s2h",k:"half",lbl:"b",name:"Bid and ask, a share and option",min:0,max:10,step:0.5,fmt:v=>v.toFixed(1)+"¢"}],s2,()=>draw2(),"c2");
+function draw2(){const X=range(1,15,56),f=n=>w=>100*cost(n,s2.fee,s2.half)/credit(w),a=X.map(f(4)),b=X.map(f(2)),o=Fig($("cv2"),{h:290,x0:1,x1:15,y0:0,y1:Math.min(100,Math.max(10,a[0]*1.08))});
+  axes(o,v=>"$"+v.toFixed(0),v=>v.toFixed(0)+"%",7,5);clip(o,()=>{line(o,X,b,C("--grey"),1.8,[5,4]);line(o,X,a,C("--verm"),2.6);});vline(o,s2.w,C("--ochre"),"your width");
+  const c=credit(s2.w),t=cost(4,s2.fee,s2.half);$("kv2").innerHTML=kvHTML([["Credit",usd(c)],["Cost, in and out",usd(t,2)],["Share of the credit",(100*t/c).toFixed(0)+"%"],["Most you can lose, with costs",usd(100*s2.w-c+t)]]);}
+/* 03: a deficit up to the lesser of 5% of equity and $1,000 does not count toward the pattern */
+const s3={E:8000,D:600},small=E=>Math.min(0.05*E,1000);
+sliders($("ctl3"),[{id:"s3E",k:"E",lbl:"E",name:"Equity in the account",min:2000,max:40000,step:500,fmt:v=>usd(v)},{id:"s3D",k:"D",lbl:"D",name:"Intraday deficit",min:0,max:2000,step:50,fmt:v=>usd(v)}],s3,()=>draw3(),"c3");
+function draw3(){const X=range(2000,40000,76),o=Fig($("cv3"),{h:260,x0:2000,x1:40000,y0:0,y1:2000,pad:{l:58}}),c=o.g;axes(o,v=>"$"+(v/1000).toFixed(0)+"k",v=>usd(v),5,4);line(o,X,X.map(small),C("--blue"),2.6);const ok=s3.D<=small(s3.E);
+  c.fillStyle=C(ok?"--moss":"--verm");c.beginPath();c.arc(o.X(s3.E),o.Y(s3.D),6,0,7);c.fill();$("msg3").textContent=!s3.D?"No deficit. Nothing to do.":ok?"Small enough. You must still cover it, but it does not count toward the pattern.":"This one counts. Cover it within five business days.";
+  $("kv3").innerHTML=kvHTML([["5% of your equity",usd(0.05*s3.E)],["The line for you",usd(small(s3.E))],["This deficit",usd(s3.D)]]);}
+/* 05 */
+const s5={g:1000,st:24,lt:15};
+const taxed=(g,st,lt)=>({stock:g*st/100,index:g*(0.6*lt+0.4*st)/100});
+sliders($("ctl5"),[{id:"s5g",k:"g",lbl:"$",name:"Profit",min:100,max:10000,step:100,fmt:v=>usd(v)},{id:"s5s",k:"st",lbl:"s",name:"Your short-term rate",min:10,max:37,step:1,fmt:v=>v.toFixed(0)+"%"},{id:"s5l",k:"lt",lbl:"l",name:"Your long-term rate",min:0,max:20,step:1,fmt:v=>v.toFixed(0)+"%"}],s5,()=>draw5(),"c5");
+function draw5(){const t=taxed(s5.g,s5.st,s5.lt),o=Fig($("cv5"),{h:240,x0:0,x1:s5.g*1.02,y0:0,y1:2,pad:{l:12}}),c=o.g;axes(o,v=>usd(v),()=>"",4,1);
+  [["Stock option",t.stock,1.5],["Broad index option",t.index,0.5]].forEach(([n,x,y])=>{const h=(o.Y(0)-o.Y(1))*0.4,top=o.Y(y)-h/2+8;c.fillStyle=C("--moss");c.fillRect(o.X(0),top,o.X(s5.g-x)-o.X(0),h);c.fillStyle=C("--verm");c.fillRect(o.X(s5.g-x),top,o.X(s5.g)-o.X(s5.g-x),h);c.fillStyle=C("--ink");c.font="12px 'IBM Plex Mono', monospace";c.textAlign="left";c.textBaseline="bottom";c.fillText(n+": "+usd(s5.g-x)+" left, "+usd(x)+" tax",o.X(0)+2,top-5);});
+  $("kv5").innerHTML=kvHTML([["Tax as a stock option",usd(t.stock)],["Tax as an index option",usd(t.index)],["Blended index rate",(0.6*s5.lt+0.4*s5.st).toFixed(1)+"%"],["Difference",usd(Math.max(0,t.stock-t.index))]]);}
+function drawAll(){draw2();draw3();draw5();}
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

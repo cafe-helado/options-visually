@@ -62,7 +62,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 29. **Done** (`manage.html`). Managing a trade: when it is going right, when it is tested, before a dividend, near expiry. Close, roll, hedge or leave, judged only on what comes next. With a decision to take each day.
 30. **Done** (`book-lab.html`). The book lab: mix the themed trades over the same 59 real months and one crash. How they move together, the worst month of the mix, and a target to hit.
 31. **Done** (`sheets/5-explain-a-book.xlsx`). A fifth workbook: keep the P&L of a small book by greek, with real moves and blanks to fill.
-32. The rules around a small account in the US, with sources: contract types, fees, settlement, assignment, margin and taxes.
+32. **Done** (`account.html`). The rules around a small account in the US, with sources: contract types, fees, settlement, assignment, margin and taxes.
 
 ---
 

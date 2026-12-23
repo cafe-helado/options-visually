@@ -521,6 +521,9 @@ hedges tied to a mark. `lifeOf` splits the P&L by greek and must always add up t
 **The book lab** (`book-lab.html`) holds one number a month for each of the five trades (`R`, and `CR` for the crash), made by `ruleAll(k,0,0)`
 on `practice.html`. If the trades or the months there change, make `R` again; `verify.js` prices all of them afresh.
 
+**Account rules** (`account.html`) states US rules with a date and sources. They go stale: check them again each year, starting with
+FINRA Notice 26-10, whose phase-in ends on October 20, 2027. `verify.js` can only check the sums.
+
 **Managing a trade** (`manage.html`) follows one 95/90 put spread. `rule(vol,profit,stop)` carries the density of the stock from close to
 close, so its figures are exact and need no seed; `verify.js` checks it by simulation. Costs are 3 cents an option, each way.
 

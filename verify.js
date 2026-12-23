@@ -3921,6 +3921,15 @@ PAGES["practice"] = () => {
   yes("the order holds 58 months, once each", new Set(X.orderOf(11)).size === 58 && !X.orderOf(11).includes(0));
 };
 
+/* ═══ account.html ═══ the sums; the rules themselves are quoted from the sources listed on the page */
+PAGES["account"] = () => {
+  const X = load("account.html", ["credit", "cost", "small", "taxed"]), P = proseOf("account.html"), cr = w => 100 * (WK.put(100, 95, 30, 30) - WK.put(100, 95 - w, 30, 30));
+  for (const w of [1, 5, 12]) eq("credit, $" + w + " wide", X.credit(w), cr(w), 0.01); eq("four options in and out", X.cost(4, 0.65, 3), 2 * 2 * 0.65 + 4 * 0.03 * 100, 1e-9); says(P, "Getting in and out costs {}", [14.6]);
+  yes("five narrow spreads risk about what one wide one does", Math.abs((5 * (100 - cr(1))) / (500 - cr(5)) - 1) < 0.1); says(P, "Five $1 spreads cost {} to trade", [5 * 14.6]); says(P, "one SPX contract covers {} of stocks and one XSP contract covers {}", [6000 * 100, 6000 / 10 * 100]);
+  for (const [E, w] of [[8000, 400], [20000, 1000], [35000, 1000], [2000, 100]]) eq("the line at " + E, X.small(E), w, 1e-9); says(P, "With {} that is {}", [8000, 8000 / 20]);
+  const t = X.taxed(1000, 24, 15); eq("stock option", t.stock, 240, 1e-9); eq("index option", t.index, 0.6 * 150 + 0.4 * 240, 1e-9); says(P, "60% × {} + 40% × {} = {}", [150, 240, 186]);
+};
+
 /* ═══ manage.html ═══ rules checked by simulating the stock against the prices where each rule acts; the choices by integrating with WK */
 PAGES["manage"] = () => {
   const X = load("manage.html", ["sprd", "dlt", "C0", "rule", "ends", "odds", "giveUp", "crossAt", "alone", "closed"]), P = proseOf("manage.html"), T = tablesOf("manage.html").flat(), num = s => +s.replace("−", "-").replace(/[%+$,]/g, "");
