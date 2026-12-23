@@ -114,6 +114,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 81. **Done** (`checklist.html`). Go or no go: seven questions before a trade, nine tickets to judge, five rules for each evening, and one card to print.
 82. **Done**: reread `first-ticket.html` and `account.html` as a beginner, and fix what is unclear or wrong. The limit for costs is now a fifth of the credit on every page.
 83. **Done** (`paper.html`, chapter 03). Five lines under the plan check a trade before it is opened: reason, exit, costs, size, and the book on its bad day with the trade in it.
+84. **Done** (`program.html`, drill `ticket`). Go or no go as a timed drill with new tickets every time, which Today brings back after a miss.
 
 ---
 
