@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>A Price Nobody Paid</title>
+<meta name="description" content="Case study: August 5, 2024, when the VIX reached 65.73 before the open. How an index built from quotes can jump without trades, and what the same quotes do to a stop.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A Price Nobody Paid">
+<meta property="og:description" content="Case study: August 5, 2024, when the VIX reached 65.73 before the open. How an index built from quotes can jump without trades, and what the same quotes do to a stop.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<style>#seg2 [aria-pressed=true]{background:var(--ink)!important;color:var(--card)!important}</style>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">No. 24.06 &middot; A Price Nobody Paid</span>
+  </div>
+</header>
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>The record</span><i></i></a>
+  <a href="#c2"><span>Quotes, not trades</span><i></i></a>
+  <a href="#c3"><span>Your stop</span><i></i></a>
+  <a href="#c4"><span>The day after</span><i></i></a>
+  <a href="#c5"><span>On such a morning</span><i></i></a>
+</nav>
+<div class="hero">
+  <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="heroInner">
+    <div class="eyebrow">A case study &middot; No. 24.06</div>
+    <h1>A price nobody <em>paid</em></h1>
+    <p class="sub">August 5, 2024. Before the market opened the VIX stood at 65.73. By the close it was at 38.57. What had it measured?</p>
+  </div>
+  <div class="scrollcue">Scroll &darr;</div>
+</div>
+<main>
+<div class="orient">
+<h2>Start here</h2>
+<p class="lede">This is the case study for someone with a small account, a broker’s app and a bad Monday morning.</p>
+<p>Facts are in the first chapter, with links. Every number after it is ours, from a made-up chain, chosen to make the mechanism visible. The exceptions are the closing prices in chapter 04, which are real.</p>
+</div>
+
+<section class="chapter" id="c1">
+<div class="chead"><div class="cnum">01</div><h2>What is documented</h2><p class="dek">Stocks had a bad day. The index of fear had its largest jump ever, and then took most of it back.</p></div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>What</th><th>Figure</th><th>Source</th></tr>
+<tr><td>Japanese stocks on August 5, 2024</td><td>−12%</td><td><a href="https://www.bis.org/publ/bisbull95.pdf" rel="noopener">BIS</a></td></tr>
+<tr><td>VIX before the U.S. open</td><td>Up 180%, to almost 66, the largest one-day jump on record</td><td><a href="https://www.bis.org/publ/bisbull95.pdf" rel="noopener">BIS</a></td></tr>
+<tr><td>Its high, at 8:34 a.m. in New York</td><td>65.73</td><td><a href="https://bnnbloomberg.ca/investing/2024/08/09/volatility-pros-say-record-vix-surge-on-monday-was-a-head-fake" rel="noopener">Bloomberg</a></td></tr>
+<tr><td>VIX futures for the front month, at the same time</td><td>Below 35</td><td><a href="https://sec.gov/files/dera-vix-working-paper-2504.pdf" rel="noopener">SEC staff paper</a></td></tr>
+<tr><td>S&amp;P 500 at the close</td><td>5,186.33, down 160.23 points or 3%</td><td><a href="https://abcnews.go.com/Business/wireStory/major-us-stock-indexes-fared-monday-852024-112591635" rel="noopener">AP</a></td></tr>
+<tr><td>VIX at the close</td><td>38.57</td><td><a href="https://www.kitco.com/news/off-the-wire/2024-08-13/fear-fades-us-stocks-history-shows-quick-return-calm-unlikely" rel="noopener">Reuters</a></td></tr>
+<tr><td>S&amp;P 500 on August 6</td><td>5,240.03, up 1%</td><td><a href="https://abcnews.go.com/Business/wireStory/major-us-stock-indexes-fared-tuesday-862024-112621811" rel="noopener">AP</a></td></tr>
+<tr><td>VIX on August 6</td><td>27.71</td><td><a href="https://qz.com/emails/quartz-obsession/1851615707/vix-fear-index-stock-market" rel="noopener">Quartz</a></td></tr>
+</table></div>
+<div class="prose">
+<p>Two studies looked at the morning. The BIS says dealers widened the quotes of puts far below the market, with very little trading, and that this pushed the index up. The SEC staff paper looks at how many more strikes entered the calculation. Cboe, which publishes the VIX, <a href="https://globaltrading.net/?p=36876" rel="noopener">defends the method</a>: when nothing trades, a firm quote is the next best thing.</p>
+<p>So nobody disputes the number. They disagree about what it said.</p>
+</div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead"><div class="cnum">02</div><h2>An index built from quotes</h2><p class="dek">The VIX adds up options. It does not ask whether anyone bought one. It takes the middle between bid and ask.</p></div>
+<figure class="bleed"><div class="split wide"><div>
+<div class="figtop"><h3>Puts far below the index: bid to ask, and the middle</h3></div>
+<p class="simmsg" id="msg2" role="status"></p>
+<canvas id="cv2"></canvas>
+<div class="legend"><span><i class="swl" style="background:var(--blue)"></i>From bid to ask</span><span><i class="swl" style="background:var(--verm)"></i>The middle</span><span><i class="swl" style="background:var(--ink)"></i>What the option is worth in our model</span></div>
+</div><div class="rail panel"><h4>The chain</h4><div id="ctl2"></div>
+<div class="btnrow" id="seg2"><button class="act ghost" type="button" data-l="1">Only the ask moves</button><button class="act ghost" type="button" data-l="0.5">Both sides move</button></div>
+<div class="kv" style="margin-top:18px" id="kv2"></div></div></div>
+<figcaption>Our own chain: options with 30 days left, a strike every 25 points, quoted in steps of 5 cents.</figcaption></figure>
+<div class="try"><span class="lab">Try this</span><ul>
+<li><button data-preset="c2" data-patch='{"F":5350,"a":20,"w":4}' data-focus="cv2">A quiet Friday</button> The index comes to 22.1.</li>
+<li><button data-preset="c2" data-patch='{"F":5100,"a":30,"w":4}' data-focus="cv2">Monday, normal quotes</button> Stocks are lower and options really cost more: 35.6.</li>
+<li><button data-preset="c2" data-patch='{"F":5100,"a":30,"w":80}' data-focus="cv2">Monday, wide quotes</button> Nothing is worth more than before, and it says 40.3.</li>
+<li><button data-preset="c2" data-patch='{"F":5100,"a":30,"w":120}' data-focus="cv2">Wider still</button> Now 45.7.</li>
+</ul></div>
+<div class="prose">
+<p>Why does a wide quote raise the middle? A put is worth 10 cents. In normal times the quote is 5 cents bid, 15 cents ask. Dealers who do not want to sell raise the ask. They cannot lower the bid by the same amount, because a bid cannot go below zero. If the ask goes to 35 cents and the bid stays, the middle is 20 cents. The put has doubled, and nobody has traded it.</p>
+<p>Now switch to <b>Both sides move</b>. The extra points disappear. It is not the width that lifts the index. It is that the width grows on one side.</p>
+</div>
+<div class="mline"><span>σ² = ( 2 ÷ T ) × Σ ( ΔK ÷ K² ) × e^(rT) × middle(K) − ( 1 ÷ T ) × ( F ÷ K₀ − 1 )²</span></div>
+<p class="mread"><b>Reads as:</b> take the middle price of every option outside the money, weight it by its strike distance over the strike squared, and add. The last term corrects for the first strike K₀ not being exactly the forward F. The index is 100 times σ.</p>
+<div class="prose">
+<p>Dividing by the strike squared gives low strikes a large weight for each dollar of price. On our Friday the low puts, those more than 5% below the index, make 28% of the sum. On Monday with wide quotes they make 57%. And there are more of them. The recipe stops at two strikes in a row with no bid, and in a panic dealers bid for puts that nobody quoted the week before: our sum goes from 129 options to 158.</p>
+<p>Our chain does not reach 65.73, and it should not be read as an explanation of all of it. It shows that a few points, or ten, can come from quotes alone. Where the index comes from is in <a href="variance.html#c3">page 11</a>.</p>
+</div>
+<div class="check"><span class="lab">Check yourself</span><p class="q">The VIX reads 60 before the open, and the VIX future that expires in two weeks trades at 33. Which of the two did somebody pay?</p>
+<div class="opts"><button>The VIX, since it is the official number</button><button data-ok="1">The future</button><button>Both, since they measure the same thing</button></div>
+<div class="ans"><b>The future.</b> It is a contract, and 33 is a price at which two people traded. The VIX is a sum of quotes. The future also says that they did not expect 60 to last two weeks.</div></div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead"><div class="cnum">03</div><h2>Your stop reads the same quotes</h2><p class="dek">You sold a small put spread on Friday, with a stop. The quotes go wide on Monday. What happens to you?</p></div>
+<div class="prose"><p>With the index at a tenth of its size, you sold the 500 put and bought the 490 put for <b>$0.97</b>. The stop says: buy it back when its price reaches three times that, $2.91. Your broker’s app shows the middle of the quotes and tests the stop against it.</p></div>
+<figure class="bleed"><div class="split wide"><div>
+<div class="figtop"><h3>Four prices for one spread</h3></div>
+<p class="simmsg" id="msg3" role="status"></p>
+<canvas id="cv3"></canvas>
+<div class="legend"><span><i class="swl" style="background:var(--blue)"></i>Your stop</span><span><i class="swl" style="background:var(--grey)"></i>$10, the most the spread can ever be worth</span></div>
+</div><div class="rail panel"><h4>Monday morning</h4><div id="ctl3"></div><div class="kv" style="margin-top:18px" id="kv3"></div></div></div>
+<figcaption>Dollars a share. Only the asks move away, as in chapter 02. Buying back means paying the ask of one put and receiving the bid of the other.</figcaption></figure>
+<div class="try"><span class="lab">Try this</span><ul>
+<li><button data-preset="c3" data-patch='{"S":510,"a":30,"w":4}' data-focus="cv3">Normal quotes</button> The spread is worth $2.78, and the stop is not hit.</li>
+<li><button data-preset="c3" data-patch='{"S":510,"a":30,"w":20}' data-focus="cv3">Wide quotes</button> It is still worth $2.78. The app shows $3.09, and the stop is hit.</li>
+<li><button data-preset="c3" data-patch='{"S":510,"a":30,"w":50}' data-focus="cv3">No quotes worth the name</button> Buying back costs $10.90 for something that can never be worth more than $10.</li>
+</ul></div>
+<div class="tblwrap"><table class="wtab num">
+<tr><th>What you do</th><th>You pay</th><th>Loss on one spread</th></tr>
+<tr><td>The stop fires into the wide quotes</td><td>$5.49</td><td>−$452</td></tr>
+<tr><td>You wait until quotes are normal, and nothing else has changed</td><td>$3.28</td><td>−$231</td></tr>
+<tr><td>You do nothing, and it ends below 490</td><td>$10.00</td><td>−$903</td></tr>
+</table></div>
+<div class="prose">
+<p>The stop cost an extra $221 on one small spread, for no change in the market. A stop on a stock turns into an order to sell at the next price. On an option spread it turns into an order to cross two spreads at the worst moment of the day.</p>
+<p>Waiting is not free. In the time it takes for quotes to come back the index can fall further, and then the third row is where you are going. That is the real choice. It is also why the size, and not the stop, has to protect you: $903 must be a loss you can take.</p>
+</div>
+<div data-prob="cq-middle"></div>
+<aside class="lens"><span class="lab">Trader’s lens</span><p>Dealers who widen a quote are not trying to rob anyone. They do not know the price, and a wide quote is the honest way to say so. When you trade against it you pay for their doubt.</p><ul>
+<li>A mark in the middle of a wide quote is an average of two prices, and neither is yours.</li>
+<li>Give a limit price for the whole spread. Never send a market order for options before the first half hour is over.</li>
+<li>If the cost to close is above the width of the spread, there is no market yet. Come back later.</li></ul>
+<p class="rule"><b>Rule of thumb:</b> look at the width of the quote before you look at your loss.</p></aside>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead"><div class="cnum">04</div><h2>Buying fear at the close</h2><p class="dek">By the afternoon the quotes were real again and the VIX was still at 38.57. Suppose you bought.</p></div>
+<div class="prose"><p>You buy a straddle with 30 days left at the close, at a vol equal to the VIX. The next day the S&amp;P 500 rises from 5,186.33 to 5,240.03 and the VIX ends at 27.71. These four closes are real. That the straddle’s vol equals the VIX is our simplification.</p></div>
+<figure class="bleed"><div class="split wide"><div>
+<div class="figtop"><h3>Your straddle one day later</h3></div>
+<canvas id="cv4"></canvas>
+<div class="legend"><span><i class="swl" style="background:var(--blue)"></i>At the vol on the slider</span><span><i class="swl" style="background:var(--grey)"></i>If vol had stayed at 38.57</span></div>
+</div><div class="rail panel"><h4>Tuesday</h4><div id="ctl4"></div><div class="kv" style="margin-top:18px" id="kv4"></div></div></div>
+<figcaption>Across: the index the next day. Up: gain or loss as a share of what you paid.</figcaption></figure>
+<div class="prose">
+<p>You lose <b>28%</b> in one day, and almost none of it is time. At that vol you needed a fall of 8% or a rise of 7%, in a day, just to be even. After a fall of 3%, another fall of 5% would still have lost you money.</p>
+<p>The one who sold the same straddle made 28% of its price overnight. Do not draw the wrong lesson. In <a href="case-vol.html">February 2018</a> and in <a href="live.html#c1">the fall of 2008</a> a high VIX was followed by worse days. What the two sides had in common is that vol was the whole trade, whatever they thought about the index.</p>
+</div>
+<div class="check"><span class="lab">Check yourself</span><p class="q">After a crash day you are sure the market falls another 4% tomorrow. You are right, and vol comes down from 38.57 to 27.71 all the same. What did the straddle make?</p>
+<div class="opts"><button>A gain, since it moved 4%</button><button data-ok="1">A loss of about a quarter</button><button>Nothing, the two cancel</button></div>
+<div class="ans"><b>A loss of about a quarter.</b> The straddle needed about 8%. If you have a view on direction after a crash, a put spread carries much less vol.</div></div>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead"><div class="cnum">05</div><h2>On such a morning</h2><p class="dek">Five things to do, in this order. Write them down on a quiet day.</p></div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Step</th><th>Why</th></tr>
+<tr><td>Read the VIX future or the index future, not the VIX.</td><td>Someone paid those prices.</td></tr>
+<tr><td>Look up the most you can lose on every open trade.</td><td>It has not changed since Friday. The marks have.</td></tr>
+<tr><td>Cancel stops that read the middle of an option quote, and write down the index level at which you will close by hand.</td><td>The index has a real price when the options do not.</td></tr>
+<tr><td>Wait for quotes of normal width.</td><td>Compare them with a chain you saved on a quiet day.</td></tr>
+<tr><td>Then follow the plan, with a limit order for the whole spread.</td><td>Now the price you see is one you can get.</td></tr>
+</table></div>
+<div class="prose">
+<p>The third step needs care. Without the stop you must be there, and you must close at the level you wrote. If you cannot watch the screen that day, the trade has to be small enough that its largest loss is acceptable. That was the job of the size on the day you opened it.</p>
+<p>Do it once before you need it: put your <a href="paper.html#book">paper book</a> through <a href="paper.html#c4">seven real days</a>, and ask of each trade what you would have done at 8:34 in the morning.</p>
+<p>Next: <a href="live.html">Live through it</a> gives you a position in the fall of 2008, one close at a time.</p>
+</div>
+</section>
+</main>
+<footer>
+  <p class="n">Facts are in chapter 01 with their sources. We read them through search summaries, so check the original before you quote a figure. The chain, the vols and the spreads in chapters 02 and 03 are ours. Real quotes on that morning were wider for some strikes and normal for others. Not advice to trade.</p>
+</footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const usd=(v,d)=>(v<0?"−$":"$")+Math.abs(v).toFixed(d===undefined?0:d);
+/* ── 02 · an index built from quotes. Our own chain: 30 days, strikes every 25, vol rises for lower strikes ── */
+const DD=30,RT=0.045,GR=Math.exp(RT*DD/365);
+const volOf=(K,F,a,sk)=>{const x=Math.max(-0.6,Math.log(K/F));return Math.max(0.06,a-(x<0?sk:0.55*sk)*x);};
+const fair=(K,F,a,sk,call)=>bs(F/GR,K,DD/365,volOf(K,F,a,sk),RT,0,call).price;
+/* bid and ask around a fair price. w: the spread as a share of its middle. lean: how much of it sits above the fair price, 0.5 or 1 */
+const quote=(p,w,lean)=>{const s=w*p/(1-w*(lean-0.5)),b=Math.floor((p-s*(1-lean))/0.05+1e-9)*0.05,k=Math.ceil((p+s*lean)/0.05-1e-9)*0.05;return [b,Math.max(k,b+0.05)];};
+/* the published recipe: middles of out-of-the-money quotes, each × step ÷ strike², stopping after two zero bids in a row */
+function gauge(F,a,sk,w,lean){
+  const H=25,K0=Math.floor(F/H)*H,rows=[];
+  const walk=(dir,call)=>{for(let K=K0+dir*H,z=0;K>=500&&K<=1.6*F&&z<2;K+=dir*H){const far=!call&&K<0.95*F,p=fair(K,F,a,sk,call),q=quote(p,far?w:0.04,far?lean:0.5);if(q[0]<0.049){z++;continue;}z=0;rows.push({K,p,q,far,part:H/K/K*GR*(q[0]+q[1])/2});}};
+  walk(-1,false);walk(1,true);const mid=(fair(K0,F,a,sk,true)+fair(K0,F,a,sk,false))/2,T=DD/365,sum=rows.reduce((s,r)=>s+r.part,H/K0/K0*GR*mid);
+  return {v:100*Math.sqrt(2/T*sum-(F/K0-1)**2/T),rows:rows.sort((x,y)=>x.K-y.K),low:Math.min(...rows.map(r=>r.K)),n:rows.length+1,far:rows.filter(r=>r.far).reduce((s,r)=>s+r.part,0)/sum};}
+const CALM={F:5350,a:20,w:4,lean:0.5},SK=a=>a<=20?0.7:0.7+(a-20)*0.02;
+const s2={F:5350,a:20,w:4};let lean=1;
+sliders($("ctl2"),[
+  {id:"F",k:"F",lbl:"F",name:"Index",min:4900,max:5400,step:25,fmt:v=>v.toFixed(0)},
+  {id:"a",k:"a",lbl:"σ",name:"Vol at the middle strike",min:15,max:40,step:1,fmt:v=>v.toFixed(0)+"%"},
+  {id:"w",k:"w",lbl:"w",name:"Spread of the low puts, share of the middle",min:4,max:120,step:4,fmt:v=>v.toFixed(0)+"%"}
+],s2,()=>draw2(),"c2");
+const at2=(s,l)=>gauge(s.F,s.a/100,SK(s.a),s.w/100,l);
+function draw2(){
+  const g=at2(s2,lean),n=at2({...s2,w:4},lean),far=g.rows.filter(r=>r.K>=3000&&r.K<=s2.F),top=Math.max(...far.filter(r=>r.K<=0.95*s2.F).map(r=>r.q[1]))*1.08,o=Fig($("cv2"),{h:300,x0:3000,x1:0.95*s2.F,y0:0,y1:top,pad:{l:52}});
+  axes(o,v=>v.toFixed(0),v=>usd(v),5,4);const c=o.g;far.filter(r=>r.K<0.95*s2.F).forEach(r=>{const x=o.X(r.K),y0=o.Y(r.q[1]),y1=o.Y(r.q[0]);c.fillStyle=C("--blue");c.globalAlpha=0.35;c.fillRect(x-2.5,y0,5,Math.max(1.5,y1-y0));c.globalAlpha=1;c.fillStyle=C("--verm");c.fillRect(x-3.5,o.Y((r.q[0]+r.q[1])/2)-1,7,2);});
+  const f=far.filter(r=>r.K<0.95*s2.F);line(o,f.map(r=>r.K),f.map(r=>r.p),C("--ink"),1.5);
+  $("kv2").innerHTML=kvHTML([["The index, from these quotes",g.v.toFixed(1)],["With normal quotes",n.v.toFixed(1)],["Added by the quotes alone",(g.v-n.v).toFixed(1)],["Options in the sum",String(g.n)],["Lowest strike in it",String(g.low)],["Share from the low puts",(100*g.far).toFixed(0)+"%"]]);
+  document.querySelectorAll("#seg2 button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.l===lean?"true":"false"));
+  const d=g.v-n.v;$("msg2").textContent=d<0.5?"The quotes change nothing. What you see is the price of the options.":"No option became more valuable. "+d.toFixed(1)+" of the "+g.v.toFixed(1)+" points are the way the options are quoted.";
+}
+/* ── 03 · closing a put spread into wide quotes. The index at a tenth of its size, sold at 534.66 with 30 days left ── */
+const S0=534.66,pv=(S,K,d,a,sk)=>{const x=Math.log(K/S);return bs(S,K,d/365,a-(x<0?sk:0.55*sk)*x,RT,0,false).price;};
+const CR=pv(S0,500,30,0.2,0.7)-pv(S0,490,30,0.2,0.7);
+/* fair, the middle of the quotes, and what it costs to buy back now */
+const back=(S,a,w)=>{const p=pv(S,500,27,a,0.9),q=pv(S,490,27,a,0.9),up=x=>x*(1+w/(1-w/2)),m=x=>x/(1-w/2);return {fair:p-q,mark:m(p)-m(q),now:up(p)-q,p,q};};
+const s3={S:510,a:30,w:20},STOP=3;
+sliders($("ctl3"),[
+  {id:"S",k:"S",lbl:"S",name:"Index, a tenth of its size",min:490,max:535,step:1,fmt:v=>v.toFixed(0)},
+  {id:"a3",k:"a",lbl:"σ",name:"Vol at the middle strike",min:20,max:40,step:1,fmt:v=>v.toFixed(0)+"%"},
+  {id:"w3",k:"w",lbl:"w",name:"Spread of each put, share of the middle",min:4,max:60,step:2,fmt:v=>v.toFixed(0)+"%"}
+],s3,()=>draw3(),"c3");
+function draw3(){
+  const b=back(s3.S,s3.a/100,s3.w/100),stop=STOP*CR,v=[CR,b.fair,b.mark,b.now],nm=NARROW()?["Sold","Fair","Mark","Buy"]:["You sold it for","Fair value now","Middle of the quotes","To buy it back now"],o=Fig($("cv3"),{h:290,x0:0,x1:4,y0:0,y1:Math.max(10.8,b.now*1.08),pad:{l:52,b:32}});
+  axes(o,()=>"",x=>usd(x),0,5);const c=o.g;v.forEach((x,i)=>{c.fillStyle=C(["--moss","--ink","--ochre","--verm"][i]);c.fillRect(o.X(i+0.2),o.Y(x),o.X(i+0.8)-o.X(i+0.2),o.Y(0)-o.Y(x));c.font="11px "+C("--mono");c.textAlign="center";c.textBaseline="alphabetic";c.fillStyle=C("--ink");c.fillText(usd(x,2),o.X(i+0.5),o.Y(x)-5);c.fillStyle=C("--ink2");c.fillText(nm[i],o.X(i+0.5),o.P.t+o.ph+16);});
+  line(o,[0,4],[stop,stop],C("--blue"),1.5,[5,4]);line(o,[0,4],[10,10],C("--grey"),1,[2,3]);
+  $("kv3").innerHTML=kvHTML([["Your stop, on the mark",usd(stop,2)],["Loss at fair value",usd(100*(CR-b.fair))],["Loss if you close now",usd(100*(CR-b.now))],["Most this trade can lose",usd(100*(CR-10))]]);
+  $("msg3").textContent=(b.mark>=stop?b.fair>=stop?"The stop is hit, and the spread is really worth that much.":"The stop is hit, and only because of the quotes: fair value is below it.":"The stop is not hit.")+(b.now>10?" Closing now costs more than $10, which is more than the spread can ever be worth.":"");
+}
+/* ── 04 · buying vol at the close of August 5 ── */
+const sdl=(S,d,v)=>bs(S,100,d/365,v,RT,0,true).price+bs(S,100,d/365,v,RT,0,false).price;
+const V0=0.3857,V1=0.2771,MOVE=5240.03/5186.33,PAID=sdl(100,30,V0);
+const s4={v:27.7,m:1};
+sliders($("ctl4"),[
+  {id:"v4",k:"v",lbl:"σ",name:"Vol the next day",min:20,max:50,step:0.1,fmt:v=>v.toFixed(1)+"%"},
+  {id:"m4",k:"m",lbl:"ΔS",name:"Index the next day",min:-12,max:12,step:0.5,fmt:v=>(v<0?"−":"+")+Math.abs(v).toFixed(1)+"%"}
+],s4,()=>draw4(),"c4");
+function draw4(){
+  const xs=[],ys=[],y2=[];for(let m=-12;m<=12.001;m+=0.25){xs.push(m);ys.push(100*(sdl(100+m,29,s4.v/100)/PAID-1));y2.push(100*(sdl(100+m,29,V0)/PAID-1));}
+  const o=Fig($("cv4"),{h:290,x0:-12,x1:12,y0:-60,y1:Math.max(60,...ys),pad:{l:52}});axes(o,v=>(v<0?"−":v>0?"+":"")+Math.abs(v).toFixed(0)+"%",v=>(v<0?"−":"")+Math.abs(v).toFixed(0)+"%",6,6);
+  line(o,[-12,12],[0,0],C("--hair"),1);line(o,xs,y2,C("--grey"),1.5,[5,4]);line(o,xs,ys,C("--blue"),2.5);vline(o,s4.m,C("--ochre"),"index");
+  const r=100*(sdl(100+s4.m,29,s4.v/100)/PAID-1);$("kv4").innerHTML=kvHTML([["Straddle bought at",usd(PAID,2)],["Worth the next day",usd(sdl(100+s4.m,29,s4.v/100),2)],["Result",(r<0?"−":"+")+Math.abs(r).toFixed(0)+"%"]]);
+}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-l]");if(b){lean=+b.dataset.l;draw2();}});
+function hero(){const cv=$("heroCv");if(!cv||!cv.getContext)return;const c=cv.getContext("2d"),w=cv.width=cv.clientWidth||1200,h=cv.height=cv.clientHeight||500,n=Math.floor(w/22);c.clearRect(0,0,w,h);for(let i=0;i<n;i++){const x=11+i*22,t=i/n,m=h*(0.78-0.35*t*t),s=6+h*0.5*Math.max(0,t-0.45)**2*2.2;c.fillStyle=C("--blue");c.globalAlpha=0.16;c.fillRect(x-3,m-s*1.6,6,s*1.9);c.globalAlpha=0.5;c.fillStyle=C("--verm");c.fillRect(x-5,m-s*0.65,10,2);}c.globalAlpha=1;}
+function drawAll(){hero();draw2();draw3();draw4();}
+PROB.embed();
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

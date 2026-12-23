@@ -192,7 +192,7 @@ const PAGE = {
   "st-ratio": [3, "09.16", "Ratios and backspreads"],
   "st-conversion": [3, "09.19", "Conversion and reversal"],
   "st-box": [3, "09.20", "The box"],
-  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"], "notes": [6, "21.04", "Notes the public buys"], "last-day": [6, "21.05", "The last day"], "hedging": [7, "24.01", "Hedging a portfolio"], "case-vol": [7, "24.02", "Everyone had to buy"], "case-franc": [7, "24.03", "The floor that broke"], "case-oil": [7, "24.04", "Below zero"], "case-squeeze": [7, "24.05", "The squeeze"], "simulators": [7, "SM", "The simulators"], "manage": [7, "MG", "Managing a trade"], "book-lab": [7, "BL", "The book lab"], "account": [7, "AC", "Account rules"], "where-to-look": [7, "WL", "Where to look"], "builder": [7, "BD", "The trade builder"], "what-moved": [7, "WM", "What moved it?"], "practice": [7, "PM", "Paper months"], "first-ticket": [7, "FT", "From the screen to a ticket"], "one-month": [7, "1M", "One month, start to finish"], "small-print": [6, "21.06", "The small print"]
+  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"], "notes": [6, "21.04", "Notes the public buys"], "last-day": [6, "21.05", "The last day"], "hedging": [7, "24.01", "Hedging a portfolio"], "case-vol": [7, "24.02", "Everyone had to buy"], "case-franc": [7, "24.03", "The floor that broke"], "case-oil": [7, "24.04", "Below zero"], "case-squeeze": [7, "24.05", "The squeeze"], "case-quotes": [7, "24.06", "A price nobody paid"], "simulators": [7, "SM", "The simulators"], "manage": [7, "MG", "Managing a trade"], "book-lab": [7, "BL", "The book lab"], "account": [7, "AC", "Account rules"], "where-to-look": [7, "WL", "Where to look"], "builder": [7, "BD", "The trade builder"], "what-moved": [7, "WM", "What moved it?"], "practice": [7, "PM", "Paper months"], "first-ticket": [7, "FT", "From the screen to a ticket"], "one-month": [7, "1M", "One month, start to finish"], "small-print": [6, "21.06", "The small print"]
 };
 /* chapter titles, for the "where this is taught" link under each answer */
 const CH = {
@@ -217,7 +217,7 @@ const CH = {
   "expiry": { c1: "You paid $3 for a choice", c2: "Four seats at the same table", c3: "A fair bet that usually loses", c4: "The number of contracts is the risk", c5: "Any shape is a sum of these", c6: "Before the last day it is worth more" },
   "small-print": { c1: "An index option or an ETF option?", c2: "The dividend is not a number", c3: "Exercise tonight, or wait one more night?", c4: "The strikes nobody quotes", c5: "Hedging a vol swap with a variance swap" },
   "simulators": { c1: "How often should you hedge?", c2: "Quote to people who may know more", c3: "Cut a book while vol is rising", c4: "Roll a currency hedge for a year" },
-  "case-vol": { c2: "Opposite bets, the same trade" }, "case-franc": { c2: "What is a put worth when a price is pinned?", c4: "A stop is an order, not a price" }, "case-oil": { c4: "The most you can lose was a guess" }, "case-squeeze": { c4: "Do option hedgers push the price up?", c5: "Right about the fall, and still no money" },
+  "case-vol": { c2: "Opposite bets, the same trade" }, "case-franc": { c2: "What is a put worth when a price is pinned?", c4: "A stop is an order, not a price" }, "case-oil": { c4: "The most you can lose was a guess" }, "case-squeeze": { c4: "Do option hedgers push the price up?", c5: "Right about the fall, and still no money" }, "case-quotes": { c2: "An index built from quotes", c3: "Your stop reads the same quotes" },
   "smile-vega": { c2: "The picture moves too", c3: "A hill that grows with time" }, "greeks-story": { c1: "What moved the price today" }, "fx": { c5: "A stock option book in another currency", c8: "Quantos: when the exchange rate is fixed", c9: "Hedging money you may not receive" }, "corners": { c2: "VIX: the option is not on the number you see", c3: "Touching is easier than finishing", c14: "Right about the odds, wrong about the price" }, "vol-desk": { c4: "Your hedge vol is a view on the path", c7: "Clocks: weekends and the last day", c8: "Events: the glide and the maybe" },
   "black-scholes": { c1: "What you actually own", c2: "One path, and the two numbers that shape it", c4: "The price is an average, taken carefully",
     c5: "Now the formula", c6: "Six views of one density", c7: "The part that makes it true", c8: "What the gamma costs", c9: "On the desk" },
@@ -1292,6 +1292,20 @@ mc("cs-crush", "case-squeeze", "c5", 2,
   "A stock in a panic trades at 500 vol. You buy a put, the stock falls 14% the next day and vol falls to 400. You lose money. Why?",
   ["The price already allowed for moves of about 30% a day, and the lower vol took back more than the fall gave", "The put was early exercised", "Delta was positive", "Theta is always larger than delta"],
   "<b>The price already allowed for it.</b> Divide the vol by 16 to get a daily move. A 14% day is a quiet one at that price.");
+mc("cs-quotes", "case-quotes", "c2", 2,
+  "Before the open the VIX jumps 20 points while VIX futures rise 5. Hardly any options have traded. What is a likely part of the reason?",
+  ["Dealers raised the asks of far puts, so the middle of the quotes went up", "Futures always lag the VIX by a day", "Somebody bought a large number of puts", "The VIX counts futures twice"],
+  "<b>The middle of the quotes went up.</b> The VIX is added up from the middles of quotes. A bid cannot fall below zero, so when quotes widen on far puts it is mostly the ask that moves.");
+mc("cs-stopquote", "case-quotes", "c3", 2,
+  "You are short a put spread 10 points wide. In wild quotes it would cost $10.90 to buy back. What should you conclude?",
+  ["There is no real market yet, since the spread can never be worth more than 10", "You must close before it gets worse", "The most you can lose has gone up to $10.90 a share", "Your long put has stopped working"],
+  "<b>There is no real market yet.</b> At expiry the spread is worth 10 at most. Paying more than that locks in a loss that holding on cannot produce.");
+num("cs-back", "case-quotes", "c3", 1, () => {
+  const b1 = pick([6.2, 7.4, 8.8]), b2 = pick([3.9, 4.6, 5.3]), k = pick([1.2, 1.3]), a1 = Math.round(b1 * k * 20) / 20, a2 = Math.round(b2 * k * 20) / 20, c = pick([1.1, 1.35, 1.6]), ans = 100 * (a1 - b2 - c);
+  return { stem: "You sold a put spread for <b>$" + f2(c) + "</b>. Now the put you sold is quoted <b>" + f2(b1) + "</b> bid, <b>" + f2(a1) + "</b> ask, and the put you own <b>" + f2(b2) + "</b> bid, <b>" + f2(a2) + "</b> ask. You close one spread at these quotes. How many dollars do you lose?",
+    ans, tol: 1, unit: "$", q: { a1, b2, c },
+    why: "Buy back at the ask, " + f2(a1) + ", and sell at the bid, " + f2(b2) + ". That costs " + f2(a1 - b2) + ", less the " + f2(c) + " you received, × 100 = <b>$" + Math.round(ans) + "</b>." };
+});
 mc("hb-miss", "greeks-story", "c1", 2,
   "The stock gaps 10% overnight. Yesterday evening's greeks explain a gain of $5,193 on a long straddle and the full repricing says $4,560. Why the difference?",
   ["Gamma shrinks as the stock leaves the strike, and the estimate kept paying yesterday's gamma", "The repricing is wrong", "Theta was left out", "Delta was hedged"],

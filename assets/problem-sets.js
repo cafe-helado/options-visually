@@ -1488,6 +1488,16 @@ add(0, "ep-crush", "A put in a panic", "case-squeeze.html", "c5", r => {
     num("You hold the put to the end. Below which price do you make money?", K - c, { u: "$/sh", d: 0, h: "Strike less cost.", m: [[K, "You have to earn back the premium first."]], w: [E(`${K}-${c}`, 0, "$/sh")] }) ] };
 });
 
+add(0, "cq-middle", "A price from two quotes", "case-quotes.html", "c3", r => {
+  const w = r.pick([5, 10]), b1 = rd(w * r.pick([0.6, 0.7, 0.8, 0.9]), 1), b2 = rd(b1 - w * r.pick([0.2, 0.25, 0.3]), 1), a1 = rd(b1 * r.pick([1.05, 1.08]), 2), a2 = rd(b2 * 1.06, 2), k = r.pick([1.3, 1.4, 1.5]), A1 = rd(b1 * k, 2), A2 = rd(b2 * k, 2), cr = rd(w * r.pick([0.08, 0.1, 0.12]), 2), m0 = (a1 + b1) / 2 - (a2 + b2) / 2, m1 = (A1 + b1) / 2 - (A2 + b2) / 2;
+  return { g: { w, b1, b2, a1, a2, A1, A2, cr }, in: `You sold a put spread ${w} wide for $${f(cr, 2)}. In calm quotes the put you sold is ${f(b1, 2)} bid, ${f(a1, 2)} ask, and the put you own is ${f(b2, 2)} bid, ${f(a2, 2)} ask. Then the asks jump to ${f(A1, 2)} and ${f(A2, 2)}. The bids stay.`, parts: [
+    num("What is the spread worth at the middle, in calm quotes?", m0, { u: "$", d: 2, tol: 0.02, h: "The middle of one less the middle of the other.", m: [], w: [E(`(${b1}+${a1})/2-(${b2}+${a2})/2`, 2, "$")] }),
+    num("And at the middle, in the wide quotes?", m1, { u: "$", d: 2, tol: 0.02, h: "The same sum with the new asks.", m: [[m0, "Those are the calm quotes."]], w: [E(`(${b1}+${A1})/2-(${b2}+${A2})/2`, 2, "$")] }),
+    num("What do you pay to buy it back now, at the quotes?", A1 - b2, { u: "$", d: 2, tol: 0.01, h: "Buy the one you sold at its ask. Sell the one you own at its bid.", m: [[m1, "Nobody trades at the middle of a wide quote."], [A1 - A2, "You sell at the bid, not at the ask."]], w: [E(`${A1}-${b2}`, 2, "$")] }),
+    num("How much more does it cost than in calm quotes, for one spread, in dollars?", 100 * (A1 - a1), { u: "$", d: 0, tol: 1.5, h: "The same trade in calm quotes, then the difference × 100.", m: [], w: [`In calm quotes you pay ${E(`${a1}-${b2}`, 2, "$")}. The bid you sell at is the same, so the difference is the change in one ask:`, E(`100*(${A1}-${a1})`, 0, "$")] }),
+    mc("The app shows a larger loss than an hour ago. What has happened to the most you can lose?", ["Nothing. It is still the width less what you received", "It has grown with the ask", "It has grown with the middle of the quotes", "It has no limit while quotes are wide"], { h: "What is the spread worth at expiry, at most?", why: ["The ask is what it costs to leave now. You do not have to leave.", "The mark moved. The payoff on the last day did not.", "The put you own still caps it."], w: [`At most the spread ends at $${w}, so the limit is ${f(w - cr, 2)} a share, before and after.`] }) ] };
+});
+
 /* the sheets' titles, one per block of the course */
 PROB.SETS = [
   ["Payoffs and distributions", "Edge against noise, the straddle as a ruler, and what a few prices say about odds."],
