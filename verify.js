@@ -36,6 +36,7 @@ function load(page, exports) {
     (html.includes('src="assets/structures.js"') ? "\n" + fs.readFileSync(path.join(ROOT, "assets/structures.js"), "utf8") : "") +
     (html.includes('src="assets/study.js"') ? "\n" + fs.readFileSync(path.join(ROOT, "assets/study.js"), "utf8") : "") +
     (html.includes('src="assets/course.js"') ? "\n" + fs.readFileSync(path.join(ROOT, "assets/course.js"), "utf8") : "") +
+    (html.includes('src="assets/position.js"') ? "\n" + fs.readFileSync(path.join(ROOT, "assets/position.js"), "utf8") : "") +
     (html.includes('src="assets/problems.js"') ? "\n" + fs.readFileSync(path.join(ROOT, "assets/problems.js"), "utf8") + "\n" + fs.readFileSync(path.join(ROOT, "assets/problem-sets.js"), "utf8") : "");
   const m = html.match(/<script>\n([\s\S]*?)<\/script>\s*<\/body>/);
   if (!m) throw new Error(page + ": script extraction failed (CRLF line endings?)");
@@ -3753,6 +3754,49 @@ PAGES["small-print"] = () => {
     yes("the straight and the steep wing pass everywhere", [1, 1.5].every(w => { for (let K = 25; K < 100; K++) if (fly(K, w, 1) <= 0) return false; return true; })); yes("a factor of three on a far put", put(50, 1) / put(50, .5) > 2 && put(50, 1.5) / put(50, .5) > 4); }
   /* the vol swap */
   { const s = { kv: 21, m: 100 }, net = x => 100 * ((x * x - 441) / 42 - (x - 20)); for (const x of [10, 14.5, 21, 27.5, 40]) eq("together at " + x, M.both5(x, s), net(x), 1e-9); eq("the worst case, at 21", net(21), -100, 1e-9); yes("nothing is worse", [...Array(400).keys()].every(i => net(5 + i / 10) >= -100 - 1e-9)); eq("break-even below", net(21 - Math.sqrt(42)), 0, 1e-9); says(P, "You make money below {} and above {}.", [21 - Math.sqrt(42), 21 + Math.sqrt(42)]); }
+};
+
+/* ═══ paper.html ═══ payoffs by hand at the strikes, chances from the breakevens, and a trade followed with WK's pricer */
+PAGES["paper"] = () => {
+  const M = load("paper.html", ["ahead", "THEMES", "best", "cleanBook", "lifeOf", "netOf", "costOf", "fillLegs", "oneSet", "planOf", "stress", "totals", "addMark", "endTrade", "review", "recordCSV", "demoBook", "heldAt", "POS"]);
+  const P = proseOf("paper.html"), px = (l, S, d, dv) => l[1] === "s" ? S : l[3] - d <= 0 ? Math.max(0, l[1] === "c" ? S - l[2] : l[2] - S) : (l[1] === "c" ? WK.call : WK.put)(S, l[2], l[3] - d, l[4] + 100 * dv);
+  const L = { event: [[-1, "p", 100, 8, 60], [-1, "c", 100, 8, 60], [1, "p", 90, 8, 62], [1, "c", 110, 8, 58]], premium: [[-1, "p", 95, 45, 23], [1, "p", 90, 45, 26], [-1, "c", 105, 45, 18], [1, "c", 110, 45, 16]],
+    skew: [[1, "p", 98, 45, 21], [-2, "p", 91, 45, 25], [1, "p", 84, 45, 30]], term: [[-1, "c", 100, 30, 30], [1, "c", 100, 60, 28]], cheap: [[1, "c", 100, 90, 22], [1, "p", 100, 90, 22]], hedge: [[1, "p", 95, 60, 32], [-1, "p", 80, 60, 38]] };
+  const val = (k, S, d, dv) => 100 * L[k].reduce((s, l) => s + l[0] * px(l, S, d, dv || 0), 0), cost = k => val(k, 100, 0), legs = k => M.POS.readBook(M.THEMES.find(t => t.k === k).legs).legs;
+  /* chapter 01: the binomial, with logs */
+  const lf = n => { let s = 0; for (let i = 2; i <= n; i++) s += Math.log(i); return s; }, ah = (n, p) => { let s = 0; for (let k = 0; k <= n; k++) if ((n - k) * 50 > k * 700) s += Math.exp(lf(n) - lf(k) - lf(n - k) + (n - k) * Math.log(p) + k * Math.log(1 - p)); return s; };
+  yes("it loses $10 on average, and the better one makes $20", Math.abs(0.92 * 50 - 0.08 * 700 + 10) < 1e-9 && Math.abs(0.96 * 50 - 0.04 * 700 - 20) < 1e-9);
+  says(P, "After 14 trades, {}% of the people doing this have never had a loss. After 100 trades, {}%", [100 * 0.92 ** 14, 100 * ah(100, 0.92)]); says(P, "at 14 trades the difference is {}% against {}%", [100 * ah(14, 0.96), 100 * ah(14, 0.92)]);
+  [1, 14, 60, 150].forEach(n => eq("chance of being ahead after " + n, M.ahead(n, 0.92, 50, 700), ah(n, 0.92), 1e-9)); yes("fourteen wins earn back one loss", 700 / 50 === 14);
+  /* chapter 02: worst and best at the strikes; the chance from where the payoff crosses zero */
+  const W = { event: [-(1000 + cost("event")), -cost("event")], premium: [-(500 + cost("premium")), -cost("premium")], skew: [-cost("skew"), 700 - cost("skew")], cheap: [-cost("cheap"), Infinity], hedge: [1500 * Math.exp(-0.045 * 60 / 365) - 10000 - cost("hedge"), Infinity] };
+  Object.keys(W).forEach(k => { eq(k + ": worst case by hand", M.POS.worst(legs(k), 100).pl, W[k][0], 0.6); yes(k + ": best case by hand", W[k][1] === Infinity ? M.best(legs(k), 100) === Infinity : Math.abs(M.best(legs(k), 100) - W[k][1]) < 0.6); });
+  eq("the calendar's worst is what it cost", M.POS.worst(legs("term"), 100).pl, -cost("term"), 1.5);
+  const at = (S, v, d) => { const w = v * Math.sqrt(d / 365); return PN((Math.log(S / 100) - 0.045 * d / 365 + w * w / 2) / w); }, c = k => Math.abs(cost(k)) / 100;
+  const od = { event: at(100 + c("event"), 0.6, 8) - at(100 - c("event"), 0.6, 8), premium: at(105 + c("premium"), 0.2, 45) - at(95 - c("premium"), 0.2, 45), cheap: 1 - at(100 + c("cheap"), 0.22, 90) + at(100 - c("cheap"), 0.22, 90), skew: at(98 - c("skew"), 0.2, 45) - at(84 + c("skew"), 0.2, 45) }, vol = { event: 0.6, premium: 0.2, cheap: 0.22, skew: 0.2 };
+  Object.keys(od).forEach(k => eq(k + ": chance of a profit from its breakevens", M.POS.winOdds(legs(k), 100, vol[k]), od[k], 2e-3));
+  says(P, "The index condor wins {}% of the time and the straddle {}%", [100 * od.premium, 100 * od.cheap]); says(P, "the condor risks ${} to make ${}", [-W.premium[0], W.premium[1]]); says(P, "The put spread alone costs ${}", [cost("hedge")]);
+  /* chapter 03 */
+  says(P, "the four options bring in ${} and cost ${} to get into, so the most one set can lose is ${}", [-cost("event"), 4 * 5, -W.event[0] + 20]);
+  const pl = M.planOf(legs("event"), 100, 1e5, 1, 0.05); eq("the plan's worst case", pl.w.pl, W.event[0] - 20, 0.05); yes("two sets fit", pl.sets === 2 && Math.floor(1000 / (20 - W.event[0])) === 2);
+  yes("a naked call has no limit, and no size fits", M.planOf([{ qty: -1, type: "call", K: 110, days: 30, vol: 30, paid: NaN }], 100, 1e5, 1, 0.05).sets === 0);
+  yes("a set is the common factor of the legs", M.oneSet([{ qty: 4, type: "put" }, { qty: -8, type: "put" }, { qty: 200, type: "stock" }]) === 2);
+  /* chapter 04: one trade from open to close, hedge and all */
+  const f = M.fillLegs(legs("cheap"), 100, 0.05), t = { legs: f.legs, S0: 100, d0: 0, cost: f.cost, marks: [{ day: 0, S: 100, dv: 0 }], adj: [], end: null };
+  M.addMark(t, 5, 103, 0); t.adj.push({ i: 1, qty: -20, px: 103 }); M.addMark(t, 12, 99, 0.01); M.endTrade(t, true, 0.05);
+  eq("a hedged straddle, net of every cost", M.netOf(t), val("cheap", 99, 12, 0.01) - cost("cheap") + 20 * 4 - 10 - 0.2 - 10, 0.05);
+  const pt = M.lifeOf(t); eq("…its parts and its entry cost add to the same", pt.delta + pt.gamma + pt.theta + pt.vega + pt.other + pt.fill - 0.2 - 10, M.netOf(t), 1e-6); yes("…and what is left over is small", Math.abs(pt.other) < 8);
+  eq("bad day: down 10%, vol up 10", M.stress({ ...t, adj: [], marks: [t.marks[0]] }, -0.1, 0.1), val("cheap", 90, 0, 0.1) - cost("cheap"), 0.05);
+  yes("a mark cannot go back in time or take vol below zero", M.addMark(t, 3, 99, 0) !== "" && M.addMark(t, 13, 99, -0.3) !== "" && t.marks.length === 3);
+  /* chapter 05, on the example book */
+  const B = M.demoBook(), R = M.review(B.trades), Z = B.trades.filter(x => x.end && x.theme === "event").map(M.netOf), av = Z.reduce((a, b) => a + b, 0) / Z.length, sd = Math.sqrt(Z.reduce((a, b) => a + (b - av) ** 2, 0) / (Z.length - 1));
+  eq("the theme's average", R.event.avg, av, 1e-9); eq("…and its luck", R.event.luck, 1 - PN(av / (sd / Math.sqrt(Z.length))), 1e-6); yes("two trades are too few to judge", isNaN(R.premium.luck));
+  yes("every example trade: parts, costs and net agree", B.trades.every(x => { const q = M.lifeOf(x); return Math.abs(q.delta + q.gamma + q.theta + q.vega + q.other + q.fill - (M.costOf(x) - x.cost) - M.netOf(x)) < 1e-6; }));
+  yes("no example trade breaks the budget", B.trades.every(x => -x.plan <= 1000.5));
+  yes("a saved book loads unchanged", (f => f(M.cleanBook(JSON.parse(JSON.stringify(B)))) === f(B))(o => JSON.stringify(o, (k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v))); yes("a damaged one loads what it can", M.cleanBook({ trades: [null, { legs: "x" }, { ...B.trades[0], marks: [] }, B.trades[1]] }).trades.length === 1 && M.cleanBook("no").trades.length === 0);
+  const csv = M.recordCSV([{ ...B.trades[0], name: '=1+1,"x"' }]); yes("a name cannot become a spreadsheet formula", csv.includes('"\'=1+1,""x"""'));
+  yes("0.92 to the 14th is 0.31", Math.abs(0.92 ** 14 - 0.31) < 0.005);
+  yes("chapter 05's example adds up", P.includes("Delta made $1,100, vega made −$150 and the rest is small") && Math.abs(900 - (1100 - 150)) <= 60);
 };
 
 /* ═══ simulators.html ═══

@@ -2,7 +2,7 @@
 
 An interactive series on options theory. Static HTML, no framework, no build step,
 no dependencies. Twenty-five numbered pages with sub-pages under 09, 18, 19, 21 and 24, plus
-companions: the course, the problem sheets, the program, the workbook, the exam and the toolkit.
+companions: the course, the problem sheets, the program, the workbook, the exam, the paper book and the toolkit.
 
 ## Before you change anything
 
@@ -86,6 +86,7 @@ assets/lab.js         engine: Black–Scholes + greeks, plotting, sliders,
 assets/structures.js  second engine, for the 09.xx structure pages only
 assets/problems.js    problem engine (PROB): seeds, grading, hints, worked solutions
 assets/problem-sets.js the bank: sets 1-12 are the sheets, set 0 lives in chapters
+assets/position.js    legs: parse, price, add up, and the form to enter them
 assets/study.js       the 252-day curriculum, built by mkstudy.py
 assets/course.js      hand-written goals, reading order and chapter links per day
 assets/pwa.js         service-worker registration and its one toast
@@ -506,6 +507,11 @@ no listed mistake inside the tolerance, working ending at the graded answer.
 **The simulators** (`simulators.html`) are four pure functions, `run1` to `run4`, that replay a
 list of actions on a seeded path. The buttons only push to that list. The score compares the
 bill for the decisions with a simple rule’s bill, never the profit. State key `ov-sims-v1`.
+
+**The paper book** (`paper.html`) keeps trades under `ov-paper-v1`: legs with the prices paid, marks, stock
+hedges tied to a mark. `lifeOf` splits the P&L by greek and must always add up to `netOf` before later costs.
+`assets/position.js` (`POS`) reads, prices and edits legs for this page and the toolkit; load it after `lab.js`.
+`POS.editor` is the leg form. Its text box holds the same legs, so scripts set the text and call `load()`.
 
 **Sets 13 to 24** are the cases: set 12 + k is the harder sheet of block k. They have
 no review problems, and `nameOf()` in `problems.html` calls them “Cases k”.

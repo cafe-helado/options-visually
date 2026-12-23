@@ -23,6 +23,7 @@
 const fs = require("fs"), path = require("path");
 const ROOT = __dirname;
 const ENGINE = fs.readFileSync(path.join(ROOT, "assets/lab.js"), "utf8");
+const POSN = fs.readFileSync(path.join(ROOT, "assets/position.js"), "utf8");
 const STRUCT = fs.readFileSync(path.join(ROOT, "assets/structures.js"), "utf8");
 const STUDY = ["study.js", "course.js"].map(f => fs.readFileSync(path.join(ROOT, "assets", f), "utf8")).join("\n");
 const PROBS = fs.readFileSync(path.join(ROOT, "assets/problems.js"), "utf8") + "\n" + fs.readFileSync(path.join(ROOT, "assets/problem-sets.js"), "utf8");
@@ -63,7 +64,7 @@ function check(file) {
   const m = h.match(/<script>\n([\s\S]*?)<\/script>\s*<\/body>/);
   const js = m ? m[1] : "";
   /* the 09.xx pages load a second engine after lab.js */
-  const LAB = ENGINE + (h.includes('src="assets/structures.js"') ? "\n" + STRUCT : "") + (h.includes('src="assets/study.js"') ? "\n" + STUDY : "") + (h.includes('src="assets/problems.js"') ? "\n" + PROBS : "");
+  const LAB = ENGINE + (h.includes('src="assets/position.js"') ? "\n" + POSN : "") + (h.includes('src="assets/structures.js"') ? "\n" + STRUCT : "") + (h.includes('src="assets/study.js"') ? "\n" + STUDY : "") + (h.includes('src="assets/problems.js"') ? "\n" + PROBS : "");
 
   // 1. parses with the engine
   if (js) {

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>The Paper Book: run an options book with no money in it</title>
+<meta name="description" content="Pick a theme, plan and size each trade from its worst loss, mark it daily with a greek-by-greek split, and review what the record proves.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Paper Book: run an options book with no money in it">
+<meta property="og:description" content="Pick a theme, plan and size each trade from its worst loss, mark it daily with a greek-by-greek split, and review what the record proves.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<style>
+  .fld{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px;margin:0 0 12px}
+  .fld label,.lb{display:block;font-family:var(--mono);font-size:11px;color:var(--ink2)}
+  .in1{display:block;width:100%;box-sizing:border-box;margin-top:4px;font-family:var(--mono);font-size:16px;border:1px solid var(--hair);background:var(--card);color:var(--ink);padding:8px;min-height:42px}
+  textarea.in1{height:118px;resize:vertical}
+  .in1:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+  .thm{background:var(--card);border:1px solid var(--hair);border-left:3px solid var(--blue);padding:14px 18px;margin:0 0 12px}
+  .thm h3{margin:0 0 6px;font-size:20px;line-height:1.25} .thm p{margin:0 0 6px;font-size:16px;line-height:1.5} .thm a,.trd a{color:var(--blue)}
+  .thm dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 12px;margin:8px 0 0;font-size:15.5px;line-height:1.45} .thm dt{font-family:var(--mono);font-size:11px;color:var(--ink2);padding-top:4px} .thm dd{margin:0}
+  .trd{border-top:3px solid var(--ink);background:var(--card);padding:14px 18px;margin:0 0 16px}
+  .trd h3{margin:0 0 4px;font-size:19px} .trd .q{font-size:15.5px;line-height:1.45;margin:0 0 8px}
+  .bk{font-family:var(--mono);font-size:12px;border-collapse:collapse;width:100%} .bk th,.bk td{padding:5px 8px;border-bottom:1px solid var(--hair);text-align:right} .bk td:not(:first-child),.bk .nw{white-space:nowrap} .bk th:first-child,.bk td:first-child{text-align:left} .bk th{color:var(--ink2);font-weight:500}
+  .wide1{max-width:980px;margin:0 auto 26px;padding:0 16px}
+  .flag{color:var(--verm)} .fine{color:var(--moss)} .say1{font-family:var(--mono);font-size:13px;line-height:1.5;margin:8px 0} .say1:empty{display:none}
+  @media(max-width:600px){.thm dl{grid-template-columns:1fr;gap:0} .thm dd{margin-bottom:6px}}
+</style>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">Companion &middot; The paper book</span>
+  </div>
+</header>
+
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>What a record proves</span><i></i></a>
+  <a href="#c2"><span>Pick a theme</span><i></i></a>
+  <a href="#c3"><span>Plan a trade</span><i></i></a>
+  <a href="#c4"><span>The book</span><i></i></a>
+  <a href="#c5"><span>The review</span><i></i></a>
+  <a href="#c6"><span>Twelve weeks</span><i></i></a>
+</nav>
+
+<main>
+
+<div class="orient">
+  <h2>The paper book</h2>
+  <p class="lede">A place to run an options book with no money in it: pick a few themes, plan each trade, mark it, and find out what the results do and do not prove.</p>
+  <ol>
+    <li><b>Pick two themes</b> in chapter 02. A theme is a reason you expect to be paid.</li>
+    <li><b>Plan each trade</b> in chapter 03. The page works out what you can lose and how many you can hold.</li>
+    <li><b>Mark the book</b> in chapter 04, once a day. It splits the profit and loss into what caused it.</li>
+    <li><b>Read the review</b> in chapter 05, once a week. It asks whether the money came from where you said it would.</li>
+  </ol>
+  <p>You bring the prices from any screen that shows an option chain, delayed quotes included. Your book stays in this browser. Nothing here places an order, and nothing here is advice to trade.</p>
+</div>
+
+<section class="chapter" id="c1">
+  <div class="chead">
+    <div class="cnum">01</div>
+    <h2>A losing trade can look good for months</h2>
+    <p class="dek">Before you keep a record, find out how much a record can tell you.</p>
+  </div>
+  <div class="prose">
+    <p class="lead">Take a trade that makes $50 and works 92 times in 100. The other 8 times it loses $700. On average it <b>loses $10</b>. Now suppose you paper trade it and count your winnings.</p>
+    <p>After 14 trades, 31% of the people doing this have never had a loss. After 100 trades, 30% of them are still ahead. They are not lying about their results. The results are real, and the trade is still bad.</p>
+  </div>
+  <figure class="bleed">
+    <div class="split wide">
+      <div>
+        <div class="figtop"><h3>Chance that your record shows a profit</h3>
+          <span class="legend" style="margin:0"><span><i class="swl" style="background:var(--verm)"></i>Your trade</span><span><i class="swl" style="background:var(--moss)"></i>The same trade, winning 4 more in 100</span></span></div>
+        <canvas id="cv1" height="280"></canvas>
+      </div>
+      <div class="rail panel">
+        <h4>The trade</h4>
+        <div id="ctl1"></div>
+        <div class="kv" style="margin-top:20px" id="kv1"></div>
+      </div>
+    </div>
+    <figcaption>The curves jump because one loss takes fourteen wins to earn back. Notice how close they are at the left. The green trade makes $20 on average and the red one loses $10, and at 14 trades the difference is 56% against 31%. Neither number settles anything.</figcaption>
+  </figure>
+  <div class="mline">average = p × win − ( 1 − p ) × loss</div>
+  <p class="mread">Reads as: <b>what a trade makes depends on how often it wins and on how much it loses when it does not.</b> The win rate alone says nothing.</p>
+  <div class="prose">
+    <p>So what is paper trading for? It is a cheap way to find mistakes you can see in one trade: a size that is too large, a fill you could not have had, an exit you did not take, a profit that came from somewhere you did not expect. This page is built around those four.</p>
+  </div>
+  <div class="check">
+    <span class="lab">Check yourself</span>
+    <p class="q">You have sold 14 spreads on paper and every one made money. What do you know?</p>
+    <div class="opts">
+      <button>The trade has an edge</button>
+      <button>The trade has no edge, because it is too good to be true</button>
+      <button data-ok="1">Very little: a trade that loses on average does this about one time in three</button>
+      <button>You should double the size</button>
+    </div>
+    <div class="ans"><b>Very little.</b> 0.92 to the power of 14 is 0.31. What you can check is whether each trade followed its plan, and how large the loss would be when it comes.</div>
+  </div>
+</section>
+
+<section class="chapter" id="c2">
+  <div class="chead">
+    <div class="cnum">02</div>
+    <h2>Run the book around two or three reasons</h2>
+    <p class="dek">A theme says who pays you and why. It also says what would prove you wrong.</p>
+  </div>
+  <div class="prose">
+    <p class="lead">A book of unrelated trades teaches you nothing, because every result has its own excuse. Pick two themes and trade each of them many times. If you are not sure, start with <b>earnings</b> and <b>selling index premium</b>: one gives you a result in days, and the other shows you a slow gain with a rare large loss.</p>
+    <p>Every example below has a loss you can name in advance. The strikes and vols are made up around a stock at 100. Load one into the planner and replace them with what your screen shows.</p>
+  </div>
+  <div class="wide1" id="themes"></div>
+  <div class="prose">
+    <p>The same six trades, priced side by side, one set of each. The chance of a profit assumes that the stock moves exactly as the options say it will, so it is the market’s chance and not yours.</p>
+  </div>
+  <div class="tblwrap"><table class="wtab num" id="cmp"></table></div>
+  <div class="prose">
+    <p>Read the table across. The index condor wins 64% of the time and the straddle 43%, and neither fact says which is better. Look at the worst case beside the best case: the condor risks $355 to make $145. If the options are priced fairly, that is a bet worth nothing on average, before you pay a single spread. Your theme has to supply the rest. The last row counts the 100 shares as well. The put spread alone costs $227.</p>
+  </div>
+</section>
+
+<section class="chapter" id="c3">
+  <div class="chead">
+    <div class="cnum">03</div>
+    <h2>Write the trade down before you do it</h2>
+    <p class="dek">The plan sets the size. The size comes from the loss, never from the premium.</p>
+  </div>
+  <div class="prose">
+    <p class="lead">Fill in the legs and the page finds the worst case over every stock price. Then it divides your risk budget by that loss. In the earnings example the four options bring in $593 and cost $20 to get into, so the most one set can lose is $427. With $100,000 and a limit of 1% a trade you can hold two sets. The premium did not decide that. The loss did.</p>
+    <p>The page fills you at the middle of the market less a half-spread for each option, both ways. Four legs at 5 cents is $20 to get in and another $20 to get out. A paper trader who fills at the middle keeps that money, and a real one does not.</p>
+  </div>
+  <div class="wide1">
+    <div class="fld">
+      <label>Account, $<input class="in1" id="acct" inputmode="decimal" value="100000"></label>
+      <label>Risk for one trade, % of account<input class="in1" id="riskp" inputmode="decimal" value="1"></label>
+      <label>Half-spread, $ a share<input class="in1" id="half" inputmode="decimal" value="0.05"></label>
+    </div>
+    <div class="fld">
+      <label>Theme<select class="in1" id="thm"></select></label>
+      <label>Name or ticker<input class="in1" id="nm" maxlength="24" autocomplete="off"></label>
+      <label>Date opened<input class="in1" id="dt" type="date"></label>
+      <label>Stock price<input class="in1" id="spot" inputmode="decimal" value="100"></label>
+    </div>
+    <p class="lb" style="margin:0 0 6px">Legs. Leave the price paid empty to be filled at the model price plus the half-spread.</p>
+    <div id="legform"></div>
+    <details class="legtext"><summary>Paste legs as text</summary><label class="lb" for="legs">One a line: quantity, type, strike, calendar days left, vol, price paid<textarea class="in1" id="legs" spellcheck="false"></textarea></label></details>
+    <p class="say1" id="legmsg" role="status"></p>
+    <div class="fld" style="margin-top:12px">
+      <label>Why should this trade make money?<input class="in1" id="why" maxlength="240"></label>
+      <label>When do you get out, right or wrong?<input class="in1" id="out" maxlength="240"></label>
+    </div>
+    <div class="btnrow"><button class="act" data-act="open">Open it on paper</button><button class="act ghost" data-act="fit">Set size to the budget</button></div>
+    <p class="say1" id="planmsg" role="status"></p>
+  </div>
+  <figure class="bleed">
+    <div class="split wide">
+      <div>
+        <div class="figtop"><h3>What this trade can do, after the entry cost</h3>
+          <span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Today</span><span><i class="swl" style="background:var(--ochre)"></i>At the first expiry</span></span></div>
+        <canvas id="cv3" height="280"></canvas>
+      </div>
+      <div class="rail panel">
+        <h4>The plan</h4>
+        <div class="kv" id="kv3"></div>
+      </div>
+    </div>
+    <figcaption>Look at the gold line first. Its lowest point is the number the size is built on. The blue line shows why a trade can lose money for a week and still finish where you said it would.</figcaption>
+  </figure>
+  <div class="mline">sets = budget ÷ worst loss of one set</div>
+  <p class="mread">Reads as: <b>decide what you can lose first, and let that decide how many.</b> Round down. If the answer is below one, the trade is too large for the account.</p>
+</section>
+
+<section class="chapter" id="c4">
+  <div class="chead">
+    <div class="cnum">04</div>
+    <h2>Mark it every day, and ask what moved it</h2>
+    <p class="dek">Type in the new stock price and how far the vol has moved. The page tells you which greek paid.</p>
+  </div>
+  <div class="prose">
+    <p class="lead">For each open trade enter the date, the stock price and the change in implied vol <b>since you opened it</b>. If the value shown does not match your screen, adjust the vol change until it does: that is the change the market made.</p>
+    <p>You can also add a stock hedge at the price you just marked. A trade about movement, such as the straddle, needs one, or your result will be mostly direction.</p>
+    <p>The limits compare the whole book with two bad days. In one, every stock falls 10% and every vol rises 10 points. In the other, every stock rises 10% and vol falls 3. The worse of the two should cost less than 8% of the account. Different names do not save you on days like these, so the page does not pretend they do.</p>
+  </div>
+  <div class="wide1">
+    <div class="btnrow" id="bookbtns"><button class="act ghost" data-act="demo">Load an example book</button></div>
+    <p class="say1" id="bookmsg" role="status"></p>
+    <div class="tblwrap"><table class="bk" id="tot"></table></div>
+    <div id="lims"></div>
+    <div id="open"></div>
+  </div>
+</section>
+
+<section class="chapter" id="c5">
+  <div class="chead">
+    <div class="cnum">05</div>
+    <h2>Did the money come from where you said it would?</h2>
+    <p class="dek">A profit from the wrong place is a warning, even though it is a profit.</p>
+  </div>
+  <div class="prose">
+    <p class="lead">You sell an iron condor because you expect calm. The stock drifts your way and you make $300. If theta less gamma made $40 of it and delta made $260, you were paid for a direction you never chose. Next time the drift goes the other way.</p>
+    <p>The first table counts results by theme. The second splits them by cause and marks the column the theme was supposed to earn. The last line compares trades where you kept to your plan with trades where you did not.</p>
+  </div>
+  <div class="wide1">
+    <div class="tblwrap"><table class="bk" id="rev"></table></div>
+    <p class="say1" id="revmsg"></p>
+    <div class="tblwrap"><table class="bk" id="src"></table></div>
+    <p class="say1" id="keptmsg"></p>
+    <div id="closed"></div>
+    <div class="btnrow" style="margin-top:18px"><button class="act ghost" data-act="csv">Save the record as CSV</button><button class="act ghost" data-act="save">Save a backup</button><button class="act ghost" data-act="reset">Clear the book</button></div>
+    <label class="lb" for="load" style="margin-top:12px">Load a backup<input class="in1" id="load" type="file" accept=".json,application/json"></label>
+    <p class="say1" id="iomsg" role="status"></p>
+  </div>
+  <div class="mline">luck = 1 − N( average ÷ ( sd ÷ √n ) )</div>
+  <p class="mread">Reads as: <b>if the theme made nothing on average, how often would a record at least this good turn up?</b> Below 5% is worth a second look. The formula assumes that results are roughly bell shaped. Sold options are not, so for those themes the true number is worse than the one shown.</p>
+  <div class="check">
+    <span class="lab">Check yourself</span>
+    <p class="q">Your earnings theme has made $900 over 12 trades. Delta made $1,100, vega made −$150 and the rest is small. The theme was that options overprice the report. What now?</p>
+    <div class="opts">
+      <button>Scale it up: it makes money</button>
+      <button data-ok="1">Treat it as unproven: the vol part lost, and the profit was direction</button>
+      <button>Drop delta from the report, since it hides the profit</button>
+      <button>Switch to buying options before earnings</button>
+    </div>
+    <div class="ans"><b>Unproven.</b> The theme predicted a profit from vol falling after the news. That part lost money. Twelve trades cannot prove the opposite either, so keep the size, make the entries more neutral, and go on counting.</div>
+  </div>
+</section>
+
+<section class="chapter" id="c6">
+  <div class="chead">
+    <div class="cnum">06</div>
+    <h2>Twelve weeks, and what has to be true at the end</h2>
+    <p class="dek">The goal is a process you can repeat. The profit cannot tell you yet.</p>
+  </div>
+  <div class="tblwrap"><table class="wtab">
+    <tr><th>Weeks</th><th>Do this</th><th>Move on when</th></tr>
+    <tr><td>1–2</td><td>One theme, one set at a time. Mark every trade every day, even when nothing happened.</td><td>You can explain each day’s number without looking at the split first.</td></tr>
+    <tr><td>3–6</td><td>Add the second theme. Size from the worst loss. Write the exit before you open.</td><td>Ten trades closed, and at least nine of them by the rule you wrote.</td></tr>
+    <tr><td>7–10</td><td>Run both together and stay inside the limits. When a limit turns red, cut something that day.</td><td>You have cut a trade because of the book, not because of the trade.</td></tr>
+    <tr><td>11–12</td><td>Open nothing new. Close, review, and write one page: what paid, what did not, what you broke.</td><td>You can name the loss that has not happened yet, and its size.</td></tr>
+  </table></div>
+  <div class="prose">
+    <p>Then, if you trade real money, start with the smallest size there is and keep this book beside it. The fills will be worse and your exits will be later. The difference between the two records is the most useful thing paper trading can give you.</p>
+    <p>Ten minutes is enough each day. Before the open: which trades have news, an ex-dividend date or an expiry today? After the close: mark, read the split, check the limits, and do what the plan says. Useful company: <a href="tools.html#c6">the event calendar</a>, <a href="screen.html">reading the screen</a>, <a href="playbook.html">the playbook</a> and <a href="program.html#c5">the trade memo</a>.</p>
+  </div>
+  <aside class="lens">
+    <span class="lab">Trader&rsquo;s lens</span>
+    <p>A desk reviews a new trader on whether the losses had the size and the cause that were expected. A loss inside the plan is a normal day at work. A gain outside the plan gets questions.</p>
+    <ul>
+      <li>If you cannot say who is on the other side and why they pay you, it is not a theme yet.</li>
+      <li>Skipping a day of marking usually means the position is too large to look at.</li>
+      <li>Early assignment, dividends and margin calls do not happen on this page. They do happen in an account.</li>
+    </ul>
+    <p class="rule"><b>Rule of thumb:</b> if one trade can decide your month, it is too large.</p>
+  </aside>
+</section>
+
+</main>
+
+<footer>
+  <p class="n">A practice tool, not advice. Prices are Black–Scholes with one vol for each leg, a rate of 4.5%, no dividends and European exercise. Real fills, assignment, borrow fees, taxes and margin are not modeled. Your book is stored only in this browser, so save a backup.</p>
+</footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script src="assets/position.js"></script>
+<script>
+"use strict";
+/* ═══════════ the paper book ═══════════
+   State under ov-paper-v1. A trade holds its legs with the prices paid, its marks (date, stock, vol change
+   since the open) and its stock hedges, each tied to the mark it was done at. Everything else is computed. */
+const $=i=>document.getElementById(i),{safe,dayNo,isoDay,readBook,bookAt,worst,winOdds,split,numOf}=POS,KEY="ov-paper-v1";
+const money=(x,d)=>!isFinite(x)?"no limit":(+Math.abs(x).toFixed(d||0)&&x<0?"−$":"$")+Math.abs(x).toLocaleString("en-US",{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
+const cnt=(x,d)=>(+Math.abs(x).toFixed(d||0)&&x<0?"−":"")+Math.abs(x).toLocaleString("en-US",{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
+
+/* ── 01 · what a record proves ── */
+window.ahead=(n,p,w,l)=>{let s=0,c=Math.pow(p,n);for(let k=0;k<=n;k++){if((n-k)*w-k*l>1e-9)s+=c;c*=(n-k)/(k+1)*(1-p)/p;}return s;};
+const s1={p:0.92,w:50,l:700,n:14};
+(function(){
+  sliders($("ctl1"),[
+    {id:"p1",k:"p",lbl:"p",name:"How often it wins",min:0.3,max:0.95,step:0.01,fmt:v=>(v*100).toFixed(0)+"%"},
+    {id:"w1",k:"w",lbl:"W",name:"What a win makes",min:10,max:1000,step:10,fmt:v=>"$"+v.toFixed(0)},
+    {id:"l1",k:"l",lbl:"L",name:"What a loss costs",min:10,max:2000,step:10,fmt:v=>"$"+v.toFixed(0)},
+    {id:"n1",k:"n",lbl:"n",name:"Trades in your record",min:1,max:150,step:1,fmt:v=>v.toFixed(0)}
+  ],s1,()=>draw(),"c1");
+  window.draw1=draw;
+  function draw(){
+    const q=Math.min(0.99,s1.p+0.04),xs=[],a=[],b=[];for(let n=1;n<=150;n++){xs.push(n);a.push(100*ahead(n,s1.p,s1.w,s1.l));b.push(100*ahead(n,q,s1.w,s1.l));}
+    const o=Fig($("cv1"),{h:280,x0:1,x1:150,y0:0,y1:100,pad:{l:48}});axes(o,v=>v.toFixed(0),v=>v.toFixed(0)+"%",5,4);
+    clip(o,()=>{line(o,xs,b,C("--moss"),2);line(o,xs,a,C("--verm"),2.4);});vline(o,s1.n,C("--ochre"),"your record",[2,4]);
+    $("kv1").innerHTML=kvHTML([["Average result",money(s1.p*s1.w-(1-s1.p)*s1.l,2)],["Your trade is ahead",(100*ahead(s1.n,s1.p,s1.w,s1.l)).toFixed(0)+"%"],["The better one is ahead",(100*ahead(s1.n,q,s1.w,s1.l)).toFixed(0)+"%"],["No loss at all so far",(100*Math.pow(s1.p,s1.n)).toFixed(0)+"%"],["Win rate to break even",(100*s1.l/(s1.l+s1.w)).toFixed(1)+"%"]]);
+  }
+})();
+
+/* ── 02 · themes. src names the parts of the P&L the theme is supposed to earn ── */
+const PART={delta:"Delta",gamma:"Gamma",theta:"Theta",vega:"Vega",other:"Other"};
+window.THEMES=[
+ {k:"event",t:"Earnings and other dated news",b:"Options that expire just after a report are often priced for a larger move than arrives.",how:"Sell an iron butterfly in the first expiry after the news, the day before it.",exit:"The morning after, whatever the result.",wrong:"After 20 reports, the moves were as large as the options said.",src:["vega","theta","gamma","other"],vol:0.60,
+  legs:"-1,put,100,8,60\n-1,call,100,8,60\n1,put,90,8,62\n1,call,110,8,58",links:[["catalyst.html","Events and vol"],["st-iron-butterfly.html","The iron butterfly"],["tools.html#c6","Event calendar"]]},
+ {k:"premium",t:"Selling index premium",b:"Investors pay up for index protection, so index options usually cost more than the movement that follows.",how:"Sell an iron condor on an index about 45 days out.",exit:"At half the credit, or at 21 days left, or when a short strike is touched.",wrong:"Theta and gamma together do not make money over a calm quarter.",src:["theta","gamma"],vol:0.20,
+  legs:"-1,put,95,45,23\n1,put,90,45,26\n-1,call,105,45,18\n1,call,110,45,16",links:[["variance.html","The variance premium"],["st-iron-condor.html","The iron condor"],["real-world.html","Models and the real world"]]},
+ {k:"skew",t:"Low puts that cost too much",b:"The far downside put is in demand as a hedge, so it can cost more vol than the drop it covers.",how:"Buy a put, sell two lower ones, buy one lower still.",exit:"With ten days left, or when the stock reaches the middle strike.",wrong:"The vol of the low strike keeps rising against the others.",src:["vega","theta","gamma"],vol:0.20,
+  legs:"1,put,98,45,21\n-2,put,91,45,25\n1,put,84,45,30",links:[["surface.html","The surface"],["st-butterfly.html","The butterfly"],["dynamics.html","When the surface moves"]]},
+ {k:"term",t:"One month against the next",b:"The near month sometimes trades above the next one for no reason you can find on the calendar.",how:"Sell the near option, buy the later one at the same strike.",exit:"At the near expiry, or when the stock has moved 8%.",wrong:"There was a reason: news landed inside the near month.",src:["vega","theta","gamma"],vol:0.30,
+  legs:"-1,call,100,30,30\n1,call,100,60,28",links:[["st-calendar.html","The calendar"],["catalyst.html#c2","Weighted days"],["tools.html#c6","Event calendar"]]},
+ {k:"cheap",t:"Movement that costs too little",b:"After a long calm, options can be priced as if the calm will last.",how:"Buy a straddle about 90 days out and hedge it with stock.",exit:"With 45 days left, or when implied vol is back at its average.",wrong:"The stock keeps moving less than the vol you paid.",src:["gamma","theta","vega"],vol:0.22,
+  legs:"1,call,100,90,22\n1,put,100,90,22",links:[["black-scholes.html#c6","Why the hedge works"],["tools.html#c2","Vol cone"],["simulators.html#c1","Practice hedging"]]},
+ {k:"hedge",t:"Protecting stock you want to keep",b:"You own the stock for years and want to survive one bad quarter.",how:"Buy a put spread below the stock.",exit:"Roll it every 60 days, up or down.",wrong:"You cannot say what drop it is meant for, or what it costs in a year.",src:["delta","gamma","vega"],vol:0.32,
+  legs:"100,stock\n1,put,95,60,32\n-1,put,80,60,38",links:[["hedging.html","Hedging a portfolio"],["st-collar.html","The collar"],["st-verticals.html","Vertical spreads"]]}
+];
+const TH=k=>window.THEMES.find(x=>x.k===k)||window.THEMES[0];
+/* best P&L at the first expiry, or Infinity if a rise keeps paying */
+window.best=(L,S0)=>{if(POS.slopeUp(L)>0)return Infinity;const op=L.filter(x=>x.type!=="stock"),d=Math.min(...op.map(x=>x.days)),top=Math.max(...op.map(x=>x.K))*2,xs=op.map(x=>x.K);for(let i=1;i<=400;i++)xs.push(top*i/400);return Math.max(...xs.map(S=>bookAt(L,S,d,0,S0).t.pl));};
+$("themes").innerHTML=THEMES.map(x=>`<div class="thm"><h3>${x.t}</h3><p>${x.b}</p><dl><dt>The trade</dt><dd>${x.how}</dd><dt>Get out</dt><dd>${x.exit}</dd><dt>You are wrong if</dt><dd>${x.wrong}</dd><dt>Should earn from</dt><dd>${x.src.map(p=>PART[p].toLowerCase()).join(", ").replace(/, ([^,]*)$/," and $1")}</dd><dt>Read first</dt><dd>${x.links.map(l=>`<a data-h="${l[0]}">${l[1]}</a>`).join(" · ")}</dd></dl><div class="btnrow" style="margin-top:10px"><button class="act ghost" data-act="theme" data-k="${x.k}">Plan this one</button></div></div>`).join("");
+document.querySelectorAll("[data-h]").forEach(a=>a.setAttribute("href",a.dataset.h));
+$("cmp").innerHTML="<tr><th>Theme</th><th>Paid or received</th><th>Worst case</th><th>Best case</th><th>Chance of a profit</th><th>Theta a day</th><th>Vega a point</th></tr>"+THEMES.map(x=>{const L=readBook(x.legs).legs,g=bookAt(L.filter(l=>l.type!=="stock"),100,0,0,100).t,b=bookAt(L,100,0,0,100).t,w=worst(L,100).pl,m=best(L,100);
+  return `<tr><td>${x.t}</td><td>${g.val<0?"receive "+money(-g.val):"pay "+money(g.val)}</td><td>${money(w)}</td><td>${isFinite(m)?money(m):"no limit"}</td><td>${(100*winOdds(L,100,x.vol)).toFixed(0)}%</td><td>${money(b.theta)}</td><td>${money(b.vega)}</td></tr>`;}).join("");
+
+/* ── the book ── */
+const fresh=()=>({acct:100000,risk:1,half:0.05,trades:[]});
+let ST=fresh();
+const str=(x,n)=>typeof x==="string"?x.slice(0,n):"",fin=(x,d)=>typeof x==="number"&&isFinite(x)?x:d;
+/* a book from storage or a file is not trusted: keep only what has the right shape */
+window.cleanBook=o=>{const s=fresh();if(!o||typeof o!=="object")return s;s.acct=Math.max(1,fin(o.acct,1e5));s.risk=Math.min(100,Math.max(0.01,fin(o.risk,1)));s.half=Math.max(0,fin(o.half,0.05));
+  (Array.isArray(o.trades)?o.trades:[]).slice(0,1000).forEach((t,i)=>{if(!t||typeof t!=="object")return;const legs=(Array.isArray(t.legs)?t.legs:[]).filter(L=>L&&["call","put","stock"].includes(L.type)&&isFinite(L.qty)&&isFinite(L.paid)&&(L.type==="stock"||(L.K>0&&L.days>=0&&L.vol>0))).slice(0,20).map(L=>L.type==="stock"?{qty:+L.qty,type:L.type,paid:+L.paid}:{qty:+L.qty,type:L.type,K:+L.K,days:+L.days,vol:+L.vol,paid:+L.paid});
+    const marks=(Array.isArray(t.marks)?t.marks:[]).filter(m=>m&&fin(m.day,-1)>=0&&fin(m.S,0)>0&&isFinite(m.dv)).map(m=>({day:m.day,S:m.S,dv:m.dv}));
+    if(!legs.length||!marks.length||!(fin(t.S0,0)>0)||!isFinite(t.d0))return;
+    s.trades.push({id:i+1,theme:TH(t.theme).k,name:str(t.name,24),d0:+t.d0,S0:t.S0,legs,why:str(t.why,240),out:str(t.out,240),plan:t.plan===null?null:fin(t.plan,0),cost:Math.max(0,fin(t.cost,0)),marks,
+      adj:(Array.isArray(t.adj)?t.adj:[]).filter(a=>a&&isFinite(a.qty)&&fin(a.px,0)>0&&Number.isInteger(a.i)&&a.i>=0&&a.i<marks.length).map(a=>({i:a.i,qty:+a.qty,px:a.px})),end:t.end&&typeof t.end==="object"?{kept:!!t.end.kept,cost:Math.max(0,fin(t.end.cost,0))}:null});});
+  return s;};
+function store(){try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}}
+try{const s=typeof localStorage!=="undefined"&&localStorage.getItem(KEY);if(s)ST=cleanBook(JSON.parse(s));}catch(e){ST=fresh();}
+
+/* the legs held after mark i, hedges included */
+window.heldAt=(t,i)=>t.legs.concat((t.adj||[]).filter(a=>a.i<=i).map(a=>({qty:a.qty,type:"stock",paid:a.px})));
+const HEDGECOST=0.01;
+window.costOf=t=>t.cost+(t.adj||[]).reduce((s,a)=>s+Math.abs(a.qty)*HEDGECOST,0)+(t.end?t.end.cost:0);
+/* the whole life of a trade by cause, before costs. The legs are booked at the price paid, so take out the
+   difference between that price and the model, which is either the half-spread or a fill you typed */
+window.lifeOf=t=>{const o={delta:0,gamma:0,theta:0,vega:0,other:0};for(let i=1;i<t.marks.length;i++){const s=split(heldAt(t,i-1),t.S0,t.marks[i-1],t.marks[i]);Object.keys(o).forEach(k=>o[k]+=s[k]);}
+  o.fill=bookAt(t.legs,t.marks[0].S,t.marks[0].day,t.marks[0].dv,t.S0).t.pl;return o;};
+window.netOf=t=>{const n=t.marks.length-1,m=t.marks[n];return bookAt(heldAt(t,n),m.S,m.day,m.dv,t.S0).t.pl-(costOf(t)-t.cost);};
+/* fill at the model price plus or minus the half-spread where no price was typed */
+window.fillLegs=(legs,S0,half)=>{let cost=0;const L=legs.map(l=>{if(isFinite(l.paid))return {...l};const mid=POS.legAt(l,S0,0,0).px;if(l.type==="stock"){cost+=Math.abs(l.qty)*HEDGECOST;return {...l,paid:mid+Math.sign(l.qty)*HEDGECOST};}
+  const px=Math.max(0,mid+Math.sign(l.qty)*half);cost+=Math.abs(px-mid)*100*Math.abs(l.qty);return {...l,paid:px};});return {legs:L,cost};};
+const liveOpt=(t,m)=>t.legs.filter(L=>L.type!=="stock"&&L.days>m.day).reduce((s,L)=>s+Math.abs(L.qty),0);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+window.oneSet=legs=>{const q=legs.map(L=>L.type==="stock"?Math.abs(L.qty)/100:Math.abs(L.qty));if(q.some(x=>x<=0||!Number.isInteger(x)))return 1;return q.reduce(gcd);};
+/* the plan: worst case after entry cost, and how many sets the budget allows */
+window.planOf=(legs,S0,acct,risk,half)=>{const f=fillLegs(legs,S0,half),w=worst(f.legs,S0),n=oneSet(legs),one=-w.pl/n,budget=acct*risk/100;return {f,w,n,one,budget,sets:isFinite(one)&&one>0?Math.floor(budget/one+1e-9):0};};
+
+/* ── 03 · the planner ── */
+$("thm").innerHTML=THEMES.map(x=>`<option value="${x.k}">${x.t}</option>`).join("");
+const today=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);};
+$("dt").value=isoDay(today());$("legs").value=THEMES[0].legs;$("acct").value=String(ST.acct);$("riskp").value=String(ST.risk);$("half").value=String(ST.half);
+function form(){const a=numOf($("acct").value),r=numOf($("riskp").value),h=numOf($("half").value),S=numOf($("spot").value),B=readBook($("legs").value),d=dayNo($("dt").value),bad=[];
+  if(!(a>0))bad.push("an account size");if(!(r>0&&r<=100))bad.push("a risk between 0 and 100%");if(!(h>=0))bad.push("a half-spread");if(!(S>0))bad.push("a stock price");if(!isFinite(d))bad.push("a date");
+  if(B.bad.length)bad.push("every field of leg "+B.bad.join(" and "));else if(!B.legs.length)bad.push("at least one leg");else if(B.legs.length>20)bad.push("no more than 20 legs");return {a,r,h,S,d,legs:B.legs,bad};}
+const ED=POS.editor($("legform"),$("legs"),()=>drawPlan(),()=>dayNo($("dt").value));ED.load();
+function drawPlan(){
+  const f=form();$("legmsg").textContent=f.bad.length?"Needed: "+f.bad.join("; ")+".":"";if(f.bad.length){$("kv3").innerHTML="";return;}
+  const p=planOf(f.legs,f.S,f.a,f.r,f.h),L=p.f.legs,op=L.filter(l=>l.type!=="stock"),end=op.length?Math.min(...op.map(l=>l.days)):0,x0=f.S*0.7,x1=f.S*1.3,xs=[],a=[],b=[];
+  for(let i=0;i<=160;i++){const S=x0+(x1-x0)*i/160;xs.push(S);a.push(bookAt(L,S,0,0,f.S).t.pl);b.push(bookAt(L,S,end,0,f.S).t.pl);}
+  const lo=Math.min(0,...a,...b),hi=Math.max(0,...a,...b),pd=(hi-lo)*0.08||1,o=Fig($("cv3"),{h:280,x0,x1,y0:lo-pd,y1:hi+pd,pad:{l:66}});axes(o,v=>"$"+v.toFixed(f.S<20?1:0),v=>money(v),5,4);
+  clip(o,()=>{line(o,[x0,x1],[0,0],C("--grey"),1,[3,3]);line(o,xs,b,C("--ochre"),2.2,[5,4]);line(o,xs,a,C("--blue"),2.4);});vline(o,f.S,C("--verm"),"stock",[2,4]);
+  const g=bookAt(op,f.S,0,0,f.S).t,v=op.length?op.reduce((s,l)=>s+l.vol,0)/op.length/100:0,odds=op.length?winOdds(L,f.S,v):NaN,t=bookAt(L,f.S,0,0,f.S).t;
+  $("kv3").innerHTML=kvHTML([[g.val<0?"Options bring in":"Options cost",money(Math.abs(g.val))],["Entry cost, half-spreads",money(p.f.cost)],["Worst case",money(p.w.pl)+(isFinite(p.w.S)?" at $"+p.w.S.toFixed(0):"")],["Your budget",money(p.budget)],["Sets you hold / can hold",p.n+" / "+(isFinite(p.one)?p.sets:"none: no limit to the loss")],["Chance of a profit, at the options’ vol",isFinite(odds)?(100*odds).toFixed(0)+"%":"—"],["Theta a day",money(t.theta)],["Vega a point",money(t.vega)]]);
+}
+function openTrade(){
+  const f=form(),need=f.bad.slice();if(!$("why").value.trim())need.push("a reason");if(!$("out").value.trim())need.push("an exit rule");
+  if(need.length){$("planmsg").textContent="Before you open it, the plan needs "+need.join("; ")+".";return;}
+  const p=planOf(f.legs,f.S,f.a,f.r,f.h);ST.acct=f.a;ST.risk=f.r;ST.half=f.h;
+  ST.trades.push({id:1+Math.max(0,...ST.trades.map(t=>t.id)),theme:$("thm").value,name:$("nm").value.trim().slice(0,24)||"Unnamed",d0:f.d,S0:f.S,legs:p.f.legs,why:$("why").value.trim(),out:$("out").value.trim(),plan:isFinite(p.w.pl)?p.w.pl:null,cost:p.f.cost,marks:[{day:0,S:f.S,dv:0}],adj:[],end:null});
+  store();drawBook();$("planmsg").textContent="Opened on paper. Mark it in chapter 04."+(-p.w.pl>p.budget+0.5?" It is over your budget for one trade.":"");$("why").value="";$("out").value="";
+}
+
+/* ── 04 · marking ── */
+const last=t=>t.marks[t.marks.length-1],GK=["delta","gamma","theta","vega","other"];
+window.stress=(t,ds,dv)=>{const n=t.marks.length-1,m=t.marks[n],L=heldAt(t,n);return bookAt(L,m.S*(1+ds),m.day,m.dv+dv,t.S0).t.pl-bookAt(L,m.S,m.day,m.dv,t.S0).t.pl;};
+window.totals=T=>{const o={dollar:0,gamma1:0,theta:0,vega:0,net:0,down:0,up:0,themeDown:{},themeUp:{}};T.filter(t=>!t.end).forEach(t=>{const n=t.marks.length-1,m=t.marks[n],g=bookAt(heldAt(t,n),m.S,m.day,m.dv,t.S0).t,d=stress(t,-0.1,0.1),u=stress(t,0.1,-0.03);
+  o.dollar+=g.delta*m.S;o.gamma1+=g.gamma*m.S*m.S/100;o.theta+=g.theta;o.vega+=g.vega;o.net+=netOf(t);o.down+=d;o.up+=u;o.themeDown[t.theme]=(o.themeDown[t.theme]||0)+d;o.themeUp[t.theme]=(o.themeUp[t.theme]||0)+u;});return o;};
+const legName=(L,d0)=>(L.qty<0?"short ":"long ")+cnt(Math.abs(L.qty))+(L.type==="stock"?" shares":" × "+L.K+" "+L.type+", "+isoDay(d0+L.days))+" at "+L.paid.toFixed(2);
+const partRow=o=>GK.map(k=>`<td>${money(o[k])}</td>`).join("");
+function drawBook(){
+  const O=ST.trades.filter(t=>!t.end),Z=totals(ST.trades),lim=ST.acct*0.08;
+  $("tot").innerHTML=O.length?"<tr><th>Open book</th><th>Dollar delta</th><th>Delta change, 1% move</th><th>Theta a day</th><th>Vega a point</th><th>Down 10%, vol +10</th><th>Up 10%, vol −3</th><th>P&amp;L</th></tr><tr><td>"+O.length+(O.length===1?" trade":" trades")+"</td><td>"+[Z.dollar,Z.gamma1,Z.theta,Z.vega,Z.down,Z.up,Z.net].map(x=>money(x)).join("</td><td>")+"</td></tr>":"";
+  const msg=[];if(O.length){const dn=Z.down<=Z.up,bad=Math.min(Z.down,Z.up);msg.push([bad>=-lim,"the worse day for this book is the "+(dn?"fall":"rise")+", at "+money(bad)+". The limit is "+money(-lim)+", 8% of the account."]);
+    const neg=Object.entries(dn?Z.themeDown:Z.themeUp).filter(x=>x[1]<0),sum=neg.reduce((s,x)=>s+x[1],0);if(neg.length>1&&bad<0){const b=neg.sort((x,y)=>x[1]-y[1])[0];msg.push([b[1]/sum<=0.6,"“"+TH(b[0]).t+"” is "+(100*b[1]/sum).toFixed(0)+"% of what the losing themes cost that day. Above 60%, the book is really one trade."]);}
+    O.forEach(t=>{if(t.plan===null)msg.push([false,safe(t.name)+" has no limit to its loss."]);else if(-t.plan>ST.acct*ST.risk/100+0.5)msg.push([false,safe(t.name)+" can lose "+money(-t.plan)+", more than your "+money(ST.acct*ST.risk/100)+" for one trade."]);
+      const m=last(t);if(t.legs.some(L=>L.type!=="stock"&&L.days<=m.day))msg.push([false,safe(t.name)+" has a leg past its expiry. Its last mark must be the closing price on expiry day. Then close the trade."]);});}
+  $("lims").innerHTML=msg.map(m=>`<p class="say1 ${m[0]?"fine":"flag"}">${m[0]?"Inside the limit":"Act"}: ${m[1]}</p>`).join("");
+  $("open").innerHTML=O.map(t=>{const m=last(t),n=t.marks.length-1,g=bookAt(heldAt(t,n),m.S,m.day,m.dv,t.S0).t,f=lifeOf(t),d=n?split(heldAt(t,n-1),t.S0,t.marks[n-1],m):null;
+    return `<div class="trd"><h3>${safe(t.name)} <span class="lb" style="display:inline">${TH(t.theme).t}, opened ${isoDay(t.d0)}</span></h3><p class="q">${t.legs.concat(t.adj.map(a=>({qty:a.qty,type:"stock",paid:a.px}))).map(L=>legName(L,t.d0)).join("; ")}</p><p class="q"><b>Why:</b> ${safe(t.why)}<br><b>Out:</b> ${safe(t.out)}</p>
+<div class="tblwrap"><table class="bk"><tr><th class="nw">Marked ${isoDay(t.d0+m.day)}</th>${GK.map(k=>"<th>"+PART[k]+"</th>").join("")}<th>Total</th></tr>${d?`<tr><td>Since the last mark</td>${partRow(d)}<td>${money(d.total)}</td></tr>`:""}<tr><td>Since the open</td>${partRow(f)}<td>${money(GK.reduce((s,k)=>s+f[k],0))}</td></tr></table></div>
+<p class="say1">Stock ${m.S.toFixed(2)}, vol ${m.dv<0?"−":"+"}${Math.abs(100*m.dv).toFixed(1)} points since the open. Options worth ${money(bookAt(t.legs.filter(L=>L.type!=="stock"),m.S,m.day,m.dv,t.S0).t.val)}. P&amp;L after costs: <b>${money(netOf(t))}</b>. Delta ${cnt(g.delta)} shares, theta ${money(g.theta)} a day, vega ${money(g.vega)} a point.</p>
+<div class="fld"><label>Date<input class="in1" type="date" data-f="d" value="${isoDay(Math.max(t.d0+m.day,today()))}"></label><label>Stock price<input class="in1" data-f="S" inputmode="decimal" value="${m.S}"></label><label>Vol change since the open, points<input class="in1" data-f="v" inputmode="text" value="${+(100*m.dv).toFixed(2)}"></label></div>
+<div class="btnrow"><button class="act" data-act="mark" data-t="${t.id}">Mark it</button><button class="act ghost" data-act="flat" data-t="${t.id}">Hedge to flat with stock</button><button class="act ghost" data-act="close1" data-t="${t.id}">Close, as planned</button><button class="act ghost" data-act="close0" data-t="${t.id}">Close, off plan</button></div><p class="say1 flag" data-msg></p></div>`;}).join("")||'<p class="say1">No open trades. Plan one in chapter 03, or load the example to see how the page reads.</p>';
+  $("bookbtns").style.display=ST.trades.length?"none":"";
+  drawReview();
+}
+/* add a mark; the same day replaces that day's mark unless a hedge hangs on it */
+window.addMark=(t,day,S,dv)=>{const m=last(t);if(!(S>0)||!isFinite(dv)||!isFinite(day))return "Enter a date, a price and a vol change.";if(day<m.day)return "That date is before the last mark, "+isoDay(t.d0+m.day)+".";if(t.legs.some(L=>L.vol&&L.vol/100+dv<=0))return "That vol change would take a leg to zero vol or below.";
+  const n=t.marks.length-1;if(day===m.day&&n>0&&!t.adj.some(a=>a.i===n))t.marks[n]={day,S,dv};else t.marks.push({day,S,dv});return "";};
+window.endTrade=(t,kept,half)=>{t.end={kept,cost:liveOpt(t,last(t))*100*half};};
+
+/* ── 05 · the review ── */
+window.review=T=>{const by={};T.filter(t=>t.end).forEach(t=>{const r=by[t.theme]=by[t.theme]||{n:0,win:0,sum:0,sq:0,worst:Infinity,cost:0,part:{delta:0,gamma:0,theta:0,vega:0,other:0,fill:0}},x=netOf(t),f=lifeOf(t);r.n++;r.win+=x>0;r.sum+=x;r.sq+=x*x;r.worst=Math.min(r.worst,x);r.cost+=costOf(t);Object.keys(r.part).forEach(k=>r.part[k]+=f[k]);});
+  Object.values(by).forEach(r=>{r.avg=r.sum/r.n;r.sd=r.n>1?Math.sqrt(Math.max(0,(r.sq-r.n*r.avg*r.avg)/(r.n-1))):NaN;r.luck=r.n>=5&&r.sd>0?1-ncdf(r.avg/(r.sd/Math.sqrt(r.n))):NaN;});return by;};
+function drawReview(){
+  const Z=ST.trades.filter(t=>t.end),R=review(ST.trades),ks=THEMES.map(x=>x.k).filter(k=>R[k]);
+  if(!Z.length){["rev","src","closed"].forEach(i=>$(i).innerHTML="");$("revmsg").textContent="Nothing closed yet. The review starts with your first closed trade.";$("keptmsg").textContent="";return;}
+  $("rev").innerHTML="<tr><th>Theme</th><th>Trades</th><th>Won</th><th>Average</th><th>Worst</th><th>Costs</th><th>Total</th><th>Luck</th></tr>"+ks.map(k=>{const r=R[k];return `<tr><td>${TH(k).t}</td><td>${r.n}</td><td>${(100*r.win/r.n).toFixed(0)}%</td><td>${money(r.avg)}</td><td>${money(r.worst)}</td><td>${money(r.cost)}</td><td>${money(r.sum)}</td><td>${isFinite(r.luck)?(100*r.luck).toFixed(0)+"%":"too few"}</td></tr>`;}).join("");
+  $("src").innerHTML="<tr><th>Where it came from</th>"+GK.map(k=>"<th>"+PART[k]+"</th>").join("")+"</tr>"+ks.map(k=>`<tr><td>${TH(k).t}</td>${GK.map(p=>`<td>${TH(k).src.includes(p)?"<b>"+money(R[k].part[p])+"</b>":money(R[k].part[p])}</td>`).join("")}</tr>`).join("");
+  $("revmsg").innerHTML=ks.map(k=>{const r=R[k],q=GK.reduce((s,p)=>s+r.part[p],0),own=TH(k).src.reduce((s,p)=>s+r.part[p],0);return TH(k).t+": the parts in bold made "+money(own)+" of "+money(q)+" before costs."+(q>0&&own<=0?" <span class=\"flag\">The profit did not come from the theme.</span>":"");}).join("<br>");
+  const a=Z.filter(t=>t.end.kept),b=Z.filter(t=>!t.end.kept),m=x=>x.reduce((s,t)=>s+netOf(t),0)/x.length;$("keptmsg").textContent="Closed as planned: "+a.length+(a.length?", "+money(m(a))+" on average":"")+". Closed off plan: "+b.length+(b.length?", "+money(m(b))+" on average":"")+".";
+  $("closed").innerHTML='<div class="tblwrap"><table class="bk"><tr><th>Closed trades</th><th>Opened</th><th>Days</th><th>Planned worst</th><th>Result</th><th>Plan kept</th></tr>'+Z.slice().reverse().map(t=>`<tr><td>${safe(t.name)}</td><td>${isoDay(t.d0)}</td><td>${last(t).day}</td><td>${t.plan===null?"no limit":money(t.plan)}</td><td>${money(netOf(t))}</td><td>${t.end.kept?"yes":"no"}</td></tr>`).join("")+"</table></div>";
+}
+window.recordCSV=T=>{const q=x=>{const s=String(x);return '"'+(/^[=+\-@\t]/.test(s)&&!/^-?[\d.]+$/.test(s)?"'":"")+s.replace(/"/g,'""')+'"';};return ["theme,name,opened,days,planned_worst,delta,gamma,theta,vega,other,costs,result,plan_kept,why,exit"].concat(T.filter(t=>t.end).map(t=>{const f=lifeOf(t);return [q(TH(t.theme).t),q(t.name),isoDay(t.d0),last(t).day,t.plan===null?"":t.plan.toFixed(2),...GK.map(k=>f[k].toFixed(2)),costOf(t).toFixed(2),netOf(t).toFixed(2),t.end.kept?"yes":"no",q(t.why),q(t.out)].join(",");})).join("\n")+"\n";};
+
+/* an example month: [theme, name, day opened, marks, kept (null while open), sets, hedges] */
+window.demoBook=()=>{const d0=dayNo("2026-01-05"),b=fresh();
+  [["event","Retailer",0,[[1,104,-.22]],true,2],["event","Chip maker",8,[[1,96.5,-.25]],true,2],["event","Airline",15,[[1,109,-.2]],true,2],["event","Software",22,[[1,101,-.24]],true,2],["event","Bank",24,[[1,98,-.23]],false,2],
+   ["premium","Index",1,[[7,101,-.01],[14,102.5,-.02],[24,102,-.03]],true,2],["premium","Index",14,[[5,98,.02],[9,93.5,.06]],false,2],
+   ["premium","Index",30,[[4,100.5,0],[8,101,-.01]],null,2],["term","Drug maker",28,[[5,101,.01],[10,102,0]],null,3],["cheap","Utility",26,[[5,103,0],[12,99,.01]],null,1,[[1,-20]]]
+  ].forEach(([theme,name,day,marks,kept,n,hedge],i)=>{const x=TH(theme),legs=readBook(x.legs).legs.map(L=>({...L,qty:L.qty*n})),p=planOf(legs,100,b.acct,b.risk,b.half);
+    const t={id:i+1,theme,name,d0:d0+day,S0:100,legs:p.f.legs,why:x.b,out:x.exit,plan:p.w.pl,cost:p.f.cost,marks:[{day:0,S:100,dv:0}],adj:[],end:null};marks.forEach(m=>addMark(t,m[0],m[1],m[2]));(hedge||[]).forEach(h=>t.adj.push({i:h[0],qty:h[1],px:t.marks[h[0]].S}));if(kept!==null)endTrade(t,kept,b.half);b.trades.push(t);});return b;};
+
+function give(name,text,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+let sure=0;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,t=ST.trades.find(x=>x.id===+b.dataset.t);
+  if(a!=="reset")sure=0;
+  if(a==="theme"){const x=TH(b.dataset.k);$("thm").value=x.k;$("legs").value=x.legs;ED.load();$("spot").value="100";$("why").value=x.b;$("out").value=x.exit;drawPlan();$("c3").scrollIntoView({behavior:"smooth"});}
+  else if(a==="open")openTrade();
+  else if(a==="fit"){const f=form();if(f.bad.length){drawPlan();return;}const p=planOf(f.legs,f.S,f.a,f.r,f.h);if(!p.sets){$("planmsg").textContent=isFinite(p.one)?"One set can lose "+money(p.one)+", which is more than your budget of "+money(p.budget)+". Use closer strikes or skip it.":"The loss has no limit, so no size fits a budget. Buy a wing first.";return;}
+    $("legs").value=f.legs.map(L=>[L.qty/p.n*p.sets,L.type].concat(L.type==="stock"?(isFinite(L.paid)?["","","",L.paid]:[]):[L.K,L.days,L.vol].concat(isFinite(L.paid)?[L.paid]:[])).join(",")).join("\n");ED.load();$("planmsg").textContent="Set to "+p.sets+(p.sets===1?" set.":" sets.");drawPlan();}
+  else if(t&&["mark","flat","close1","close0"].includes(a)){const card=b.closest(".trd"),v=k=>card.querySelector('[data-f="'+k+'"]').value,m=last(t),day=dayNo(v("d"))-t.d0,S=numOf(v("S")),dv=numOf(v("v"))/100;let err="";
+    if(day!==m.day||S!==m.S||Math.abs(dv-m.dv)>1e-9||a==="mark")err=addMark(t,day,S,dv);
+    if(err){card.querySelector("[data-msg]").textContent=err;return;}
+    if(a==="flat"){const n=t.marks.length-1,z=last(t),q=-Math.round(bookAt(heldAt(t,n),z.S,z.day,z.dv,t.S0).t.delta);if(q)t.adj.push({i:n,qty:q,px:z.S});}
+    if(a==="close1"||a==="close0")endTrade(t,a==="close1",ST.half);
+    store();drawBook();}
+  else if(a==="demo"){ST=demoBook();store();drawBook();$("bookmsg").textContent="This is a made-up month. Clear it in chapter 05 before you start your own.";$("iomsg").textContent="";}
+  else if(a==="csv")give("paper-record.csv",recordCSV(ST.trades),"text/csv");
+  else if(a==="save")give("paper-book.json",JSON.stringify(ST),"application/json");
+  else if(a==="reset"){if(!sure){sure=1;$("iomsg").textContent="This deletes every trade in the book. Save a backup first if you want one, then press Clear again.";return;}sure=0;ST=fresh();store();drawBook();$("bookmsg").textContent="";$("iomsg").textContent="The book is empty.";}
+});
+$("dt").addEventListener("input",()=>ED.sync());
+["acct","riskp","half","spot","dt","thm"].forEach(i=>$(i).addEventListener("input",()=>drawPlan()));
+$("load").addEventListener("change",ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;if(f.size>5e6){$("iomsg").textContent="That file is too large.";return;}f.text().then(x=>{let o;try{o=JSON.parse(x);}catch(e){}if(!o||!Array.isArray(o.trades)){$("iomsg").textContent="That is not a backup of this book.";return;}
+  const s=cleanBook(o);if(ST.trades.length&&!sure){sure=1;$("iomsg").textContent="Loading replaces the "+ST.trades.length+" trades here with "+s.trades.length+". Choose the file again to go ahead.";return;}sure=0;ST=s;store();drawBook();$("iomsg").textContent="Loaded "+s.trades.length+" trades.";});ev.target.value="";});
+
+function drawAll(){draw1();drawPlan();}
+drawBook();
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

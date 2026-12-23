@@ -276,11 +276,11 @@
   <div class="chead">
     <div class="cnum">07</div>
     <h2>Read the position, not the legs</h2>
-    <p class="dek">Enter what you hold, one line each. Read the total, move the stock, and save it to a file you can load tomorrow.</p>
+    <p class="dek">Enter what you hold, one row for each leg. Read the total, move the stock, and save it to a file you can load tomorrow.</p>
   </div>
   <div class="prose">
     <p class="lead">The example owns 300 shares, is short a 110 call and a 90 put ten times each, and owns ten 85 puts. Each piece sounds cautious. Together they are long 233 shares, collect about $44 a day, and lose about $4,100 if the stock falls 10% and vol rises 10 points. That is 94 days of collecting, gone in one move.</p>
-    <p>Each line is <b>quantity, type, strike, days left, vol, price paid</b>. Use a minus sign for a sale. One option contract covers 100 shares, and stock is counted in shares. Leave the price out and the tool assumes you paid the model price on the day you opened. Put in the price you were really filled at, because the difference is the first cost of the trade.</p>
+    <p>Fill in one row for each leg. One option contract covers 100 shares, and stock is counted in shares. Leave the price out and the tool assumes you paid the model price on the day you opened. Put in the price you were really filled at, because the difference is the first cost of the trade.</p>
     <p>The last two rows of the panel are the ones to read every day. They move the stock and the vol together, the way they tend to move. If either number is more than you are willing to lose, the position is too large, whatever it earns in a day. <a href="book.html" style="color:var(--blue)">The book</a> takes this further.</p>
   </div>
   <figure class="bleed">
@@ -290,12 +290,14 @@
           <span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>On the day you chose</span><span><i class="swl" style="background:var(--ochre)"></i>At the first expiry</span></span></div>
         <canvas id="cv7" height="290"></canvas>
         <div class="tblwrap"><table class="sheet" id="tab7"></table></div>
+        <h4 style="margin:22px 0 8px">Your legs</h4>
+        <div id="form7"></div>
+        <p class="simmsg" id="msg7" role="status" style="min-height:0"></p>
+        <div class="btnrow"><button class="act ghost" id="demo7">Example</button></div>
+        <details class="legtext"><summary>Paste legs as text</summary><label class="tl" for="book7">quantity, type, strike, days, vol, paid</label><textarea class="px2" id="book7" spellcheck="false"></textarea></details>
       </div>
       <div class="rail panel">
-        <h4>Your legs</h4>
-        <label class="tl" for="book7">qty, type, strike, days, vol, paid</label><textarea class="px2" id="book7" spellcheck="false"></textarea>
-        <p class="simmsg" id="msg7" role="status" style="min-height:0"></p>
-        <div class="btnrow"><button class="act ghost" id="call7">+ call</button><button class="act ghost" id="put7">+ put</button><button class="act ghost" id="stk7">+ stock</button><button class="act ghost" id="demo7">Example</button></div>
+        <h4>Keep it, move it</h4>
         <div class="btnrow"><button class="act" id="save7">Save as CSV</button></div>
         <label class="tl" for="file7">Load a CSV</label><input class="px1" id="file7" type="file" accept=".csv,text/csv,text/plain">
         <div id="ctl7" style="margin-top:14px"></div>
@@ -316,6 +318,7 @@
 
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
+<script src="assets/position.js"></script>
 <script src="assets/problems.js"></script>
 <script src="assets/problem-sets.js"></script>
 <script>
@@ -538,15 +541,8 @@ window.letf=(mu,v,L)=>({one:mu-v*v/2,lev:L*mu-L*L*v*v/2,naive:L*(mu-v*v/2),drag:
    06 — event calendar: ordinary days, weekends and dated events add up to a curve
    ══════════════════════════════════════════════ */
 const s6={v:0.28,w:0.2};
-const DAY=86400000,safe=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-/* a date as a whole number of days, or NaN: 2026-01-28 or 1/28/2026, and it must exist */
-window.dayNo=t=>{let m=String(t).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/),y,a,b;
-  if(m)[y,a,b]=[+m[1],+m[2],+m[3]];else{m=String(t).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(!m)return NaN;[a,b,y]=[+m[1],+m[2],+m[3]];}
-  const d=new Date(Date.UTC(y,a-1,b));return d.getUTCMonth()===a-1&&d.getUTCDate()===b?Math.round(d.getTime()/DAY):NaN;};
-const isoDay=n=>new Date(n*DAY).toISOString().slice(0,10),weekend=n=>{const k=new Date(n*DAY).getUTCDay();return k===0||k===6;};
-/* one CSV line, quotes respected; commas, tabs or semicolons */
-window.csvCells=l=>{const o=[];let c="",q=false;for(const ch of l){if(ch==='"')q=!q;else if(!q&&(ch===","||ch==="\t"||ch===";")){o.push(c.trim());c="";}else c+=ch;}o.push(c.trim());return o;};
-const numOf=t=>{const s=String(t).replace(/[$%,\s]/g,"").replace("−","-");return s===""?NaN:Number(s);};
+const {isoDay,weekend,numOf}=POS;
+["dayNo","csvCells","readBook","legAt","bookAt","bookCSV"].forEach(k=>window[k]=POS[k]);
 /* lines of date, number, name. A line that cannot be read is reported, never dropped in silence */
 window.readDates=(txt,need)=>{const rows=[],bad=[];String(txt).split(/\r?\n/).forEach((l,i)=>{if(!l.trim())return;const c=csvCells(l),d=dayNo(c[0]),x=numOf(c[1]);
   if(i===0&&!/\d/.test(l))return;if(!isFinite(d)||(c[1]&&!isFinite(x))||(need&&!isFinite(x))||x<0){bad.push(i+1);return;}rows.push({d,x,name:c[2]||""});});return {rows:rows.sort((a,b)=>a.d-b.d),bad};};
@@ -594,26 +590,8 @@ const RAW6={ev:"2026-01-28, 6, earnings\n2026-03-18, 1.5, rate decision\n2026-04
 /* ══════════════════════════════════════════════
    07 — a position, its blotter, and a file to keep it in
    ══════════════════════════════════════════════ */
-const s7={S0:100,S:100,day:0,dv:0},R7=0.045;
-const HEAD=["qty","type","strike","days","vol","paid"];
-/* qty, type, strike, days, vol, paid. A header row may put them in any order and add others */
-window.readBook=txt=>{const legs=[],bad=[];let col={qty:0,type:1,strike:2,days:3,vol:4,paid:5},first=true;
-  String(txt).split(/\r?\n/).forEach((l,i)=>{if(!l.trim())return;const c=csvCells(l);
-    if(first){first=false;const h=c.map(x=>x.toLowerCase());if(h.includes("qty")&&h.includes("type")){col={};HEAD.forEach(k=>col[k]=h.indexOf(k));return;}}
-    const at=k=>col[k]>=0&&c[col[k]]!==undefined?c[col[k]]:"",type=at("type").toLowerCase(),L={qty:numOf(at("qty")),type,paid:numOf(at("paid"))};
-    if(type==="total")return;
-    if(!["call","put","stock"].includes(type)||!isFinite(L.qty)||(at("paid")&&!isFinite(L.paid))){bad.push(i+1);return;}
-    if(type!=="stock"){L.K=numOf(at("strike"));L.days=numOf(at("days"));L.vol=numOf(at("vol"));if(!(L.K>0)||!(L.days>=0)||!(L.vol>0)){bad.push(i+1);return;}}
-    legs.push(L);});return {legs,bad};};
-/* price a share and greeks for the whole line, in shares, dollars a day and dollars a point */
-window.legAt=(L,S,day,dv)=>{if(L.type==="stock")return {px:S,val:L.qty*S,delta:L.qty,gamma:0,theta:0,vega:0};
-  const call=L.type==="call",n=L.qty*100,T=(L.days-day)/365;if(T<=0){const px=Math.max(0,call?S-L.K:L.K-S);return {px,val:n*px,delta:px>0?(call?n:-n):0,gamma:0,theta:0,vega:0};}
-  const g=bs(S,L.K,T,Math.max(0.01,L.vol/100+dv),R7,0,call);return {px:g.price,val:n*g.price,delta:n*g.delta,gamma:n*g.gamma,theta:n*g.theta/365,vega:n*g.vega/100};};
-const paidOf=(L,S0)=>isFinite(L.paid)?L.paid:legAt(L,S0,0,0).px;
-window.bookAt=(legs,S,day,dv,S0)=>{const t={val:0,delta:0,gamma:0,theta:0,vega:0,pl:0};const rows=legs.map(L=>{const g=legAt(L,S,day,dv);g.pl=g.val-paidOf(L,S0)*L.qty*(L.type==="stock"?1:100);Object.keys(t).forEach(k=>t[k]+=g[k]);return g;});return {rows,t};};
-window.bookCSV=(legs,s)=>{const f=(x,d)=>String(+x.toFixed(d)),b=bookAt(legs,s.S,s.day,s.dv,s.S0);
-  return [HEAD.concat("value","delta","gamma","theta","vega","pnl").join(",")].concat(legs.map((L,i)=>{const g=b.rows[i],o=L.type!=="stock";return [L.qty,L.type,o?L.K:"",o?L.days:"",o?L.vol:"",f(paidOf(L,s.S0),4),f(g.val,2),f(g.delta,2),f(g.gamma,3),f(g.theta,2),f(g.vega,2),f(g.pl,2)].join(",");})).join("\n")+"\n";};
-const RAW7="qty,type,strike,days,vol,paid\n-10,call,110,30,28\n-10,put,90,30,34\n10,put,85,30,37\n300,stock";
+const s7={S0:100,S:100,day:0,dv:0};
+const RAW7="-10,call,110,30,28\n-10,put,90,30,34\n10,put,85,30,37\n300,stock";
 (function(){
   const $=i=>document.getElementById(i),ta=$("book7");ta.value=RAW7;
   sliders($("ctl7"),[
@@ -623,17 +601,13 @@ const RAW7="qty,type,strike,days,vol,paid\n-10,call,110,30,28\n-10,put,90,30,34\
     {id:"x7",k:"dv",lbl:"Δσ",name:"Every vol moves by",min:-0.2,max:0.4,step:0.01,fmt:v=>(v<0?"−":"+")+Math.abs(v*100).toFixed(0)+" pts"}
   ],s7,()=>draw(),"c7");
   window.draw7=draw;
-  ta.addEventListener("input",()=>draw());
-  const add=l=>{ta.value=String(ta.value).replace(/\s*$/,"")+"\n"+l;draw();};
-  $("call7").addEventListener("click",()=>add("1,call,"+s7.S.toFixed(0)+",30,30"));
-  $("put7").addEventListener("click",()=>add("1,put,"+s7.S.toFixed(0)+",30,30"));
-  $("stk7").addEventListener("click",()=>add("100,stock"));
-  $("demo7").addEventListener("click",()=>{ta.value=RAW7;draw();});
+  const ed=POS.editor($("form7"),ta,()=>draw());ed.load();
+  $("demo7").addEventListener("click",()=>{ta.value=RAW7;ed.load();draw();});
   $("save7").addEventListener("click",()=>{const L=readBook(ta.value).legs;if(!L.length)return;const u=URL.createObjectURL(new Blob([bookCSV(L,s7)],{type:"text/csv"})),a=document.createElement("a");a.href=u;a.download="position.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);});
-  $("file7").addEventListener("change",ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;if(f.size>200000){$("msg7").textContent="That file is too large for a position.";return;}f.text().then(t=>{ta.value=t;draw();});ev.target.value="";});
+  $("file7").addEventListener("change",ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;if(f.size>200000){$("msg7").textContent="That file is too large for a position.";return;}f.text().then(t=>{ta.value=t;const bad=ed.load();draw();if(bad.length)$("msg7").textContent="Left out line "+bad.join(", ")+" of the file: it could not be read.";});ev.target.value="";});
   function draw(){
     const B=readBook(ta.value),L=B.legs.slice(0,60);
-    $("msg7").textContent=(B.bad.length?"Could not read line "+B.bad.join(", ")+". Each line is quantity, call, put or stock, strike, days, vol. ":"")+(L.length?"":"Add a leg to begin.");
+    $("msg7").textContent=(B.bad.length?"Fill in every field of leg "+B.bad.join(" and ")+". It is not counted yet. ":"")+(L.length?"":"Add a leg to begin.");
     if(!L.length){$("tab7").innerHTML="";$("kv7").innerHTML="";return;}
     const x0=s7.S0*0.7,x1=s7.S0*1.3,xs=[],now=[],end=[],op=L.filter(l=>l.type!=="stock"),first=op.length?Math.max(s7.day,Math.min(...op.map(l=>l.days))):s7.day;
     for(let i=0;i<=160;i++){const S=x0+(x1-x0)*i/160;xs.push(S);now.push(bookAt(L,S,s7.day,s7.dv,s7.S0).t.pl);end.push(bookAt(L,S,first,s7.dv,s7.S0).t.pl);}
@@ -644,7 +618,7 @@ const RAW7="qty,type,strike,days,vol,paid\n-10,call,110,30,28\n-10,put,90,30,34\
     const b=bookAt(L,s7.S,s7.day,s7.dv,s7.S0),n=(x,d)=>(x<0&&+Math.abs(x).toFixed(d)!==0?"−":"")+Math.abs(x).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
     const m=x=>(Math.round(x)<0?"−$":"$")+Math.abs(Math.round(x)).toLocaleString("en-US");
     const row=(t,g)=>"<tr><td>"+t+"</td><td>"+n(g.val,0)+"</td><td>"+n(g.delta,0)+"</td><td>"+n(g.gamma,1)+"</td><td>"+n(g.theta,0)+"</td><td>"+n(g.vega,0)+"</td><td>"+n(g.pl,0)+"</td></tr>";
-    $("tab7").innerHTML="<tr><th>Leg</th><th>Value $</th><th>Delta sh</th><th>Gamma sh/$</th><th>Theta $/day</th><th>Vega $/pt</th><th>P&amp;L $</th></tr>"+L.map((l,i)=>row(n(l.qty,0)+" "+(l.type==="stock"?"shares":l.K+" "+l.type+", "+Math.max(0,l.days-s7.day)+"d"),b.rows[i])).join("")+row("<b>Total</b>",b.t);
+    $("tab7").innerHTML="<tr><th>Leg</th><th>Value $</th><th>Delta sh</th><th>Gamma sh/$</th><th>Theta $/day</th><th>Vega $/pt</th><th>P&amp;L $</th></tr>"+L.map((l,i)=>row(n(l.qty,0)+(l.type==="stock"?" shares":" × "+l.K+" "+l.type+", "+Math.max(0,l.days-s7.day)+"d"),b.rows[i])).join("")+row("<b>Total</b>",b.t);
     const dn=bookAt(L,s7.S*0.9,s7.day,s7.dv+0.1,s7.S0).t.pl-b.t.pl,up=bookAt(L,s7.S*1.1,s7.day,s7.dv-0.03,s7.S0).t.pl-b.t.pl;
     $("kv7").innerHTML=kvHTML([["P&L so far",m(b.t.pl)],["Dollar delta",m(b.t.delta*s7.S)],["Gamma for a 1% move",n(b.t.gamma*s7.S/100,1)+" sh"],["Down 10%, vol +10",m(dn)],["Up 10%, vol −3",m(up)]]);
   }

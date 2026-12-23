@@ -43,7 +43,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 
 14. Toolkit: event calendar and position builder (CSV in and out): **done** (`tools.html` 06 and 07).
 15. American English throughout, spelling and idiom: **done** (“expensive”, not “dear”; “bid-ask”, not “bid-offer”).
-16. A paper-trading page: plan a trade by theme, size it, mark it, explain the P&L, review the record.
+16. The paper book: **done** (`paper.html`). Themes, a planner that sizes from the worst loss, daily marks split by greek, limits, a review by theme.
 17. Walk the course as a beginner from day 1: undefined terms, jumps, confusing sentences.
 18. One list of weak spots from the sheets, the exam and the drills, with links to chapter and practice.
 19. More worked examples on the hardest topics: higher-order greeks, skew, variance, hedging P&L.
@@ -713,6 +713,15 @@ cone from pasted closes; expected P&L of a delta-hedged option,
 vega·(σr² − σi²)/2σi; Kelly sizing for option bets; volatility drag and
 leveraged-ETF decay, −(L² − L)σ²/2; an event calendar (dates to a term structure,
 and a quote back to an event move); a position builder with CSV save and load.
+
+## Companion · The Paper Book  ✅ live (paper.html)
+
+A trade journal that prices itself. 01: a trade that wins 92% and loses $10 on average has a
+perfect record after 14 tries 31% of the time. 02: six themes, each with one defined-risk
+example and the P&L parts it should earn from. 03: the planner. 04: marks, stock hedges, two
+bad days against 8% of the account. 05: results by theme and by cause, with a luck figure.
+State `ov-paper-v1`; anything loaded goes through `cleanBook`. Pricing and the leg form are in
+`assets/position.js`, shared with the toolkit.
 
 ## Companion · The Program  ✅ live (program.html)
 
