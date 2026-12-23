@@ -59,7 +59,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 26. **Done** (`today.html`, chapter 03). A weekly routine for the paper book on one printed page: before the week, at each close, on Friday.
 27. Reread the pages that got new text this month: **done**.
 28. **Done** (`POS.fromQuote`, `POS.shiftFor`). Enter an option by its price in the leg form: type the bid and the ask and the page finds the vol and says what crossing costs. Mark a trade by typing what it is worth.
-29. Managing a trade: when it is going right, when it is tested, before a dividend, near expiry. Close, roll, hedge or leave, judged only on what comes next. With a decision to take each day.
+29. **Done** (`manage.html`). Managing a trade: when it is going right, when it is tested, before a dividend, near expiry. Close, roll, hedge or leave, judged only on what comes next. With a decision to take each day.
 30. **Done** (`book-lab.html`). The book lab: mix the themed trades over the same 59 real months and one crash. How they move together, the worst month of the mix, and a target to hit.
 31. A fifth workbook: keep the P&L of a small book by greek, with real moves and blanks to fill.
 32. The rules around a small account in the US, with sources: contract types, fees, settlement, assignment, margin and taxes.

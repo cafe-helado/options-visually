@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Managing an options trade: close, roll, hedge or leave</title>
+<meta name="description" content="What to do with an options trade that is winning, losing, about to pay a dividend or about to expire, with eight mornings to decide on.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Managing an options trade: close, roll, hedge or leave">
+<meta property="og:description" content="What to do with an options trade that is winning, losing, about to pay a dividend or about to expire, with eight mornings to decide on.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<style>
+  .bk{font-family:var(--mono);font-size:12.5px;border-collapse:collapse;width:100%} .bk th,.bk td{padding:7px 8px;border-bottom:1px solid var(--hair);text-align:right} .bk th:first-child,.bk td:first-child{text-align:left} .bk th{font-weight:400;color:var(--ink2)}
+  .wide1{max-width:980px;margin:0 auto 26px;padding:0 16px}
+  .choose{display:flex;flex-direction:column;gap:8px} .choose .act{width:100%} .choose .act[aria-pressed="true"]{border-color:var(--blue);box-shadow:inset 3px 0 0 var(--blue)}
+  #morns .check{display:none} #morns .check.on{display:block}
+</style>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">Companion &middot; Managing a trade</span>
+  </div>
+</header>
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>Forget your price</span><i></i></a>
+  <a href="#c2"><span>Going right</span><i></i></a>
+  <a href="#c3"><span>Tested</span><i></i></a>
+  <a href="#c4"><span>Before a dividend</span><i></i></a>
+  <a href="#c5"><span>The last day</span><i></i></a>
+  <a href="#c6"><span>Eight mornings</span><i></i></a>
+  <a href="#c7"><span>Write it down first</span><i></i></a>
+</nav>
+<main>
+<div class="orient">
+  <h2>Managing a trade</h2>
+  <p class="lede">Close, roll, hedge or leave it alone. Every one of these is a new decision, and only what comes next should count.</p>
+  <p>One trade runs through this page. The stock is at $100 and you sell the 30-day 95 put and buy the 90 put. You collect $<b data-e="put(100,95,30,30)-put(100,90,30,30)">0.93</b> a share. Options are priced at 30 vol and a 4.5% interest rate, and every option costs 3 cents a share to trade, each way.</p>
+</div>
+
+<section class="chapter" id="c1">
+  <div class="chead"><div class="cnum">01</div><h2>Forget the price you got</h2><p class="dek">Your entry price decides what you made so far. It says nothing about what to do now.</p></div>
+  <figure class="bleed"><div class="split wide">
+    <div><div class="figtop"><h3>What one spread makes from today, compared with closing now</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>From today to expiration</span><span><i class="swl" style="background:var(--grey)"></i>Counted from your entry</span></span></div>
+      <canvas id="cv1"></canvas><p class="simmsg" id="msg1" role="status"></p></div>
+    <div class="rail panel"><h4>Today</h4><div id="ctl1"></div><div class="kv" id="kv1"></div></div>
+  </div></figure>
+  <div class="prose">
+    <p>Move the entry price. The grey line slides up and down. The blue line stays where it is, because the market does not know what you were paid.</p>
+    <p>The blue line is the trade you would open if you did nothing. So ask one question each day: <b>with no position, would I sell this spread at today’s price?</b> If the answer is no, close it.</p>
+  </div>
+  <div class="try"><span class="lab">Try this</span><p>The stock is at $104 with 15 days left. How much is still to win, and how much could you lose? Guess, then look.</p><div class="btnrow"><button class="act" data-preset="c1" data-patch='{"S":104,"d":15}' data-focus="cv1">Stock at $104</button><button class="act" data-preset="c1" data-patch='{"S":94,"d":15}' data-focus="cv1">Stock at $94</button></div></div>
+  <div class="prose"><p>At $104 the spread costs $<b data-e="put(104,95,15,30)-put(104,90,15,30)">0.15</b> to buy back. You can still win $<b data-e="100*(put(104,95,15,30)-put(104,90,15,30))">15</b> and you can still lose $<b data-e="100*(5-put(104,95,15,30)+put(104,90,15,30))">485</b>. You would never open that trade. Holding it is the same trade.</p></div>
+</section>
+
+<section class="chapter" id="c2">
+  <div class="chead"><div class="cnum">02</div><h2>When it is going right</h2><p class="dek">Taking profits early wins more often. It does not earn more per trade.</p></div>
+  <figure class="bleed"><div class="split wide">
+    <div><div class="figtop"><h3>Average result of one spread, by how much the stock really moves</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Your rule</span><span><i class="swl" style="background:var(--grey)"></i>Always held to the end</span></span></div>
+      <canvas id="cv2"></canvas></div>
+    <div class="rail panel"><h4>Your rule</h4><div id="ctl2"></div><div class="kv" id="kv2"></div></div>
+  </div></figure>
+  <div class="prose">
+    <p>You sold at 30 vol. If the stock then moves at 30, no rule makes money. Every one of them loses about what it pays in costs, and leaving early pays them more often.</p>
+    <p>Close at half of the profit and you win 85% of the time instead of 76%. The average is a little worse, because the wins are half as large and the losses are still there.</p>
+  </div>
+  <div class="wide1"><div class="tblwrap"><table class="bk"><tr><th>Rule, checked at each close</th><th>Wins</th><th>Average loss when it loses, to the nearest $10</th><th>Days held</th><th>Average at 30 vol</th><th>Average at 25 vol</th></tr>
+    <tr><td>Hold to the end</td><td>76%</td><td>−$300</td><td>30</td><td>−$8</td><td>+$15</td></tr>
+    <tr><td>Close at half of the profit</td><td>85%</td><td>−$330</td><td>14</td><td>−$12</td><td>−$2</td></tr>
+    <tr><td>Stop when the loss is one credit</td><td>57%</td><td>−$130</td><td>22</td><td>−$9</td><td>+$11</td></tr>
+    <tr><td>Both</td><td>68%</td><td>−$130</td><td>9</td><td>−$12</td><td>−$4</td></tr></table></div></div>
+  <div class="prose">
+    <p>Now let the stock move at 25, so that you really sold something dear. Holding earns $15 on average, and closing at half gives it all away. What you earn comes with time, and you left after 14 days. If the stock moves more than 30, closing early loses less, for the same reason: you were in for less time.</p>
+    <p>So why close early at all? Because of the risk that is left. Near the end of a good trade, a few dollars are guarded by a few hundred. Close when what is left is not worth what it risks, and use the freed risk for a better trade, if you have one.</p>
+  </div>
+  <div class="check"><span class="lab">Check yourself</span><p class="q">A friend wins 85% of their trades since they began to close at half of the profit. What does that prove?</p>
+    <div class="opts"><button>The rule has an edge</button><button data-ok="1">Nothing about their edge</button><button>They sell at the right vol</button></div>
+    <div class="ans"><b>Nothing about their edge.</b> The rule wins 85% of the time even when it loses money on average. Look at the average result.</div></div>
+</section>
+
+<section class="chapter" id="c3">
+  <div class="chead"><div class="cnum">03</div><h2>When it is tested</h2><p class="dek">Rolling is closing one trade and opening another. The loss does not go away.</p></div>
+  <figure class="bleed"><div class="split wide">
+    <div><div class="figtop"><h3>Result of the whole trade at expiration, dollars, after costs</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Your choice</span><span><i class="swl" style="background:var(--grey)"></i>Do nothing</span></span></div>
+      <canvas id="cv3"></canvas><p class="simmsg" id="msg3" role="status"></p></div>
+    <div class="rail panel"><h4>What do you do?</h4><div class="choose" id="pick3"><button class="act ghost" data-c="shut">Close it</button><button class="act ghost" data-c="wait">Do nothing</button><button class="act ghost" data-c="out">Roll to 45 days, same strikes</button><button class="act ghost" data-c="down">Roll to 45 days, 90 and 85</button><button class="act ghost" data-c="hedge">Sell shares against it</button></div><div id="ctl3" style="margin-top:14px"></div><div class="kv" id="kv3"></div></div>
+  </div></figure>
+  <div class="prose">
+    <p>The stock is at $94 with 15 days left. The spread now costs $<b data-e="put(94,95,15,30)-put(94,90,15,30)">1.99</b>, more than twice what you were paid. Here is what each choice does to the whole trade, from the day you opened it.</p>
+  </div>
+  <div class="wide1"><div class="tblwrap"><table class="bk"><tr><th>Choice</th><th>Average</th><th>Chance of a loss overall</th><th>Most you can lose</th><th>Days more</th></tr>
+    <tr><td>Close it</td><td>−$118</td><td>100%</td><td>$118</td><td>0</td></tr>
+    <tr><td>Do nothing</td><td>−$116</td><td>51%</td><td>$419</td><td>15</td></tr>
+    <tr><td>Roll to 45 days, same strikes</td><td>−$129</td><td>50%</td><td>$412</td><td>45</td></tr>
+    <tr><td>Roll to 45 days, 90 and 85</td><td>−$127</td><td>34%</td><td>$506</td><td>45</td></tr>
+    <tr><td>Sell 33 shares against it</td><td>−$122</td><td>84%</td><td>no limit</td><td>15</td></tr></table></div></div>
+  <div class="prose">
+    <p>Read down the first column. The averages differ by what each choice costs to trade, and by nothing else. You have lost about $1.20 a share, and no button here gives it back.</p>
+    <p>What you choose is the shape of what comes next. The roll to the same strikes collects 8 cents after costs, and people like it because money comes in. But it keeps the same maximum loss and the same odds, and adds a month. The roll to lower strikes loses less often, and more when it does. The shares protect you against a further fall and hurt you in a recovery.</p>
+    <p>A roll is right when you would open the new spread today with no history. It is wrong when its only purpose is not to write down a loss.</p>
+  </div>
+  <details class="drop how"><summary>Work it through: what the roll to 45 days really does</summary><ol>
+    <li>Buy back the old spread. It costs <b data-e="put(94,95,15,30)-put(94,90,15,30)">1.99</b>.</li>
+    <li>Sell the 45-day spread with the same strikes. It brings <b data-e="put(94,95,45,30)-put(94,90,45,30)">2.19</b>.</li>
+    <li>Four options at 3 cents cost 12 cents. So you receive <b data-e="put(94,95,45,30)-put(94,90,45,30)-put(94,95,15,30)+put(94,90,15,30)-0.12">0.08</b>.</li>
+    <li>The first trade is closed at a loss of <b data-e="put(94,95,15,30)-put(94,90,15,30)-put(100,95,30,30)+put(100,90,30,30)+0.12">1.18</b>, with its costs.</li>
+    <li>The new one can lose 5 − 2.19 + 0.12 = <b data-e="5-put(94,95,45,30)+put(94,90,45,30)+0.12">2.93</b>. Together that is <b data-e="5-put(94,95,45,30)+put(94,90,45,30)+0.12+put(94,95,15,30)-put(94,90,15,30)-put(100,95,30,30)+put(100,90,30,30)+0.12">4.12</b>, or $412.</li></ol></details>
+  <div class="check"><span class="lab">Check yourself</span><p class="q">You roll a losing spread to next month and collect a credit. What did the credit do?</p>
+    <div class="opts"><button>It paid back part of the loss</button><button data-ok="1">It paid you for a new month of risk</button><button>It lowered your breakeven for free</button></div>
+    <div class="ans"><b>It paid you for a new month of risk.</b> The new spread is worth more than the old one because more can happen to it.</div></div>
+</section>
+
+<section class="chapter" id="c4">
+  <div class="chead"><div class="cnum">04</div><h2>Before a dividend</h2><p class="dek">If you are short a call that is in the money, check it the day before the stock goes ex-dividend.</p></div>
+  <figure class="bleed"><div class="split wide">
+    <div><div class="figtop"><h3>What the holder gives up by exercising, dollars a share</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Given up: the put and the interest</span><span><i class="swl" style="background:var(--ochre)"></i>Gained: the dividend</span></span></div>
+      <canvas id="cv4"></canvas><p class="simmsg" id="msg4" role="status"></p></div>
+    <div class="rail panel"><h4>A 100 call you are short</h4><div id="ctl4"></div><div class="kv" id="kv4"></div></div>
+  </div></figure>
+  <div class="prose">
+    <p>The holder of your call gets the dividend only by owning the shares. To own them they exercise tonight, pay $100 now instead of later, and give up the protection of the option. That protection is worth the same as the 100 put.</p>
+    <p>If the dividend is larger than the put and the interest together, expect to be assigned. With a $1 dividend and 10 days left, the line is crossed at about $102.79.</p>
+  </div>
+  <div class="mline">expect assignment when dividend &gt; put + strike × (1 − e<sup>−rT</sup>)</div>
+  <p class="mread">Reads as: <b>the call is exercised when the dividend pays more than the option’s protection and the interest on the strike.</b></p>
+  <div class="prose">
+    <p>If you are assigned, you are short 100 shares on the ex-date and you owe the dividend: $100 here. In a call spread your long call stays behind. It does not collect the dividend for you.</p>
+    <p>The fix is dull. Buy the call back the day before, or close the whole spread. The longer account of why is in <a href="early-exercise.html#c4">Early exercise</a>.</p>
+  </div>
+</section>
+
+<section class="chapter" id="c5">
+  <div class="chead"><div class="cnum">05</div><h2>The last day</h2><p class="dek">Close to a strike, the last few cents can turn into shares you cannot afford.</p></div>
+  <figure class="bleed"><div class="split wide">
+    <div><div class="figtop"><h3>Your result by Monday’s opening price, dollars</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--verm)"></i>Left alone on Friday</span><span><i class="swl" style="background:var(--moss)"></i>Closed on Friday</span></span></div>
+      <canvas id="cv5"></canvas></div>
+    <div class="rail panel"><h4>Friday’s close</h4><div id="ctl5"></div><div class="kv" id="kv5"></div></div>
+  </div></figure>
+  <div class="prose">
+    <p>The stock closes on Friday at $94.50. Your 95 put is exercised, so you buy 100 shares at $95. The 90 put you own expires with no value. On Monday you hold $9,500 of stock with nothing under it.</p>
+    <p>If it opens 5% lower, you lose $522.50 on the shares. Buying the spread back on Friday would have cost 50 cents and 6 cents of costs, or $56.</p>
+    <p>A close just above the strike is not safe either. The holder can still exercise after the bell, when news comes out. More on that in <a href="last-day.html#c6">After the bell</a>.</p>
+  </div>
+  <aside class="lens"><span class="lab">Trader&rsquo;s lens</span><p>Desks have a list of short options near the money on expiration day, and somebody works through it before the close. Nobody on that desk is paid for the last nickel.</p><ul><li>Close a spread as a spread, in one order.</li><li>Know what you must pay if you are assigned. A small account often cannot hold the shares overnight.</li><li>Your broker may close the position for you, at its time and at its price.</li></ul><p class="rule"><b>Rule of thumb:</b> be out of short options by the day before they expire, unless you want the shares.</p></aside>
+</section>
+
+<section class="chapter" id="c6">
+  <div class="chead"><div class="cnum">06</div><h2>Eight mornings</h2><p class="dek">One decision each. You have a plan, so use it.</p></div>
+  <div class="prose"><p><b>Your plan says:</b></p><ul>
+    <li>Take the profit when 80% of the credit is made.</li>
+    <li>If the stock closes below your short put, close the spread. No roll on the same day.</li>
+    <li>Never stay short a call over an ex-date when the dividend is more than the put at that strike, with the interest.</li>
+    <li>Be out of short options by the day before expiration, unless you want the shares.</li>
+    <li>When the reason for a trade is over, the trade is over.</li></ul></div>
+  <div class="wide1" id="morns">
+  <div class="check"><span class="lab">Morning 1</span><p class="q">You sold the 95/90 put spread for $0.93. The stock is at $104 with 15 days left, and the spread costs $<span data-e="put(104,95,15,30)-put(104,90,15,30)">0.15</span>.</p>
+    <div class="opts"><button>Leave it, it is nearly free money</button><button data-ok="1">Close it</button><button>Sell a second one</button></div>
+    <div class="ans"><b>Close it.</b> You have made <span data-e="100-100*(put(104,95,15,30)-put(104,90,15,30))/(put(100,95,30,30)-put(100,90,30,30))">83</span>% of the credit. What is left is $15 to win and $485 to lose.</div></div>
+  <div class="check"><span class="lab">Morning 2</span><p class="q">The same spread, 15 days left, and the stock is back at $100. It costs $<span data-e="put(100,95,15,30)-put(100,90,15,30)">0.53</span>.</p>
+    <div class="opts"><button data-ok="1">Do nothing</button><button>Close it, a profit is a profit</button><button>Sell shares to be safe</button></div>
+    <div class="ans"><b>Do nothing.</b> You have made <span data-e="100-100*(put(100,95,15,30)-put(100,90,15,30))/(put(100,95,30,30)-put(100,90,30,30))">42</span>% of the credit and no line of the plan is touched. Most mornings look like this one.</div></div>
+  <div class="check"><span class="lab">Morning 3</span><p class="q">The stock closed at $94 with 15 days left. Your broker offers a roll to next month that pays you a small credit.</p>
+    <div class="opts"><button>Take the roll</button><button data-ok="1">Close it</button><button>Wait for $95</button></div>
+    <div class="ans"><b>Close it.</b> The plan said so when you were calm. If next month’s spread is still a good trade tomorrow, you can open it tomorrow.</div></div>
+  <div class="check"><span class="lab">Morning 4</span><p class="q">You are short the 100/105 call spread with 10 days left. The stock is at $106 and tomorrow it goes ex-dividend by $1. The 100 put is worth $<span data-e="put(106,100,10,30)">0.29</span>.</p>
+    <div class="opts"><button>Do nothing, the 105 call protects you</button><button>Sell shares</button><button data-ok="1">Close it today</button></div>
+    <div class="ans"><b>Close it today.</b> The dividend beats the put and $<span data-e="100*(1-exp(-0.045*10/365))">0.12</span> of interest together. You would wake up short 100 shares and owing $100.</div></div>
+  <div class="check"><span class="lab">Morning 5</span><p class="q">The same call spread and 10 days left, but the stock is at $101 and the dividend is 25 cents. The 100 put is worth $<span data-e="put(101,100,10,30)">1.48</span>.</p>
+    <div class="opts"><button data-ok="1">Do nothing</button><button>Close it, there is a dividend</button><button>Buy back only the 100 call</button></div>
+    <div class="ans"><b>Do nothing.</b> Nobody sensible gives up $1.48 of protection to collect 25 cents. A dividend matters only when it beats the put.</div></div>
+  <div class="check"><span class="lab">Morning 6</span><p class="q">Your put spread has one day left. The stock is at $95.20, and the spread costs $<span data-e="put(95.2,95,1,30)-put(95.2,90,1,30)">0.50</span>.</p>
+    <div class="opts"><button>Leave it, it expires worthless if nothing happens</button><button data-ok="1">Close it</button><button>Roll only the short put</button></div>
+    <div class="ans"><b>Close it.</b> It is close to a coin flip whether you end up with $9,500 of stock. You did not open this trade to buy shares.</div></div>
+  <div class="check"><span class="lab">Morning 7</span><p class="q">You bought the 8-day 100 straddle at 60 vol for $<span data-e="put(100,100,8,60)+call(100,100,8,60)">7.08</span>, for tonight’s earnings. This morning the stock is at $103 and vol is 30. The straddle is worth $<span data-e="put(103,100,7,30)+call(103,100,7,30)">4.23</span>.</p>
+    <div class="opts"><button>Keep it, the stock may still run</button><button data-ok="1">Close it</button><button>Buy another one, it is cheap now</button></div>
+    <div class="ans"><b>Close it.</b> You bought a move on one night, and the night is over. Keeping it is a new bet that the stock moves more than 30 vol from here. You have no reason for that one.</div></div>
+  <div class="check"><span class="lab">Morning 8</span><p class="q">You own 100 shares and sold the 105 call because you were happy to sell at $105. The stock is at $108 with 5 days left and no dividend. The call costs $<span data-e="call(108,105,5,30)">3.50</span>.</p>
+    <div class="opts"><button>Buy it back and keep the shares</button><button>Roll it up to 110</button><button data-ok="1">Do nothing</button></div>
+    <div class="ans"><b>Do nothing.</b> This is the outcome you asked for. Buying the call back costs $350 to undo a sale at the price you chose.</div></div>
+  <div class="btnrow" style="margin-top:14px"><button class="act ghost" id="mPrev">Previous</button><button class="act" id="mNext">Next morning</button></div>
+  <p class="simmsg" id="mMsg" style="margin-top:14px" role="status"></p>
+  </div>
+  <div class="prose"><p>Five of the eight answers are “close it” and three are “do nothing”. None is “roll” and none is “add”. That is a result of this plan, and it is a good sign in a plan: it leaves little to decide on a bad morning.</p></div>
+</section>
+
+<section class="chapter" id="c7">
+  <div class="chead"><div class="cnum">07</div><h2>Write it down first</h2><p class="dek">Five lines before you open. Then most mornings need no thought.</p></div>
+  <div class="prose"><ol>
+    <li><b>Why.</b> What has to be true, and by when.</li>
+    <li><b>The most I accept to lose,</b> in dollars, and so how many contracts.</li>
+    <li><b>Where I take the profit.</b></li>
+    <li><b>Where I admit that I am wrong:</b> a price, a loss or a date.</li>
+    <li><b>What I never do.</b> For most people this is adding to a loser, and rolling on the day it hurts.</li></ol>
+    <p>The <a href="paper.html#c3">paper book</a> asks for these before it opens a trade, and shows you the plan beside every mark. To practice following one, play a few <a href="practice.html">paper months</a>, and compare yourself with your own plan.</p></div>
+</section>
+</main>
+<footer><p class="n">Prices are from Black–Scholes at one vol for every strike. Real markets charge more for low strikes and more to trade in a panic. Nothing here is advice.</p></footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),R0=0.045,H=0.03;
+/* the 95/90 put spread and its like: value a share, and the shares it behaves like for the person who sold it */
+const pv=(S,K,d,v,c)=>d<=0?Math.max(0,c?S-K:K-S):bs(S,K,d/365,v/100,R0,0,!!c).price;
+const sprd=(S,d,a,b,v)=>pv(S,a,d,v)-pv(S,b,d,v);
+const dlt=(S,d,a,b,v)=>bs(S,b,d/365,v/100,R0,0,false).delta-bs(S,a,d/365,v/100,R0,0,false).delta;
+const C0=sprd(100,30,95,90,30);
+const usd=(v,d)=>(Math.abs(v)<0.5&&!d?"$0":(v<0?"−$":"$")+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})),sgn=v=>(v>=0.5?"+":"")+usd(v);
+const range=(a,b,n)=>[...Array(n+1).keys()].map(i=>a+(b-a)*i/n);
+
+/* 01 */
+const s1={S:97,d:15,got:0.93};
+sliders($("ctl1"),[{id:"s1S",k:"S",lbl:"S",name:"Stock now",min:85,max:112,step:0.5,fmt:v=>"$"+v.toFixed(2)},{id:"s1d",k:"d",lbl:"d",name:"Days left",min:1,max:29,step:1,fmt:v=>v.toFixed(0)},{id:"s1g",k:"got",lbl:"p",name:"What you were paid",min:0.3,max:3,step:0.01,fmt:v=>"$"+v.toFixed(2)}],s1,()=>draw1(),"c1");
+function draw1(){const v=sprd(s1.S,s1.d,95,90,30),X=range(82,112,120),f=x=>100*(v-sprd(x,0,95,90,30)),g=x=>100*(s1.got-sprd(x,0,95,90,30)),o=Fig($("cv1"),{h:300,x0:82,x1:112,y0:-520,y1:Math.max(330,100*Math.max(v,s1.got)+60),pad:{l:58}});
+  axes(o,x=>"$"+x.toFixed(0),usd,6,5);line(o,[82,112],[0,0],C("--grey"),1);line(o,X,X.map(g),C("--grey"),1.8,[5,4]);line(o,X,X.map(f),C("--blue"),2.6);vline(o,s1.S,C("--ochre"),"stock");
+  const left=100*v,risk=100*(5-v);$("msg1").textContent="If you leave it, you are selling this spread today for $"+v.toFixed(2)+": "+usd(left)+" to win, "+usd(risk)+" to lose.";
+  $("kv1").innerHTML=kvHTML([["Costs to buy back","$"+v.toFixed(2)],["Left to win",usd(left)],["Left to lose",usd(risk)],["Risked for each dollar left","$"+(risk/left).toFixed(1)],["Made so far, before costs",sgn(100*(s1.got-v))]]);}
+
+/* 02: the density of the stock, day by day, on a grid. Paths that meet the rule at a close leave it */
+const memo={};
+function rule(rv,tp,sl){const key=[rv,tp,sl].join();if(memo[key])return memo[key];
+  const N=401,L=Math.max(0.35,5.5*rv/100*Math.sqrt(30/365)),h=2*L/(N-1),s=rv/100/Math.sqrt(365),m0=(R0-rv*rv/2e4)/365,J=Math.ceil(6*s/h),k=[];let ks=0;for(let j=-J;j<=J;j++){const q=Math.exp(-((j*h-m0)**2)/2/s/s);k.push(q);ks+=q;}
+  let f=new Float64Array(N),win=0,avg=0,days=0,lost=0,pl=0;f[(N-1)/2]=1;const leave=(x,p,t)=>{avg+=p*x;days+=p*t;if(x>0)win+=p;else{lost+=p*x;pl+=p;}};
+  for(let t=1;t<=30;t++){const g=new Float64Array(N);for(let i=0;i<N;i++)if(f[i]>1e-13)for(let j=-J;j<=J;j++){const q=i+j;if(q>=0&&q<N)g[q]+=f[i]*k[j+J]/ks;}
+    for(let i=0;i<N;i++){if(g[i]<1e-15)continue;const y=-L+i*h,end=t===30;
+      /* the last day has corners in it, so each cell is read at nine points */
+      if(end){for(let u=-4;u<=4;u++){const v=sprd(100*Math.exp(y+u*h/9),0,95,90,30);leave(100*(C0-2*H-v-(v>0?2*H:0)),g[i]/9,t);}continue;}
+      const v=sprd(100*Math.exp(y),30-t,95,90,30);if((tp&&v<=(1-tp/100)*C0)||(sl&&v>=(1+sl)*C0)){leave(100*(C0-4*H-v),g[i],t);g[i]=0;}}f=g;}
+  return memo[key]={win,avg,days,loss:pl?lost/pl:0};}
+const s2={tp:50,sl:0,rv:30};
+sliders($("ctl2"),[{id:"s2t",k:"tp",lbl:"p",name:"Close when this much is made",min:0,max:90,step:10,fmt:v=>v?v.toFixed(0)+"%":"never"},{id:"s2s",k:"sl",lbl:"l",name:"Stop at a loss of",min:0,max:3,step:0.5,fmt:v=>v?v.toFixed(1)+" × the credit":"never"},{id:"s2r",k:"rv",lbl:"σ",name:"How much the stock really moves",min:18,max:42,step:1,fmt:v=>v.toFixed(0)+" vol"}],s2,()=>draw2(),"c2");
+function draw2(){const X=range(18,42,12),a=X.map(v=>rule(v,s2.tp,s2.sl).avg),b=X.map(v=>rule(v,0,0).avg),all=a.concat(b),lo=Math.min(...all),hi=Math.max(...all),p=(hi-lo)*0.1,o=Fig($("cv2"),{h:290,x0:18,x1:42,y0:lo-p,y1:hi+p,pad:{l:52}});
+  axes(o,v=>v.toFixed(0)+" vol",usd,6,5);line(o,[18,42],[0,0],C("--grey"),1);line(o,X,b,C("--grey"),1.8,[5,4]);line(o,X,a,C("--blue"),2.6);vline(o,30,C("--moss"),"sold at",[2,4]);vline(o,s2.rv,C("--ochre"),"moves");
+  const r=rule(s2.rv,s2.tp,s2.sl),q=rule(s2.rv,0,0);$("kv2").innerHTML=kvHTML([["Wins",(100*r.win).toFixed(0)+"%"],["Average result",sgn(r.avg)],["Average loss when it loses",usd(r.loss)],["Days held",r.days.toFixed(0)],["Held to the end, average",sgn(q.avg)]]);}
+
+/* 03: the whole trade from the first day, at the expiration of whatever you hold */
+const s3={S:94,d:15,c:"out"};
+const ends=(S,d)=>{const v=sprd(S,d,95,90,30),shut=C0-v-4*H,leg=(x,a,b)=>{const w=sprd(x,0,a,b,30);return w+(w>0?2*H:0);},q=Math.max(0,Math.round(100*dlt(S,d,95,90,30))),n1=sprd(S,45,95,90,30),n2=sprd(S,45,90,85,30);
+  return{shut:{d:0,f:()=>100*shut,t:"You take the loss and the trade is over."},wait:{d,f:x=>100*(C0-2*H-leg(x,95,90)),t:"Nothing to pay today. The whole range is still open."},
+    out:{d:45,f:x=>100*(shut+n1-2*H-leg(x,95,90)),t:"The roll "+(n1-v-4*H>=0?"pays you ":"costs you ")+usd(100*Math.abs(n1-v-4*H))+" after costs, and adds "+(45-d)+" days."},
+    down:{d:45,f:x=>100*(shut+n2-2*H-leg(x,90,85)),t:"The roll "+(n2-v-4*H>=0?"pays you ":"costs you ")+usd(100*Math.abs(n2-v-4*H))+" after costs, for strikes $5 lower."},
+    hedge:{d,f:x=>100*(C0-2*H-leg(x,95,90))+q*(S-x)-0.02*q,q,t:"You sell "+q+" shares at $"+S.toFixed(2)+" and keep the spread to the end."}};};
+/* average, chance of a loss and the worst case, over a 30-vol stock from S */
+const odds=(S,e)=>{if(!e.d)return{avg:e.f(S),p:e.f(S)<0?1:0,worst:e.f(S)};const N=3000,T=e.d/365,s=0.3*Math.sqrt(T);let a=0,p=0;for(let i=0;i<N;i++){const z=-6+12*(i+0.5)/N,w=npdf(z)*12/N,x=e.f(S*Math.exp(R0*T-s*s/2+s*z));a+=w*x;if(x<0)p+=w;}return{avg:a,p,worst:e.q?-Infinity:Math.min(...range(0,140,280).map(e.f))};};
+sliders($("ctl3"),[{id:"s3S",k:"S",lbl:"S",name:"Stock now",min:86,max:100,step:0.5,fmt:v=>"$"+v.toFixed(2)},{id:"s3d",k:"d",lbl:"d",name:"Days left on the old spread",min:2,max:28,step:1,fmt:v=>v.toFixed(0)}],s3,()=>draw3(),"c3");
+$("pick3").addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-c]");if(b){s3.c=b.dataset.c;draw3();}});
+function draw3(){const E=ends(s3.S,s3.d),e=E[s3.c],X=range(76,112,180),a=X.map(e.f),b=X.map(E.wait.f),o=Fig($("cv3"),{h:310,x0:76,x1:112,y0:-640,y1:300,pad:{l:58}}),c=o.g;
+  axes(o,x=>"$"+x.toFixed(0),usd,6,5);line(o,[76,112],[0,0],C("--grey"),1);if(s3.c!=="wait")line(o,X,b,C("--grey"),1.8,[5,4]);clip(o,()=>line(o,X,a,C("--blue"),2.6));vline(o,s3.S,C("--ochre"),"stock now");
+  document.querySelectorAll("#pick3 .act").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c===s3.c));const r=odds(s3.S,e);$("msg3").textContent=e.t;
+  $("kv3").innerHTML=kvHTML([["Average result",usd(r.avg)],["Chance of a loss overall",(100*r.p).toFixed(0)+"%"],["Most you can lose",isFinite(r.worst)?usd(-r.worst):"no limit"],["Days more",e.d.toFixed(0)]]);}
+
+/* 04 */
+const s4={S:104,div:1,d:10};
+const giveUp=(S,d)=>pv(S,100,d,30)+100*(1-Math.exp(-R0*d/365));
+const crossAt=(d,D)=>{let a=60,b=160;for(let i=0;i<60;i++){const m=(a+b)/2;if(giveUp(m,d)>D)a=m;else b=m;}return a;};
+sliders($("ctl4"),[{id:"s4S",k:"S",lbl:"S",name:"Stock",min:96,max:115,step:0.5,fmt:v=>"$"+v.toFixed(2)},{id:"s4D",k:"div",lbl:"D",name:"Dividend tomorrow",min:0.1,max:3,step:0.05,fmt:v=>"$"+v.toFixed(2)},{id:"s4d",k:"d",lbl:"d",name:"Days left",min:1,max:45,step:1,fmt:v=>v.toFixed(0)}],s4,()=>draw4(),"c4");
+function draw4(){const X=range(96,115,114),Y=X.map(x=>giveUp(x,s4.d)),o=Fig($("cv4"),{h:290,x0:96,x1:115,y0:0,y1:Math.max(3.2,Math.min(6,Y[0]))}),c=crossAt(s4.d,s4.div),g=giveUp(s4.S,s4.d);
+  axes(o,x=>"$"+x.toFixed(0),v=>"$"+v.toFixed(2),6,4);clip(o,()=>line(o,X,Y,C("--blue"),2.6));line(o,[96,115],[s4.div,s4.div],C("--ochre"),2);vline(o,s4.S,C("--ink"),"stock",[2,4]);
+  const ex=s4.S>100&&s4.div>g;$("msg4").textContent=ex?"Expect to be assigned tonight. Close the call today.":s4.S<=100?"The call is not in the money, so nobody exercises it for a dividend.":"The holder would throw money away by exercising. Leave it.";
+  $("kv4").innerHTML=kvHTML([["The 100 put","$"+pv(s4.S,100,s4.d,30).toFixed(2)],["Interest on $100","$"+(100*(1-Math.exp(-R0*s4.d/365))).toFixed(2)],["Given up","$"+g.toFixed(2)],["Gained","$"+s4.div.toFixed(2)],["Exercise pays above",c>159?"—":"$"+Math.max(100,c).toFixed(2)]]);}
+
+/* 05: one contract, only what happens after Friday's close */
+const s5={F:94.5,m:-5};
+const alone=(F,M)=>100*(F<90?-5:F<95?M-95:0),closed=F=>-100*(sprd(F,0,95,90,30)+2*H);
+sliders($("ctl5"),[{id:"s5F",k:"F",lbl:"F",name:"Friday’s close",min:88,max:98,step:0.1,fmt:v=>"$"+v.toFixed(2)},{id:"s5m",k:"m",lbl:"m",name:"Move by Monday’s opening",min:-15,max:15,step:0.5,fmt:v=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1)+"%"}],s5,()=>draw5(),"c5");
+function draw5(){const M=s5.F*(1+s5.m/100),x0=s5.F*0.85,x1=s5.F*1.15,o=Fig($("cv5"),{h:290,x0,x1,y0:-1600,y1:1600,pad:{l:62}}),X=[x0,x1];axes(o,x=>"$"+x.toFixed(0),usd,6,5);line(o,X,[0,0],C("--grey"),1);clip(o,()=>line(o,X,X.map(x=>alone(s5.F,x)),C("--verm"),2.6));line(o,X,X.map(()=>closed(s5.F)),C("--moss"),2.2);vline(o,M,C("--ochre"),"Monday");
+  const as=s5.F>=90&&s5.F<95;$("kv5").innerHTML=kvHTML([["Monday’s opening","$"+M.toFixed(2)],["Shares you own on Monday",as?"100":"0"],["Cash you must pay for them",as?"$9,500":"$0"],["Left alone",usd(alone(s5.F,M))],["Closed on Friday",usd(closed(s5.F))]]);}
+
+/* 06: one morning at a time */
+const MB=[...document.querySelectorAll("#morns .check")];let mi=0;
+function morn(){MB.forEach((b,i)=>b.classList.toggle("on",i===mi));const done=MB.filter(b=>b.querySelector(".opts .right")),good=done.filter(b=>!b.querySelector(".opts .wrong")).length;$("mPrev").disabled=mi===0;$("mNext").disabled=mi===MB.length-1;$("mMsg").textContent="Morning "+(mi+1)+" of 8. You followed the plan "+good+" of "+done.length+" times so far.";}
+$("mPrev").addEventListener("click",()=>{mi=Math.max(0,mi-1);morn();});$("mNext").addEventListener("click",()=>{mi=Math.min(MB.length-1,mi+1);morn();});$("morns").addEventListener("click",()=>{if(MB.length)morn();});
+if(MB.length)morn();
+
+function drawAll(){draw1();draw2();draw3();draw4();draw5();}
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>
