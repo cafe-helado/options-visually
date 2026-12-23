@@ -63,6 +63,11 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 30. **Done** (`book-lab.html`). The book lab: mix the themed trades over the same 59 real months and one crash. How they move together, the worst month of the mix, and a target to hit.
 31. **Done** (`sheets/5-explain-a-book.xlsx`). A fifth workbook: keep the P&L of a small book by greek, with real moves and blanks to fill.
 32. **Done** (`account.html`). The rules around a small account in the US, with sources: contract types, fees, settlement, assignment, margin and taxes.
+33. Twelve weeks of paper trading: one page that takes a reader from an empty paper book to three themes. Each week has one thing to add, one to watch and one to review, and `today.html` shows the current week.
+34. Where to look: for each theme of the paper book, which free public page answers its question (vol level, term structure, skew, earnings dates, dividends), what to read there, and what to write down. Links checked.
+35. A review of the reader's own closed trades in `paper.html`: result by theme, plan kept or broken, the share taken by costs, losses larger than planned, and how much the number of trades can prove.
+36. Practice for the newest pages: problem templates and exam questions on managing a trade, the mix of a book, and the account rules.
+37. Read `manage.html`, `book-lab.html`, `account.html` and chapter 05 of `sheets.html` again as a reader, and fix what is unclear.
 
 ---
 
