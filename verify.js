@@ -5042,7 +5042,26 @@ const REREAD = {
       says(P, "The third Friday is June {}, and the market is closed for Juneteenth", third); yes("June 19, 2027 is a Saturday, so the holiday is kept on the third Friday", off === third);
       const w = new Date(Date.UTC(2027, 5, third - 2)); says(P, "the index options stop trading on Wednesday, June {}", w.getUTCDate()); yes("which is a Wednesday", w.getUTCDay() === 3); } },
   "reports"(P) { { const kept = .70 / 4.6; says(P, "kept about {}% of the premium before costs", 100 * kept); yes("a fifth of the premium is more than the seller kept, a tenth is less", kept < .2 && kept > .1); } },
-  "black-scholes"(P) { /* the option line on the hedging chart was an object, so the chart was empty */
+  "black-scholes"(P) { /* chapter 06 said the hedging error "does not move" with the drift. The mean is
+       exact: the expected gain of the shares over each step, by quadrature. */
+    { const K = 100, v = .28, r = .045, q = .01, D = 90, T = D / 365, prem = AX.px(100, K, D, 28, true, r, q);
+      const Z = Array.from({ length: 301 }, (_, i) => -7.5 + i * .05), w = Z.map(z => .05 * Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI));
+      const dl = (S, d) => { const h = S * 1e-4; return (AX.px(S + h, K, d, 28, true, r, q) - AX.px(S - h, K, d, 28, true, r, q)) / (2 * h); };
+      const mean = (N, mu) => { const dt = T / N; let e = prem * Math.exp(r * T);
+        for (let k = 0; k < N; k++) { const t = k * dt, at = z => 100 * Math.exp((mu - v * v / 2) * t + v * Math.sqrt(t) * z), DS = k ? Z.reduce((a, z, i) => a + w[i] * dl(at(z), D - t * 365) * at(z), 0) : dl(100, D) * 100;
+          e += Math.exp(r * (T - t - dt)) * DS * (Math.exp(mu * dt) - Math.exp(r * dt) + Math.exp(q * dt) - 1); }
+        return e - Z.reduce((a, z, i) => a + w[i] * Math.max(0, 100 * Math.exp((mu - v * v / 2) * T + v * Math.sqrt(T) * z) - K), 0); };
+      const gs = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+      const n1 = x => { const t = 1 / (1 + .2316419 * Math.abs(x)), p = .39894228 * Math.exp(-x * x / 2) * t * (.31938153 + t * (-.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))); return x > 0 ? 1 - p : p; }, fast = (S, t) => Math.exp(-q * t) * n1((Math.log(S / K) + (r - q + v * v / 2) * t) / (v * Math.sqrt(t)));
+      const sd = (N, mu) => { const M = Math.min(40000, Math.round(1.6e6 / N)), dt = T / N, up = Math.exp(r * dt), y = Math.exp(q * dt) - 1; let a = 0, b = 0;
+        for (let i = 0; i < M; i++) { let S = 100, d = fast(100, T), c = prem - d * S; for (let k = 1; k <= N; k++) { const o = S; S *= Math.exp((mu - v * v / 2) * dt + v * Math.sqrt(dt) * gs()); c = c * up + d * o * y; if (k < N) { const e = fast(S, T - k * dt); c -= (e - d) * S; d = e; } } const e = c + d * S - Math.max(0, S - K); a += e; b += e * e; }
+        return Math.sqrt(b / M - (a / M) ** 2); };
+      const tab = tableAt(tablesOf("black-scholes.html").filter(t => t.length), ["Rehedges", "Average error, drift −40%"]).slice(1);
+      tab.forEach(R => { const N = +R[0]; shown(N + " rehedges, average error at −40%", R[1], mean(N, -.4)); shown(N + ", at 8%", R[2], mean(N, .08)); shown(N + ", at +60%", R[3], mean(N, .6));
+        [[4, .08], [5, .6]].forEach(([c, mu]) => { const s = sd(N, mu); eq(N + " rehedges, spread of the errors at " + 100 * mu + "% drift", +R[c], s, Math.max(.012, s * .02)); }); });
+      says(P, "A 60% drift adds about {}% to the average price at expiry", 100 * (Math.exp(.6 * T) - 1)); says(P, "goes from about zero to {}, on a premium of {}", [mean(25, .6), prem]);
+      says(P, "by about √16 = 4×, from {} to {}", [2.26, 0.60]); says(P, "The stock now loses about {}% on average, and the average error is still only {}.", [100 * (1 - Math.exp(-.5 * T)), mean(64, -.5)]);
+      eq("four times the rehedging, a quarter of the cost of the drift", mean(64, -.4) / mean(256, -.4), 4, .25); yes("a strong drift narrows the errors at 64", sd(64, .6) < sd(64, .08)); } /* the option line on the hedging chart was an object, so the chart was empty */
     { const M = load("black-scholes.html", ["D6", "s6"]), L = M.D6.last, s = M.s6, at = i => AX.px(L.p[i], s.K, s.days * (1 - i / L.N), s.sig * 100, true, s.r, s.q);
       eq("the hedging chart draws the option's price at every rehedge", Math.max(...L.opt.map((v, i) => Math.abs(v - at(i)))), 0, 2e-4);
       eq("and the error printed on it is the gap at the end", L.err, L.port[L.N] - Math.max(0, L.p[L.N] - s.K), 1e-9); } },

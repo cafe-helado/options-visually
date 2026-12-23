@@ -1028,8 +1028,17 @@
   <div class="prose">
     <p class="lead">Everything so far could have been a coincidence of arithmetic. This is the chapter where it stops being one. The claim Black and Scholes actually made is not "here is a fair value" — it's <b>"here is a trading strategy that manufactures the option's payoff out of stock and cash, and its cost is the price."</b> If that's true, the price isn't an opinion. It's a cost of goods.</p>
     <p>The simulation sells one option at the model price and then hedges it: hold Δ shares, finance the rest at <code>r</code>, collect dividends at <code>q</code>, and rebalance to the new Δ at every step. No forecasting, no discretion. At expiry, compare what the portfolio is worth to what you owe. The residual is the hedging error.</p>
-    <p><b>Now do the thing that matters.</b> Move the real-world drift μ to −40%, or to +60%. The paths change completely; some chapters' pictures would be unrecognizable. The hedging error distribution does not move. It stays centered on zero, because the replication cost never depended on where the stock was going — only on how much it wobbled on the way. That is why implied volatility is the quoted variable and expected return is not, and it is the single idea that separates pricing an option from having a view on it.</p>
-    <p>What <em>does</em> move the error is rehedging frequency. Hedge continuously and the error vanishes; hedge twenty times and you keep a fat residual whose standard deviation falls roughly like <code>1/√N</code>. That residual is not a modeling defect you can optimize away. It's discretization, and it is a real, funded line item on every options desk.</p>
+    <p><b>Now do the thing that matters.</b> Move the real-world drift μ to −40%, or to +60%. The paths change completely. A 60% drift adds about 16% to the average price at expiry, far more than the whole premium. The hedging error barely moves. At 25 rehedges its average goes from about zero to −0.10, on a premium of 5.94. The hedge has taken out where the stock was going and left only how much it wobbled on the way. That is why implied volatility is the quoted variable and expected return is not, and it is the single idea that separates pricing an option from having a view on it.</p>
+    <p>Why not exactly zero? Between two rehedges your delta is old, and a stock with a strong drift moves one way in that gap. You are short an option, so you pay for that move. Hedge more often and the gap shrinks:</p>
+    <div class="tblwrap"><table class="wtab num">
+<tr><th>Rehedges</th><th>Average error, drift −40%</th><th>Drift 8%</th><th>Drift +60%</th><th>Std dev, drift 8%</th><th>Std dev, drift +60%</th></tr>
+<tr><td>4</td><td>−0.37</td><td>−0.01</td><td>−0.62</td><td>2.26</td><td>2.29</td></tr>
+<tr><td>25</td><td>−0.06</td><td>0.00</td><td>−0.10</td><td>0.95</td><td>0.86</td></tr>
+<tr><td>64</td><td>−0.02</td><td>0.00</td><td>−0.04</td><td>0.60</td><td>0.54</td></tr>
+<tr><td>250</td><td>−0.01</td><td>0.00</td><td>−0.01</td><td>0.31</td><td>0.27</td></tr>
+</table></div>
+    <p>Four times the rehedging cuts the average cost of the drift to a quarter. In the limit nothing is left of it, and that limit is what Black and Scholes proved. The spread of the errors gets a little narrower with a strong drift, because the stock leaves the strike and the gamma is at the strike.</p>
+    <p>What moves the error much more is rehedging frequency. Hedge continuously and the error vanishes; hedge twenty times and you keep a fat residual whose standard deviation falls roughly like <code>1/√N</code>. That residual is not a modeling defect you can optimize away. It's discretization, and it is a real, funded line item on every options desk.</p>
   </div>
 
   <figure class="bleed">
@@ -1068,8 +1077,8 @@
 
   <div class="try">
     <span class="lab">Try this</span>
-    <p>The experiment that proves the theorem. Set rehedges to 4, run 300 trials, and read the error standard deviation. Clear, set rehedges to 64, run 300 again.</p>
-    <p>Sixteen times the hedging effort should have cut the error by √16 = 4×. Then — the real test — move the drift slider anywhere you like and run once more. The width will not change.</p>
+    <p>The experiment behind the theorem. Set rehedges to 4, run 300 trials, and read the error standard deviation. Clear, set rehedges to 64, run 300 again.</p>
+    <p>Sixteen times the hedging effort should cut the width by about √16 = 4×, from 2.26 to 0.60. Then the real test: set the drift to −50% and run once more. The stock now loses about 12% on average, and the average error is still only −0.03.</p>
     <div class="btnrow">
       <button class="act ghost" data-preset="c6" data-patch='{"steps":4,"mu":0.08}' data-focus="cv6b" data-then="run6">4 rehedges</button>
       <button class="act ghost" data-preset="c6" data-patch='{"steps":64,"mu":0.08}' data-then="run6">64 rehedges</button>
@@ -1125,14 +1134,14 @@
 
   <div class="check">
     <span class="lab">Check yourself</span>
-    <p class="q">Two traders hedge identical short calls with the same discipline. One is convinced the stock will rally hard; the other is convinced it will collapse. Both are right about their own view — the stock does what they each predicted, in two parallel worlds with the same volatility. Whose hedging P&amp;L is better?</p>
+    <p class="q">Two traders hedge identical short calls, both many times a day. One is convinced the stock will rally hard; the other is convinced it will collapse. Both are right about their own view — the stock does what they each predicted, in two parallel worlds with the same volatility. Whose hedging P&amp;L is better?</p>
     <div class="opts">
       <button>The bull's, because the call they're short goes in the money and they own stock against it</button>
       <button>The bear's, because the call expires worthless and they keep the premium</button>
       <button data-ok="1">Neither — expected hedging P&amp;L is zero in both worlds, because replication cost depends on σ and not on μ</button>
       <button>Impossible to say without knowing the strike</button>
     </div>
-    <div class="ans"><b>Neither.</b> This is the whole content of the theorem and it is genuinely counterintuitive. The bull's hedge buys stock as it rallies and the bear's sells as it falls; both are transacting at prices that make the running cost of replication identical in expectation. What separates a winning short-vol trade from a losing one is never direction — it's whether <em>realized</em> volatility came in under the implied volatility you sold. You can be completely right about direction and still lose, which is exactly what chapter seven quantifies.</div>
+    <div class="ans"><b>Neither.</b> This is the whole content of the theorem and it is genuinely counterintuitive. The bull's hedge buys stock as it rallies and the bear's sells as it falls; both are transacting at prices that make the running cost of replication identical in expectation. That holds because they hedge often. With a few hedges in the whole month, both would pay for the moves in between. What separates a winning short-vol trade from a losing one is never direction — it's whether <em>realized</em> volatility came in under the implied volatility you sold. You can be completely right about direction and still lose, which is exactly what chapter seven quantifies.</div>
   </div>
 
   <details class="derive">
