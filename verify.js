@@ -3926,6 +3926,24 @@ PAGES["practice"] = () => {
 };
 
 /* ═══ account.html ═══ the sums; the rules themselves are quoted from the sources listed on the page */
+PAGES["event-days"] = () => {
+  const X = load("event-days.html", ["E", "N", "NINE", "YEARS", "after", "quiet", "beUp"]), M = load("practice.html", ["M"]).M, P = proseOf("event-days.html"), T = tablesOf("event-days.html").filter(t => t.length);
+  /* the record laid end to end: date, VIX, change in percent */
+  const D = [[M[0][0], M[0][2][0] / 100, 0]]; M.forEach(m => m[3].forEach((c, i) => D.push([new Date(Date.parse(m[0]) + m[1][i] * 864e5).toISOString().slice(0, 10), m[2][i + 1] / 100, c / 100])));
+  const two = (S, d, v) => S / 100 * (WK.call(100, 1e4 / S, d, v) + WK.put(100, 1e4 / S, d, v)), gap = i => (Date.parse(D[i + 1][0]) - Date.parse(D[i][0])) / 864e5, on = i => two(100 + D[i + 1][2], 30 - gap(i), D[i + 1][1]) - two(100, 30, D[i][1]), all = D.slice(0, -1).map((_, i) => on(i));
+  yes("every evening of the record, each within a hundredth", X.N.length === 1239 && all.every((v, i) => Math.abs(v - X.N[i] / 100) < 0.0061)); yes("the years start where they should", X.YEARS.every((k, i) => D[k][0].startsWith(2014 + i) && (!k || D[k - 1][0].startsWith(2013 + i))));
+  const en = d => new Date(d + "T12:00:00Z").toLocaleString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }), J = X.NINE;
+  yes("the nine evenings carry the record's own numbers", X.E.length === 9 && X.E.every((e, k) => { const i = J[k]; return e.day === en(D[i][0]) && e.a === D[i][1] && e.b === D[i + 1][1] && e.m === D[i + 1][2] && e.g === gap(i) && Math.abs(X.after(e) - on(i)) < 1e-3; }));
+  yes("the evenings are the ones before the dates in the sources", ["2014-09-18", "2015-01-21", "2015-07-02", "2015-09-16", "2015-12-15", "2016-06-23", "2016-11-08", "2017-04-21", "2018-11-06"].every((d, k) => D[J[k]][0] === d));
+  const Q = i => two(100, 30 - gap(i), D[i + 1][1]) - two(100, 30, D[i][1]); grid("nine evenings", tableAt(T, ["What was on the calendar"]), (r, k) => { const i = J[k]; return [D[i][1], D[i + 1][1], D[i + 1][2], Q(i), on(i) - Q(i), on(i)]; });
+  const nine = J.map(on), lost = J.filter(i => on(i) < 0), sum = a => a.reduce((s, x) => s + x, 0); yes("the buyer lost on eight, and on five of those the index moved more than 1%", lost.length === 8 && lost.filter(i => Math.abs(D[i + 1][2]) > 1).length === 5);
+  says(P, "selling all nine of these evenings made {} in total, and the other eight had made {}", [-sum(nine), -sum(lost.map(on))]); says(P, "The seller kept {} out of {}", [-sum(nine), -sum(lost.map(on))]); yes("a second Brexit would make it a loss", sum(nine) + on(J[5]) > 0);
+  const u = J[6]; says(P, "the index moved {}%. A straddle buyer", [D[u + 1][2]]); says(P, "still lost {}. The VIX fell from {} to {}, and that alone took {}", [-on(u), D[u][1], D[u + 1][1], -Q(u)]); let m = 0; while (two(100 + m, 29, D[u + 1][1]) < two(100, 30, D[u][1])) m += 0.001; eq("the rise that would have paid for it", X.beUp(D[u][1], D[u + 1][1], 1), m, 0.002); yes("about 3%, and the index gave little more than a third", Math.abs(m - 3) < 0.1 && D[u + 1][2] / m > 1 / 3 && D[u + 1][2] / m < 0.4);
+  const b = J[5]; says(P, "went up instead of down, from {} to {}", [D[b][1], D[b + 1][1]]); says(P, "Of the {} the buyer made, {} came from vol", [on(b), Q(b)]); says(P, "A result of {} is", [on(u)]); yes("in dollars on a $10,000 position", Math.round(-on(u) * 100) === 83);
+  says(P, "made money {} times out of {}", [all.filter(x => x > 0).length, all.length]); const top = all.map((v, i) => [v, i]).sort((p, q) => q[0] - p[0]).slice(0, 10); says(P, "Added up, it lost {}. The ten best evenings made {}", [-sum(all), sum(top.map(x => x[0]))]);
+  grid("the ten best", tableAt(T, ["Held over"]), (r, k) => { const [v, i] = top[k]; yes("  held over " + r[0], r[0] === en(D[i + 1][0]) && r[5] === (J.includes(i) ? "yes" : "no")); return [D[i + 1][2], D[i][1], D[i + 1][1], v, null]; }); yes("all ten were falls, one was marked, and seven began below 20", top.every(x => D[x[1] + 1][2] < 0) && top.filter(x => J.includes(x[1])).length === 1 && top.filter(x => D[x[1]][1] < 20).length === 7);
+  yes("the best evening made more than the straddle had cost", top[0][0] > two(100, 30, D[top[0][1]][1])); const f = D.findIndex(x => x[0] === "2015-08-17"), z = D.findIndex(x => x[0] === "2015-08-25"); let w = 1; for (let i = f + 1; i <= z; i++) w *= 1 + D[i][2] / 100; yes("the index fell 11% in six days, three weeks before", z - f === 6 && Math.round(100 * (1 - w)) === 11);
+};
 PAGES["where-to-look"] = () => {
   const X = load("where-to-look.html", ["reading", "words", "clean", "addTo", "rank", "G", "rule"]), W = load("real-months.html", ["W"]).W, P = proseOf("where-to-look.html"), T = tablesOf("where-to-look.html").filter(t => t.length);
   /* the pairs again from the months: log changes squared, added up, times 252 over 21 */

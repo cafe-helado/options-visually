@@ -67,7 +67,10 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 34. **Done** (`where-to-look.html`), with a daily log and a test of the vol gap as a signal. Where to look: for each theme of the paper book, which free public page answers its question (vol level, term structure, skew, earnings dates, dividends), what to read there, and what to write down. Links checked.
 35. **Done** (`paper.html`, chapter 05: `needed`). A review of the reader's own closed trades in `paper.html`: result by theme, plan kept or broken, the share taken by costs, losses larger than planned, and how much the number of trades can prove.
 36. **Done**: seven problems inside `manage.html`, `account.html`, `book-lab.html`, `where-to-look.html` and `paper.html`, and eight exam questions (`own-…`). Practice for the newest pages: problem templates and exam questions on managing a trade, the mix of a book, and the account rules.
-37. Read `manage.html`, `book-lab.html`, `account.html` and chapter 05 of `sheets.html` again as a reader, and fix what is unclear.
+37. **Done**. Read `manage.html`, `book-lab.html`, `account.html` and chapter 05 of `sheets.html` again as a reader, and fix what is unclear.
+38. **Done**. Dates that mattered (`event-days.html`): real days from 2014 to 2018, half of them on the calendar (votes, rate decisions) and half not. Decide the evening before, then see the next close, the VIX and what a one-month straddle did.
+39. A sixth workbook: a tracker for the reader's own trades, with sizing, daily marks, the split by greek and a review by theme, for people who prefer a spreadsheet to `paper.html`.
+40. Read `practice.html`, `live.html`, `simulators.html` and `tools.html` again as somebody about to start a paper book, and fix what is unclear.
 
 ---
 

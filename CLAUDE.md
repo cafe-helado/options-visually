@@ -527,6 +527,9 @@ FINRA Notice 26-10, whose phase-in ends on October 20, 2027. `verify.js` can onl
 **Where to look** (`where-to-look.html`) keeps a log of five vols a day under `ov-readings-v1`. Its `G` array is derived from `W` in
 `real-months.html`, and `verify.js` rebuilds it. The outside links were found through a search, not opened, because the build machine could not reach the sites.
 
+**Dates that mattered** (`event-days.html`) takes its closes and VIX from `M` in `practice.html`. `N` is the overnight result of a straddle on all
+1,239 evenings, in hundredths. `verify.js` rebuilds both. The words about each event are typed by hand and no claim covers them.
+
 **Managing a trade** (`manage.html`) follows one 95/90 put spread. `rule(vol,profit,stop)` carries the density of the stock from close to
 close, so its figures are exact and need no seed; `verify.js` checks it by simulation. Costs are 3 cents an option, each way.
 
