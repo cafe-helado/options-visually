@@ -649,8 +649,8 @@ ST.fig("v8", {
     { k: "days", name: "Days left when it hits", min: 5, max: 120, step: 1, fmt: ST.F.days }
   ],
   draw(s) {
-    const m = mark(s.fee, s.days), bill = d => -100 * (s.fee - 0.005) * d / 360, y0 = Math.min(m, bill(s.days)) * 1.15 - 0.05;
-    const o = Fig(ST.el("cv_v8"), { h: 270, x0: 0, x1: s.days, y0, y1: 0.1, pad: { l: 54 } });
+    const m = mark(s.fee, s.days), bill = d => -100 * (s.fee - 0.005) * d / 360, y0 = Math.min(0, m, bill(s.days)) * 1.15 - 0.05, y1 = Math.max(0, m, bill(s.days)) * 1.15 + 0.1;
+    const o = Fig(ST.el("cv_v8"), { h: 270, x0: 0, x1: s.days, y0, y1, pad: { l: 54 } });
     axes(o, v => "day " + v.toFixed(0), v => ST.num(v, 1), 5, 5);
     clip(o, () => { line(o, [0, s.days], [m, m], C("--verm"), 2.4, [6, 4]); line(o, [0, s.days], [0, bill(s.days)], C("--ochre"), 3); });
     return [["Combo before", ST.sg(EP(100, 100, s.days, { q: 0.005 }), 3)], ["Combo after", ST.sg(EP(100, 100, s.days, { q: s.fee }), 3)], ["Marked loss", ST.sg(m, 2)], ["Extra borrow bill to expiry", ST.sg(bill(s.days), 2)], ["On 100 contracts", ST.sg(m * 1e4, 0) + " $"]];

@@ -26,11 +26,12 @@ per page, so together they take well under a minute.
 
 **`check.js` also moves the sliders.** Every slider in every group goes to both ends, alone and
 against the rest, and the run fails if a readout prints `NaN` or `Infinity`, a draw throws, or a
-canvas is handed a point that is not a number. A browser drops such a point without a word: the
+canvas is handed a point that is not a number, or a whole curve lies off its chart (use
+`...room(ys)` for an axis; `min*1.1` moves the wrong way when all the values are positive). A browser drops such a point without a word: the
 hedging chart in chapter 06 of page 01 was an empty box for a month because a line of prices held
 the whole result of `bs()` instead of its `.price`. So a figure needs an answer for “no solution”
 (“none below 180”), for a price of zero, and for a flat line (an axis with `y0 === y1`). One page
-froze the browser: `nice(0)` is not a number, and a loop that adds it never ends.
+froze the browser: `nice(0)` was a step of 0, and a loop that adds 0 never ends (it is 1 now).
 
 ## The rule that produces everything else
 

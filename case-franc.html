@@ -307,7 +307,7 @@ const putF = (F, K, d, v) => { const w = v / 100 * Math.sqrt(d / 365), a = Math.
 const holdAt = (p, B) => (S0 - p / 100 * B) / (1 - p / 100);
 const pegPut = (K, d, p, B) => p / 100 * putF(B, K, d, VB) + (1 - p / 100) * putF(holdAt(p, B), K, d, VH);
 const volOf = (px, K, d) => { let a = 0.01, b = 200; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (putF(S0, K, d, m) < px) a = m; else b = m; } return (a + b) / 2; };
-ST.plot("f2", { state: { K: 1.1, p: 5, B: 1.02, d: 90 }, x: [1.0, 1.2], y: [0, 40], xf: v => nf(v, 2), yf: v => nf(v, 0) + "%", l: 50,
+ST.plot("f2", { state: { K: 1.1, p: 5, B: 1.02, d: 90 }, x: [1.0, 1.2], y: s => [0, 1.1 * Math.max(36, ...[1, 1.05, 1.1, 1.15, 1.2].map(K => volOf(pegPut(K, s.d, s.p, s.B), K, s.d)).filter(isFinite))], xf: v => nf(v, 2), yf: v => nf(v, 0) + "%", l: 50,
   sliders: [{ k: "K", name: "Strike of the put", min: 1, max: 1.2, step: 0.01, fmt: v => nf(v, 2) }, { k: "p", name: "Chance of a break", min: 0.5, max: 25, step: 0.5, fmt: v => nf(v, 1) + "%" }, { k: "B", name: "Where it lands", min: 0.85, max: 1.12, step: 0.01, fmt: v => nf(v, 2) }, { k: "d", name: "Days", min: 30, max: 365, step: 5, fmt: v => nf(v, 0) }],
   curves: s => [[() => VH, "--grey", 1.8, [5, 4]], [K => volOf(pegPut(K, s.d, s.p, s.B), K, s.d), "--blue"]], at: s => [s.K, nf(s.K, 2)],
   read: s => { const x = pegPut(s.K, s.d, s.p, s.B); return [["Put, two worlds", nf(x, 5)], ["Implied vol", nf(volOf(x, s.K, s.d), 1) + "%"], ["Put at 2% vol", nf(putF(S0, s.K, s.d, VH), 5)], ["If the floor holds, euro near", nf(holdAt(s.p, s.B), 3)]]; } },"f2");

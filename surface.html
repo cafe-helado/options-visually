@@ -987,7 +987,7 @@ const s5={atm:.30,beta:-.35,T:.5};
     const lo=70,hi=135,xs=[],a=[],b=[],d=[];
     for(let i=0;i<140;i++){const K=lo+(hi-lo)*i/139;xs.push(K);
       const [x,y]=deltas(K);a.push(x);b.push(y);d.push((y-x)*100);}
-    const o=Fig(document.getElementById("cvSticky"),{h:290,x0:lo,x1:hi,y0:0,y1:1.05,pad:{l:58}});
+    const o=Fig(document.getElementById("cvSticky"),{h:290,x0:lo,x1:hi,y0:0,y1:Math.max(1.05,Math.max(...b)*1.05),pad:{l:58}});
     axes(o,v=>"$"+v.toFixed(0),v=>v.toFixed(2),5,5);
     clip(o,()=>{line(o,xs,a,C("--grey"),2.4);line(o,xs,b,C("--blue"),2);});
     vline(o,S,C("--ochre"),"spot",[2,4]);

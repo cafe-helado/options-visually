@@ -2517,7 +2517,7 @@ function drawPDE(o){
   const lim=Math.max(be*2.7,.01),xs=[],ys=[];
   for(let i=0;i<160;i++){const d=-lim+2*lim*i/159;xs.push(d);ys.push(.5*o.gamma*d*d-thDay);}
   const f=Fig(document.getElementById("cv7"),{h:260,
-    x0:-lim,x1:lim,y0:Math.min(...ys)*1.15,y1:Math.max(Math.max(...ys)*1.15,Math.min(...ys)*1.15+.001),pad:{l:58}});
+    x0:-lim,x1:lim,...room(ys),pad:{l:58}});
   axes(f,v=>(v>=0?"+":"")+v.toFixed(1),v=>v.toFixed(3),5,4);
   line(f,xs,ys,C("--moss"),2.1);
   vline(f,be,C("--ochre"),"+BE");vline(f,-be,C("--ochre"),"−BE");

@@ -877,7 +877,7 @@ const s3={width:1.2,informed:.20,edge:1.5,arrivals:400};
     const pnl=res.map(r=>r.p.m), fills=res.map(r=>r.f.m),
           infp=res.map(r=>r.f.m>0?r.i.m/r.f.m*100:0);
     const o=Fig(document.getElementById("cvMM"),{h:300,x0:.1,x1:4,
-      y0:Math.min(0,...pnl)*1.15,y1:Math.max(...pnl,...fills)*1.1,pad:{l:62}});
+      y0:Math.min(0,...pnl)*1.15,y1:Math.max(...pnl,...fills,...infp)*1.1,pad:{l:62}});
     axes(o,v=>v.toFixed(1),v=>v.toFixed(0),5,4);
     clip(o,()=>{line(o,WS,fills,C("--grey"),1.6,[5,4]);
       line(o,WS,infp,C("--verm"),1.6);line(o,WS,pnl,C("--blue"),2.6);});

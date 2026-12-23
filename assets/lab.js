@@ -82,7 +82,8 @@ function Fig(cv,opts){
   cv.__fig=o; probeFor(cv);
   return o;
 }
-function nice(range,t){const raw=range/t,m=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/m;
+function nice(range,t){if(!(range>0))return 1; /* a step of 0 never ends a loop */
+  const raw=range/t,m=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/m;
   return (n<1.5?1:n<3?2:n<7?5:10)*m;}
 function fnum(v){const a=Math.abs(v);
   if(a===0)return "0"; if(a<1e-4)return v.toExponential(1);
@@ -91,6 +92,7 @@ function fnum(v){const a=Math.abs(v);
   return (v/1000).toFixed(1)+"k";}
 function axes(o,xf,yf,nx,ny){
   const {g,P,pw,ph}=o;
+  const sign=f=>f&&(v=>dollarSign(f(v))); xf=sign(xf); yf=sign(yf);
   o.xf=xf||null; o.yf=yf||null;
   g.strokeStyle=C("--hair"); g.lineWidth=1;
   g.fillStyle=C("--grey"); g.textBaseline="middle"; g.textAlign="right";
@@ -317,6 +319,10 @@ function focusSoft(el,within){
   const b=(within||el).getBoundingClientRect();
   if(b.top<window.innerHeight&&b.bottom>0)el.focus({preventScroll:true});
 }
+/* An axis that holds every value with a little air. Padding by a factor
+   (min*1.1) moves the wrong way when all the values share a sign, and the curve
+   leaves the chart. Values that are not numbers are gaps in a curve: skip them. */
+const room=(ys,p=.1)=>{const v=ys.filter(isFinite),a=Math.min(...v),b=Math.max(...v),d=(b-a)||Math.abs(a)*.1||.01;return{y0:a-p*d,y1:b+p*d};};
 /* a loss reads −$58, never $-58 */
 const dollarSign=t=>typeof t==="string"?t.replace(/\$-(?=[\d.])/g,"−$"):t;
 const kvHTML=rows=>rows.map(([k,v])=>`<span class="k">${k}</span><span class="v">${dollarSign(v)}</span>`).join("");

@@ -901,7 +901,7 @@ const expectedMonth = rv => BASE.vega * 100 * (rv * rv - MKT.v * MKT.v) / (2 * M
       line(o, [0, MKT.days], [0, expectedMonth(s6.rv / 100)], C("--ochre"), 1.2, [5, 4]);
       if (d > 0) { line(o, xs, gm, C("--moss"), 1.8); line(o, xs, tt, C("--verm"), 1.8); line(o, xs, tot, C("--blue"), 3); }
     });
-    const o2 = Fig(document.getElementById("cv6b"), { h: 170, x0: 0, x1: MKT.days, y0: 0, y1: Math.max(0.05, ...run.map(r => Math.abs(r.move) * 100)) * 1.1, pad: { l: 54 } });
+    const o2 = Fig(document.getElementById("cv6b"), { h: 170, x0: 0, x1: MKT.days, y0: 0, y1: Math.max(0.05, BE_MOVE * 100, ...run.map(r => Math.abs(r.move) * 100)) * 1.1, pad: { l: 54 } });
     axes(o2, v => "d" + v.toFixed(0), v => v.toFixed(1) + "%", 6, 3);
     const g = o2.g, bw = Math.max(2, o2.pw / MKT.days * 0.6);
     shown.forEach(r => {

@@ -593,7 +593,7 @@ ST.fig("c3", {
     { k: "days", name: "Days between expiries", min: 7, max: 180, step: 1, fmt: ST.F.days }
   ],
   draw(s) {
-    const o = Fig(ST.el("cv_c3"), { h: 280, x0: 60, x1: 140, y0: -1, y1: 2, pad: { l: 50 } });
+    const o = Fig(ST.el("cv_c3"), { h: 280, x0: 60, x1: 140, y0: Math.min(-1, rollShort(60, s.D, s.days, 0.045) - 0.2), y1: 2, pad: { l: 50 } });
     axes(o, ST.F.usd, v => ST.num(v, 1), 8, 6);
     clip(o, () => { line(o, [60, 140], [0, 0], C("--grey"), 1); ST.curve(o, K => rollShort(K, 0, s.days, 0.045), C("--grey"), 2, [6, 4]); ST.curve(o, K => rollShort(K, s.D, s.days, 0.045), C("--blue"), 3); }); vline(o, s.K, C("--ochre"), "strike");
     const i = rollShort(s.K, 0, s.days, 0.045); return [["Interest", i.toFixed(3)], ["Dividend", ST.num(-s.D, 3)], ["Roll", ST.num(i - s.D, 3)], ["Per dollar of strike", (0.045 * s.days / 360).toFixed(4)], ["1 bp, per 1,000 rolls", "$" + (s.K * 1e-4 * s.days / 360 * 1e5).toFixed(0)]];

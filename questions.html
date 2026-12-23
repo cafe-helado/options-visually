@@ -1310,7 +1310,7 @@ const s4={Tn:0.0833,Tf:1,sig:0.25,r:0.04};
     for(let S=80;S<=125;S+=0.5){xs.push(S);
       pk.push(ratio*near(S).gamma-far(S).gamma);fr.push(far(S).gamma);}
     /* the hedged gamma goes negative in the wings; a floor at zero hid that */
-    const hi=Math.max.apply(null,pk)*1.10,lo=Math.min(0,Math.min.apply(null,pk)*1.15);
+    const hi=Math.max(...pk,...fr)*1.10,lo=Math.min(0,Math.min.apply(null,pk)*1.15);
     const o=Fig(document.getElementById("cv4"),
       {h:310,x0:80,x1:125,y0:lo,y1:hi,pad:{l:58,r:14,t:14}});
     axes(o,v=>v.toFixed(0),v=>v.toFixed(3),5,4);
@@ -1390,7 +1390,7 @@ const s6={n:20,sv:0.40,si:0.25};
     const xs=[],ys=[],zs=[];
     for(let p=0;p<=1.0001;p+=0.005){xs.push(p);ys.push(idxVol(p,s6));zs.push(s6.si);}
     const o=Fig(document.getElementById("cv6"),
-      {h:310,x0:0,x1:1,y0:0,y1:s6.sv*1.10,pad:{l:52,r:14,t:14}});
+      {h:310,x0:0,x1:1,y0:0,y1:Math.max(s6.sv,s6.si)*1.10,pad:{l:52,r:14,t:14}});
     axes(o,v=>v.toFixed(1),v=>(v*100).toFixed(0)+"%",5,4);
     clip(o,()=>{line(o,xs,zs,C("--ochre"),1.8,[5,5]);line(o,xs,ys,C("--blue"),2.2);});
     const rho=impCorr(s6);

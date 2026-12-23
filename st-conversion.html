@@ -549,7 +549,8 @@ ST.fig("f1", {
     { k: "d", name: "Days", min: 7, max: 90, step: 1, fmt: ST.F.days }
   ],
   draw(s) {
-    const o = Fig(ST.el("cv_f1"), { h: 280, x0: -2.5, x1: 1, y0: -30, y1: 30, pad: { l: 50 } });
+    const R = p => impRate(p, s.D, s.b, 100, s.d) * 100, ends = [R(-2.5), R(1)], far = Math.max(...ends) < -20 || Math.min(...ends) > 20; /* a long dividend or fee can move the whole line off the usual window */
+    const o = Fig(ST.el("cv_f1"), { h: 280, x0: -2.5, x1: 1, y0: far ? Math.min(-30, ...ends) - 5 : -30, y1: far ? Math.max(30, ...ends) + 5 : 30, pad: { l: 50 } });
     axes(o, v => ST.num(v, 1), v => ST.num(v, 0) + "%", 7, 6);
     clip(o, () => { line(o, [-2.5, 1], [4.25, 4.25], C("--ochre"), 1.6, [6, 4]); line(o, [-2.5, 1], [4.75, 4.75], C("--verm"), 1.6, [6, 4]); ST.curve(o, p => impRate(p, s.D, s.b, 100, s.d) * 100, C("--blue"), 3); });
     vline(o, s.p, C("--grey"), "package");

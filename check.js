@@ -80,6 +80,17 @@ function sweep(LAB, js) {
     if (a.some(x => typeof x === "number" && !isFinite(x))) note("draws a point that is not a number (" + String(k) + ")");
     return k === "measureText" ? { width: 40 } : canvas; } });
   el.getContext = () => canvas;
+  /* every curve has a point on its own chart: padding an axis with min*1.1
+     moves it the wrong way when all the values share a sign */
+  globalThis.__line = (o, xs, ys) => {
+    if (!at || !xs || !ys || ys.every(y => y === 0)) return;
+    const f = [...xs.keys()].filter(i => isFinite(ys[i]) && xs[i] >= o.x0 && xs[i] <= o.x1), e = Math.abs(o.y1 - o.y0) * .01;
+    if (o.y1 < o.y0) note("draws an axis upside down");
+    if (f.length && !f.some(i => ys[i] >= o.y0 - e && ys[i] <= o.y1 + e)) note(`a curve is off its chart (${(+ys[f[0]]).toPrecision(3)} on an axis from ${(+o.y0).toPrecision(3)} to ${(+o.y1).toPrecision(3)})`);
+  };
+  const LINE = "function line(o,xs,ys,";
+  if (!LAB.includes(LINE)) throw new Error("line() in lab.js has a new signature: update sweep()");
+  LAB = LAB.replace(LINE, "function line(o,xs,ys,...z){__line(o,xs,ys);return line0(o,xs,ys,...z);}\nfunction line0(o,xs,ys,");
   const err = console.error; console.error = (...a) => note("fails: " + a.join(" "));
   try {
     new Function(LAB + "\n" + js + "\n;globalThis.__groups=typeof SYNC===\"undefined\"?{}:SYNC;")();

@@ -1134,7 +1134,7 @@ const s5={px:0.36,K:25,days:17,div:0.40,comm:.005,effr:3.64,conv:true,bid:true};
       ys.push(simpleRate(ii,s5.K,s5.days));
       yc.push(compRate(ii,s5.K,s5.days));}
     const o=Fig(document.getElementById("cvRate"),{h:240,x0:-1,x1:2,
-      y0:Math.min(...ys)*1.1,y1:Math.max(...ys)*1.1,pad:{l:60}});
+      ...room([...ys,...yc]),pad:{l:60}});
     axes(o,v=>"$"+v.toFixed(1),v=>v.toFixed(0)+"%",5,4);
     clip(o,()=>{line(o,xs,yc,C("--verm"),1.4,[4,3]);line(o,xs,ys,C("--blue"),2.1);});
     vline(o,signed,C("--ochre"),"here");
@@ -1223,7 +1223,7 @@ function jrNewton(JR,Kf,dF,Kn,dN,div,comm){
       ys.push(legComp(s7.Kf,df,r,s7.div,s7.comm)-legComp(s7.Kn,s7.dn,r,0,s7.comm));
       yl.push(legSimple(s7.Kf,df,r,s7.div,s7.comm)-legSimple(s7.Kn,s7.dn,r,0,s7.comm));}
     const o=Fig(document.getElementById("cvJR"),{h:230,x0:0,x1:12,
-      y0:Math.min(...ys,...yl)*1.1,y1:Math.max(...ys,...yl)*1.1,pad:{l:64}});
+      ...room([...ys,...yl]),pad:{l:64}});
     axes(o,v=>v.toFixed(0)+"%",v=>"$"+v.toFixed(2),5,4);
     clip(o,()=>{line(o,xs,yl,C("--grey"),1.4,[4,3]);line(o,xs,ys,C("--blue"),2.1);});
     vline(o,s7.rate,C("--ochre"),"rate");
