@@ -58,7 +58,7 @@
 </div>
 <section class="chapter" id="c1">
   <div class="chead"><div class="cnum">01</div><h2>What to do today</h2><p class="dek">From the top. If you only do one, do the first that is open.</p></div>
-  <div class="td"><p class="say1" id="hi"></p><ol id="jobs"></ol></div>
+  <div class="td"><p class="say1" id="hi"></p><ol id="jobs"></ol><p class="say1" id="wkd"></p></div>
 </section>
 <section class="chapter" id="c2">
   <div class="chead"><div class="cnum">02</div><h2>What you last got wrong</h2><p class="dek">One list from the sheets, the exam, the drills and the course. Getting it right takes it off.</p></div>
@@ -68,7 +68,7 @@
   <div class="chead"><div class="cnum">03</div><h2>One week of a paper book, on one page</h2><p class="dek">Print it, or keep it open. It takes ten minutes a day, and half an hour on Friday.</p></div>
   <div class="td"><div class="rt">
     <h3>Before the week</h3><ul>
-      <li>Mark the dates: earnings, dividends, expirations, the Fed, the inflation report.</li>
+      <li>Mark the dates: earnings, dividends, and <a href="calendar.html">expirations, the Fed and the reports</a>.</li>
       <li>Add up the book: dollars of stock it behaves like, one day of theta, one point of vol.</li>
       <li>Write what a 10% fall with vol up 10 points would cost. If it is over your limit, cut before Monday, not after.</li>
       <li>Plan at most two new trades. Each one has a reason, a worst loss and an exit.</li></ul>
@@ -97,6 +97,7 @@
 <script src="assets/pwa.js" defer></script>
 <script src="assets/study.js"></script>
 <script src="assets/course.js"></script>
+<script src="assets/dates.js"></script>
 <script src="assets/problems.js"></script>
 <script src="assets/problem-sets.js"></script>
 <script>
@@ -163,12 +164,15 @@ const E=s=>PROB.esc(String(s)),links=h=>h.querySelectorAll("[data-h]").forEach(a
 function draw(){A=readAll();const J=jobsFor(A,Date.now()),left=J.filter(j=>!j.ok).length;
   $("hi").textContent=new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})+". "+(left?left===J.length?"Nothing done yet.":many(left,"thing")+" left.":"All done. Go outside.");
   $("jobs").innerHTML=J.map(j=>`<li class="job${j.ok?" ok":""}"><span class="m" role="img" aria-label="${j.ok?"Done":"Open"}"></span><div><b class="t">${E(j.t)}</b><p>${E(j.p)}</p></div><a class="go" data-h="${j.h}">${j.go}</a></li>`).join("");links($("jobs"));
+  const V=ahead(Date.now());$("wkd").innerHTML=(V.length?"In the market until "+DATES.say(localDay(Date.now())+6,1)+": "+V.map(e=>E(e.name)+" on "+DATES.say(e.d,1)).join(", ")+". ":localDay(Date.now())<=DATES.LAST?"Nothing is planned in the market for the next seven days. ":"")+'<a data-h="calendar.html#c1">The calendar</a>';links($("wkd"));
   const R=results(A),W=weakList(R),n=W.reduce((s,g)=>s+g.items.length,0);
   $("wsum").textContent=R.length?n?`${R.length} things tried, and ${n} not right yet, on ${many(W.length,"page")}. The page at the top has the most.`:`${R.length} things tried, and none of them wrong at the last try. Try a harder sheet.`:"Nothing to show yet. Do a problem sheet, some drills or an exam paper, and what you miss will be listed here.";
   $("weak").innerHTML=(all?W:W.slice(0,5)).map(g=>{const s={};g.items.forEach(r=>{const k=r.src==="Exam"?"exam questions":null;if(k)s[k]=(s[k]||0)+1;});const L=g.items.filter(r=>r.src!=="Exam");
     return `<div class="wk"><h3>${E(pageName(g.page))}</h3><ul>${(all?L:L.slice(0,4)).map(r=>`<li>${E(r.name)} (<a data-h="${r.redo}">${E(r.src)}</a>)</li>`).join("")}${!all&&L.length>4?`<li>and ${L.length-4} more</li>`:""}${s["exam questions"]?`<li>${many(s["exam questions"],"exam question")}</li>`:""}</ul><p><a data-h="${g.read.replace("#",".html#")}">Read ${+g.read.split("#c")[1]?"chapter "+ +g.read.split("#c")[1]:"the start"} again</a><a data-h="${(L[0]||g.items[0]).redo}">${L.length?"Try one again":"Sit another paper"}</a></p></div>`;}).join("");links($("weak"));
   $("allb").hidden=all||W.length<=5&&W.every(g=>g.items.length<=4);
   const have=Object.keys(KEYS).filter(k=>A[k]!==undefined).map(k=>KEYS[k]);$("held").textContent=have.length?"This browser holds "+(have.length>1?have.slice(0,-1).join(", ")+" and "+have[have.length-1]:have[0])+".":"This browser holds nothing yet.";}
+/* what the market has planned for the next seven days */
+const ahead=now=>DATES.between(localDay(now)-1,localDay(now)+6);
 /* a backup file: {site, saved, data:{key: value}}. Only our own keys come back in, and each page checks its own when it opens */
 const backup=(A,when)=>({site:"options-visually",saved:when,data:A});
 function unpack(t){let o;try{o=JSON.parse(t);}catch(e){return null;}if(!o||o.site!=="options-visually"||!o.data||typeof o.data!=="object")return null;const d={};Object.keys(KEYS).forEach(k=>{if(o.data[k]&&typeof o.data[k]==="object")d[k]=o.data[k];});return Object.keys(d).length?d:null;}

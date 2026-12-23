@@ -86,6 +86,7 @@ assets/lab.js         engine: Black–Scholes + greeks, plotting, sliders,
 assets/structures.js  second engine, for the 09.xx structure pages only
 assets/problems.js    problem engine (PROB): seeds, grading, hints, worked solutions
 assets/problem-sets.js the bank: sets 1-12 are the sheets, set 0 lives in chapters
+assets/dates.js       the dates of 2027 (DATES): Fed, reports, holidays, expiries, and date helpers
 assets/position.js    legs: parse, price, add up, and the form to enter them
 assets/study.js       the 252-day curriculum, built by mkstudy.py
 assets/course.js      hand-written goals, reading order and chapter links per day
@@ -526,6 +527,9 @@ FINRA Notice 26-10, whose phase-in ends on October 20, 2027. `verify.js` can onl
 
 **Where to look** (`where-to-look.html`) keeps a log of five vols a day under `ov-readings-v1`. Its `G` array is derived from `W` in
 `real-months.html`, and `verify.js` rebuilds it. The outside links were found through a search, not opened, because the build machine could not reach the sites.
+
+**The calendar** (`calendar.html`) and one line on `today.html` read `assets/dates.js`, which covers 2027 and nothing later. Each December, look up the
+next year (Federal Reserve, BLS, NYSE), replace the lists and chapter 04, and change the year in the titles. Dates are day numbers in UTC, never `Date` objects. It keeps no state.
 
 **Dates that mattered** (`event-days.html`) takes its closes and VIX from `M` in `practice.html`. `N` is the overnight result of a straddle on all
 1,239 evenings, in hundredths. `verify.js` rebuilds both. The words about each event are typed by hand and no claim covers them.

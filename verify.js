@@ -37,6 +37,7 @@ function load(page, exports) {
     (html.includes('src="assets/study.js"') ? "\n" + fs.readFileSync(path.join(ROOT, "assets/study.js"), "utf8") : "") +
     (html.includes('src="assets/course.js"') ? "\n" + fs.readFileSync(path.join(ROOT, "assets/course.js"), "utf8") : "") +
     (html.includes('src="assets/position.js"') ? "\n" + fs.readFileSync(path.join(ROOT, "assets/position.js"), "utf8") : "") +
+    (html.includes('src="assets/dates.js"') ? "\n" + fs.readFileSync(path.join(ROOT, "assets/dates.js"), "utf8") : "") +
     (html.includes('src="assets/problems.js"') ? "\n" + fs.readFileSync(path.join(ROOT, "assets/problems.js"), "utf8") + "\n" + fs.readFileSync(path.join(ROOT, "assets/problem-sets.js"), "utf8") : "");
   const m = html.match(/<script>\n([\s\S]*?)<\/script>\s*<\/body>/);
   if (!m) throw new Error(page + ": script extraction failed (CRLF line endings?)");
@@ -3701,6 +3702,36 @@ PAGES["case-oil"] = () => {
   { const s = M.sdOf(18, 1, 200); yes("a day before, even by dollars the settlement is too unlikely to print", (18 + 37.63) / s > 12); }
   eq("future at the settlement", M.fut4(-37.63), -55360, .01); eq("short put at the settlement", M.put4(-37.63, 5, .5), -42130, .01); eq("a put spread stops at its width", M.spr4(-37.63, 5, .5, 0), -4500, .01); eq("wherever it settles", M.spr4(-200, 5, .5, 0), -4500, .01);
 };
+PAGES["calendar"] = () => {
+  const M = load("calendar.html", ["DATES", "trade", "fairVol", "weeks", "ics", "JOB"]), D = M.DATES, P = proseOf("calendar.html"), T = tablesOf("calendar.html").filter(t => t.length > 1), J = s => { const [y, m, d] = s.split("-"); return new Date(Date.UTC(y, m - 1, d)); }, W = s => J(s).getUTCDay(), of = k => D.EV.filter(e => e.k === k).map(e => D.iso(e.d));
+  /* holidays from their rules, not from the list */
+  const nth = (m, w, k) => { let c = 0; for (let d = 1; d < 32; d++) { const x = new Date(Date.UTC(2027, m, d)); if (x.getUTCMonth() === m && x.getUTCDay() === w && ++c === k) return x.toISOString().slice(0, 10); } }, last = (m, w) => nth(m, w, 5) || nth(m, w, 4), obs = s => { const x = J(s), w = x.getUTCDay(); if (w === 6) x.setUTCDate(x.getUTCDate() - 1); if (w === 0) x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); };
+  const easter = (() => { const y = 2027, a = y % 19, b = y / 100 | 0, c = y % 100, d = b >> 2, e = b % 4, g = (8 * b + 13) / 25 | 0, h = (19 * a + b - d - g + 15) % 30, i = c >> 2, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = (a + 11 * h + 19 * l) / 433 | 0, n = (h + l - 7 * m + 90) / 25 | 0; return Date.UTC(y, n - 1, (h + l - 7 * m + 33 * n + 19) % 32); })();
+  const hol = [obs("2027-01-01"), nth(0, 1, 3), nth(1, 1, 3), new Date(easter - 2 * 864e5).toISOString().slice(0, 10), last(4, 1), obs("2027-06-19"), obs("2027-07-04"), nth(8, 1, 1), nth(10, 4, 4), obs("2027-12-25")];
+  yes("the ten closed days follow the exchange’s rules", hol.join() === of("shut").filter(s => s > "2027").join());
+  yes("the short day is the one after Thanksgiving", of("early").includes("2027-11-26"));
+  eq("seven Fed decisions in 2027", of("fed").filter(s => s < "2028").length, 7, 0); yes("  all on Wednesdays", of("fed").every(s => W(s) === 3)); yes("twelve of each report, one a month", ["cpi", "jobs"].every(k => of(k).length === 12 && of(k).every((s, i) => +s.slice(5, 7) === i + 1))); yes("  on days the market is open", ["cpi", "jobs", "fed"].every(k => of(k).every(s => W(s) % 6 && !hol.includes(s)))); yes("jobs reports on Fridays", of("jobs").every(s => W(s) === 5));
+  const third = Array.from({ length: 12 }, (_, m) => { let s = nth(m, 5, 3); if (hol.includes(s)) s = new Date(J(s) - 864e5).toISOString().slice(0, 10); return s; }); yes("expiries: third Fridays, or the Thursday before a holiday", third.join() === of("exp").slice(0, 12).join() && third[5] === "2027-06-17" && W("2027-06-17") === 4);
+  /* counting by walking the days */
+  const walk = (a, b) => { let k = 0; for (let x = +J(a) + 864e5; x <= +J(b); x += 864e5) { const s = new Date(x).toISOString().slice(0, 10); if (W(s) % 6 && !hol.includes(s)) k++; } return k; };
+  [["2027-01-04", 40, "2027-02-19"], ["2027-05-10", 38, "2027-06-17"], ["2027-08-09", 39, "2027-09-17"], ["2027-10-11", 39, "2027-11-19"]].forEach(([a, w, e]) => { const t = M.trade(D.n(a), w, false); yes("from " + a + " to " + e, D.iso(t.e) === e); eq("  trading days", t.td, walk(a, e), 0); eq("  reports inside", t.rep.length, ["fed", "cpi", "jobs"].flatMap(of).filter(s => s > a && s <= e).length, 0); });
+  yes("a weekly before Juneteenth ends on Thursday", D.iso(D.expiry(D.n("2027-06-11"), 7, true)) === "2027-06-17");
+  /* event vol, by simulation-free sums of daily variance */
+  [["2027-01-04", "2027-02-19"], ["2027-08-09", "2027-09-17"]].forEach(([a, e]) => { let s = 0, n = 0; for (let x = +J(a) + 864e5; x <= +J(e); x += 864e5) { const q = new Date(x).toISOString().slice(0, 10); if (!(W(q) % 6) || hol.includes(q)) continue; n++; s += (["fed", "cpi", "jobs"].some(k => of(k).includes(q)) ? 2.5 * 15 : 15) ** 2; } eq("fair vol, " + a, M.fairVol(D.n(a), D.n(e), 15, 2.5), Math.sqrt(s / n), 1e-9); });
+  says(P, "three days count {} and the other 17 count 17", [12]); yes("18 looks three points above 15", /Seeing 18 and calling it three points/.test(P) && Math.round(15 * Math.sqrt(29 / 20)) === 18);
+  /* the odd dates */
+  const gap = (a, b) => (J(b) - J(a)) / 864e5; eq("ten weeks without a Fed decision", gap("2027-11-17", "2028-01-26") / 7, 10, 0); yes("no Fed day between", of("fed").filter(s => s > "2027-11-17" && s < "2028-01-26").length === 0); yes("inflation the morning after the Fed in June", gap("2027-06-09", "2027-06-10") === 1 && of("cpi").includes("2027-06-10") && of("fed").includes("2027-06-09")); eq("June 9, about a week before expiry", gap("2027-06-09", "2027-06-17"), 8, 0);
+  const wk = third.map(e => ["fed", "cpi", "jobs"].flatMap(of).filter(s => gap(s, e) >= 0 && gap(s, e) < 5).length); yes("September has the most crowded expiry week", wk[8] === 2 && wk.every((x, i) => i === 8 || x < 2)); yes("Fed two days before expiry in March and November", ["2027-03-17", "2027-11-17"].every(s => of("fed").includes(s) && third.some(e => gap(s, e) === 2)));
+  yes("names of the days in the table", W("2027-06-17") === 4 && W("2027-11-26") === 5 && W("2027-09-14") === 2);
+  /* twelve weeks and the file */
+  const w = M.weeks(D.n("2027-01-04")); eq("twelve weeks", w.length, 12, 0); yes("each starts on a Monday", w.every(x => D.wd(x.a) === 1)); yes("no event is lost or counted twice", w.flatMap(x => x.ev).length === D.EV.filter(e => D.iso(e.d) >= "2027-01-04" && D.iso(e.d) <= "2027-03-26").length);
+  const f = M.ics(D.n("2027-02-22"), { rep: true, days: true, jobs: true }, "20261223T000000Z"), un = f.replace(/\r\n /g, ""), ev = un.split("BEGIN:VEVENT").slice(1), W2 = M.weeks(D.n("2027-02-22")).flatMap(x => x.ev);
+  eq("the file: one entry for each event, and two a week", ev.length, W2.length + 24, 0); yes("  no line longer than 75 bytes, all ended with CRLF", f.split("\r\n").every(l => Buffer.byteLength(l) <= 75 && !/\n/.test(l)) && f.endsWith("END:VCALENDAR\r\n")); yes("  every id once", new Set(un.match(/UID:.*/g)).size === ev.length); yes("  commas escaped", ev.every(e => !/(SUMMARY|DESCRIPTION):[^\r]*[^\\],/.test(e)));
+  const ny = (k, day, h) => { const e = ev.find(x => x.includes("UID:" + k + "-" + day)), s = /DTSTART:(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)/.exec(e); return new Date(Date.UTC(s[1], s[2] - 1, s[3], s[4], s[5])).toLocaleString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", day: "numeric" }).includes(h); };
+  yes("  New York times on both sides of the clock change", ny("cpi", "20270310", "8:30") && ny("fed", "20270317", "2:00") && ny("cpi", "20270413", "8:30") && ny("fed", "20270428", "2:00"));
+  yes("  boxes switch parts off", !/UID:(fed|cpi|jobs)/.test(M.ics(D.n("2027-02-22"), { days: true, jobs: true }, "x")) && !/UID:week/.test(M.ics(D.n("2027-02-22"), { rep: true }, "x")));
+  { const X = load("today.html", ["ahead"]), at = Date.UTC(2027, 8, 13, 15); yes("Today: the week of September 13", X.ahead(at).map(e => e.k).join() === "cpi,fed,exp"); }
+};
 PAGES["case-hedge"] = () => {
   const M = load("case-hedge.html", ["play", "rule", "vixAt", "REAL", "COST", "opt"]), P = proseOf("case-hedge.html"), T = tablesOf("case-hedge.html").filter(t => t.length > 1), n = c => +String(c).replace(/−/g, "-").replace(/[+$,%]/g, "");
   /* the record, from the reported point changes */
@@ -4711,6 +4742,7 @@ const PROBLEM_CLAIMS = {
   "ep-floor": g => { const q = 1000 * g.N, one = p => q * (g.c - pp(g.K - p)), two = p => one(p) + q * (pp(-p) - g.b); return [-one(0), -one(g.X), -two(g.X), 100 * g.b / g.c]; },
   "ep-lend": g => { const run = q => { let s = 0; for (let i = 0; i < 500; i++) s = (100 + s) * q / 100; return s; }, m = g.Fl * run(g.q) / 100; return [m, PSOLVE(q => run(q) - g.SI, 0, 90), 4 * m / g.v]; },
   "ep-short": g => { const sh = g.C0 * g.w / 100 / g.P0, eq = p => g.C0 + sh * (g.P0 - p), wt = n => n * g.P1 / eq(g.P1) * 100, n = PSOLVE(n => wt(n) - g.w, 0, sh); return [eq(g.P1), wt(sh), 100 * (sh - n) / sh, PSOLVE(p => -eq(p), g.P0, 1e5)]; },
+  "cal-events": g => { let s = 0; for (let i = 0; i < g.T; i++) s += (i < g.n ? g.k * g.v : g.v) ** 2; return [s / g.v ** 2, Math.sqrt(s / g.T), g.seen - Math.sqrt(s / g.T)]; },
   "hw-multiple": g => { const own = 100 * g.n, start = own * g.S0 + own * g.c, half = own / 2; return [g.p / g.c, own * g.S1 + own * g.p - start, half * g.p, own * g.S2 + half * g.p + half * g.p2 - start]; },
   "cq-middle": g => { const mid = (a, b) => b + (a - b) / 2, cash = (s, l) => -s + l; return [mid(g.a1, g.b1) - mid(g.a2, g.b2), mid(g.A1, g.b1) - mid(g.A2, g.b2), -cash(g.A1, g.b2), 100 * (cash(g.a1, g.b2) - cash(g.A1, g.b2))]; },
   "ep-crush": g => { const v = (s, y) => g.c + g.D * s - g.V * y; return [v(g.s, 0) - g.c, g.c - v(0, g.y), v(g.s, g.y) - g.c, PSOLVE(y => g.c - v(g.s, y), 0, 5000), PSOLVE(x => x + g.c - g.K, 0, g.K)]; }

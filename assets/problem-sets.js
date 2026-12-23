@@ -1508,6 +1508,15 @@ add(0, "hw-multiple", "A hedge at a multiple of its cost", "case-hedge.html", "c
     mc("Someone sells all the puts at the low and says, “I took profit.” What did they also do?", ["Took a new position: shares with no protection, at a moment of high vol", "Locked in the loss on the shares", "Lowered the risk of the whole account", "Nothing more, since the hedge had done its job"], { h: "What does the next 5% fall cost them?", why: ["The shares now move the account one for one again.", "The shares are still there, and so is their risk.", "The risk went up. The puts were what kept it low.", "A hedge has a job as long as you own the shares."], w: ["After the sale the account loses the full fall of the shares. That can be right, but it is a view on the stock."] }) ] };
 });
 
+add(0, "cal-events", "Reports inside an option", "calendar.html", "c2", r => {
+  const T = r.pick([15, 20, 25]), n = r.pick([2, 3]), k = r.pick([2, 2.5, 3]), v = r.pick([12, 16, 20]), q = r.pick([1.5, 2, 3]), fv = v * Math.sqrt((T - n + n * k * k) / T), seen = rd(fv + q, 1);
+  return { g: { T, n, k, v, seen }, in: `An index option has ${T} trading days left and ${n} reports inside its life. A quiet day has a vol of ${v}, and a report day moves ${k} times as much as a quiet one. The option trades at a vol of ${seen.toFixed(1)}.`, parts: [
+    num("How many quiet days is the option’s life worth in variance?", T - n + n * k * k, { u: "days", d: 2, tol: 0.06, h: "A quiet day counts 1. A report day counts k squared.", m: [[T, "That counts every day as quiet."], [T - n + n * k, "Variance goes with the square of the move."], [T + n * k * k, "Take the report days out of the quiet ones first."]], w: [E(`${T - n}+${n}*${k}^2`, 2, "days")] }),
+    num("What is the fair vol with the reports in it?", fv, { u: "%", d: 1, tol: 0.1, h: "Quiet vol times the root of those days over the trading days.", m: [[v, "That is the vol of a quiet day."]], w: [E(`${v}*sqrt((${T - n}+${n}*${k}^2)/${T})`, 1, "%")] }),
+    num("How many points above that does it trade?", seen - fv, { u: "points", d: 1, tol: 0.11, h: "The vol you see, less the fair one.", m: [[seen - v, "Most of that is the reports."]], w: [E(`${seen}-${v}*sqrt((${T - n}+${n}*${k}^2)/${T})`, 1, "points")] }),
+    mc("The reports are over and nothing surprised anybody. What should the vol do?", ["Fall toward the vol of a quiet day", "Stay where it was, because the index did not move", "Rise, because less time is left", "Fall to zero until the next report"], { h: "Which days are left?", why: ["The large days have left the average, whether they turned out large or not.", "Time alone does not raise a vol that is made of equal days.", "Quiet days still move."], w: [`Only quiet days are left, so the fair vol is ${v} again.`] }) ] };
+});
+
 /* the sheets' titles, one per block of the course */
 PROB.SETS = [
   ["Payoffs and distributions", "Edge against noise, the straddle as a ruler, and what a few prices say about odds."],

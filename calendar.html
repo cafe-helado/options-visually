@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>The calendar for 2027</title>
+<meta name="description" content="Lay an option over the Fed decisions, inflation and jobs reports, holidays and expirations of 2027, see what each event does to its vol, plan twelve weeks of a paper book and save the dates to your calendar.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The calendar for 2027">
+<meta property="og:description" content="Lay an option over the Fed decisions, inflation and jobs reports, holidays and expirations of 2027, see what each event does to its vol, plan twelve weeks of a paper book and save the dates to your calendar.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<style>
+  .wide1{max-width:980px;margin:0 auto 26px;padding:0 16px}
+  .in1{display:block;width:100%;box-sizing:border-box;margin:4px 0 14px;font-family:var(--mono);font-size:16px;border:1px solid var(--hair);background:var(--card);color:var(--ink);padding:8px;min-height:42px} .in1:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+  .lb{display:block;font-family:var(--mono);font-size:11px;color:var(--ink2)} .seg [aria-pressed=true]{background:var(--ink)!important;color:var(--card)!important}
+  .ck{display:flex;gap:8px;align-items:center;font-family:var(--mono);font-size:13px;min-height:40px} .ck input{width:20px;height:20px}
+  #wk td{vertical-align:top} @media(max-width:700px){#wk,#list1{min-width:0;font-size:14px} #wk td,#wk th,#list1 td,#list1 th{padding-left:0;padding-right:8px}} .noev{color:var(--ink2)}
+</style>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">Companion &middot; The calendar</span>
+  </div>
+</header>
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>One trade</span><i></i></a>
+  <a href="#c2"><span>What an event costs</span><i></i></a>
+  <a href="#c3"><span>Twelve weeks</span><i></i></a>
+  <a href="#c4"><span>Odd dates of 2027</span><i></i></a>
+  <a href="#c5"><span>What is not here</span><i></i></a>
+</nav>
+<main>
+<div class="orient">
+  <h2>The calendar for 2027</h2>
+  <p class="lede">Before you price an option, find out what happens while you own it.</p>
+  <p>Expirations, Fed decisions, inflation and jobs reports, and the days on which the market is closed. Lay a trade over them, plan twelve weeks of a <a href="paper.html">paper book</a>, and save the dates to your phone.</p>
+</div>
+
+<section class="chapter" id="c1">
+  <div class="chead"><div class="cnum">01</div><h2>Lay one trade over the year</h2><p class="dek">Pick the day you open it and roughly how long it should last.</p></div>
+  <figure class="bleed"><div class="split wide"><div>
+    <div class="figtop"><h3>From the day you open to the day it expires</h3></div>
+    <p class="simmsg" id="msg1" role="status"></p>
+    <canvas id="cv1"></canvas>
+    <div class="legend"><span><i class="sw" style="background:var(--verm)"></i>Fed decision</span><span><i class="sw" style="background:var(--blue)"></i>Inflation report</span><span><i class="sw" style="background:var(--moss)"></i>Jobs report</span><span><i class="sw" style="background:var(--hair)"></i>Closed</span></div>
+  </div><div class="rail panel"><h4>Your trade</h4>
+    <label class="lb" for="d1">The day you open it<input class="in1" id="d1" type="date" min="2027-01-04" max="2027-11-30" value="2027-01-04"></label>
+    <div id="ctl1"></div>
+    <div class="btnrow seg" id="seg1"><button class="act ghost" type="button" data-w="0" aria-pressed="true">Monthly only</button><button class="act ghost" type="button" data-w="1" aria-pressed="false">Any Friday</button></div>
+    <div class="kv" style="margin-top:18px" id="kv1"></div></div></div>
+  <figcaption>The marker at 21 days is a common day to close a sold option, since the last three weeks have the most gamma. It is a habit and not a law.</figcaption></figure>
+  <div class="wide1"><div class="tblwrap"><table class="wtab txt" id="list1"></table></div></div>
+  <div class="prose"><p>Do this before you look at a price. Each report inside the life of the option is a day on which the stock moves more than usual, and the option already charges you for it. If you sell the option, that is part of what you are paid for. If the report is the only reason the option looks expensive, your theme is the report and not the premium.</p></div>
+</section>
+
+<section class="chapter" id="c2">
+  <div class="chead"><div class="cnum">02</div><h2>What one event does to the vol</h2><p class="dek">Hold the expiry still and let the days go by. The vol rises before each report and drops after it, and nobody has changed their mind.</p></div>
+  <figure class="bleed"><div class="split wide"><div>
+    <div class="figtop"><h3>The fair vol of your option, evening by evening</h3></div>
+    <canvas id="cv2"></canvas>
+    <div class="legend"><span><i class="swl" style="background:var(--blue)"></i>With the reports counted</span><span><i class="swl" style="background:var(--grey)"></i>The vol of a quiet day</span></div>
+  </div><div class="rail panel"><h4>Assumptions</h4><div id="ctl2"></div><div class="kv" style="margin-top:18px" id="kv2"></div></div></div>
+  <figcaption>For the trade in chapter 01. We assume every report day moves the same multiple of a quiet day. Real ones differ from month to month, and the size is your view.</figcaption></figure>
+  <div class="mline"><span>vol = quiet vol × √( ( quiet days + reports × k² ) ÷ trading days )</span></div>
+  <p class="mread"><b>Reads as:</b> add up the variance of the days that are left. A quiet day counts one, and a report day that moves k times as much counts k squared. Then divide by the number of days and take the root.</p>
+  <div class="prose">
+  <p>Take an option with 20 trading days left, a quiet vol of 15 and three reports that move twice as much as a quiet day. The three days count 12 and the other 17 count 17, so the reports are <b data-e="100*12/29">41%</b> of the variance. The fair vol is <b data-e="15*sqrt(29/20)">18.1</b>. Seeing 18 and calling it three points too expensive would be the mistake.</p>
+  <p>Now look at the last week. With five days left and one report among them the fair vol is <b data-e="15*sqrt(8/5)">19.0</b>. On the evening after the report it is 15 again. That drop is the <a href="catalyst.html#c3">event vol leaving</a>, and it hits whoever bought the evening before.</p></div>
+  <div class="check"><span class="lab">Check yourself</span><p class="q">Two options on the same index. One expires on the day before a Fed decision, the other two days after it. The second has the higher vol. Is it the more expensive one?</p>
+    <div class="opts"><button>Yes, a higher vol is always more expensive</button><button data-ok="1">Not by that alone, since it contains the decision</button><button>No, the first one is, because it has less time</button></div>
+    <div class="ans"><b>Not by that alone.</b> The second option covers one large day that the first does not. Take the event out before you compare them. <a href="tools.html#c6">The event tool</a> does it for two real quotes.</div></div>
+  <div data-prob="cal-events"></div>
+</section>
+
+<section class="chapter" id="c3">
+  <div class="chead"><div class="cnum">03</div><h2>Twelve weeks of a paper book</h2><p class="dek">The plan from the paper book, with real dates in it. Pick the Monday you start.</p></div>
+  <div class="wide1">
+    <label class="lb" for="d3" style="max-width:260px">First week<input class="in1" id="d3" type="date" min="2027-01-04" max="2027-09-20" value="2027-01-04"></label>
+    <p class="simmsg" id="msg3" role="status"></p>
+    <div class="tblwrap"><table class="wtab txt" id="wk"></table></div>
+    <div style="margin-top:16px"><label class="ck"><input type="checkbox" id="k1" checked>Reports and Fed decisions</label><label class="ck"><input type="checkbox" id="k2" checked>Expirations and closed days</label><label class="ck"><input type="checkbox" id="k3" checked>What to do each Monday, and a review each Friday</label></div>
+    <div class="btnrow"><button class="act" type="button" id="save">Save to my calendar</button></div>
+  </div>
+  <div class="prose"><p>The button makes a calendar file for these twelve weeks. Open it on your phone or computer, and the app for your appointments asks whether to add them. Nothing is sent anywhere, and the page keeps nothing.</p>
+  <p>Why start on a Monday with no position? Because the first two weeks are for reading a screen and marking one trade every day. The full plan, with what must be true before you move on, is in <a href="paper.html#c6">the paper book</a>. For the first trade itself, use <a href="first-ticket.html">From the screen to a ticket</a>.</p></div>
+</section>
+
+<section class="chapter" id="c4">
+  <div class="chead"><div class="cnum">04</div><h2>Dates in 2027 that catch people</h2><p class="dek">Most months follow the pattern. These do not.</p></div>
+  <div class="tblwrap"><table class="wtab txt" id="odd">
+    <tr><th>Date</th><th>What is odd</th><th>What to do</th></tr>
+    <tr><td>Thursday, June 17</td><td>The June monthly options expire on a Thursday. The third Friday is Juneteenth, and the market is closed.</td><td>Your last day is one earlier than you think. Check the date on the ticket, not the name of the month.</td></tr>
+    <tr><td>June 9 and 10</td><td>The Fed decides on Wednesday afternoon and the inflation report comes the next morning.</td><td>Two large days in a row, about a week before expiry. A short June option holds both.</td></tr>
+    <tr><td>September 14 to 17</td><td>Inflation on Tuesday, the Fed on Wednesday, the expiry on Friday.</td><td>The most crowded expiry week of the year. Decide a week before whether you want to be in it.</td></tr>
+    <tr><td>March 17 and November 17</td><td>The Fed decides two days before the monthly expiry.</td><td>Options near the strike have little time and a large move coming. Close them early, or treat it as an event trade.</td></tr>
+    <tr><td>October 26 and 27</td><td>The Fed meets, but only about strategy. There is no decision.</td><td>A calendar that lists it as a Fed day is wrong. The next decision is November 17.</td></tr>
+    <tr><td>November 17 to January 26</td><td>Ten weeks without a Fed decision. The December meeting was moved to November.</td><td>December options hold one large day fewer than in other years. Do not compare their vol with last December’s.</td></tr>
+    <tr><td>Friday, November 26</td><td>The market closes at 1 p.m., and options on some funds at 1:15.</td><td>Weekly options expire that day at the early close.</td></tr>
+  </table></div>
+  <div class="prose"><p>One more thing about names. The monthly options on the S&amp;P 500 index itself stop trading on the Thursday and settle on Friday’s opening prices, while those on funds trade until Friday’s close. <a href="small-print.html">The small print</a> has the details.</p></div>
+</section>
+
+<section class="chapter" id="c5">
+  <div class="chead"><div class="cnum">05</div><h2>What is not here, and where the dates come from</h2><p class="dek">A calendar like this one is only half of what a trade in one stock needs.</p></div>
+  <div class="tblwrap"><table class="wtab txt">
+    <tr><th>Not here</th><th>Where to find it</th></tr>
+    <tr><td>When a company reports</td><td>Its own investor page, and <a href="https://www.nasdaq.com/market-activity/earnings" target="_blank" rel="noopener">Nasdaq’s list</a>. A date on a list can be a guess until the company confirms it.</td></tr>
+    <tr><td>Ex-dividend dates</td><td><a href="https://www.nasdaq.com/market-activity/dividends" target="_blank" rel="noopener">Nasdaq</a>. For a short call in the money, <a href="manage.html#c4">read this first</a>.</td></tr>
+    <tr><td>News that nobody has planned</td><td>Nowhere. Of the ten evenings that paid best in five years, <a href="event-days.html">one was marked on a calendar</a>.</td></tr>
+  </table></div>
+  <div class="prose"><p>Sources, read through a search in December 2026: the <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm" target="_blank" rel="noopener">Federal Reserve’s revised schedule</a> of November 12, 2026, the BLS schedules for the <a href="https://www.bls.gov/schedule/news_release/cpi.htm" target="_blank" rel="noopener">inflation</a> and <a href="https://www.bls.gov/schedule/news_release/empsit.htm" target="_blank" rel="noopener">jobs</a> reports, and the <a href="https://www.nyse.com/trade/hours-calendars" target="_blank" rel="noopener">NYSE holidays</a>. All of them can change, and a government shutdown has moved reports before. Check a date in the week before it matters. The expirations are computed: the third Friday, or the last open day before it.</p></div>
+</section>
+</main>
+<footer>
+  <p class="n">Dates for 2027 only. The assumptions about how far a report moves the market are yours, on the slider. Not advice to trade.</p>
+</footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script src="assets/dates.js"></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const COL={fed:"--verm",cpi:"--blue",jobs:"--moss",shut:"--hair",early:"--hair"},REP=["fed","cpi","jobs"];
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const many=(n,w)=>n+" "+w+(n===1?"":"s");
+/* ── 01 ── */
+const s1={from:DATES.n("2027-01-04"),want:40},s2={v:15,k:2};let weekly=false;
+const NOTE={fed:"2 p.m. in New York. The index often moves twice: once on the decision, once while the chair speaks.",cpi:"8:30 a.m., before the open. You cannot react between the number and the first price.",jobs:"8:30 a.m., before the open, usually on a Friday.",shut:"No prices, no exit. Time still passes.",early:"Trade early or not at all.",exp:"Other options expire. Yours may be one of them."};
+function trade(from,want,wk){const e=DATES.expiry(from,want,wk),L=DATES.between(from,e);return {from,e,days:e-from,td:DATES.tdays(from,e),L,rep:L.filter(x=>REP.includes(x.k)),half:DATES.back(from+Math.floor((e-from)/2)),out:e-from>21?DATES.back(e-21):null};}
+sliders($("ctl1"),[{id:"w1",k:"want",lbl:"T",name:"Days you want",min:5,max:75,step:1,fmt:v=>v+" days"}],s1,()=>draw1(),"c1");
+function draw1(){
+  const t=trade(s1.from,s1.want,weekly),o=Fig($("cv1"),{h:210,x0:0,x1:Math.max(t.days,1),y0:0,y1:1,pad:{l:16,r:16,b:34}}),c=o.g;
+  const lab=v=>DATES.say(t.from+Math.round(v),1).slice(5);
+  axes(o,lab,()=>"",Math.min(NARROW()?4:7,t.days),1);
+  c.strokeStyle=C("--ink");c.lineWidth=2;c.beginPath();c.moveTo(o.X(0),o.Y(0.35));c.lineTo(o.X(t.days),o.Y(0.35));c.stroke();
+  for(let d=t.from;d<=t.e;d++){const x=o.X(d-t.from),op=DATES.open(d);c.fillStyle=C(op?"--ink":"--hair");c.beginPath();c.arc(x,o.Y(0.35),op?2.6:2,0,7);c.fill();}
+  t.L.filter(e=>COL[e.k]).forEach(e=>{const x=o.X(e.d-t.from),big=REP.includes(e.k);c.fillStyle=C(COL[e.k]);c.fillRect(x-(big?4:2.5),o.Y(big?0.8:0.52),big?8:5,o.Y(0.35)-o.Y(big?0.8:0.52));});
+  if(t.out)vline(o,t.out-t.from,C("--ochre"),"21 days left");vline(o,t.days,C("--ink"),"expiry");
+  $("kv1").innerHTML=kvHTML([["Expires",DATES.say(t.e,1)],["Calendar days",String(t.days)],["Trading days",String(t.td)],["Reports inside",String(t.rep.length)],["Halfway",DATES.say(t.half,1)],["21 days left",t.out?DATES.say(t.out,1):"already inside"]]);
+  const w=t.rep.filter(e=>t.e-e.d<=7);
+  $("msg1").textContent=(t.rep.length?"This option lives through "+many(t.rep.length,"report")+". ":"No report falls inside this option’s life. ")+(w.length?"In its last week: "+w.map(e=>e.name.toLowerCase().replace("fed","the Fed")+" on "+DATES.say(e.d)).join(", ")+". ":"")+(DATES.wd(t.e)!==5?"It expires on a "+DATES.say(t.e,2).split(",")[0]+", because the Friday is a holiday.":"");
+  $("list1").innerHTML="<tr><th>Date</th><th>What</th><th>Days in</th><th>Remember</th></tr>"+t.L.filter(e=>!(e.k==="exp"&&e.d===t.e)).map(e=>"<tr><td>"+DATES.say(e.d,1)+"</td><td>"+esc(e.name)+"</td><td>"+(e.d-t.from)+"</td><td>"+NOTE[e.k]+"</td></tr>").join("")+"<tr><td>"+DATES.say(t.e,1)+"</td><td><b>Your option expires</b></td><td>"+t.days+"</td><td>Close it before, unless you want the shares.</td></tr>";
+  draw2();
+}
+$("d1").addEventListener("change",e=>{const v=e.target.value;if(!/^2027-\d\d-\d\d$/.test(v))return;let d=DATES.n(v);d=Math.max(DATES.n("2027-01-04"),Math.min(DATES.n("2027-11-30"),d));d=DATES.fwd(d);s1.from=d;e.target.value=DATES.iso(d);draw1();});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-w]");if(!b)return;weekly=b.dataset.w==="1";document.querySelectorAll("[data-w]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));draw1();});
+/* ── 02 · the fair vol on the evening of day d for an option that ends on e ── */
+function fairVol(d,e,v,k){const n=DATES.tdays(d,e),m=new Set(DATES.between(d,e,REP).map(x=>x.d)).size;return n?v*Math.sqrt((n-m+m*k*k)/n):v;}
+sliders($("ctl2"),[{id:"v2",k:"v",lbl:"σ",name:"Vol of quiet days",min:8,max:40,step:1,fmt:v=>v+"%"},{id:"k2s",k:"k",lbl:"k",name:"A report day moves",min:1,max:4,step:0.1,fmt:v=>(+v).toFixed(1)+" × a quiet day"}],s2,()=>draw2(),"c2");
+function draw2(){
+  const t=trade(s1.from,s1.want,weekly),xs=[],ys=[];for(let d=t.from;d<t.e;d++)if(DATES.open(d)){const y=fairVol(d,t.e,s2.v,s2.k);if(ys.length){xs.push(d-t.from);ys.push(ys[ys.length-1]);}xs.push(d-t.from);ys.push(y);}
+  const hi=Math.max(...ys,s2.v),o=Fig($("cv2"),{h:290,x0:0,x1:t.days,y0:Math.max(0,s2.v*0.8),y1:hi*1.1,pad:{l:48}});
+  axes(o,v=>DATES.say(t.from+Math.round(v),1).slice(5),v=>v.toFixed(0)+"%",Math.min(NARROW()?4:7,t.days),5);
+  line(o,[0,t.days],[s2.v,s2.v],C("--grey"),1.5,[5,4]);line(o,xs,ys,C("--blue"),2.4);
+  const f=fairVol(t.from,t.e,s2.v,s2.k),m=new Set(t.rep.map(x=>x.d)).size,all=t.td-m+m*s2.k*s2.k;
+  $("kv2").innerHTML=kvHTML([["Fair vol when you open",f.toFixed(1)+"%"],["Points from the reports",(f-s2.v).toFixed(1)],["Their share of the variance",(100*m*s2.k*s2.k/all).toFixed(0)+"%"],["Highest on the way",Math.max(...ys).toFixed(1)+"%"]]);
+}
+/* ── 03 ── */
+let start=DATES.n("2027-01-04");
+const JOB=["Read a screen down to a ticket until you can do it without a hint.","One theme, one set, marked at every close.","Add the second theme. Size from the worst loss.","Write the exit before you open.","Close what your plan says to close, on the day it says so.","Count: ten trades closed, nine of them by the rule?","Run both themes together.","Check the limits first, then look for trades.","Imagine the index 10% lower. Does the book survive?","If a limit is red, cut something today.","Open nothing new. Close and review.","Write one page: what paid, what did not, what you broke."];
+function weeks(mon){return JOB.map((job,i)=>{const a=mon+7*i;return {i:i+1,a,job,ev:DATES.between(a-1,a+4)};});}
+function draw3(){
+  const W=weeks(start),rep=W.flatMap(w=>w.ev).filter(e=>REP.includes(e.k)),exp=W.flatMap(w=>w.ev).filter(e=>e.k==="exp");
+  $("wk").innerHTML="<tr><th>Week</th><th>From</th><th>In the market</th><th>For your book</th></tr>"+W.map(w=>"<tr><td>"+w.i+"</td><td>"+DATES.say(w.a,1).slice(5)+"</td><td>"+(w.ev.length?w.ev.map(e=>DATES.say(e.d,1).slice(0,3)+" "+esc(e.name)).join("<br>"):"<span class='noev'>Nothing planned</span>")+"</td><td>"+w.job+"</td></tr>").join("");
+  $("msg3").textContent="Twelve weeks, to "+DATES.say(W[11].a+4)+": "+many(rep.length,"report")+", "+many(exp.length,"monthly expiry").replace(/ys$/,"ies")+" and "+many(W.filter(w=>!w.ev.length).length,"week")+" with nothing planned.";
+}
+$("d3").addEventListener("change",e=>{const v=e.target.value;if(!/^2027-\d\d-\d\d$/.test(v))return;let d=DATES.n(v);d-=(DATES.wd(d)+6)%7;d=Math.max(DATES.n("2027-01-04"),Math.min(DATES.n("2027-09-20"),d));start=d;e.target.value=DATES.iso(d);draw3();});
+/* New York to UTC in 2027: four hours from March 14 to November 6, else five */
+const utc=(d,at)=>{const h=d>=DATES.n("2027-03-14")&&d<DATES.n("2027-11-07")?4:5,p=at.split(":"),x=(+p[0]+h)*60+ +p[1];return DATES.iso(d).replace(/-/g,"")+"T"+String(Math.floor(x/60)).padStart(2,"0")+String(x%60).padStart(2,"0")+"00Z";};
+function ics(mon,want,stamp){
+  const W=weeks(mon),out=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Options visually//Calendar//EN","CALSCALE:GREGORIAN"],flat=d=>DATES.iso(d).replace(/-/g,""),txt=s=>s.replace(/([\\;,])/g,"\\$1");
+  const fold=s=>{const b=[];let cur="",n=0;for(const ch of s){const k=ch.codePointAt(0)<128?1:ch.codePointAt(0)<2048?2:3;if(n+k>73){b.push(cur);cur="";n=1;}cur+=ch;n+=k;}b.push(cur);return b.join("\r\n ");};
+  const add=(id,d,name,note,at)=>{out.push("BEGIN:VEVENT","UID:"+id+"-"+flat(d)+"@options-visually","DTSTAMP:"+stamp);if(at){out.push("DTSTART:"+utc(d,at),"DURATION:PT30M");}else out.push("DTSTART;VALUE=DATE:"+flat(d),"DTEND;VALUE=DATE:"+flat(d+1),"TRANSP:TRANSPARENT");out.push("SUMMARY:"+txt(name));if(note)out.push("DESCRIPTION:"+txt(note));out.push("END:VEVENT");};
+  W.forEach(w=>{w.ev.forEach(e=>{if(REP.includes(e.k)){if(want.rep)add(e.k,e.d,e.name,NOTE[e.k],e.at);}else if(want.days)add(e.k,e.d,e.name,NOTE[e.k]);});
+    if(want.jobs){add("week",DATES.fwd(w.a),"Paper book, week "+w.i,w.job);add("review",DATES.back(w.a+4),"Paper book: review","Read the review by theme. Count the losses that were larger than planned.");}});
+  out.push("END:VCALENDAR");return out.map(fold).join("\r\n")+"\r\n";
+}
+$("save").addEventListener("click",()=>{const s=ics(start,{rep:$("k1").checked,days:$("k2").checked,jobs:$("k3").checked},new Date().toISOString().replace(/[-:]|\.\d+/g,"")),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"text/calendar"}));a.download="options-book-"+DATES.iso(start)+".ics";document.body.appendChild(a);a.click();a.remove();});
+/* open on today once the year has begun */
+(()=>{const d=new Date(),t=DATES.fwd(Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5));if(t>s1.from&&t<=DATES.n("2027-11-30")){s1.from=t;$("d1").value=DATES.iso(t);const m=t+(8-DATES.wd(t))%7;if(m<=DATES.n("2027-09-20")){start=m;$("d3").value=DATES.iso(m);}}})();
+function drawAll(){draw1();draw3();}
+PROB.embed();
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>
