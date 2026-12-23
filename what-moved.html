@@ -95,6 +95,7 @@
   <div class="check"><span class="lab">Check yourself</span><p class="q">You are short iron condors with almost no delta. The index falls 2% and the VIX jumps 5 points. Before you calculate, which cause do you expect to be the largest?</p>
     <div class="opts"><button>Direction, since the index fell</button><button data-ok="1">Vol, since you are short vega and it jumped</button><button>Time, since that is what a condor earns</button></div>
     <div class="ans"><b>Vol.</b> With no delta there is little direction to lose from. The fall hurts through gamma, and the jump in vol usually hurts more.</div></div>
+  <div data-prob="four-sums"></div>
 </section>
 
 <section class="chapter" id="c3">
@@ -111,6 +112,7 @@
   </div>
   <div class="try"><span class="lab">Try this</span><p>Choose the put spread you sell. Is it a trade about time, as people say when they sell one? Move the slider to 21 before you answer.</p></div>
   <aside class="lens"><span class="lab">Trader’s lens</span><p>A desk asks for the split of the day’s result before it asks for the result. The split shows whether the money came from the risk the trader was allowed to take.</p><ul><li>Write the cause before you open the split. Being surprised is the useful part.</li><li>If the same wrong cause comes up three evenings in a row, your hedge or your size is wrong.</li><li>A theme needs a month of evenings, and a size needs one.</li></ul><p class="rule"><b>Rule of thumb:</b> on an evening you explain the vol and the direction. Over a month you explain the time.</p></aside>
+  <div data-prob="when-time-shows"></div>
 </section>
 
 <section class="chapter" id="c4">
@@ -134,6 +136,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
 <script src="assets/position.js"></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 /* What moved it? One evening of a real month at a time: name the cause, then estimate the result, then see the split.
@@ -266,6 +270,7 @@ function draw3(){const s=shares(K3),xs=s.map((_,i)=>i+1),o=Fig($("cv3"),{h:320,x
 sliders($("ctl3"),[{id:"s3h",k:"h",lbl:"n",name:"Evenings added up",min:1,max:21,step:1,fmt:v=>v.toFixed(0)}],s3,()=>draw3(),"c3");
 $("k3").addEventListener("change",()=>{K3=$("k3").value;draw3();});
 const drawAll=()=>{draw1();draw3();};
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>

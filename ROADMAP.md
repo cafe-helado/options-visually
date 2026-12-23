@@ -75,7 +75,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 42. **Done.** Practice for the builder: two problems inside it and three exam questions.
 43. **Done** as `what-moved.html`: explain a real evening before you see the split, and how that changes over a month.
 44. **Done.** Reread `today.html`, `paper.html` and `builder.html` in one sitting, as a reader with an empty browser, and cut whatever a beginner does not need on the first evening.
-45. Problems and exam questions for `what-moved.html`: the four sums on new numbers, and what an evening can and cannot tell you.
+45. **Done.** Problems and exam questions for `what-moved.html`: the four sums on new numbers, and what an evening can and cannot tell you.
 46. Two trades at once: a figure that adds a second theme to an open book and shows whether the bad days fall on the same evenings, from the 59 real months.
 47. The exit, practiced: real months stopped at the moment a rule fires, where the reader decides and then sees all the ways the month could have gone from days like it.
 48. Read the six newest companions (`builder`, `what-moved`, `manage`, `book-lab`, `account`, `event-days`) in one sitting for repeated advice, and keep each piece in one place.
