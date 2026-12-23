@@ -6,10 +6,10 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#EDF0EC">
 <title>Spreadsheets: options worked by hand, with cells that check your answer</title>
-<meta name="description" content="Four free workbooks: price an option, hedge a straddle through a real month, measure 59 months of implied against realized vol, and size and record your trades.">
+<meta name="description" content="Seven free workbooks: price an option, hedge a straddle through a real month, measure 59 months of implied against realized vol, size trades, explain a book by greek, keep your open trades and read a chain.">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Spreadsheets: options worked by hand, with cells that check your answer">
-<meta property="og:description" content="Four free workbooks: price an option, hedge a straddle through a real month, measure 59 months of implied against realized vol, and size and record your trades.">
+<meta property="og:description" content="Seven free workbooks: price an option, hedge a straddle through a real month, measure 59 months of implied against realized vol, size trades, explain a book by greek, keep your open trades and read a chain.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,11 +45,12 @@
   <a href="#c4"><span>Size and record</span><i></i></a>
   <a href="#c5"><span>Explain a book</span><i></i></a>
   <a href="#c6"><span>Your open book</span><i></i></a>
+  <a href="#c7"><span>Read a chain</span><i></i></a>
 </nav>
 <main>
 <div class="orient">
   <h2>Spreadsheets</h2>
-  <p class="lede">Five workbooks with the answers left out, and a sixth for your own trades. In the first five you write the formulas, and each cell tells you when you are right.</p>
+  <p class="lede">Five workbooks with the answers left out, and two tools for your own trades. In the first five you write the formulas, and each cell tells you when you are right.</p>
   <p>Yellow cells are yours. Blue numbers are inputs that you can change. The checks recompute, so your formula has to keep working when the inputs move. The files open in Excel, Google Sheets, Numbers and LibreOffice, and there are no macros in them.</p>
   <p>A computer is easier than a phone for this. Give the first one about half an hour.</p>
 </div>
@@ -124,6 +125,17 @@
     <p>Before you type over them, try one thing. Make the condor ten times larger: the four contracts, and the planned loss of $5,600. The day the market rises now costs $4,322. That is inside the limit of $8,000 for the whole book. But the second line turns to “look at it”, because one trade may risk $1,000 and this one risks more than five times that.</p>
   </div>
   <aside class="lens"><span class="lab">Trader’s lens</span><p>The sheet does what the site’s <a href="paper.html">paper book</a> does, with less help. The site splits each day by greek and keeps your record by theme. The spreadsheet can hold anything you add to it. Use one of them for real, not both by halves.</p><ul><li>Check one option against your broker’s screen on the first day. If the values differ by more than a few cents, look at the date, the vol and the dividend.</li><li>The sheet knows nothing about dividends, early exercise or margin.</li><li>When a trade is closed, move its result to the Record tab of workbook 4.</li></ul><p class="rule"><b>Rule of thumb:</b> if the evening takes more than ten minutes, you have too many trades.</p></aside>
+</section>
+
+<section class="chapter" id="c7">
+  <div class="chead"><div class="cnum">07</div><h2>Read a chain</h2><p class="dek">Type in one expiry from your broker’s screen. The sheet finds the forward, the quote that does not fit, the vols and the size.</p></div>
+  <div class="get"><a href="sheets/7-read-a-chain.xlsx" download>Download workbook 7</a><span>Read first: <a class="t" href="first-ticket.html#c1">From the screen to a ticket, chapter 01</a>.</span></div>
+  <div class="prose">
+    <ol><li><b>Chain</b> takes up to 25 strikes. Each row gives its own forward, and the sheet uses the middle one, so a single bad quote cannot move it. A row far from it says which side to look at.</li><li><b>Ticket</b> picks a put spread to sell, the price you would get, the size and the share that costs take. Type over the two strikes to try others.</li><li><b>Working</b> shows how a vol is found from a price: guess, correct, and repeat ten times.</li></ol>
+    <p>It opens with Screen 1 of the page. The forward is 98.61, the stock is 99.03, and so the options expect a dividend of $0.80. One row stands out: the 95 strike points to a forward of 102.33, and the call there has a vol of 66.5 when the put has 32.0.</p>
+    <p>Do two things before you type in a real chain. Change the call at 95 to 5.40 and 5.60, and watch the row turn to “fine”. Then change the stock to 95 and leave the options alone. Every vol stays where it was, because the sheet takes the forward from the options and not from the stock. The expected dividend turns negative, which cannot be. That is what an old stock price looks like.</p>
+  </div>
+  <aside class="lens"><span class="lab">Trader’s lens</span><p>Reading a chain by hand takes ten minutes, and nobody does it twice a day. The point of doing it a few times is to know what the numbers on your broker’s screen should be, so that a wrong one looks wrong.</p><ul><li>Type the bid and the ask, not the last trade. The last trade may be from this morning.</li><li>One strike far from the money with a wide quote can have any vol. Trust the middle of the chain.</li><li>If many rows say “look”, the interest rate or the number of days is wrong, not the market.</li></ul><p class="rule"><b>Rule of thumb:</b> if your forward and your broker’s vols disagree, find out why before you trade.</p></aside>
 </section>
 </main>
 <footer><p class="n">The real months in workbooks 2, 3 and 5 are those of the Real months page, with the same source.</p></footer>

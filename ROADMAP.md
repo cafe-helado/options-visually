@@ -90,7 +90,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 57. **Done.** Exam and problem practice for `first-ticket.html`, and a place for it in the twelve weeks of `paper.html`.
 58. A plan for one theme, start to finish: a worked month for selling index premium from the first reading of the log to the review, on real closes, with every page of the site used once in the order a trader would.
 59. Read the text on the index as a visitor who has never seen the site: what to open first, whether the count of pages is right, and whether the entries say what a reader will do.
-60. A workbook for `first-ticket.html`: paste a chain, and the sheet finds the forward, the vols, the odd quote and the size.
+60. **Done** (`sheets/7-read-a-chain.xlsx`). A workbook for `first-ticket.html`: paste a chain, and the sheet finds the forward, the vols, the odd quote and the size.
 
 ---
 

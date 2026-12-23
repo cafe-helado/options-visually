@@ -1,6 +1,6 @@
 """Build the practice spreadsheets in sheets/. Needs openpyxl.
 
-    python3 mksheets.py            write the six files
+    python3 mksheets.py            write the seven files
     python3 mksheets.py --solved D write copies with every yellow cell filled in, to test the checks
 
 The files hold formulas and no values until something calculates them, so run each one through
@@ -360,4 +360,62 @@ for i in range(130):
     if i: put(dy, f"C{r}", f'=IF(AND(ISNUMBER(B{r}),ISNUMBER(B{r - 1})),B{r}-B{r - 1},"")', "#,##0;-#,##0;0")
 dy.freeze_panes = "A7"
 finish(wb, "6-your-open-book.xlsx")
+
+# ─────────────────────────── 7. read a chain ───────────────────────────
+wb = Workbook(); ws = wb.active; ws.title = "Chain"; N7, T0 = 25, 13; T1 = T0 + N7 - 1; col = lambda c, s="": f"{s}${c}${T0}:${c}${T1}"
+head(ws, "Read a chain", ["Type one expiry from your broker’s screen into the yellow cells: strike, bid and ask of the call, bid and ask of the put. Leave spare rows empty.",
+     "The numbers you see are Screen 1 of the page “From the screen to a ticket”, with its old quote still in."], {"A": 25, **{c: 11 for c in "BCDEFGHIJKLM"}, "K": 20})
+heads(ws, 4, ["Set once", "Value"])
+for r, (n, v, f) in enumerate([("Stock", 99.03, "0.00"), ("Days left", 31, "0"), ("Interest rate", 0.045, "0.0%"), ("Account, $", 80000, "#,##0"), ("Risk on one trade", 0.01, "0.0%")], 5):
+    put(ws, f"A{r}", n); put(ws, f"B{r}", v, f, color=BLUE, fill=YELLOW)
+put(ws, "D4", "What the options say", bold=True)
+for r, (n, a, f) in enumerate([("Forward: the middle one of all rows", f"MEDIAN({col('I')})", "0.00"), ("Forward with interest and no dividend", "B5*EXP(B7*B6/365)", "0.00"), ("Dividend the options expect", "H6-H5", "0.00;-0.00;0.00"), ("Rows to look at", f'COUNTIF({col("K")},"look*")', "0")], 5):
+    put(ws, f"D{r}", n); put(ws, f"H{r}", "=" + a, f, bold=True)
+heads(ws, 12, ["Strike", "Call bid", "Call ask", "Put bid", "Put ask", "Call, middle", "Put, middle", "Call less put", "Forward from this row", "Off the middle one", "Check", "Call vol, %", "Put vol, %"]); ws.row_dimensions[12].height = 48
+SCREEN1 = [(80, 18.35, 18.85, 0, 0.15), (85, 13.6, 14.05, 0.2, 0.35), (90, 9.25, 9.55, 0.75, 0.9), (95, 9.25, 9.5, 2, 2.15), (100, 2.8, 2.95, 4.15, 4.35), (105, 1.15, 1.25, 7.45, 7.7), (110, 0.35, 0.45, 11.55, 11.95), (115, 0.05, 0.15, 16.2, 16.65)]
+wk = wb.create_sheet("Working"); head(wk, "How the vols are found", ["There is no formula for the vol of a price, so each row starts with a guess and corrects it ten times (Newton’s method). Nothing to type here.",
+     "A put is first turned into the call at the same strike, with the forward from the Chain tab. Calls are above, puts below."], {"A": 12, "B": 14, **{c: 9 for c in "CDEFGHIJKLM"}})
+for i in range(N7):
+    r = T0 + i; e = SCREEN1[i] if i < len(SCREEN1) else (None,) * 5
+    for c, v in zip("ABCDE", e): put(ws, f"{c}{r}", v, "0.00" if c != "A" else "0.0#", fill=YELLOW, color=BLUE)
+    full = f"COUNT($A{r}:$E{r})=5"
+    for c, a, f in [("F", f"(B{r}+C{r})/2", "0.000"), ("G", f"(D{r}+E{r})/2", "0.000"), ("H", f"F{r}-G{r}", "0.000;-0.000;0.000"), ("I", f"A{r}+H{r}*EXP($B$7*$B$6/365)", "0.00"), ("J", f"I{r}-$H$5", "0.00;-0.00;0.00")]:
+        put(ws, f"{c}{r}", f'=IF({full},{a},"")', f)
+    put(ws, f"K{r}", f'=IF({full},IF(ABS(J{r})>(C{r}-B{r}+E{r}-D{r})/2+0.05,IF(ABS(N(L{r})-$H$9)>ABS(N(M{r})-$H$9),"look at the call","look at the put"),"fine"),"")', right=True)
+    for k, (c, base) in enumerate((("L", 5), ("M", 34))):
+        q = base + 1 + i; put(ws, f"{c}{r}", f'=IF(ISNUMBER(Working!M{q}),100*Working!M{q},"")', "0.0")
+        put(wk, f"A{q}", f'=IF(COUNT(Chain!$A{r}:$E{r})=5,Chain!A{r},"")', "0.0#")
+        c0 = f"Chain!{'F' if not k else 'G'}{r}*EXP(Chain!$B$7*Chain!$B$6/365)" + (f"+Chain!$H$5-A{q}" if k else "")
+        put(wk, f"B{q}", f'=IF(ISNUMBER(A{q}),IF(AND({c0}>MAX(0,Chain!$H$5-A{q})+0.0001,{c0}<Chain!$H$5),{c0},"no vol"),"")', "0.000", right=True)
+        put(wk, f"C{q}", f'=IF(ISNUMBER(B{q}),MAX(0.15,SQRT(2*ABS(LN(Chain!$H$5/A{q}))/(Chain!$B$6/365))),"")', "0.000")
+        for a, b in zip("CDEFGHIJKL", "DEFGHIJKLM"):
+            sd = f"({a}{q}*SQRT(Chain!$B$6/365))"; d1 = f"(LN(Chain!$H$5/$A{q})/{sd}+{sd}/2)"
+            put(wk, f"{b}{q}", f'=IF(ISNUMBER({a}{q}),MAX(0.01,MIN(5,{a}{q}-(Chain!$H$5*NORMSDIST({d1})-$A{q}*NORMSDIST({d1}-{sd})-$B{q})/MAX(0.0000001,Chain!$H$5*SQRT(Chain!$B$6/365)*EXP(-({d1}^2)/2)/SQRT(2*PI())))),"")', "0.000")
+for base in (5, 34): heads(wk, base, ["Strike", "Call price on the last day", "Guess"] + [f"Step {k}" for k in range(1, 11)]); wk.row_dimensions[base].height = 34
+put(ws, "D9", "The middle one of all the vols, %"); put(ws, "H9", f'=MEDIAN({col("L")},{col("M")})', "0.0", bold=True)
+ws.freeze_panes = "B13"
+ch = ScatterChart(); ch.style = 2; ch.height, ch.width = 8.5, 15; ch.roundedCorners = False; ch.title = "Vol of every quote, %"; ch.title.overlay = False; ch.legend.overlay = False; ch.legend.position = "b"; ch.x_axis.delete = ch.y_axis.delete = False; ch.x_axis.title = "Strike"; ch.x_axis.title.overlay = False
+for c, name, colr in ((12, "Calls", "1D4ED8"), (13, "Puts", "B7791F")):
+    s = Series(Reference(ws, min_col=c, min_row=T0, max_row=T1), Reference(ws, min_col=1, min_row=T0, max_row=T1), title=name); s.marker.symbol = "circle"; s.marker.size = 7; s.marker.graphicalProperties.solidFill = colr; s.marker.graphicalProperties.line.solidFill = colr; s.graphicalProperties.line.noFill = True; ch.series.append(s)
+ws.add_chart(ch, "O4")
+
+tk = wb.create_sheet("Ticket")
+head(tk, "Sell a put spread from this chain", ["The sheet picks the strikes in the way the page does. To choose your own, type over the two yellow cells.", "Fix or delete a row that the Chain tab tells you to look at before you believe anything here."], {"A": 46, "B": 14, "C": 70})
+heads(tk, 5, ["Step", "Value", "How"])
+at = lambda k, c: f"SUMIF({col('A', 'Chain!')},{k},{col(c, 'Chain!')})"; A7 = col("A", "Chain!")
+near = f"SUMPRODUCT(MIN(ABS({A7}-Chain!$H$5)+({A7}=\"\")*1000000))"
+for r, (n, a, f, t, y) in enumerate([
+    ("Strike nearest the forward", f"SUMPRODUCT(MAX((ABS({A7}-Chain!$H$5)<={near}+0.000001)*{A7}))", "0.0#", "The strike where call and put cost nearly the same", 0),
+    ("Vol there, %", f"AVERAGE(SUMIF({A7},B6,{col('L', 'Chain!')}),SUMIF({A7},B6,{col('M', 'Chain!')}))", "0.0", "The average of the call’s and the put’s", 0),
+    ("One normal move by the last day, $", "Chain!H5*B7/100*SQRT(Chain!B6/365)", "0.00", "Forward × vol × √years", 0),
+    ("Sell this put", f"SUMPRODUCT(MAX(({A7}<=Chain!$H$5-B8/2)*{A7}))", "0.0#", "The first strike at least half a normal move below the forward", 1),
+    ("Buy this put", f"SUMPRODUCT(MAX(({A7}<B9)*{A7}))", "0.0#", "The next strike down", 1),
+    ("You receive, $ a share", at("B9", "D") + "-" + at("B10", "E"), "0.00;-0.00;0.00", "Sell at the bid, buy at the ask", 0),
+    ("One spread can lose, $", "100*(B9-B10-B11)", "#,##0", "100 × (distance between the strikes − what you receive)", 0),
+    ("Spreads you may sell", "IF(B12>0,INT(Chain!B8*Chain!B9/B12+0.000001),0)", "0", "Account × risk ÷ the loss, rounded down. Zero means pass", 0),
+    ("In and out costs, share of the credit", f"IF({at('B9', 'G')}>{at('B10', 'G')},({at('B9', 'E')}-{at('B9', 'D')}+{at('B10', 'E')}-{at('B10', 'D')})/({at('B9', 'G')}-{at('B10', 'G')}),0)", "0%", "Both bid-asks ÷ the credit at the middle", 0)], 6):
+    put(tk, f"A{r}", n); put(tk, f"B{r}", "=" + a, f, fill=YELLOW if y else None, bold=True); put(tk, f"C{r}", t, color=GREY)
+put(tk, "A16", "Options on single stocks can be exercised early. Far from the stock price their calls and puts then differ a little, and the check may say “look” with nothing wrong.", color=GREY)
+put(tk, "A17", "The sheet does not know why these options should cost more than the stock will move. That part is yours.", color=GREY)
+finish(wb, "7-read-a-chain.xlsx")
 print("written to", OUT)
