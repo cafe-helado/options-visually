@@ -152,7 +152,8 @@
   </div>
   <div class="prose">
     <p class="lead">Fill in the legs and the page finds the worst case over every stock price. Then it divides your risk budget by that loss. In the earnings example the four options bring in $593 and cost $20 to get into, so the most one set can lose is $427. With $100,000 and a limit of 1% a trade you can hold two sets. The premium did not decide that. The loss did.</p>
-    <p>The page fills you at the middle of the market less a half-spread for each option, both ways. Four legs at 5 cents is $20 to get in and another $20 to get out. A paper trader who fills at the middle keeps that money, and a real one does not.</p>
+    <p>The page fills you at the middle of the market less a half-spread for each option, both ways. Four legs at 5 cents is $20 to get in and another $20 to get out. A paper trader who fills at the middle keeps that money, and a real one does not. Here it is 7% of the $593. If it is more than a fifth, pass.</p>
+    <p>Under the form, five lines check the trade against <a href="checklist.html">the rules</a>: the reason, the exit, the costs, the size, and the whole book on its bad day with this trade in it. Two of the six examples fail the cost line at 5 cents: the index condor gives away 28% and the low puts 44%. On a busy index fund that quotes you 2 cents, the same two give away 11% and 17%. So check what your screen quotes before you drop the idea. The page lets you open a trade that fails a line, because a paper book is where you find out what that costs.</p>
   </div>
   <div class="wide1">
     <p class="simmsg" id="arrived" role="status"></p>
@@ -177,6 +178,7 @@
     </div>
     <div class="btnrow"><button class="act" data-act="open">Open it on paper</button><button class="act ghost" data-act="fit">Set size to the budget</button></div>
     <p class="say1" id="planmsg" role="status"></p>
+    <div id="ready"></div>
   </div>
   <figure class="bleed">
     <div class="split wide">
@@ -398,6 +400,14 @@ window.oneSet=legs=>{const q=legs.map(L=>L.type==="stock"?Math.abs(L.qty)/100:Ma
 /* the plan: worst case after entry cost, and how many sets the budget allows */
 window.planOf=(legs,S0,acct,risk,half)=>{const f=fillLegs(legs,S0,half),w=worst(f.legs,S0),n=oneSet(legs),one=-w.pl/n,budget=acct*risk/100;return {f,w,n,one,budget,sets:isFinite(one)&&one>0?Math.floor(budget/one+1e-9):0};};
 
+/* five lines to read before the trade is opened. The way out is counted like the way in, and the book is repriced with the trade in it */
+window.readyOf=(p,f,trades,why,out)=>{const op=p.f.legs.filter(l=>l.type!=="stock"),val=op.length?Math.abs(bookAt(op,f.S,0,0,f.S).t.val):0,io=2*p.f.cost,share=val>0?100*io/val:0,
+  Z=totals(trades.filter(t=>!t.end).concat({legs:p.f.legs,S0:f.S,marks:[{day:0,S:f.S,dv:0}],adj:[],end:null,theme:"new",cost:p.f.cost})),bad=Math.min(0,Z.down,Z.up),lim=f.a*0.08;
+  return [["why",!!why,why?"You have written a reason.":"Write why this trade should make money."],["out",!!out,out?"You have written an exit.":"Write when you get out, right or wrong."],
+    ["cost",share<=20+1e-6,"Getting in and out takes "+money(io)+(val>0?", "+share.toFixed(0)+"% of what the options are worth. The limit is 20%.":".")],
+    ["size",isFinite(p.w.pl)&&-p.w.pl<=p.budget+0.5,isFinite(p.w.pl)?"The worst case is "+money(p.w.pl)+". Your budget is "+money(p.budget)+".":"The loss has no limit."],
+    ["book",-bad<=lim+0.5,"With this trade, the book loses "+money(-bad)+" on its bad day. The limit is "+money(lim)+"."]];};
+
 /* ── 03 · the planner ── */
 $("thm").innerHTML=THEMES.map(x=>`<option value="${x.k}">${x.t}</option>`).join("");
 const today=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);};
@@ -413,20 +423,22 @@ const PF=typeof location==="undefined"?null:planFrom(location.hash);
 if(PF){$("thm").value=PF.k;$("spot").value=String(PF.S);$("acct").value=String(PF.a);$("riskp").value=String(PF.r);$("half").value=String(PF.h);$("nm").value=PF.nm;$("legs").value=PF.legs;ED.load();
   $("planmsg").textContent="Filled in for you. Replace the prices with real ones, then write the reason and the exit.";$("arrived").textContent=PF.nm+": your ticket is in the form below. Put in the prices from your screen, then write the reason and the exit, and open it.";setTimeout(()=>{const c=$("arrived");if(c&&c.scrollIntoView)c.scrollIntoView({behavior:"instant",block:"start"});},300);}
 function drawPlan(){
-  const f=form();$("legmsg").textContent=f.bad.length?"Needed: "+f.bad.join("; ")+".":"";if(f.bad.length){$("kv3").innerHTML="";return;}
+  const f=form();$("legmsg").textContent=f.bad.length?"Needed: "+f.bad.join("; ")+".":"";if(f.bad.length){$("kv3").innerHTML="";$("ready").innerHTML="";return;}
   const p=planOf(f.legs,f.S,f.a,f.r,f.h),L=p.f.legs,op=L.filter(l=>l.type!=="stock"),end=op.length?Math.min(...op.map(l=>l.days)):0,x0=f.S*0.7,x1=f.S*1.3,xs=[],a=[],b=[];
   for(let i=0;i<=160;i++){const S=x0+(x1-x0)*i/160;xs.push(S);a.push(bookAt(L,S,0,0,f.S).t.pl);b.push(bookAt(L,S,end,0,f.S).t.pl);}
   const lo=Math.min(0,...a,...b),hi=Math.max(0,...a,...b),pd=(hi-lo)*0.08||1,o=Fig($("cv3"),{h:280,x0,x1,y0:lo-pd,y1:hi+pd,pad:{l:66}});axes(o,v=>"$"+v.toFixed(f.S<20?1:0),v=>money(v),5,4);
   clip(o,()=>{line(o,[x0,x1],[0,0],C("--grey"),1,[3,3]);line(o,xs,b,C("--ochre"),2.2,[5,4]);line(o,xs,a,C("--blue"),2.4);});vline(o,f.S,C("--verm"),"stock",[2,4]);
   const g=bookAt(op,f.S,0,0,f.S).t,v=op.length?op.reduce((s,l)=>s+l.vol,0)/op.length/100:0,odds=op.length?winOdds(L,f.S,v):NaN,t=bookAt(L,f.S,0,0,f.S).t;
-  $("kv3").innerHTML=kvHTML([[g.val<0?"Options bring in":"Options cost",money(Math.abs(g.val))],["Entry cost against the middle",money(p.f.cost)],["Worst case",money(p.w.pl)+(isFinite(p.w.S)?" at $"+p.w.S.toFixed(0):"")],["Your budget",money(p.budget)],["Sets you hold / can hold",p.n+" / "+(isFinite(p.one)?p.sets:"none: no limit to the loss")],["Chance of a profit, at the options’ vol",isFinite(odds)?(100*odds).toFixed(0)+"%":"—"],["Theta a day",money(t.theta)],["Vega a point",money(t.vega)]]);
+  $("kv3").innerHTML=kvHTML([[g.val<0?"Options bring in":"Options cost",money(Math.abs(g.val))],["Entry cost against the middle",money(p.f.cost)],["Worst case",money(p.w.pl)+(isFinite(p.w.S)?" at $"+p.w.S.toFixed(0):"")],["Your budget",money(p.budget)],["Sets you hold / can hold",p.n+" / "+(isFinite(p.one)?p.sets:"none: no limit to the loss")],["Chance of a profit, at the options’ vol",isFinite(odds)?(100*odds).toFixed(0)+"%":"—"],["Theta a day",money(t.theta)],["Vega a point",money(t.vega)]]);drawReady(p,f);
 }
+function drawReady(p,f){$("ready").innerHTML=readyOf(p,f,ST.trades,$("why").value.trim(),$("out").value.trim()).map(x=>`<p class="say1 ${x[1]?"fine":"flag"}">${x[1]?"Yes":"Not yet"}: ${x[2]}</p>`).join("");}
+["why","out"].forEach(k=>$(k).addEventListener("input",()=>drawPlan()));
 function openTrade(){
   const f=form(),need=f.bad.slice();if(!$("why").value.trim())need.push("a reason");if(!$("out").value.trim())need.push("an exit rule");
   if(need.length){$("planmsg").textContent="Before you open it, the plan needs "+need.join("; ")+".";return;}
   const p=planOf(f.legs,f.S,f.a,f.r,f.h);ST.acct=f.a;ST.risk=f.r;ST.half=f.h;
   ST.trades.push({id:1+Math.max(0,...ST.trades.map(t=>t.id)),theme:$("thm").value,name:$("nm").value.trim().slice(0,24)||"Unnamed",d0:f.d,S0:f.S,legs:p.f.legs,why:$("why").value.trim(),out:$("out").value.trim(),plan:isFinite(p.w.pl)?p.w.pl:null,cost:p.f.cost,marks:[{day:0,S:f.S,dv:0}],adj:[],end:null});
-  store();drawBook();$("planmsg").textContent="Opened on paper. Mark it in chapter 04."+(-p.w.pl>p.budget+0.5?" It is over your budget for one trade.":"");$("why").value="";$("out").value="";
+  store();drawBook();$("planmsg").textContent="Opened on paper. Mark it in chapter 04."+(-p.w.pl>p.budget+0.5?" It is over your budget for one trade.":"");$("why").value="";$("out").value="";drawPlan();
 }
 
 /* ── 04 · marking ── */
