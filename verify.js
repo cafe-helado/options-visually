@@ -4808,6 +4808,7 @@ const PROBLEM_CLAIMS = {
   "ep-lend": g => { const run = q => { let s = 0; for (let i = 0; i < 500; i++) s = (100 + s) * q / 100; return s; }, m = g.Fl * run(g.q) / 100; return [m, PSOLVE(q => run(q) - g.SI, 0, 90), 4 * m / g.v]; },
   "ep-short": g => { const sh = g.C0 * g.w / 100 / g.P0, eq = p => g.C0 + sh * (g.P0 - p), wt = n => n * g.P1 / eq(g.P1) * 100, n = PSOLVE(n => wt(n) - g.w, 0, sh); return [eq(g.P1), wt(sh), 100 * (sh - n) / sh, PSOLVE(p => -eq(p), g.P0, 1e5)]; },
   "cal-events": g => { let s = 0; for (let i = 0; i < g.T; i++) s += (i < g.n ? g.k * g.v : g.v) ** 2; return [s / g.v ** 2, Math.sqrt(s / g.T), g.seen - Math.sqrt(s / g.T)]; },
+  "paid-less": g => { const d = g.vix - g.atm, a = g.avg - d * g.V; return [d, g.avg - a, a, g.n * a - g.n * g.c, g.avg / g.V]; },
   "wh-fall": g => { const cost = 100 * g.K - 100 * g.p; return [cost / g.A * 100 + 100 * g.p / g.A * 100, cost - 100 * g.S1, (cost - 100 * g.S1) / (g.c * 100), 100 * g.K2 + 100 * g.c2 - cost]; },
   "hw-multiple": g => { const own = 100 * g.n, start = own * g.S0 + own * g.c, half = own / 2; return [g.p / g.c, own * g.S1 + own * g.p - start, half * g.p, own * g.S2 + half * g.p + half * g.p2 - start]; },
   "cq-middle": g => { const mid = (a, b) => b + (a - b) / 2, cash = (s, l) => -s + l; return [mid(g.a1, g.b1) - mid(g.a2, g.b2), mid(g.A1, g.b1) - mid(g.A2, g.b2), -cash(g.A1, g.b2), 100 * (cash(g.a1, g.b2) - cash(g.A1, g.b2))]; },

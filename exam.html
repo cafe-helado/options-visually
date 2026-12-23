@@ -197,7 +197,7 @@ const PAGE = {
 /* chapter titles, for the "where this is taught" link under each answer */
 const CH = {
   "manage": { c2: "When it is going right", c3: "When it is tested", c5: "The last day" },
-  "book-lab": { c2: "Do they move together?", c3: "Hedge or shrink?" },
+  "book-lab": { c2: "Do they move together?", c3: "Hedge or shrink?", c5: "What if you are paid less than the VIX?" },
   "account": { c2: "What it costs" },
   "what-moved": { c2: "Four sums, in this order", c3: "An evening tells you little about the trade", c4: "What last night’s greeks cannot know" },
   "practice": { c4: "Stay or go?" },
@@ -1320,6 +1320,10 @@ num("ch-half", "case-hedge", "c3", 2, () => {
     ans, tol: 1, unit: "$", q: { d, c, p },
     why: "The shares lose 200 × " + d + ". Both puts gained " + (p - c) + " a share, one in cash and one on paper: 2 × 100 × " + (p - c) + ". Selling at the market price changes your risk, not your result. Together <b>" + (ans < 0 ? "−$" : "$") + Math.abs(ans).toLocaleString("en-US") + "</b>." };
 });
+mc("own-paidless", "book-lab", "c5", 2,
+  "The VIX is at 17 and the at-the-money option on the same index, with 30 days left, has a vol of 14.5. Which explanation fits best?",
+  ["The VIX adds up all strikes, and the expensive low puts lift it", "The option is mispriced and should be bought", "The VIX is quoted for one year and the option for one month", "The option’s vol leaves out weekends"],
+  "<b>The VIX adds up all strikes.</b> A gap like this is normal on an index. It matters when a test prices what you sell at the VIX, because you do not get that price.");
 mc("wh-start", "wheel", "c2", 2,
   "Somebody shows you a real account. For five years they sold puts 5% below the index each month, took the shares when assigned, and beat the market. What would you ask first?",
   ["What the same rule makes if it starts on another day of the month", "Which broker they use", "Whether 4% below would have made even more", "How much premium they collected in all"],
