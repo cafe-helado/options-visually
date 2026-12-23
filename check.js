@@ -68,9 +68,10 @@ function stubDom() {
    reports what is written to it and a canvas that reports a coordinate that is
    not a number (a browser drops that point without a word). */
 const NOTNUM = /\bNaN\b|\bInfinity\b|\$undefined|>undefined</;
-function sweep(LAB, js) {
+function sweep(LAB, js, html) {
   stubDom();
   let at = "group, as the page opens";
+  const presets = [...html.matchAll(/data-preset="([^"]+)"\s+data-patch='([^']+)'/g)].map(m => ({ key: m[1], patch: m[2].replace(/&quot;/g, '"') }));
   const bad = new Map(), note = x => { if (at && !bad.has(at)) bad.set(at, x); };
   const seen = v => { v = String(v); const m = v.match(NOTNUM); if (m) note("prints " + v.slice(Math.max(0, m.index - 50), m.index + 12).replace(/<[^>]*>/g, " ").trim()); };
   const el = document.getElementById("x");
@@ -103,6 +104,12 @@ function sweep(LAB, js) {
       for (const e of ["min", "max"]) go(`${key}, every slider at its ${e}imum`, Object.fromEntries(specs.map(s => [s.k, +s[e]])));
       if (specs.length > 1) for (const s of specs) for (const [one, rest] of [["min", "max"], ["max", "min"]])
         go(`${key}, ${s.name} at its ${one}imum and the rest at their ${rest}imum`, Object.fromEntries(specs.map(x => [x.k, +x[x === s ? one : rest]])));
+      /* and every "Try this" button is pressed */
+      for (const p of presets.filter(p => p.key === key)) {
+        const patch = JSON.parse(p.patch), lost = Object.keys(patch).filter(k => !(k in start));
+        at = `${key}, preset ${p.patch}`; if (lost.length) note("sets something the figure does not have: " + lost.join(", "));
+        go(at, patch);
+      }
       g.sync(); g.run();
       if (process.env.SWEEP_TIMES) console.log(`   ${key} ${Date.now() - t0}ms`);
     }
@@ -191,7 +198,7 @@ function check(file) {
     catch (e) { console.error = orig; problems.push("threw at runtime: " + e.message); return problems; }
     console.error = orig;
     if (drawErr) problems.push("a draw function failed: " + drawErr);
-    problems.push(...sweep(LAB, js));
+    problems.push(...sweep(LAB, js, h));
   }
 
   // 4b2. line() takes ARRAYS (o, xs, ys, col, w). Handing it a function is a
