@@ -72,7 +72,7 @@
     <li><b>Read the review</b> in chapter 05, once a week. It asks whether the money came from where you said it would.</li>
   </ol>
   <p>You bring the prices from any screen that shows an option chain, delayed quotes included. Your book stays in this browser. Nothing here places an order, and nothing here is advice to trade.</p>
-  <p>To practice the decisions first, trade ten <a href="practice.html">paper months</a>. A round there takes two minutes. To turn a theme and a stock into three sized trades, use <a href="builder.html">the trade builder</a>. For what to do once a trade is on, see <a href="manage.html">Managing a trade</a>.</p>
+  <p>To practice the decisions first, trade ten <a href="practice.html">paper months</a>. A round there takes two minutes. To practice the marking, <a href="what-moved.html">explain a few evenings</a>. To turn a theme and a stock into three sized trades, use <a href="builder.html">the trade builder</a>. For what to do once a trade is on, see <a href="manage.html">Managing a trade</a>.</p>
 </div>
 
 <section class="chapter" id="c1">
@@ -339,7 +339,7 @@ window.THEMES=[
 const TH=k=>window.THEMES.find(x=>x.k===k)||window.THEMES[0];
 /* best P&L at the first expiry, or Infinity if a rise keeps paying */
 window.best=(L,S0)=>{if(POS.slopeUp(L)>0)return Infinity;const op=L.filter(x=>x.type!=="stock"),d=Math.min(...op.map(x=>x.days)),top=Math.max(...op.map(x=>x.K))*2,xs=op.map(x=>x.K);for(let i=1;i<=400;i++)xs.push(top*i/400);return Math.max(...xs.map(S=>bookAt(L,S,d,0,S0).t.pl));};
-$("themes").innerHTML=THEMES.map(x=>`<div class="thm"><h3>${x.t}</h3><p>${x.b}</p><dl><dt>The trade</dt><dd>${x.how}</dd><dt>Get out</dt><dd>${x.exit}</dd><dt>You are wrong if</dt><dd>${x.wrong}</dd><dt>Should earn from</dt><dd>${x.src.map(p=>PART[p].toLowerCase()).join(", ").replace(/, ([^,]*)$/," and $1")}</dd><dt>Read first</dt><dd>${x.links.map(l=>`<a data-h="${l[0]}">${l[1]}</a>`).join(" · ")}</dd></dl><div class="btnrow" style="margin-top:10px"><button class="act ghost" data-act="theme" data-k="${x.k}">Plan this one</button></div></div>`).join("");
+$("themes").innerHTML=THEMES.map(x=>`<div class="thm"><h3>${x.t}</h3><p>${x.b}</p><dl><dt>The trade</dt><dd>${x.how}</dd><dt>Get out</dt><dd>${x.exit}</dd><dt>You are wrong if</dt><dd>${x.wrong}</dd><dt>Should earn from</dt><dd>${x.src.map(p=>PART[p].toLowerCase()).join(", ").replace(/, ([^,]*)$/," and $1")}</dd><dt>Read first</dt><dd>${x.links.map(l=>`<a data-h="${l[0]}">${l[1]}</a>`).join(" · ")}</dd></dl><div class="btnrow" style="margin-top:10px"><button class="act ghost" data-act="theme" data-k="${x.k}">Plan this one</button><a class="act ghost" data-h="builder.html#${x.k}">Build it for my stock</a></div></div>`).join("");
 document.querySelectorAll("[data-h]").forEach(a=>a.setAttribute("href",a.dataset.h));
 $("cmp").innerHTML="<tr><th>Theme</th><th>Paid or received</th><th>Worst case</th><th>Best case</th><th>Chance of a profit</th><th>Theta a day</th><th>Vega a point</th></tr>"+THEMES.map(x=>{const L=readBook(x.legs).legs,g=bookAt(L.filter(l=>l.type!=="stock"),100,0,0,100).t,b=bookAt(L,100,0,0,100).t,w=worst(L,100).pl,m=best(L,100);
   return `<tr><td>${x.t}</td><td>${g.val<0?"receive "+money(-g.val):"pay "+money(g.val)}</td><td>${money(w)}</td><td>${isFinite(m)?money(m):"no limit"}</td><td>${(100*winOdds(L,100,x.vol)).toFixed(0)}%</td><td>${money(b.theta)}</td><td>${money(b.vega)}</td></tr>`;}).join("");
