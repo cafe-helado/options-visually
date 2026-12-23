@@ -192,7 +192,7 @@ const PAGE = {
   "st-ratio": [3, "09.16", "Ratios and backspreads"],
   "st-conversion": [3, "09.19", "Conversion and reversal"],
   "st-box": [3, "09.20", "The box"],
-  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"], "notes": [6, "21.04", "Notes the public buys"], "last-day": [6, "21.05", "The last day"], "hedging": [7, "24.01", "Hedging a portfolio"], "case-vol": [7, "24.02", "Everyone had to buy"], "case-franc": [7, "24.03", "The floor that broke"], "case-oil": [7, "24.04", "Below zero"], "case-squeeze": [7, "24.05", "The squeeze"], "simulators": [7, "SM", "The simulators"], "manage": [7, "MG", "Managing a trade"], "book-lab": [7, "BL", "The book lab"], "account": [7, "AC", "Account rules"], "where-to-look": [7, "WL", "Where to look"], "builder": [7, "BD", "The trade builder"], "what-moved": [7, "WM", "What moved it?"], "small-print": [6, "21.06", "The small print"]
+  "smile-vega": [5, "18.01", "Smile and vega"], "greeks-story": [6, "19.01", "Greeks as a story"], "vol-desk": [6, "21.01", "The vol desk"], "corners": [6, "21.02", "Awkward corners"], "fx": [6, "21.03", "Currency in the book"], "notes": [6, "21.04", "Notes the public buys"], "last-day": [6, "21.05", "The last day"], "hedging": [7, "24.01", "Hedging a portfolio"], "case-vol": [7, "24.02", "Everyone had to buy"], "case-franc": [7, "24.03", "The floor that broke"], "case-oil": [7, "24.04", "Below zero"], "case-squeeze": [7, "24.05", "The squeeze"], "simulators": [7, "SM", "The simulators"], "manage": [7, "MG", "Managing a trade"], "book-lab": [7, "BL", "The book lab"], "account": [7, "AC", "Account rules"], "where-to-look": [7, "WL", "Where to look"], "builder": [7, "BD", "The trade builder"], "what-moved": [7, "WM", "What moved it?"], "practice": [7, "PM", "Paper months"], "small-print": [6, "21.06", "The small print"]
 };
 /* chapter titles, for the "where this is taught" link under each answer */
 const CH = {
@@ -200,6 +200,7 @@ const CH = {
   "book-lab": { c2: "Do they move together?", c3: "Hedge or shrink?" },
   "account": { c2: "What it costs" },
   "what-moved": { c2: "Four sums, in this order", c3: "An evening tells you little about the trade", c4: "What last night’s greeks cannot know" },
+  "practice": { c4: "Stay or go?" },
   "builder": { c2: "One view, three results", c3: "Does the stock fit your account?" },
   "where-to-look": { c2: "Five numbers a day", c3: "Would the gap have told you when to sell?" },
   "st-short-put": { c4: "Harmless at 100, dangerous at 95" },
@@ -1379,6 +1380,20 @@ mc("own-bigmove", "what-moved", "c4", 2,
   "The four greek sums explain almost the whole result on a quiet evening. When do they miss the most?",
   ["After a large move, because the greeks were measured at the old price", "Over a weekend, because three nights pass", "When the position has no delta", "When the vol does not change"],
   "Delta, gamma and vega all change as the price moves. After a move of a few percent, last night’s numbers belong to another place. That is why a desk also reprices the whole book after a large fall.");
+mc("own-fade", "practice", "c4", 2,
+  "You own a straddle. In one week it is up 30% of what you risked, and most of that came from a jump in the VIX. In 59 real months, what did staying to the end do after days like that?",
+  ["It usually gave part of the profit back", "It usually added more, since moves keep going", "It made no difference on average", "It never paid"],
+  "Staying did better in 2 of 13 such months. A jump in vol tends to fade, and every day takes time value. Thirteen months is a small sample, so write a rule for it and not a law.");
+num("own-stay", "practice", "c4", 2, () => {
+  const n = pick([20, 25, 40]), w = n * 0.8, a = pick([2, 3, 4]), b = pick([10, 15, 20]), ans = (w * a - (n - w) * b) / n;
+  return { stem: "After a profit line was crossed, staying in the trade added <b>" + a + "%</b> of the risk on average in <b>" + w + "</b> of <b>" + n + "</b> months. In the others it lost <b>" + b + "%</b> on average. What did staying do on average over all of them, in percent of the risk? Use a minus sign for a loss.",
+    ans, tol: 0.06, unit: "%", q: { n, w, a, b },
+    why: "(" + w + " × " + a + " − " + (n - w) + " × " + b + ") ÷ " + n + " = <b>" + f2(ans).replace("-", "−") + "%</b>. Staying did better in four months of five, and that alone tells you nothing." };
+});
+mc("own-worstday", "book-lab", "c2", 2,
+  "Over five years, a condor and a call spread have a correlation of 0.26 from evening to evening. Can you treat them as two separate risks?",
+  ["No. On the condor’s worst evenings the call spread usually lost too", "Yes, since 0.26 is close to zero", "Yes, as long as each has a stop", "No, because any two option trades have the same risk"],
+  "On the condor’s 20 worst evenings the call spread lost on 17. An average over calm evenings hides what happens on the bad ones, so look those up one by one.");
 num("own-evening", "what-moved", "c2", 1, () => {
   const v = pick([30, 45, 60, 80]), d = pick([1.5, 2, 2.5, 4]), h = pick([12, 15, 20]), n = pick([1, 3]), ans = h * n - v * d;
   return { stem: "A position with no delta makes <b>$" + h + "</b> a night from time and has a vega of <b>−$" + v + "</b> a point. After <b>" + n + "</b> " + (n === 1 ? "night" : "nights") + " the stock has not moved and the vol is <b>" + d + "</b> points higher. What did the position make? Use a minus sign for a loss.",

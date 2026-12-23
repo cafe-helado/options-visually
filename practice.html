@@ -126,6 +126,7 @@
   <div class="check"><span class="lab">Check yourself</span><p class="q">You own a straddle. After six days it is up 35%, mostly because vol jumped. What do these months suggest?</p>
     <div class="opts"><button>Hold, since the stock is finally moving</button><button data-ok="1">Take at least part of it: a jump in vol usually fades</button><button>Buy more, since the trade is working</button></div>
     <div class="ans"><b>Take at least part of it.</b> In 11 of 13 months the straddle made less by the end than it had made at the line. Thirteen months is a small number, so treat it as a reason to have a rule, and not as proof.</div></div>
+  <div data-prob="wins-and-average"></div>
 </section>
 
 <section class="chapter" id="c5">
@@ -145,6 +146,8 @@
 <script src="assets/lab.js"></script>
 <script src="assets/pwa.js" defer></script>
 <script src="assets/position.js"></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
 <script>
 "use strict";
 const $=i=>document.getElementById(i),KEY="ov-practice-v1";
@@ -329,6 +332,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 $("stage").addEventListener("change",e=>{const f=e.target.dataset&&e.target.dataset.f;if(!f)return;st.pick[f]=+e.target.value;save();paint();const b=$("stage").querySelector(`[data-f="${f}"]`);if(b)b.focus({preventScroll:true});});
 
 function drawAll(){paint();drawH();drawS();}
+PROB.embed();
 LAB.boot(drawAll);
 
 </script>
