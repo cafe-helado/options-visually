@@ -88,9 +88,12 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 55. **Done.** Two more structure drills for the program that use the themes of the paper book: name the greek a theme should earn from, and spot the trade that belongs to another theme.
 56. **Done**: 110 trades, 255 readings and 1,500 drills open in under 0.2 seconds, nothing overflows, and a backup comes back the same in a second browser. Only the list of closed trades was too long, and it now folds. Read the seven companions with a log or a form (`paper`, `today`, `where-to-look`, `practice`, `what-moved`, `live`, `tools`) with a full year of made-up use in the browser: speed, long tables, and what a second device sees after a backup.
 57. **Done.** Exam and problem practice for `first-ticket.html`, and a place for it in the twelve weeks of `paper.html`.
-58. A plan for one theme, start to finish: a worked month for selling index premium from the first reading of the log to the review, on real closes, with every page of the site used once in the order a trader would.
+58. **Done** as `one-month.html`. A plan for one theme, start to finish: a worked month for selling index premium from the first reading of the log to the review, on real closes, with every page of the site used once in the order a trader would.
 59. **Done**: the practice pages are split into “Test yourself” and “Your own account”, the second in the order of use. Read the text on the index as a visitor who has never seen the site: what to open first, whether the count of pages is right, and whether the entries say what a reader will do.
 60. **Done** (`sheets/7-read-a-chain.xlsx`). A workbook for `first-ticket.html`: paste a chain, and the sheet finds the forward, the vols, the odd quote and the size.
+61. Problems, drills and exam questions for `one-month.html` and workbook 7: the plan’s numbers, the month after a loss, and when a condor has become a bet on direction.
+62. A second whole month with another theme: buying movement when it is cheap, through a calm month where the right decision is to lose slowly and stop on the date.
+63. Read `one-month.html` and the reordered front page as a first-time visitor on a phone, and cut what they do not need.
 
 ---
 

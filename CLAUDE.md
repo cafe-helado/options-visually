@@ -543,6 +543,9 @@ file was reachable; if one turns up, replace it and rerun the tables, which are 
 **From the screen to a ticket** (`first-ticket.html`) deals a made-up chain with one old quote. `screenAt(n)` is seeded and redeals until no answer
 sits on an edge, so screen n is the same for everybody. `verify.js` solves 400 of them by hand. Its ticket goes to `paper.html` through `#plan=`, prices included.
 
+**One month, start to finish** (`one-month.html`) is eight steps (`SC`) through October 2018. Its closes and its 59 results are copies of `M` in `practice.html`
+and `R` in `book-lab.html`, checked to be equal. It keeps no state.
+
 **What moved it?** (`what-moved.html`) draws evenings from the same table as `practice.html` (`M`, checked to be equal), with its trades and
 vols. Rounds are numbered, and round r is the same for everybody. State key `ov-moved-v1`.
 
