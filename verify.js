@@ -3650,7 +3650,7 @@ function workedSteps(name) {
    the WK pricers. The claims here check the figures' own functions against those pricers, and the
    few numbers that are typed. */
 PAGES["hedging"] = () => {
-  const M = load("hedging.html", ["ivAt", "hedged", "mine", "volAfter", "withPut", "sold", "STR", "res4", "mult", "grow", "best", "FU"]), P = proseOf("hedging.html"), T = tablesOf("hedging.html").filter(t => t.length);
+  const M = load("hedging.html", ["RX", "RV", "rolled", "drop", "ivAt", "hedged", "mine", "volAfter", "withPut", "sold", "STR", "res4", "mult", "grow", "best", "FU"]), P = proseOf("hedging.html"), T = tablesOf("hedging.html").filter(t => t.length);
   const iv = K => K <= 100 ? 16 + (100 - K) / 2 : 16 - .35 * (K - 100), p = (K, d = 90) => WK.put(100, K, d, iv(K)), c = K => WK.call(100, K, 90, iv(K));
   for (const [K, v] of [[95, 18.5], [90, 21], [80, 26]]) { eq("skew at " + K, iv(K), v, 1e-9); eq("page skew at " + K, 100 * M.ivAt(K), v, 1e-9); }
   eq("skew at 75", iv(75), 28.5, 1e-9); eq("skew at 110", iv(110), 12.5, 1e-9); says(P, "sits at {}, which makes the collar look bad", iv(110));
@@ -3665,6 +3665,18 @@ PAGES["hedging"] = () => {
   { const g = (b, x) => 100 * (Math.pow(Math.pow(1.11 - b / 100, 9) * (.65 + b / 100 * (x - 1)), .1) - 1); for (const [b, x] of [[0, 10], [1, 10], [1, 5], [3, 10]]) eq(`growth, ${b}% at ${x} to one`, M.grow(b, x, 10, 35), g(b, x), 1e-9);
     let w = 0; for (let b = 0; b <= 10; b += .001) if (g(b, 10) > g(w, 10)) w = b; eq("best budget", M.best(10, 10, 35), w, .06); }
   { const C = WK.black(90, 100, 182, 35), Q = WK.black(90, 80, 182, 35) - (90 - 80) * Math.exp(-.045 * 182 / 365), paid = [x => 90, x => Math.min(x, 100) + C, x => Math.min(100, Math.max(80, x)) + C - Q]; for (const x of [60, 90, 130]) paid.forEach((f, i) => eq(M.FU[i][0] + ", oil at " + x, M.FU[i][1](x), f(x), 1e-3)); }
+  { /* real months: the closes and VIX of Paper months, every first day, puts priced with a normal curve added up here */
+    const RM = load("practice.html", ["M"]).M, lv = [100], day = RM.flatMap(m => m[2].slice(0, 21)).concat(RM[58][2][21]).map(v => v / 100); RM.forEach(m => m[3].forEach(x => lv.push(lv[lv.length - 1] * (1 + x / 1e4))));
+    yes("the 59 points are those of Paper months", M.RX.length === 59 && M.RX.every((v, i) => Math.abs(v - lv[21 * i]) < 0.006) && M.RV.every((v, i) => Math.abs(v - day[21 * i]) < 1e-9)); yes("they start in January 2014", RM[0][0] === "2014-01-03");
+    const price = (K, vol) => { const w = Math.max(5, vol) / 100 * Math.sqrt(1 / 12); let s = 0; const n = 400; for (let i = 0; i < n; i++) { const z = -8 + 16 * (i + .5) / n; s += Math.max(0, K - 100 * Math.exp(w * z - w * w / 2)) * Math.exp(-z * z / 2); } return s * 16 / n / Math.sqrt(2 * Math.PI); };
+    const fund = (S, V, k, q, off) => { const out = [1]; for (let i = 0; i + 1 < S.length; i++) { const r = S[i + 1] / S[i], u = k ? 1 / (1 + (price(k, V[i] + off + .6 * (100 - k)) + .03) / 100) : 1; out.push(out[i] * (k ? u * Math.max(r, k / 100) : r * (1 - q) + q)); } return out; };
+    const fall = v => 100 * Math.min(...v.map((x, i) => x / Math.max(...v.slice(0, i + 1)) - 1)), bad = v => 100 * Math.min(...v.slice(1).map((x, i) => x / v[i] - 1)), mid = z => z.slice().sort((a, b) => a - b)[10];
+    for (const [k, a, q] of [[95, -3, 0], [98, 0, 0], [0, 0, 20]]) { const w = fund(M.RX, M.RV, k, q / 100, a), g = M.rolled(k, a, q); eq(`the figure, ${k || "cash"} ${a}`, g[58], 1e4 * w[58], 4); eq("  its drop", M.drop(g), fall(w), 0.02); }
+    const kinds = [[0, 0], [98, 0], [95, 0], [90, 0], [0, .2]], all = kinds.map(([k, q]) => [...Array(21)].map((_, a) => fund([...Array(59)].map((_, i) => lv[a + 21 * i]), [...Array(59)].map((_, i) => day[a + 21 * i]), k, q, -3)));
+    tableAt(T, ["58 months, middle result of 21 first days"]).slice(1).forEach((r, i) => { eq("real months, " + r[0], +r[1].replace(/[$,]/g, ""), 1e4 * mid(all[i].map(v => v[58])), 3); shown("  largest drop", r[2], mid(all[i].map(fall))); shown("  worst month", r[3], mid(all[i].map(bad))); });
+    const D = load("live.html", ["DATA"]).DATA.y08, S8 = [0, 21, 42].map(i => D.c[i]), V8 = [0, 21, 42].map(i => D.vix[i]), e = (k, q) => fund(S8, V8, k, q, -3)[2]; yes("2008 starts on September 2", D.from === "2008-09-02");
+    says(P, "two of these months took {}% off the index. With 95% puts the fund lost {}%, and with a fifth in cash {}%", [100 * (1 - e(0, 0)), 100 * (1 - e(95, 0)), 100 * (1 - e(0, .2))]);
+    const ys = 58 / 12, cost = Math.log(mid(all[0].map(v => v[58])) / mid(all[2].map(v => v[58]))) / ys, gain = Math.log(e(95, 0) / e(0, 0)); says(P, "the puts cost about {}% a year", 100 * (1 - Math.exp(-cost))); says(P, "left the fund {}% better off", 100 * (Math.exp(gain) - 1)); says(P, "comes about once in {} years", gain / cost); }
   { const t = tableAt(T, ["Your stocks"]), prem = 500 * p(90); t.slice(1).forEach(r => { const V = +r[0].replace(/[$,]/g, ""), k = +r[2], end = V * 0.8 + k * 100 * Math.max(0, 450 - 400) - k * prem;
       shown("contracts that fit", r[1], V / 5e4); yes("  rounded down, but for the smallest", k === Math.max(1, Math.floor(V / 5e4))); shown("own stocks, −20%", r[3], -0.2 * V); shown("  with puts", r[4], end - V); eq("  and the figure agrees", M.mine(V, k, 90, -20), end - V, 0.5); shown("  a year of them", r[5], 100 * k * prem * 365 / 90 / V); });
     const q = .44, bills = 100 * (Math.exp(.045 * 90 / 365) - 1); eq("selling 44% loses the same at −20%", (1 - q) * -20 + q * bills, -10 - p(90), 0.1);

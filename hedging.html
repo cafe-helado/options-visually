@@ -204,6 +204,36 @@
 <div class="prose">
 <p>So puts are worth their price for someone who has a reason to need the crash case: a loan with a covenant, a payment due, a rule about the largest loss allowed. For someone who is only nervous, selling some stock is usually the cheaper answer.</p>
 </div>
+<div class="prose">
+<p><b>Now with real months.</b> Take the S&amp;P 500 from January 2014 and cut the closes into 58 months of 21 trading days. At the start of each month one fund buys a put for all of its stock. Another fund holds a fifth of its money in cash. Which one had the smaller worst drop? Guess before you look at the panel.</p>
+</div>
+<figure class="bleed">
+<div class="split wide">
+<div>
+<div class="figtop"><h3>$10,000 through 58 real months</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--grey)"></i>Index</span><span><i class="swl" style="background:var(--blue)"></i>Index, new puts each month</span><span><i class="swl" style="background:var(--moss)"></i>Some stock sold</span></span></div>
+<canvas id="cv_h3b" height="300"></canvas>
+</div>
+<div class="rail panel">
+<h4>The two funds</h4>
+<div id="ctl_h3b"></div>
+<div class="kv" style="margin-top:20px" id="kv_h3b"></div>
+</div>
+</div>
+<figcaption>Closes and VIX are real. The put prices are ours: a vol at the money of the VIX less 3 points, 0.6 points more for each 1% the strike is lower, and 3 cents of cost. Dividends and interest are left out. Drops are measured from the best month end so far.</figcaption>
+</figure>
+<div class="tblwrap"><table class="wtab num" id="real">
+<tr><th>58 months, middle result of 21 first days</th><th>$10,000 became</th><th>Largest drop</th><th>Worst month</th></tr>
+<tr><td>Index alone</td><td>$14,977</td><td>−11.3%</td><td>−7.8%</td></tr>
+<tr><td>With 98% puts</td><td>$12,254</td><td>−10.2%</td><td>−3.3%</td></tr>
+<tr><td>With 95% puts</td><td>$13,396</td><td>−11.6%</td><td>−5.5%</td></tr>
+<tr><td>With 90% puts</td><td>$14,175</td><td>−12.2%</td><td>−7.9%</td></tr>
+<tr><td>20% sold, held in cash</td><td>$13,873</td><td>−9.0%</td><td>−6.2%</td></tr>
+</table></div>
+<div class="prose">
+<p>The 95% puts made the worst month smaller, and that is what they promise. They did not make the largest drop smaller. The falls of those years took several months, each new put started at a lower strike, and every month had its price. The fund that sold a fifth of its stock ended with more money and fell less.</p>
+<p>There was no crash in those years. So look at one. From September 2, 2008, two of these months took <b>25.3%</b> off the index. With 95% puts the fund lost <b>12.2%</b>, and with a fifth in cash <b>20.5%</b>. There the puts did what cash could not.</p>
+<p>Put the two together. In the quiet years the puts cost about 2.3% a year against the index. In 2008 they left the fund 17.6% better off than the index. So they pay for themselves if a fall like that comes about once in <b>7</b> years. That is the question to answer before you buy them. The 2008 vols come from a fitted rule, so read the 7 as a rough number.</p>
+</div>
 <aside class="lens">
 <span class="lab">Trader&rsquo;s lens</span>
 <p>A desk that sells these puts asks who must have them. A pension with a funding rule or a fund near its loss limit will pay for a floor whatever the vol. That steady buying is one reason index skew is steep.</p>
@@ -555,6 +585,18 @@ ST.plot("h3", { state: { K: 95, q: 20, m: -5 }, x: [-30, 20], y: [-30, 20], xf: 
   sliders: [{ k: "K", name: "Put strike", min: 80, max: 100, step: 5, fmt: v => nf(v, 0) + "%" }, { k: "q", name: "Stock sold, held in bills", min: 0, max: 60, step: 5, fmt: v => nf(v, 0) + "%" }, { k: "m", name: "Index move", min: -30, max: 20, step: 1, fmt: v => pc(v, 0) }],
   curves: s => [[m => m, "--grey", 1.8, [5, 4]], [m => sold(s.q, m), "--moss", 2.4], [m => withPut(s.K, m), "--blue"]], at: s => [s.m, pc(s.m, 0)],
   read: s => [["All stocks", pc(s.m)], ["With the put", pc(withPut(s.K, s.m))], ["Some sold", pc(sold(s.q, s.m))], ["Better here", withPut(s.K, s.m) > sold(s.q, s.m) ? "The put" : "Fewer stocks"]] },"h3");
+
+/* 59 real points, 21 trading days apart from January 3, 2014: the S&P 500 with the first at 100, and the VIX. From the table of practice.html */
+const RX = [100,95.84,102.49,101.83,101.99,105.93,107.97,104.86,109.08,107.45,110.16,113.24,110.31,111.43,113.06,113.31,113.53,114.25,113.6,114.6,106.46,108.42,115.12,111.87,110.08,104.57,109.26,112.81,111.94,115.15,114.63,118.15,119,117.4,114.53,119.67,123.96,125.42,129.28,128.46,131,132.63,131.55,135.19,134.13,138.49,140.77,144,148.6,144.51,148.76,142.11,145.82,151.26,150.63,155.56,157.65,158.35,148.6], RV = [13.76,19.11,14.21,13.96,13.8,11.68,11.33,16.87,12.64,14.55,14.73,12.47,19.92,18.33,15.2,14.78,15.15,14.21,16.09,12.51,25.61,19.54,14.54,18.11,19.34,21.84,17.35,14.09,15.91,13.65,14.96,12.42,11.98,13.63,19.32,14.12,11.85,10.97,11.45,12.89,10.57,10.45,12.54,10.03,12.23,9.63,9.93,11.68,9.22,37.32,17.76,21.49,14.75,11.64,13.37,11.27,13.91,14.22,19.51];
+const mput = (k, x) => (bs(100, k, 21 / 252, mx(5, x + 0.6 * (100 - k)) / 100, 0, 0, false).price + 0.03) / 100;
+/* $10,000 at each point: k is the strike in % (0 for no put), a the vol against the VIX, q the % held in cash */
+const rolled = (k, a, q) => { const V = [1e4]; for (let i = 0; i < 58; i++) { const m = RX[i + 1] / RX[i]; V.push(V[i] * (k ? mx(m, k / 100) / (1 + mput(k, RV[i] + a)) : 1 + (1 - q / 100) * (m - 1))); } return V; };
+const drop = V => { let h = 0, d = 0; V.forEach(v => { h = mx(h, v); d = Math.min(d, 100 * (v / h - 1)); }); return d; };
+const at3 = V => x => { const i = Math.min(57, Math.floor(x)); return V[i] + (V[i + 1] - V[i]) * (x - i); };
+ST.plot("h3b", { state: { k: 95, q: 20, a: -3, m: 58 }, x: [0, 58], y: [8500, 16500], xf: v => nf(v, 0), yf: v => "$" + nf(v / 1000, 0) + "k", l: 50,
+  sliders: [{ k: "k", name: "Put strike", min: 90, max: 100, step: 1, fmt: v => nf(v, 0) + "%" }, { k: "q", name: "Stock sold, held in cash", min: 0, max: 60, step: 5, fmt: v => nf(v, 0) + "%" }, { k: "a", name: "Vol at the money, against the VIX", min: -6, max: 3, step: 1, fmt: v => ST.sg(v, 0) }, { k: "m", name: "Month", min: 1, max: 58, step: 1, fmt: v => nf(v, 0) }],
+  curves: s => [[at3(rolled(0, 0, 0)), "--grey", 1.8, [5, 4]], [at3(rolled(0, 0, s.q)), "--moss", 2.4], [at3(rolled(s.k, s.a, 0)), "--blue"]], at: s => [s.m, "month " + s.m],
+  read: s => { const H = rolled(0, 0, 0), B = rolled(s.k, s.a, 0), Q = rolled(0, 0, s.q); return [["Index", usd(H[s.m])], ["With puts", usd(B[s.m])], ["Some sold", usd(Q[s.m])], ["Largest drop, index", pc(drop(H))], ["Largest drop, with puts", pc(drop(B))], ["Largest drop, some sold", pc(drop(Q))]]; } },"h3b");
 
 const STR = [["Put", P0(90), x => mx(90 - x, 0)], ["Put spread", P0(90) - P0(75), x => mx(90 - x, 0) - mx(75 - x, 0)], ["Collar", P0(90) - C0(110), x => mx(90 - x, 0) - mx(x - 110, 0)]], res4 = (i, x) => x - 100 + STR[i][2](x) - STR[i][1];
 ST.plot("h4", { state: { seg: 0, x: 80 }, seg: STR.map(z => z[0]), segKey: "seg", x: [55, 125], y: [-45, 25], xf: v => nf(v, 0), yf: v => ST.num(v, 0), l: 44,
