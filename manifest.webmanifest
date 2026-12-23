@@ -17,6 +17,8 @@
     { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
+    { "name": "Today: what to do next", "short_name": "Today", "url": "./today.html" },
+    { "name": "Your paper book", "short_name": "Paper book", "url": "./paper.html" },
     { "name": "The questions they ask you", "short_name": "Questions", "url": "./questions.html" },
     { "name": "The price of uncertainty", "short_name": "Black–Scholes", "url": "./black-scholes.html" }
   ]

@@ -46,7 +46,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 16. The paper book: **done** (`paper.html`). Themes, a planner that sizes from the worst loss, daily marks split by greek, limits, a review by theme.
 17. Walk the course as a beginner from day 1: undefined terms, jumps, confusing sentences.
     First pass **done**: block 1 of the course sent a new reader to 09.01, a desk reference; it now stays on expiry and page 01. `GLOSS` in `lab.js` gives every page a tooltip on the first use of each of fifty terms, and `glossary.html` lists and quizzes them.
-18. One list of weak spots from the sheets, the exam and the drills, with links to chapter and practice.
+18. **Done** (`today.html`, chapter 02). One list of weak spots from the sheets, the exam and the drills, with links to chapter and practice.
 19. More worked examples on the hardest topics: higher-order greeks, skew, variance, hedging P&L.
 20. **Done** (`sheets.html`, files from `mksheets.py`). Spreadsheets to work through: live formulas, blanks to fill, a check column.
 21. **Done** (`real-months.html`; its data tables come from `mkhistory.py`). Real history: what S&P 500 options charged against what happened, month by month, from public data.
@@ -55,9 +55,9 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
     The order from here puts trading your own account first: 20, 23, 18 with 24, 19, 25, 26, 17 again, 27.
 
 23. **Done** (`practice.html`). Fast practice for the paper book: put on one of the six themed trades, run it through a real month from `real-months.html`, decide day by day (hold, hedge, close), and read the review at once. Twelve weeks of feedback in an evening.
-24. A “today” page: the course day, what is due for review, open paper trades that need a mark, and the weak spots from item 18. One page to open each morning.
+24. **Done** (`today.html`). A “today” page: the course day, what is due for review, open paper trades that need a mark, and the weak spots from item 18. One page to open each morning.
 25. Live through it: a small book taken day by day through the real index moves of September to November 2008 and of August 2015, with the next day hidden.
-26. A weekly routine for the paper book on one printed page: before the week, at each close, on Friday.
+26. **Done** (`today.html`, chapter 03). A weekly routine for the paper book on one printed page: before the week, at each close, on Friday.
 27. Reread the pages that got new text this month for wrong directions, unclear sentences and British idiom.
 
 ---

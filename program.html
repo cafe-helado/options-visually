@@ -1120,6 +1120,9 @@ restore();
 document.addEventListener("click", onClick);
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "pitNum") submit(); });
 LAB.boot(drawAll);
+/* program.html#drill-kelly opens on that drill */
+const HD = typeof location !== "undefined" && /^#drill-([a-z0-9]+)$/.exec(location.hash || "");
+if (HD && Object.prototype.hasOwnProperty.call(DRILLS, HD[1])){ showDrill(deal(HD[1])); $("pit").scrollIntoView({ block: "start" }); }
 
 </script>
 </body>

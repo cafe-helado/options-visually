@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Today: what to do next, and what you last got wrong</title>
+<meta name="description" content="One page to open each morning: the course day, reviews and drills that are due, open paper trades, your weak spots across the site, a weekly routine and a backup.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Today: what to do next, and what you last got wrong">
+<meta property="og:description" content="One page to open each morning: the course day, reviews and drills that are due, open paper trades, your weak spots across the site, a weekly routine and a backup.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<style>
+  .td{max-width:900px;margin:0 auto;padding:0 16px} .td ol{list-style:none;margin:0;padding:0}
+  .job{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:6px 14px;align-items:start;border-top:1px solid var(--hair);padding:16px 0} .job b.t{display:block;font-size:20px;font-weight:600;line-height:1.3} .job p{margin:4px 0 0;font-size:16.5px;line-height:1.45;color:var(--ink2)}
+  .job .m{width:22px;height:22px;border:2px solid var(--grey);border-radius:50%;margin-top:3px;box-sizing:border-box} .job.ok .m{background:var(--moss);border-color:var(--moss)} .job.ok b.t{font-weight:400;color:var(--ink2)}
+  .job a.go,.wk a{font-family:var(--mono);font-size:13px;white-space:nowrap;color:var(--blue)} .job a.go{padding:10px 0}
+  .wk{border-top:1px solid var(--hair);padding:14px 0} .wk h3{margin:0 0 4px;font-size:19px} .wk ul{margin:4px 0 8px;padding-left:20px;font-size:16.5px;line-height:1.5} .wk p{margin:0;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .say1{font-size:17px;line-height:1.5;margin:0 0 14px} .msg{font-family:var(--mono);font-size:13px;margin:10px 0 0;min-height:1.5em}
+  .rt{border:1px solid var(--hair);background:var(--card);padding:18px 22px;margin:0 0 18px} .rt h3{margin:14px 0 6px;font-size:19px} .rt h3:first-child{margin-top:0} .rt li{margin:0 0 7px;font-size:17px;line-height:1.45;list-style:none;position:relative} .rt ul{margin:0;padding-left:30px} .rt li::before{content:"";position:absolute;left:-28px;top:4px;width:13px;height:13px;border:1.5px solid var(--ink2)}
+  .rt .ln{border-bottom:1px solid var(--grey);height:1.7em;margin:0 0 4px}
+  .filebtn{position:relative;overflow:hidden;display:inline-flex;align-items:center;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--grey);border-radius:2px;padding:10px 16px;line-height:1.3} .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:60px} .filebtn:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+  @media(max-width:600px){.job{grid-template-columns:28px minmax(0,1fr)}.job a.go{grid-column:2;padding:4px 0}}
+  @media print{body[data-print] main>*:not(#c3),body[data-print] header,body[data-print] nav,body[data-print] footer,body[data-print] .noprint,body[data-print] .progress,body[data-print] .tutor-btn{display:none!important}body[data-print] .rt{border:0;padding:0}}
+</style>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">Companion &middot; Today</span>
+  </div>
+</header>
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>Today</span><i></i></a>
+  <a href="#c2"><span>Weak spots</span><i></i></a>
+  <a href="#c3"><span>The week</span><i></i></a>
+  <a href="#c4"><span>Backup</span><i></i></a>
+</nav>
+<main>
+<div class="orient">
+  <h2>Today</h2>
+  <p class="lede">What to do next, from what you did before.</p>
+  <p>This page reads what the other pages saved in this browser: the course, the problem sheets, the drills, the exam and the paper book. Nothing leaves your device.</p>
+</div>
+<section class="chapter" id="c1">
+  <div class="chead"><div class="cnum">01</div><h2>What to do today</h2><p class="dek">From the top. If you only do one, do the first that is open.</p></div>
+  <div class="td"><p class="say1" id="hi"></p><ol id="jobs"></ol></div>
+</section>
+<section class="chapter" id="c2">
+  <div class="chead"><div class="cnum">02</div><h2>What you last got wrong</h2><p class="dek">One list from the sheets, the exam, the drills and the course. Getting it right takes it off.</p></div>
+  <div class="td"><p class="say1" id="wsum"></p><div id="weak"></div><div class="btnrow"><button class="act ghost" data-act="all" id="allb" hidden>Show the rest</button></div></div>
+</section>
+<section class="chapter" id="c3">
+  <div class="chead"><div class="cnum">03</div><h2>One week of a paper book, on one page</h2><p class="dek">Print it, or keep it open. It takes ten minutes a day, and half an hour on Friday.</p></div>
+  <div class="td"><div class="rt">
+    <h3>Before the week</h3><ul>
+      <li>Mark the dates: earnings, dividends, expirations, the Fed, the inflation report.</li>
+      <li>Add up the book: dollars of stock it behaves like, one day of theta, one point of vol.</li>
+      <li>Write what a 10% fall with vol up 10 points would cost. If it is over your limit, cut before Monday, not after.</li>
+      <li>Plan at most two new trades. Each one has a reason, a worst loss and an exit.</li></ul>
+    <h3>At each close</h3><ul>
+      <li>Mark every open trade: the stock, and how far the vol has moved.</li>
+      <li>Say what made today’s result: direction, movement, time or vol.</li>
+      <li>Check every exit you wrote down. If one was hit, close it.</li>
+      <li>Look for short options that are in the money, and for a dividend before the next close.</li></ul>
+    <h3>On Friday</h3><ul>
+      <li>Read the review by theme. Did each theme earn from the column it was meant to earn from?</li>
+      <li>Count the losses that were larger than planned. The right number is none.</li>
+      <li>Write one line on what you would do again, and one on what you would not.</li>
+      <li>Play two paper months with the trade you understand least.</li></ul>
+    <h3>This week</h3><div class="ln"></div><div class="ln"></div><div class="ln"></div>
+  </div><div class="btnrow noprint"><button class="act" data-act="print">Print this page</button></div></div>
+</section>
+<section class="chapter" id="c4">
+  <div class="chead"><div class="cnum">04</div><h2>Keep a copy of everything</h2><p class="dek">Your work lives in this browser only. Clearing its data, or changing phones, loses it.</p></div>
+  <div class="td"><p class="say1" id="held"></p><div class="btnrow"><button class="act" data-act="save">Save a backup file</button><label class="act ghost filebtn">Load a backup file<input type="file" id="file" accept=".json,application/json" aria-label="Load a backup file"></label></div><p class="msg" id="iomsg" role="status"></p>
+  <p class="say1">Loading replaces the parts that are in the file and leaves the others alone. The file never holds a tutor key.</p></div>
+</section>
+</main>
+<footer><p class="n">Save a backup once a week, on Friday, with the review.</p></footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script src="assets/study.js"></script>
+<script src="assets/course.js"></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
+<script>
+"use strict";
+/* ═══════════ today ═══════════
+   Reads what the other pages keep in localStorage and never writes to it, except when a backup is loaded.
+   weakList() keeps the latest result on each thing (a problem, an exam question, a drill, a course day) and
+   groups what is still wrong by page. */
+const $=i=>document.getElementById(i),DAYMS=864e5;
+const KEYS={"ov-study-v1":"the course","ov-problems-v1":"the problem sheets","ov-program-v1":"the drills","ov-exam-v1":"the exam","ov-sims-v1":"the simulators","ov-paper-v1":"the paper book","ov-practice-v1":"paper months"};
+/* each drill of program.html: its name and the chapter that teaches it */
+const DR={payoff:["Payoff at expiry","expiry#c1"],synth:["Synthetics","parity#c2"],headparity:["Parity in your head","parity#c1"],revcon:["Conversion rate","parity#c6"],parity:["Parity on a chain","parity#c1"],htb:["Hard to borrow on a chain","parity#c9"],jelly:["Jelly roll","parity#c8"],borrow:["Implied borrow","carry#c2"],earlyex:["Early exercise","early-exercise#c3"],assign:["Assignment","early-exercise#c6"],pin:["Pin risk","microstructure#c6"],divplay:["Dividend play","early-exercise#c5"],
+inside:["Quote inside the market","microstructure#c3"],box:["Box","parity#c7"],dissect:["Mock pit","microstructure#c2"],rule16:["Rule of 16","tools#c1"],strad2iv:["Straddle to vol","rulers#c2"],tick:["A tick in vol","microstructure#c1"],hedge:["Delta hedge","black-scholes#c6"],gpnl:["Hedged P&L","black-scholes#c7"],sign:["Greek signs","atlas#c1"],split:["Hedge split","black-scholes#c7"],bleed:["Overnight bleed","atlas#c8"],shadow:["Vol moves with spot","dynamics#c2"],lean:["Hidden delta","dynamics#c1"],wvega:["Weighted vega","dynamics#c3"],signset:["Five signs","atlas#c1"],field:["Greek head math","atlas#c5"],structnum:["Structure numbers","structures#c2"],
+fwdvar:["Forward vol","surface#c4"],event:["Event move","catalyst#c4"],corr:["Implied correlation","dispersion#c2"],structure:["Which structure","spreading#c7"],calendar:["Term structure","surface#c6"],fly:["Call prices","surface#c6"],clean:["Clean vol","catalyst#c3"],peers:["Peer group","tools#c2"],fairiv:["Fair vol and edge","tools#c3"],kelly:["Sizing","tools#c4"],dice:["Dice market","microstructure#c3"],devig:["Overround","microstructure#c2"],potodds:["Pot odds","tools#c4"],bayes:["Backtest odds","tools#c4"]};
+const GAP=[0,1,2,4,8,16];
+const localDay=ms=>{const d=new Date(ms);return Math.floor((ms-d.getTimezoneOffset()*6e4)/DAYMS);};
+const obj=x=>x&&typeof x==="object"?x:{},arr=x=>Array.isArray(x)?x:[];
+function readAll(){const o={};Object.keys(KEYS).forEach(k=>{try{const s=localStorage.getItem(k);if(s)o[k]=JSON.parse(s);}catch(e){}});return o;}
+const pageName=p=>STUDY.pages[p+".html"]||COURSE.names[p+".html"]||p;
+
+/* the latest result on each thing: {id, src, name, where:"page#cN", redo, bad, at} */
+function results(A){
+  const out=[],put=x=>out.push(x),pr=obj(A["ov-problems-v1"]),best={};
+  /* a problem is wrong while no sheet holds a full-credit answer to it; parts not tried are ignored */
+  const item=(it,set)=>{const t=it&&PROB.BY[it.id];if(!t)return;const st=arr(it.st).filter(s=>s&&(s.ok||s.shown||s.n||typeof s.self==="number"));if(!st.length)return;const bad=st.some(s=>typeof s.self==="number"?s.self<1:!(s.ok&&s.n===1)),b=best[t.id];if(!b||b.bad&&!bad)best[t.id]={bad,t,set:t.set||set};};
+  Object.keys(obj(pr.sheets)).forEach(k=>{const x=obj(pr.sheets[k]);if(/g$/.test(k)&&!x.handed)return;arr(x.items).forEach(it=>{if(/g$/.test(k)&&it&&PROB.BY[it.id]){const q=PROB.make(it.id,it.seed),st=arr(it.st).map((s,j)=>s&&q.parts[j]&&q.parts[j].t!=="say"&&s.a!==undefined&&s.a!==""&&s.a!==null?{ok:PROB.right(q.parts[j],s.a),n:1,shown:1}:s&&typeof s.self==="number"?{self:s.self}:null);item({id:it.id,st});}else item(it);});});
+  Object.values(obj(pr.solo)).forEach(it=>item(it));
+  Object.values(best).forEach(b=>put({id:"p:"+b.t.id,src:"Sheet "+b.set,name:b.t.title,where:b.t.page.replace(".html","")+"#"+b.t.ch,redo:"problems.html#set-"+b.set,bad:b.bad,at:0}));
+  const ex={};arr(obj(A["ov-exam-v1"]).past).slice().reverse().forEach(e=>arr(e&&e.by).forEach(q=>{ex[q[0]]={id:"e:"+q[0],src:"Exam",name:"An exam question",where:q[1]+"#"+q[2],redo:"exam.html",bad:q[3]<1,at:+e.t||0};}));Object.values(ex).forEach(put);
+  const dr={};arr(obj(A["ov-program-v1"]).reps).forEach(r=>{if(r&&DR[r.type])dr[r.type]={id:"d:"+r.type,src:"Drill",name:DR[r.type][0],where:DR[r.type][1],redo:"program.html#drill-"+r.type,bad:!(r.g==="A"||r.g==="B"),at:+r.t||0};});Object.values(dr).forEach(put);
+  const S=obj(A["ov-study-v1"]);Object.keys(obj(S.days)).forEach(n=>{const d=obj(S.days[n]),x=STUDY.days[n-1];if(!x||!d.g||n%21===0)return;const w=((COURSE.at[n]||"").split(" ")[0]||(x.p||"study.html").replace(".html","")+"#c1");put({id:"c:"+n,src:"Day "+n,name:x.t,where:w,redo:"study.html#day-"+n,bad:d.g==="C"||d.g==="F",at:(+d.on||0)*DAYMS});});
+  return out;}
+/* what is still wrong, by page: most things first, then the newest */
+function weakList(R){const by={};R.filter(r=>r.bad).forEach(r=>{const p=r.where.split("#")[0];(by[p]=by[p]||{page:p,items:[],at:0}).items.push(r);by[p].at=Math.max(by[p].at,r.at);});
+  return Object.values(by).map(g=>{const c={};g.items.forEach(r=>{c[r.where]=(c[r.where]||0)+1;});g.read=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];return g;}).sort((a,b)=>b.items.length-a.items.length||b.at-a.at);}
+/* the same rule as the program page: right moves a drill up a box, wrong sends it back to the first */
+function drillsDue(reps,now){const o={};arr(reps).forEach(r=>{if(!r||!DR[r.type])return;const x=o[r.type]||(o[r.type]={b:0,last:0});x.b=r.g==="A"||r.g==="B"?Math.min(5,x.b+1):1;x.last=+r.t||0;});return Object.keys(o).filter(k=>o[k].last+GAP[o[k].b]*DAYMS<=now).sort((a,b)=>o[a].b-o[b].b);}
+const many=(n,w)=>n+" "+w+(n===1?"":"s");
+/* the list for today, in order; done is true when the saved work already shows it */
+function jobsFor(A,now){
+  const day=localDay(now),wd=new Date(now).getDay(),J=[],S=obj(A["ov-study-v1"]),P=obj(A["ov-paper-v1"]),D=obj(A["ov-program-v1"]),M=obj(A["ov-practice-v1"]);
+  const open=arr(P.trades).filter(t=>t&&!t.end&&arr(t.marks).length),stale=open.filter(t=>+t.d0+(+t.marks[t.marks.length-1].day||0)<day);
+  if(open.length&&wd>0&&wd<6)J.push({t:stale.length?"Mark "+many(stale.length,"paper trade"):"Paper trades are marked",p:stale.length?"After the close: the stock and the change in vol, then check every exit you wrote down.":"All "+many(open.length,"open trade")+" have a mark for today.",h:"paper.html#c4",go:"Open the book",ok:!stale.length});
+  const at=Math.min(252,Math.max(1,+S.at||1)),x=STUDY.days[at-1],rev=Object.keys(obj(S.rev)).filter(n=>obj(S.rev[n]).due<=day),did=Object.values(obj(S.days)).some(d=>d&&d.on===day&&d.g),started=Object.keys(obj(S.days)).length>0;
+  if(!started)J.push({t:"Start with the last day of an option",p:"One page, nothing assumed. It takes about half an hour.",h:"expiry.html",go:"Read it",ok:false});
+  if(rev.length)J.push({t:"Review "+many(rev.length,"course day"),p:"Answer from memory first. "+(STUDY.days[rev[0]-1]?"The first is “"+STUDY.days[rev[0]-1].t+"”.":""),h:"study.html#day-"+rev[0],go:"Review",ok:false});
+  J.push({t:at%21===0?"Day "+at+" of the course: a test":"Day "+at+" of the course"+(x?": "+x.t.toLowerCase().replace(/^./,c=>c.toUpperCase()):""),p:did?"You have done a course day today. The next one is ready if you want it.":"Fifteen minutes. Write your answer before you look.",h:"study.html#day-"+at,go:did?"Next day":"Start",ok:did});
+  const due=drillsDue(D.reps,now),repped=arr(D.reps).filter(r=>r&&localDay(+r.t||0)===day).length;
+  J.push({t:due.length?many(due.length,"drill")+" to repeat":repped?"Drills are done":"Five minutes of drills",p:due.length?"First: "+DR[due[0]][0].toLowerCase()+". What you miss comes back sooner.":repped?"You did "+many(repped,"drill")+" today.":"Numbers you should not need a calculator for.",h:"program.html"+(due.length?"#drill-"+due[0]:"#c2"),go:"Drill",ok:!due.length&&repped>0});
+  const L=arr(M.log),mt=L.filter(r=>r&&r.on===day).length;
+  J.push({t:"Trade one paper month",p:mt?"You played "+many(mt,"round")+" today, "+L.length+" in all.":"Two minutes. Say your reason before you open the trade.",h:"practice.html#c1",go:"Play",ok:mt>0});
+  if(wd===5&&open.length)J.push({t:"Friday: read the review",p:"Did each theme earn from the column it was meant to? Then save a backup below.",h:"paper.html#c5",go:"Review",ok:false});
+  return J;}
+
+let A={},all=false;
+const E=s=>PROB.esc(String(s)),links=h=>h.querySelectorAll("[data-h]").forEach(a=>a.setAttribute("href",a.dataset.h));
+function draw(){A=readAll();const J=jobsFor(A,Date.now()),left=J.filter(j=>!j.ok).length;
+  $("hi").textContent=new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})+". "+(left?left===J.length?"Nothing done yet.":many(left,"thing")+" left.":"All done. Go outside.");
+  $("jobs").innerHTML=J.map(j=>`<li class="job${j.ok?" ok":""}"><span class="m" role="img" aria-label="${j.ok?"Done":"Open"}"></span><div><b class="t">${E(j.t)}</b><p>${E(j.p)}</p></div><a class="go" data-h="${j.h}">${j.go}</a></li>`).join("");links($("jobs"));
+  const R=results(A),W=weakList(R),n=W.reduce((s,g)=>s+g.items.length,0);
+  $("wsum").textContent=R.length?n?`${R.length} things tried, and ${n} not right yet, on ${many(W.length,"page")}. The page at the top has the most.`:`${R.length} things tried, and none of them wrong at the last try. Try a harder sheet.`:"Nothing to show yet. Do a problem sheet, some drills or an exam paper, and what you miss will be listed here.";
+  $("weak").innerHTML=(all?W:W.slice(0,5)).map(g=>{const s={};g.items.forEach(r=>{const k=r.src==="Exam"?"exam questions":null;if(k)s[k]=(s[k]||0)+1;});const L=g.items.filter(r=>r.src!=="Exam");
+    return `<div class="wk"><h3>${E(pageName(g.page))}</h3><ul>${(all?L:L.slice(0,4)).map(r=>`<li>${E(r.name)} (<a data-h="${r.redo}">${E(r.src)}</a>)</li>`).join("")}${!all&&L.length>4?`<li>and ${L.length-4} more</li>`:""}${s["exam questions"]?`<li>${many(s["exam questions"],"exam question")}</li>`:""}</ul><p><a data-h="${g.read.replace("#",".html#")}">Read ${+g.read.split("#c")[1]?"chapter "+ +g.read.split("#c")[1]:"the start"} again</a><a data-h="${(L[0]||g.items[0]).redo}">${L.length?"Try one again":"Sit another paper"}</a></p></div>`;}).join("");links($("weak"));
+  $("allb").hidden=all||W.length<=5&&W.every(g=>g.items.length<=4);
+  const have=Object.keys(KEYS).filter(k=>A[k]!==undefined).map(k=>KEYS[k]);$("held").textContent=have.length?"This browser holds "+(have.length>1?have.slice(0,-1).join(", ")+" and "+have[have.length-1]:have[0])+".":"This browser holds nothing yet.";}
+/* a backup file: {site, saved, data:{key: value}}. Only our own keys come back in, and each page checks its own when it opens */
+const backup=(A,when)=>({site:"options-visually",saved:when,data:A});
+function unpack(t){let o;try{o=JSON.parse(t);}catch(e){return null;}if(!o||o.site!=="options-visually"||!o.data||typeof o.data!=="object")return null;const d={};Object.keys(KEYS).forEach(k=>{if(o.data[k]&&typeof o.data[k]==="object")d[k]=o.data[k];});return Object.keys(d).length?d:null;}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+  if(a==="all"){all=true;draw();}
+  else if(a==="print"){document.body.setAttribute("data-print","1");try{window.print();}catch(x){document.body.removeAttribute("data-print");}}
+  else if(a==="save"){const u=URL.createObjectURL(new Blob([JSON.stringify(backup(readAll(),new Date().toISOString()))],{type:"application/json"})),l=document.createElement("a");l.href=u;l.download="options-visually-backup.json";l.click();setTimeout(()=>URL.revokeObjectURL(u),2000);$("iomsg").textContent="Saved to your downloads.";}});
+window.addEventListener("afterprint",()=>document.body.removeAttribute("data-print"));
+$("file").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(t=>{const d=unpack(t);e.target.value="";if(!d){$("iomsg").textContent="That is not a backup from this page. Nothing was changed.";return;}
+    if(!window.confirm("Replace "+Object.keys(d).map(k=>KEYS[k]).join(", ")+" in this browser with the copy in the file?"))return;
+    try{Object.keys(d).forEach(k=>localStorage.setItem(k,JSON.stringify(d[k])));$("iomsg").textContent="Loaded "+Object.keys(d).map(k=>KEYS[k]).join(", ")+".";}catch(x){$("iomsg").textContent="The browser refused to store it. It may be out of space or in private mode.";}draw();});});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)draw();});
+draw();
+LAB.boot(()=>{});
+
+</script>
+</body>
+</html>

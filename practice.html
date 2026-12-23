@@ -220,7 +220,7 @@ const heldStock=(g,d)=>g.h.filter(x=>x[0]<=d).reduce((s,x)=>s+x[1],0);
 const causes=g=>{const u=setUp(g.i,g.k,g.risk),o={delta:0,gamma:0,theta:0,vega:0,other:0};for(let d=1;d<=g.d;d++){const q=heldStock(g,d-1),L=u.legs.map(x=>({...x,qty:x.qty*g.n}));if(q)L.push({type:"stock",qty:q,paid:0});const s=POS.split(L,S0,u.c[d-1],u.c[d]);Object.keys(o).forEach(k=>o[k]+=s[k]);}return o;};
 const netOn=(g,u,d)=>netAt(u.legs,g.n,u.c[d],g.h.filter(x=>x[0]<=d));
 const planDay=(g,u)=>runRule(u,g.goal,g.stop).d;
-const finish=(g,u)=>{g.done=1;st.log.push({i:g.i,k:g.k,ask:g.n*u.lose,d:g.d,net:netOn(g,u,g.d),plan:g.n*runRule(u,g.goal,g.stop).x,pd:planDay(g,u),hold:g.n*runRule(u,0,0).x,rule:g.goal||g.stop?1:0});};
+const finish=(g,u)=>{g.done=1;{const z=new Date();g.on=Math.floor((z.getTime()-z.getTimezoneOffset()*6e4)/864e5);}st.log.push({on:g.on,i:g.i,k:g.k,ask:g.n*u.lose,d:g.d,net:netOn(g,u,g.d),plan:g.n*runRule(u,g.goal,g.stop).x,pd:planDay(g,u),hold:g.n*runRule(u,0,0).x,rule:g.goal||g.stop?1:0});};
 const legText=L=>(L.qty>0?"Buy ":"Sell ")+"the "+L.K+" "+L.type+" at $"+L.paid.toFixed(2);
 
 function stagePick(){const i=now(),b=before(i),p=st.pick,u=setUp(i,p.k,p.risk);

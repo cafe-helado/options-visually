@@ -1469,7 +1469,7 @@ function renderStart(){
     "<li>Multi-step questions earn a share of the credit for each part.</li><li>Your attempt is saved in this browser as you go, so a reload loses nothing.</li></ul></div>";
   if (ST.past.length){
     h += '<div class="panel"><h4>Past papers</h4><div class="tblwrap"><table class="ptab"><tr><th>When</th><th>Paper</th><th>Score</th><th>Time</th><th></th></tr>' +
-      ST.past.map((p, i) => "<tr><td>" + new Date(p.t).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + "</td><td>" + esc(p.plan.label) + (p.calc ? "" : " · no calc") + "</td><td>" +
+      ST.past.map((p, i) => "<tr><td>" + new Date(p.t).toLocaleDateString("en-US", { day: "numeric", month: "short" }) + "</td><td>" + esc(p.plan.label) + (p.calc ? "" : " · no calc") + "</td><td>" +
         pc0(p.score / p.max) + " <span class=\"quiet\">" + (+p.score.toFixed(1)) + "/" + p.max + "</span></td><td>" + clock(p.used) + '</td><td><button class="act ghost sm" data-act="past" data-i="' + i + '">Review</button></td></tr>').join("") +
       "</table></div></div>";
   }
@@ -1541,10 +1541,12 @@ function askSubmit(){
   $("confirmHost").hidden = false;
   $("confirmHost").scrollIntoView({ block: "nearest" });
 }
+/* one line a question for the Today page: what it was, where it is taught, and the credit */
+function byOf(plan, qs, g){ return qs.map((q, i) => [plan.items[i][0], q.page, q.ch, g.each[i].g]); }
 function finish(auto){
   stopTimer();
   const g = grade(X.qs, X.ans), end = X.deadline && auto ? Math.min(Date.now(), X.deadline) : Date.now();
-  const e = { t: Date.now(), plan: X.plan, ans: X.ans, flag: X.flag, limit: X.limit, calc: X.calc, used: end - X.started, score: g.got, max: g.max, auto: !!auto };
+  const e = { t: Date.now(), plan: X.plan, ans: X.ans, flag: X.flag, limit: X.limit, calc: X.calc, used: end - X.started, score: g.got, max: g.max, auto: !!auto, by: byOf(X.plan, X.qs, g) };
   ST.past.unshift(e); ST.past = ST.past.slice(0, 20); ST.cur = null; store(); X = null;
   RV = { e, filter: "all" }; renderResults();
 }
@@ -1652,6 +1654,8 @@ function onKey(ev){
 }
 
 restore();
+/* papers handed in before the Today page existed have no such lines yet */
+if (ST.past.some(e => !e.by)){ ST.past.forEach(e => { if (!e.by) try { const qs = e.plan.items.map(([id, s]) => inst(id, s)); e.by = byOf(e.plan, qs, grade(qs, e.ans)); } catch (x) { e.by = []; } }); store(); }
 renderStart();
 document.addEventListener("click", onClick);
 document.addEventListener("input", onInput);

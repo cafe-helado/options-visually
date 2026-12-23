@@ -518,6 +518,11 @@ hedges tied to a mark. `lifeOf` splits the P&L by greek and must always add up t
 **Paper months** (`practice.html`) plays a themed trade through a real month. A round is `{i,k,risk,goal,stop,n,d,h}` under
 `ov-practice-v1`; everything else is computed from it by `setUp`, `netAt` and `runRule`. Its `M` table must match `W` in `real-months.html`.
 
+**Today** (`today.html`) reads every other page's saved state and writes none, except when a backup is loaded.
+`results()` keeps the latest result on each problem, exam question, drill and course day, and `weakList()` groups the
+misses by page. A new state key goes in its `KEYS`, and a new drill needs a line in its `DR` (the harness checks both).
+The exam stores one line a question (`by`) for it, and `program.html#drill-<name>` opens on that drill.
+
 `assets/position.js` (`POS`) reads, prices and edits legs for this page and the toolkit; load it after `lab.js`.
 `POS.editor` is the leg form. Its text box holds the same legs, so scripts set the text and call `load()`.
 

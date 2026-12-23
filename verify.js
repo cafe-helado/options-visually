@@ -3791,6 +3791,34 @@ PAGES["sheets"] = () => {
 };
 
 /* ═══ practice.html ═══ every rule replayed with WK's pricers and plain cash */
+PAGES["today"] = () => {
+  const X = load("today.html", ["DR", "KEYS", "results", "weakList", "drillsDue", "jobsFor", "unpack", "backup", "PROB", "STUDY", "COURSE"]), G = load("program.html", ["DRILLS", "dueList"]), has = (p, c) => new RegExp('id="' + c + '"').test(fs.readFileSync(path.join(ROOT, p + ".html"), "utf8"));
+  yes("every drill has a chapter, and every chapter exists", Object.keys(G.DRILLS).sort().join() === Object.keys(X.DR).sort().join() && Object.values(X.DR).every(d => has(...d[1].split("#"))));
+  const now = Date.UTC(2026, 11, 23, 12), D = 864e5, rep = (type, days, g) => ({ type, g, t: now - days * D });
+  const reps = [rep("kelly", 9, "A"), rep("kelly", 5, "F"), rep("rule16", 9, "A"), rep("rule16", 7, "A"), rep("rule16", 1, "B"), rep("tick", 1.5, "A"), rep("hedge", 2, "A"), rep("hedge", 1.9, "B"), rep("box", 0.5, "A"), rep("synth", 20, "C")];
+  yes("drills due match the program page", X.drillsDue(reps, now).slice().sort().join() === G.dueList(reps, now).map(d => d.t).sort().join() && X.drillsDue(reps, now).sort().join() === "kelly,synth,tick");
+  /* a wrong answer stays on the list until the same thing is right */
+  const T = X.PROB.BANK.filter(t => t.set === 3), it = (t, st) => ({ id: t.id, seed: 5, st }), A = s => ({ "ov-problems-v1": { sheets: s } }), bad = R => X.results(R).filter(r => r.bad).length;
+  eq("a problem missed is listed", bad(A({ "3p": { items: [it(T[0], [{ shown: true, n: 2 }]), it(T[1], [{ ok: true, n: 1 }]), it(T[2], [])] } })), 1, 0);
+  eq("a second-try answer still counts as missed", bad(A({ "3p": { items: [it(T[0], [{ ok: true, n: 2 }])] } })), 1, 0);
+  eq("right on another sheet clears it", bad(A({ "3p": { items: [it(T[0], [{ shown: true, n: 2 }])] }, "5p": { items: [it(T[0], [{ ok: true, n: 1 }])] } })), 0, 0);
+  eq("a graded sheet not handed in says nothing", X.results(A({ "3g": { handed: false, items: [it(T[0], [{ a: "7" }])] } })).length, 0, 0);
+  const nq = X.PROB.BANK.find(t => X.PROB.make(t.id, 5).parts[0].t === "num"), a0 = X.PROB.make(nq.id, 5).parts[0].ans;
+  eq("a graded sheet is marked from its answers", bad(A({ "3g": { handed: true, items: [it(nq, [{ a: String(a0 * 2 + 9) }])] } })) - bad(A({ "3g": { handed: true, items: [it(nq, [{ a: String(a0) }])] } })), 1, 0);
+  const ex = { "ov-exam-v1": { past: [{ t: 9, by: [["q1", "parity", "c1", 1], ["q2", "carry", "c2", 0.5]] }, { t: 5, by: [["q1", "parity", "c1", 0]] }] } };
+  yes("the newest paper wins, and half credit is still missed", X.results(ex).filter(r => r.bad).map(r => r.where).join() === "carry#c2");
+  const st = { "ov-study-v1": { at: 4, days: { 1: { g: "A", on: 1 }, 2: { g: "F", on: 1 }, 3: { g: "C", on: 1 } }, rev: { 2: { due: 1 } } } };
+  eq("course days graded C or F are listed", bad(st), 2, 0);
+  const all = Object.assign({}, ex, st, { "ov-program-v1": { reps } }), W = X.weakList(X.results(all));
+  yes("pages with the most misses come first", W.every((g, i) => !i || g.items.length <= W[i - 1].items.length) && W.reduce((s, g) => s + g.items.length, 0) === X.results(all).filter(r => r.bad).length);
+  yes("every course day and problem points at a chapter that exists", X.results({ "ov-study-v1": { days: Object.fromEntries(X.STUDY.days.map((d, i) => [i + 1, { g: "F" }])) } }).every(r => has(...r.where.split("#"))) && X.PROB.BANK.every(t => has(t.page.replace(".html", ""), t.ch)));
+  const day = d => Math.floor(d / D), book = m => ({ "ov-paper-v1": { trades: [{ d0: day(now) - 3, marks: [{ day: 0 }, { day: m }] }, { d0: 1, marks: [{ day: 0 }], end: {} }] } }), J = (A, t) => X.jobsFor(A, t || now);
+  yes("an open trade with no mark for today is a job", J(book(2))[0].t === "Mark 1 paper trade" && J(book(3))[0].ok === true && !J({}).some(j => /paper trade/.test(j.t)));
+  yes("no marks on a Sunday, and the review only on a Friday", !J(book(2), now + 4 * D).some(j => /Mark/.test(j.t)) && J(book(2), now + 2 * D).some(j => /^Friday/.test(j.t)) && !J(book(2)).some(j => /^Friday/.test(j.t)));
+  yes("a new reader is sent to page 00 first", J({})[0].h === "expiry.html" && !J(st).some(j => j.h === "expiry.html"));
+  const back = X.unpack(JSON.stringify(X.backup(Object.assign({ "ov-tutor-key": { x: 1 } }, st), "now")));
+  yes("a backup comes back the same, without the tutor key", JSON.stringify(back) === JSON.stringify(st) && X.unpack("{}") === null && X.unpack("nonsense") === null && !Object.keys(X.KEYS).some(k => /tutor/.test(k)));
+};
 PAGES["practice"] = () => {
   const X = load("practice.html", ["M", "TR", "market", "setUp", "runRule", "netAt", "causes", "ruleAll", "orderOf"]), P = proseOf("practice.html"), W = load("real-months.html", ["W"]).W;
   yes("the same months as Real months", X.M.length === 59 && X.M.every((m, i) => m[0] === W[i][0] && m[2][0] === Math.round(100 * W[i][1]) && m[3].join() === W[i][2].join() && m[2].length === 22 && m[1].length === 21));
