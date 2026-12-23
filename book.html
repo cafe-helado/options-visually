@@ -158,7 +158,7 @@
     <p>The grid below moves spot across the columns and volatility down the rows and puts the full repriced P&amp;L in each cell. Every position is revalued from scratch at the new spot and the new volatility — no approximations, no local expansions. This is what the book would actually be worth.</p>
     <p>Then switch the display to <b>error</b> and you are looking at what a greek report would have missed. At the center the errors are trivially small, which is exactly what "the greeks are a local approximation" means. Move to the corners and they are enormous: at spot +20% with volatility up 10 points, the book makes <b>$49,061</b> and the greek estimate is short by <b>$29,456</b> — the report would have predicted well under half the move.</p>
     <p>The asymmetry matters as much as the size. The errors are not symmetric in spot, because gamma is not constant, and they are not symmetric in volatility, because vega is not constant either. A book that looks balanced in the greeks can be strongly convex in one direction and concave in the other, and only the matrix shows it.</p>
-    <p>This is why the matrix, not the greek line, is the artefact that gets escalated. A greek report answers "what is the book doing right now"; a matrix answers "what happens if", and the second question is the one a risk committee is actually asking.</p>
+    <p>This is why the matrix, not the greek line, is the artifact that gets escalated. A greek report answers "what is the book doing right now"; a matrix answers "what happens if", and the second question is the one a risk committee is actually asking.</p>
   </div>
 
   <figure class="bleed">
@@ -370,7 +370,7 @@
         <div class="kv" style="margin-top:20px" id="kvIdx"></div>
       </div>
     </div>
-    <figcaption>The grey curve smiles and the blue one frowns. The sum had the wrong sign because it gave a 1% move in the utility the same weight as a 1% move in a stock that travels four times as far.</figcaption>
+    <figcaption>The gray curve smiles and the blue one frowns. The sum had the wrong sign because it gave a 1% move in the utility the same weight as a 1% move in a stock that travels four times as far.</figcaption>
   </figure>
 
   <div class="prose">
@@ -404,7 +404,7 @@
       <button data-ok="1">$450,000 per 1%</button>
       <button>$133,000 per 1%</button>
     </div>
-    <div class="ans"><b>$450,000.</b> 200,000 &times; 1.5&sup2;. The $300,000 answer scales by beta once, which is right for delta and wrong for gamma. What you are left with afterwards is the name's own movement around the index, which is the part you presumably wanted.</div>
+    <div class="ans"><b>$450,000.</b> 200,000 &times; 1.5&sup2;. The $300,000 answer scales by beta once, which is right for delta and wrong for gamma. What you are left with afterward is the name's own movement around the index, which is the part you presumably wanted.</div>
   </div>
 </section>
 
@@ -448,7 +448,7 @@
   </figure>
 
   <div class="prose">
-    <p>Now sit in the morning meeting with a book that is over its limits on all four lines: too long delta, too short gamma, short front vega and long back vega. You have four hedges, each with a bid-offer to pay. Get every line inside its limit and spend as little as you can doing it. The catch is the whole lesson: every hedge moves more than one line.</p>
+    <p>Now sit in the morning meeting with a book that is over its limits on all four lines: too long delta, too short gamma, short front vega and long back vega. You have four hedges, each with a bid-ask to pay. Get every line inside its limit and spend as little as you can doing it. The catch is the whole lesson: every hedge moves more than one line.</p>
   </div>
 
   <figure class="bleed">
@@ -590,7 +590,7 @@
   <div class="prose">
     <p>Three lines sit outside the greeks, and on a real desk they are where the arguments are.</p>
     <p><b>Carry</b> is interest on the cash the book holds or owes, the fee on borrowed shares, and dividends received or paid on stock positions. Here the short stock leaves the book holding about $703,000, which earns $87 a day at 4.5%, against $22 of borrow. It is small daily and large annually, and it is the line a conversion or reversal book lives on.</p>
-    <p><b>New-trade edge</b> is the gap between your fill and your own mark at the time. Buying 50 calls three cents under the mark books $150 today. It is real only if the mark is right, which is why desks watch whether positions bought "with edge" go on to make or lose money afterwards.</p>
+    <p><b>New-trade edge</b> is the gap between your fill and your own mark at the time. Buying 50 calls three cents under the mark books $150 today. It is real only if the mark is right, which is why desks watch whether positions bought "with edge" go on to make or lose money afterward.</p>
     <p><b>The marks</b> are not a line, but every line depends on them. Liquid options are marked near the mid; the rest are marked off a fitted surface, and moving that surface moves P&amp;L with no trade at all. Vol funds therefore have the marks checked by someone who is not paid on them, against broker quotes or a pricing service.</p>
     <p>That is why the unexplained bar is the one a risk manager reads first. On an ordinary day it should be a few percent of the total. When it is not, the causes are a short list: a move big enough that third-order terms matter; a mark that changed for a reason other than the market; a trade booked wrong or missing; a dividend, split or other corporate action the model did not know about; or a position that is not what the system thinks it is. Four of those five are operations problems, found by reconciling positions and cash to the prime broker before anyone trusts the number.</p>
     <p>Above the desk the fund adds one more layer: trading P&amp;L, less financing and expenses, gives the change in net asset value before management and performance fees. That part is accounting. The part worth being able to do in your head is the attribution.</p>

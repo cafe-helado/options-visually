@@ -280,7 +280,7 @@
 
   <div class="check">
     <span class="lab">Check yourself</span>
-    <p class="q">A one-month option is quoted at 2.88 and a four-month at 5.75, both at-the-money on the same stock. Which is dearer in volatility terms?</p>
+    <p class="q">A one-month option is quoted at 2.88 and a four-month at 5.75, both at-the-money on the same stock. Which is more expensive in volatility terms?</p>
     <div class="opts">
       <button>The four-month, at twice the premium</button>
       <button>The one-month, because you pay it four times a year</button>
@@ -444,7 +444,7 @@
 
   <div class="prose">
     <p class="lead">Twenty stocks, equally weighted, each with options trading at 40% implied volatility. The index made of exactly those twenty trades at 25%. Someone asks whether the index options are cheap.</p>
-    <p>They are neither cheap nor dear. The gap is not an opinion about volatility at all — it is an opinion about <span class="term" data-t="Implied correlation" data-def="The single average pairwise correlation that reconciles an index's option price with the option prices of its members. It is not quoted anywhere; it is always backed out.">correlation</span>, and it is the only number in the problem that nobody prints on a screen. Back it out and this market is quoting an average pairwise correlation of <b>0.359</b>.</p>
+    <p>They are neither cheap nor expensive. The gap is not an opinion about volatility at all — it is an opinion about <span class="term" data-t="Implied correlation" data-def="The single average pairwise correlation that reconciles an index's option price with the option prices of its members. It is not quoted anywhere; it is always backed out.">correlation</span>, and it is the only number in the problem that nobody prints on a screen. Back it out and this market is quoting an average pairwise correlation of <b>0.359</b>.</p>
     <p>The bounds are worth committing to memory, because they make the whole thing intuitive. If the twenty names were independent, diversification would take the index to 40%/√20 = <b>8.94%</b>. If they moved as one, the index would be exactly <b>40%</b>. Every index volatility between those two is a correlation, and 25% sits about a third of the way up.</p>
   </div>
 
@@ -667,7 +667,7 @@
     <div class="opts">
       <button>There is no bill — the package was taken in for a credit</button>
       <button data-ok="1">Theta, at 0.157 a day against the far option's 0.019 — and it accelerates. A month in which the stock never moves costs 9.58, against 1.68 of credit received</button>
-      <button>The bid-offer on four legs</button>
+      <button>The bid-ask on four legs</button>
       <button>Margin, which is the binding constraint</button>
     </div>
     <div class="ans"><b>Theta, and it dwarfs the credit.</b> The credit is not income — it is the market pricing the fact that you own the leg which decays fastest. The package needs the stock to travel about 3.5% inside four weeks just to break even, which is the honest description of every long-gamma position.</div>
@@ -915,7 +915,7 @@
 
   {t:2,q:"Two identical calls on a stock that pays no dividend, one American and one European. Which is worth more?",
    o:["The American \u2014 the extra right must be worth something","The same, to within lattice noise. The right to exercise a call early is never used","The European, because it cannot be assigned","The American, but only while it is in the money"],ok:1,
-   why:"Identical. Exercising a call early throws away the interest on the strike and the insurance below it, so it is never optimal without a dividend \u2014 page 04 prices that right at 1.85\u00d710\u207b\u00b9\u00b3. The put is the opposite: the American is strictly dearer, by 0.07 at the 80 strike, 0.52 at the 100 and 2.00 at the 120, because the strike you receive on exercise starts earning interest immediately.",
+   why:"Identical. Exercising a call early throws away the interest on the strike and the insurance below it, so it is never optimal without a dividend \u2014 page 04 prices that right at 1.85\u00d710\u207b\u00b9\u00b3. The put is the opposite: the American is strictly more expensive, by 0.07 at the 80 strike, 0.52 at the 100 and 2.00 at the 120, because the strike you receive on exercise starts earning interest immediately.",
    fig:{title:"Time value \u2014 price minus immediate-exercise value \u2014 for the call and the put",cap:"The call\u2019s time value never goes negative, so exercising early never pays. The put\u2019s does, and the depth of that dip is what an American put\u2019s early exercise recovers.",
      x0:40,x1:160,xf:v=>v.toFixed(0),yf:v=>v.toFixed(1),
      leg:[["Call time value","--blue"],["Put time value","--verm"]],
@@ -952,7 +952,7 @@
      col:["--blue"],marks:[[0.115,"--verm","6 weeks left"]]}},
 
   {t:3,q:"A delta-hedged market maker is long a three-month at-the-money call. Where does the money actually come from?",
-   o:["The premium, which decays into their pocket","Rehedging: every move banks \u00bd\u0393(\u0394S)\u00b2, and it has to beat the day\u2019s theta","The bid-offer spread and nothing else","The direction the stock happens to take"],ok:1,
+   o:["The premium, which decays into their pocket","Rehedging: every move banks \u00bd\u0393(\u0394S)\u00b2, and it has to beat the day\u2019s theta","The bid-ask spread and nothing else","The direction the stock happens to take"],ok:1,
    why:"Rehedging a long-gamma position means buying as it falls and selling as it rises, and each round trip banks \u00bd\u0393(\u0394S)\u00b2. Theta is the rent on that. Here the breakeven daily move is $1.3086 \u2014 which is exactly the one-standard-deviation daily move at the volatility the option was priced at, and that is no coincidence: Black\u2013Scholes sets theta = \u2212\u00bd\u0393S\u00b2\u03c3\u00b2 precisely so the two cancel.",
    fig:{title:"Gamma P&L against the size of the day\u2019s move, with the day\u2019s theta",cap:"The parabola crosses the rent line at the one-sigma move. Smaller days lose, larger days win, and at the implied volatility it is a fair bet by construction.",
      x0:-4,x1:4,xf:v=>(v>=0?"+":"")+v.toFixed(0),yf:v=>v.toFixed(3),
@@ -1002,7 +1002,7 @@
 
   {t:1,q:"Earnings are in a week. The at-the-money straddle is 20 bid, 25 offer in vol. Tomorrow, with no news, where do you expect the vol quote?",
    o:["Lower — a day of decay has passed","Higher. The event's variance is fixed, and it is now spread over one day fewer","The same, since nothing happened","Lower, because the event is a day closer"],ok:1,
-   why:"Quoted vol is the square root of total variance over time. The diffusive part shrinks with the days, the event part does not, so dividing the fixed lump by a smaller T raises the number. With 18% diffusive and a 3% event, a week out quotes 28.2% and a day later 29.5% — the option is cheaper in dollars and dearer in vol. Page 08 is this arithmetic.",
+   why:"Quoted vol is the square root of total variance over time. The diffusive part shrinks with the days, the event part does not, so dividing the fixed lump by a smaller T raises the number. With 18% diffusive and a 3% event, a week out quotes 28.2% and a day later 29.5% — the option is cheaper in dollars and more expensive in vol. Page 08 is this arithmetic.",
    fig:{title:"Quoted vol into an event, against days left",cap:"The quote climbs as the event approaches even though nothing has changed. The day after the print it falls back to the diffusive line.",
      x0:1,x1:14,xf:v=>v.toFixed(0)+"d",yf:v=>(v*100).toFixed(0)+"%",
      leg:[["Quoted vol","--blue"],["Diffusive vol","--grey"]],

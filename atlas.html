@@ -182,7 +182,7 @@
 
   <div class="prose">
     <p class="lead">Sixteen structures, normalized against a one-lot at-the-money straddle at the same spot, expiry and vol, so the columns are comparable and the straddle reads <b>1.00</b> by construction.</p>
-    <p>Two readings the table gives up immediately. <b>Sign before size</b> — most structures are obvious once you know whether they are long or short each axis, and the magnitudes only matter afterwards. And <b>look for the zeros</b>, because what a structure does <em>not</em> have is usually more informative than what it does.</p>
+    <p>Two readings the table gives up immediately. <b>Sign before size</b> — most structures are obvious once you know whether they are long or short each axis, and the magnitudes only matter afterward. And <b>look for the zeros</b>, because what a structure does <em>not</em> have is usually more informative than what it does.</p>
     <p>The pairs worth staring at are the ones that separate vanna from volga, since that is where structures stop being interchangeable. A <b>straddle</b> has essentially no vanna (<b>0.005</b>) and no volga (<b>−0.006</b>) — it is a pure bet on the fused axis and nothing else. A <b>strangle</b> has the same near-zero vanna but volga of <b>+0.95</b>: it is a straddle plus a bet that vol moves <em>a lot</em>. A <b>risk reversal</b> inverts that — vanna <b>+0.057</b>, volga <b>−0.016</b> — a pure skew position with almost no view on vol convexity.</p>
     <p>That is why all three exist and why substituting one for another is not a cosmetic choice. They are long different things.</p>
     <p>And then the atlas does something a payoff diagram cannot: it shows you two rows that are <em>the same row</em>.</p>
@@ -360,7 +360,7 @@
     <p>That is worth sitting with, because it kills a whole family of intuitions. A structure cannot make a hedged position "cheaper to carry" or "easier to break even on." What a structure decides is <em>where across spot</em> your gamma is concentrated and <em>what sign</em> it has there. The breakeven per unit of gamma is fixed by the vol you paid.</p>
     <p><b>And then skew breaks it.</b> Mark each strike at its own implied volatility and theta stops tracking gamma, because each leg's theta carries its own <b>σ<sub>i</sub>²</b>. On a downward skew of 40 basis points of vol per point of strike, the breakevens separate: a straddle still needs <b>1.5703%</b>, but a <b>put spread</b> needs only <b>1.1185%</b>, a <b>call spread</b> needs <b>2.4071%</b>, and a <b>butterfly</b> sits at <b>1.5957%</b>.</p>
     <p><b>Which way is better depends on your gamma.</b> If you are long gamma you pay theta and need the move, so a small breakeven is good: the put spread is the better carry and the call spread the worse one. If you are short gamma you collect theta and fear the move, so a <em>large</em> breakeven is good. The butterfly is short gamma, so 1.5957% is slightly more room than the 1.5703% a short straddle gets.</p>
-    <p>The <b>risk reversal</b> has no breakeven at all. Long the cheap 105 call and short the dear 95 put, it is long gamma and collects 0.54 cents of theta a day. That is not free money. What it is paid for is on neither side of this sum: the two vols can move while the stock does, which is <a href="dynamics.html#c4">page 21, chapter 04</a>.</p>
+    <p>The <b>risk reversal</b> has no breakeven at all. Long the cheap 105 call and short the expensive 95 put, it is long gamma and collects 0.54 cents of theta a day. That is not free money. What it is paid for is on neither side of this sum: the two vols can move while the stock does, which is <a href="dynamics.html#c4">page 21, chapter 04</a>.</p>
     <p>Every one of those gaps is a structure that is short the expensive strikes and long the cheap ones, or the reverse. That difference is the only thing that makes one hedged structure genuinely better carry than another, and it is a statement about the surface rather than about the shape. Which is <a href="surface.html">page 07</a>'s point arriving with a number attached.</p>
   </div>
 
@@ -383,7 +383,7 @@
         <div class="kv" style="margin-top:20px" id="kv5"></div>
       </div>
     </div>
-    <figcaption>Set the skew to zero and every bar collapses onto the gold line. Everything that separates them afterwards came from the surface, not from the structure. A long-gamma position wants a short bar and a short-gamma one wants a long bar. A position with no bar has gamma and theta of the same sign: here the risk reversal is paid by both.</figcaption>
+    <figcaption>Set the skew to zero and every bar collapses onto the gold line. Everything that separates them afterward came from the surface, not from the structure. A long-gamma position wants a short bar and a short-gamma one wants a long bar. A position with no bar has gamma and theta of the same sign: here the risk reversal is paid by both.</figcaption>
   </figure>
 
   <div class="derive">

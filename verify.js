@@ -2407,7 +2407,7 @@ PAGES["workbook"] = () => {
 };
 
 PAGES["tools"] = () => {
-  const M = load("tools.html", ["moveTable", "parseCloses", "coneOf", "hedgedPnL", "kelly", "letf", "bs", "gauss"]);
+  const M = load("tools.html", ["moveTable", "parseCloses", "coneOf", "hedgedPnL", "kelly", "letf", "bs", "gauss", "dayNo", "csvCells", "readDates", "calVar", "impliedMove", "readBook", "bookAt", "bookCSV", "RAW6", "RAW7"]);
   eq("rule of 16 is within 1% of √252", Math.sqrt(252) / 16, 0.992, 1e-3);
   const mt = M.moveTable(0.30, 100);
   eq("a quarter carries half the year's sigma", mt[3].sd / mt[4].sd, 0.5, 1e-12);
@@ -2445,6 +2445,34 @@ PAGES["tools"] = () => {
   /* leveraged ETFs */
   eq("3x at 20 vol drags 12% a year", M.letf(0.08, 0.20, 3).drag, -0.12, 1e-12);
   eq("−1x has (L² − L) = 2", M.letf(0.08, 0.20, -1).drag / (-(0.04) / 2), 2, 1e-12);
+  /* 06: rebuilt with weekday counts done by whole weeks, not day by day */
+  const P = proseOf("tools.html"), t0 = M.dayNo("2026-01-05"), Ev = M.readDates(M.RAW6.ev, true).rows, day = s => Math.round(Date.parse(s + "T00:00:00Z") / 864e5);
+  const wd = n => { const w = Math.floor(n / 7), r = n % 7; return [5 * w + Math.min(r, 4) + (r > 6 ? 1 : 0), 2 * w + Math.max(0, r - 4)]; }; /* n days after a Monday */
+  const evs = [["2026-01-28", 6], ["2026-03-18", 1.5], ["2026-04-29", 6]].map(([d, x]) => [day(d) - t0, x / 100]);
+  const cal = (n, no) => { const [a, b] = wd(n), base = 0.28 ** 2 * (a + 0.2 * b) / (365 * 5.4 / 7), e = evs.filter(x => x[0] <= n && !no).reduce((s, x) => s + x[1] ** 2, 0); return { base, e, v: 100 * Math.sqrt((base + e) * 365 / n) }; };
+  yes("the example starts on a Monday", new Date(t0 * 864e5).getUTCDay() === 1);
+  [11, 25, 46, 74, 164].forEach(n => eq("model vol at " + n + " days, by whole weeks", 100 * M.calVar(t0, t0 + n, 0.28, 0.2, Ev).vol, cal(n).v, 1e-9));
+  says(P, "January 16 should show {} vol. The one on January 30 should show {}", [cal(11).v, cal(25).v]);
+  const need = 100 * Math.sqrt(0.44 ** 2 * 25 / 365 - cal(25).base);
+  says(P, "paying for a move of {}% on the report", [need]); eq("…and the tool agrees", M.impliedMove(t0, t0 + 25, 0.28, 0.2, Ev, 0.44).move, need, 1e-9);
+  says(P, "is {}% of the variance to January 30 and {}% of the variance to February 20", [25, 46].map(n => 100 * cal(n).e / (cal(n).e + cal(n).base)));
+  eq("364 days without events give the slider's vol back", M.calVar(t0, t0 + 364, 0.28, 0.2, []).vol, 0.28, 1e-12);
+  says(P, "The curve starts at {} because", [cal(1).v]); yes("…and the first weekend lowers it", cal(6).v < cal(4).v);
+  yes("a quote below what the days alone cost needs no event move", isNaN(M.impliedMove(t0, t0 + 25, 0.28, 0.2, Ev, 0.10).move));
+  yes("dates: US and ISO agree, impossible ones are refused", M.dayNo("1/28/2026") === M.dayNo("2026-01-28") && isNaN(M.dayNo("2026-02-30")) && isNaN(M.dayNo("soon")));
+  yes("an unreadable event line is reported by number", M.readDates("2026-01-28,6\nlater,4\n2026-02-02,x", true).bad.join() === "2,3");
+  /* 07: the example priced again with this file's own pricer */
+  const bk = (S, dv) => [[-10, 110, 1, 0.28], [-10, 90, 0, 0.34], [10, 85, 0, 0.37]].reduce((s, [q, K, c, v]) => s + q * 100 * (c ? WK.call : WK.put)(S, K, 30, 100 * (v + dv)), 300 * S), B = M.readBook(M.RAW7).legs, d1 = S => (bk(S + 0.01, 0) - bk(S - 0.01, 0)) / 0.02;
+  const hit = bk(90, 0.1) - bk(100, 0), th = M.bookAt(B, 100, 0, 0, 100).t.theta;
+  eq("the example's value", M.bookAt(B, 100, 0, 0, 100).t.val, bk(100, 0), 0.01); eq("…its loss, down 10 and vol up 10", M.bookAt(B, 90, 0, 0.1, 100).t.pl, hit, 0.05);
+  says(P, "Together they are long {} shares, collect about ${} a day", [d1(100), th]); yes("they lose about $4,100", Math.abs(hit + 4100) < 50);
+  eq("theta is one day of repricing, to a dollar", M.bookAt(B, 100, 0.5, 0, 100).t.pl - M.bookAt(B, 100, 0, 0, 100).t.pl, th / 2, 1);
+  says(P, "That is {} days of collecting", [-hit / th]); says(P, "from long {} shares to short {}", [d1(100), -d1(110)]);
+  const csv = M.bookCSV(B, { S: 97, S0: 100, day: 4, dv: 0.03 }), back = M.readBook(csv);
+  yes("a saved file loads with every leg and no error", back.legs.length === 4 && !back.bad.length); eq("…and the same P&L, whatever the opening price is set to", M.bookAt(back.legs, 93, 6, 0, 55).t.pl, M.bookAt(B, 93, 6, 0, 100).t.pl, 0.2);
+  yes("columns are found by name", M.readBook("strike,type,qty,vol,days\n50,put,2,40,10").legs[0].K === 50 && M.readBook("strike,type,qty,vol,days\n50,put,2,40,10").legs[0].days === 10);
+  yes("a bad leg is reported, not dropped", M.readBook("1,call,100,30,30\n1,cal,100,30,30\n1,put,,30,30").bad.join() === "2,3");
+  yes("quoted cells and thousands", M.csvCells('"1,000",stock')[0] === "1,000" && M.readBook('"1,000",stock').legs[0].qty === 1000);
 };
 
 PAGES["dynamics"] = () => {

@@ -305,7 +305,7 @@
 <div class="chead">
 <div class="cnum">05</div>
 <h2>Flat vega on the report, short front vol in fact</h2>
-<p class="dek">And on an equity skew you buy the dear strike and sell the cheap one.</p>
+<p class="dek">And on an equity skew you buy the expensive strike and sell the cheap one.</p>
 </div>
 <div class="prose">
 <p class="lead">The PMCC is short front-month vol and pays for the put <span class="term" data-t="Skew" data-def="The way implied vol differs by strike. On most stocks low strikes carry more vol than high ones.">skew</span>. The generic diagonal is a calendar with a lean. Both statements need the term-shock model from the <a href="st-calendar.html">calendar page</a>, chapter 05.</p>
@@ -322,13 +322,13 @@
 </div>
 <div class="check">
 <span class="lab">Check yourself</span>
-<p class="q">Put an equity skew on the surface, 0.3 points of vol per 1% of strike. Does the 85/105 get cheaper or dearer?</p>
+<p class="q">Put an equity skew on the surface, 0.3 points of vol per 1% of strike. Does the 85/105 get cheaper or more expensive?</p>
 <div class="opts">
 <button>Cheaper</button>
-<button data-ok="1">Dearer</button>
+<button data-ok="1">More expensive</button>
 <button>No change</button>
 </div>
-<div class="ans"><b>Dearer: 15.08 becomes 15.73.</b> You buy the 85 strike at 34.9 vol and sell the 105 at 28.5.</div>
+<div class="ans"><b>More expensive: 15.08 becomes 15.73.</b> You buy the 85 strike at 34.9 vol and sell the 105 at 28.5.</div>
 </div>
 <div class="prose">
 <p><b>Level and term.</b> Using the same four shock models (front +1 point):</p>
@@ -386,7 +386,7 @@
 <tr><td>Inverse</td><td>ATM, 80/100 (23.3 / 30.0)</td><td>17.35</td><td>+0.447</td><td>−0.0423</td><td>−0.091</td><td>+0.051</td><td>−0.027</td><td>+3.24</td></tr>
 <tr><td>Inverse</td><td>ITM, 75/95 (21.4 / 28.5)</td><td>19.30</td><td>+0.235</td><td>−0.0373</td><td>−0.085</td><td>+0.041</td><td>−0.026</td><td>+1.25</td></tr></table></div>
 <div class="prose">
-<ul><li><b>Regular skew: you buy the rich strike and sell the cheap one.</b> The deep call carries the crash put at 34.9 vol; the 105 sells at 28.5. The debit rises 0.64, theta falls from +0.030 to +0.022, and the rally cushion shrinks from +5.54 to +4.90. The vega even flips to slightly long (+0.009) because the deep call's vega grows at the higher vol.</li><li><b>Inverse skew is the PMCC's friendly surface.</b> The deep call is cheap (25.1 vol) and the short call rich (31.5): debit 14.54, theta +0.039, cushion +6.09. The catch is that call skew lives in squeeze and takeover names, where the short call is rich for a reason.</li><li><b>Hidden delta is small but flips sign.</b> At the base strikes it is −0.003 under regular skew and −0.010 under inverse. Once the short call nears the money the position is net short vega, so regular skew adds delta (+0.011 to +0.013: vol falls as spot rises, which pays a short-vega book) and inverse skew takes it away (−0.026 to −0.027).</li><li><b>Placement decides what you own.</b> With the short call OTM the trade is mostly a leveraged long (+0.58 delta) with a capped top. Move the short call to the money or in it and the delta falls to +0.42 and +0.23 while short gamma and theta peak: it becomes a short-vol position that collects rent and has little upside left (rally cushion +1.29 at 75/95).</li><li><b>The rally condition tightens as the short strike falls.</b> The cushion is the short strike's distance above the loan, less the debit; ITM placements pay almost the full width up front, so the floor on a rally is thin under every regime.</li><li><b>Desk takeaway:</b> on a regular-skew equity, price the PMCC's long leg as stock less a loan plus a put at the 85 vol, not the ATM vol. That put is the real cost of the floor, and skew makes it about 60% dearer (0.82 to 1.31).</li></ul>
+<ul><li><b>Regular skew: you buy the rich strike and sell the cheap one.</b> The deep call carries the crash put at 34.9 vol; the 105 sells at 28.5. The debit rises 0.64, theta falls from +0.030 to +0.022, and the rally cushion shrinks from +5.54 to +4.90. The vega even flips to slightly long (+0.009) because the deep call's vega grows at the higher vol.</li><li><b>Inverse skew is the PMCC's friendly surface.</b> The deep call is cheap (25.1 vol) and the short call rich (31.5): debit 14.54, theta +0.039, cushion +6.09. The catch is that call skew lives in squeeze and takeover names, where the short call is rich for a reason.</li><li><b>Hidden delta is small but flips sign.</b> At the base strikes it is −0.003 under regular skew and −0.010 under inverse. Once the short call nears the money the position is net short vega, so regular skew adds delta (+0.011 to +0.013: vol falls as spot rises, which pays a short-vega book) and inverse skew takes it away (−0.026 to −0.027).</li><li><b>Placement decides what you own.</b> With the short call OTM the trade is mostly a leveraged long (+0.58 delta) with a capped top. Move the short call to the money or in it and the delta falls to +0.42 and +0.23 while short gamma and theta peak: it becomes a short-vol position that collects rent and has little upside left (rally cushion +1.29 at 75/95).</li><li><b>The rally condition tightens as the short strike falls.</b> The cushion is the short strike's distance above the loan, less the debit; ITM placements pay almost the full width up front, so the floor on a rally is thin under every regime.</li><li><b>Desk takeaway:</b> on a regular-skew equity, price the PMCC's long leg as stock less a loan plus a put at the 85 vol, not the ATM vol. That put is the real cost of the floor, and skew makes it about 60% more expensive (0.82 to 1.31).</li></ul>
 </div>
 </section>
 

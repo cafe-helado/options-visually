@@ -338,7 +338,7 @@ const PB=[
   how:"Short VIX futures or short-vol exchange-traded products to harvest roll; long VIX calls or futures as crash hedges. Retail traders hold large positions in both directions through ETPs.",
   lose:"Long-VIX ETPs decay toward zero over time. Short-vol products can be wiped out in a day: in February 2018 VIX more than doubled in a single session, and the largest short-vol note lost over 90% of its value overnight and was terminated.",
   win:"Short roll only with position sizes that survive a doubling of VIX overnight; long VIX only as a short-dated, deliberately-timed hedge. Remember VIX is a variance strike (page 11), not an asset.",pg:[["variance.html","09"]]},
- {n:"Market making and gamma scalping",who:"dealer",harvest:"The bid–offer, net of adverse selection and hedging costs; long-gamma dealers also scalp realized movement.",
+ {n:"Market making and gamma scalping",who:"dealer",harvest:"The bid–ask, net of adverse selection and hedging costs; long-gamma dealers also scalp realized movement.",
   how:"Quote two-sided markets across chains, skew quotes to manage inventory, delta-hedge continuously, and warehouse the residual vega and gamma.",
   lose:"Informed flow picks off stale quotes; inventory piles up on one side in a trending market; short-gamma inventory into a gap.",
   win:"Price adverse selection, skew to stay flat, measure markouts per counterparty, and keep inventory risk within limits set on scenarios rather than greeks.",pg:[["microstructure.html","05"],["book.html","11"]]},
@@ -361,7 +361,7 @@ const PB=[
  {n:"Short-dated (0DTE) options trading",who:"retail",harvest:"For buyers, cheap convexity on an intraday move; for sellers, intraday theta. Same-day options are now a large share of index option volume.",
   how:"Buying or selling options that expire the same day, usually on index products, often in spreads.",
   lose:"Gamma is enormous at expiry (page 19): small moves swing positions violently, and sellers can lose many days of income in an hour.",
-  win:"Treat them as gamma trades with a few hours to work, size by the worst intraday move, and remember that at this horizon the bid–offer is a large fraction of the premium.",pg:[["atlas.html","19"],["screen.html","17"]]}
+  win:"Treat them as gamma trades with a few hours to work, size by the worst intraday move, and remember that at this horizon the bid–ask is a large fraction of the premium.",pg:[["atlas.html","19"],["screen.html","17"]]}
 ];
 /* A schematic of each strategy's monthly return distribution: a mixture of
    normals chosen for its shape, not simulated. Drawn as an inline SVG so the

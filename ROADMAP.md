@@ -41,7 +41,12 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 
 13. Expiration profit and loss from scratch: **done**. `expiry.html`, No. 00, before page 01.
 
-All thirteen items are done. Nothing further is planned; see Candidates.
+14. Toolkit: event calendar and position builder (CSV in and out): **done** (`tools.html` 06 and 07).
+15. American English throughout, spelling and idiom: **done** (“expensive”, not “dear”; “bid-ask”, not “bid-offer”).
+16. A paper-trading page: plan a trade by theme, size it, mark it, explain the P&L, review the record.
+17. Walk the course as a beginner from day 1: undefined terms, jumps, confusing sentences.
+18. One list of weak spots from the sheets, the exam and the drills, with links to chapter and practice.
+19. More worked examples on the hardest topics: higher-order greeks, skew, variance, hedging P&L.
 
 ---
 
@@ -703,10 +708,11 @@ exercises on the data-heavy pages. Printable with or without answers.
 
 ## Companion · The Toolkit  ✅ live (tools.html)
 
-Five calculators: vol to moves with a printable cheat sheet; a realized-vol
+Seven tools: vol to moves with a printable cheat sheet; a realized-vol
 cone from pasted closes; expected P&L of a delta-hedged option,
 vega·(σr² − σi²)/2σi; Kelly sizing for option bets; volatility drag and
-leveraged-ETF decay, −(L² − L)σ²/2.
+leveraged-ETF decay, −(L² − L)σ²/2; an event calendar (dates to a term structure,
+and a quote back to an event move); a position builder with CSV save and load.
 
 ## Companion · The Program  ✅ live (program.html)
 
@@ -729,9 +735,7 @@ kills it) and a printable trade memo. Every key is re-derived in verify.js.
 
 ## Candidates
 
-- An event calendar tool: paste earnings dates, get the weighted-day term
-  structure from page 03.
-- A position builder that exports a blotter to CSV and reads one back.
+None open.
 
 ## 16 · The Playbook  ✅ live (playbook.html)
 

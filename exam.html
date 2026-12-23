@@ -459,7 +459,7 @@ mc("fwd-invert", "forwards", "c5", 3,
   "A deep in-the-money American call on a futures contract, premium paid up front. Can early exercise be optimal?",
   ["Yes: exercising turns the option into futures plus cash now, the cash earns interest, and the futures costs nothing to hold",
    "No, never, for the same reason as a call on a non-dividend stock", "Only if the futures pays a dividend", "Only on the last trading day"],
-  "<b>Yes.</b> With a stock, exercising pays the strike early and costs interest. With a futures call, exercising receives the intrinsic value in cash. Holding the futures afterwards costs nothing. Deep in the money the interest on that cash can beat the remaining time value, so the stock rule inverts.");
+  "<b>Yes.</b> With a stock, exercising pays the strike early and costs interest. With a futures call, exercising receives the intrinsic value in cash. Holding the futures afterward costs nothing. Deep in the money the interest on that cash can beat the remaining time value, so the stock rule inverts.");
 mc("fwd-index", "forwards", "c6", 2,
   "An index's options imply a forward well below S·e^(rT). The most likely reason is",
   ["Dividends expected over the life, which the index holder receives and the forward holder does not",
@@ -473,7 +473,7 @@ mc("carry-unknown", "carry", "c2", 3,
 mc("carry-divshock", "carry", "c3", 2,
   "The company unexpectedly raises a dividend paid before expiry. You are long calls, delta-hedged with short stock. What happens?",
   ["You lose: the forward drops by the extra dividend, so the calls lose value the stock hedge does not give back",
-   "Nothing: the book is delta-neutral", "You gain, because the company is signalling strength", "You gain: the short stock is paid the dividend"],
+   "Nothing: the book is delta-neutral", "You gain, because the company is signaling strength", "You gain: the short stock is paid the dividend"],
   "<b>You lose.</b> The stock price does not change today, so the hedge does nothing. The calls are priced off the forward, which falls by the present value of the extra dividend. A delta to the dividend is one nobody hedged. A short stock position pays the dividend; it does not receive it.");
 
 num("n-put-parity", "parity", "c1", 1, () => {
@@ -608,7 +608,7 @@ mc("str-rr", "structures", "c3", 2,
   "A customer buys the 110 call and sells the 90 put against you (a risk reversal). You, the market maker, are now",
   ["Short delta, so you buy stock to hedge; long the put and short the call", "Long delta, so you sell stock to hedge",
    "Flat delta, since the two options offset", "Long vega on both legs"],
-  "<b>Short delta.</b> You sold the call (short delta) and bought the put (also short delta), so you buy stock. On equity skew the put you own is the richer leg in vol, which is why customers like the trade: they sell the dear option and buy the cheap one.");
+  "<b>Short delta.</b> You sold the call (short delta) and bought the put (also short delta), so you buy stock. On equity skew the put you own is the richer leg in vol, which is why customers like the trade: they sell the expensive option and buy the cheap one.");
 mc("str-jade", "structures", "c5", 3,
   "A jade lizard (short put plus short call spread) is sold with no upside risk only if",
   ["The total credit is at least as wide as the call spread", "The put is far out of the money",
@@ -753,7 +753,7 @@ mc("exe-etf", "execution", "c6", 2,
    "Only interest-rate risk", "Lower transaction costs and no other change"],
   "<b>Basis risk.</b> The ETF hedges the market part of each name's move. Idiosyncratic moves, the part that is not beta, stay in the book. It is cheaper to trade, and you pay for that in tracking error.");
 mc("mic-inside", "microstructure", "c2", 2,
-  "What is inside an option's bid-offer spread?",
+  "What is inside an option's bid-ask spread?",
   ["Compensation for adverse selection, hedging costs and inventory risk", "The exchange's fee and nothing else",
    "Profit the market maker earns on every trade", "Nothing: spreads are arbitrary"],
   "<b>Costs and risks.</b> Some flow is informed, hedges cost money to put on, and inventory has to be carried. The spread pays for all three. A market maker profits on average only if it covers them.");
@@ -1466,7 +1466,7 @@ function renderStart(){
   h += '<div class="panel"><h4>How it runs</h4><ul class="rules"><li>One question per screen. Jump to any question from the grid, and flag one to come back to.</li>' +
     "<li>Nothing is marked until you hand the paper in. Then every question shows your answer, the right one, the working, and the chapter that teaches it.</li>" +
     "<li>Numeric answers are marked right inside a band around the computed answer. Type a plain number; $ , and % are ignored.</li>" +
-    "<li>Multi-step questions earn a share of the mark for each part.</li><li>Your attempt is saved in this browser as you go, so a reload loses nothing.</li></ul></div>";
+    "<li>Multi-step questions earn a share of the credit for each part.</li><li>Your attempt is saved in this browser as you go, so a reload loses nothing.</li></ul></div>";
   if (ST.past.length){
     h += '<div class="panel"><h4>Past papers</h4><div class="tblwrap"><table class="ptab"><tr><th>When</th><th>Paper</th><th>Score</th><th>Time</th><th></th></tr>' +
       ST.past.map((p, i) => "<tr><td>" + new Date(p.t).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + "</td><td>" + esc(p.plan.label) + (p.calc ? "" : " · no calc") + "</td><td>" +

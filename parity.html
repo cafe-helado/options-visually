@@ -128,7 +128,7 @@
         <p>At expiry, whatever the stock does:</p>
         <div class="mline">A pays S<sub>T</sub> − K &nbsp;&nbsp;·&nbsp;&nbsp; B pays S<sub>T</sub> − K</div>
         <p class="mread">Reads as: <b>identical payoffs in every state of the world.</b> If S<sub>T</sub> &gt; K the call is exercised; if S<sub>T</sub> &lt; K the put is assigned. Either way you own stock at K.</p>
-        <p>Two portfolios with identical payoffs in every state must have identical prices today, or you buy the cheap one, sell the dear one, and hold to expiry with no residual risk. Setting the costs equal:</p>
+        <p>Two portfolios with identical payoffs in every state must have identical prices today, or you buy the cheap one, sell the expensive one, and hold to expiry with no residual risk. Setting the costs equal:</p>
         <div class="mline">C − P = S − PV(K) = S + r/c − K</div>
         <p class="mread">Reads as: <b>the difference between discounting K and simply subtracting it is the carry.</b> Writing it as "+ r/c − K" instead of "− PV(K)" is the desk convention, because r/c is the number actually being traded.</p>
         <p><b>Where it breaks.</b> Three places, all real. American options can be exercised early, so the short call of a conversion — or the short put of a reversal — can be assigned before expiry and the relationship becomes an inequality rather than an equation. Dividends must be <em>announced</em> — an unexpected special dividend changes r/c after you have traded. And the reversal's short stock leg requires a borrow that can be recalled, which is chapter 08's subject and the single most common way this "riskless" trade loses money.</p>
@@ -291,7 +291,7 @@
     <p>That distinction is not pedantry. With S = 90 and K = 95, using the signed amount the identity holds exactly; using true intrinsic, which floors at zero, the two sides come out 1.61 and 6.61. Desk usage always means the signed parity amount, and the identity is stated without the caveat because on the buy-writes a financing desk trades the call is normally in the money. Take the sheet literally on an out-of-the-money strike and you will get a wrong answer with no warning.</p>
   </div>
 
-  <p class="xlink"><span class="lab">Practise it</span><a href="https://cafe-helado.github.io/PutCall-Parity-Game/" target="_blank" rel="noopener">Parity Drill ↗</a>: solve the missing call or put from a straddle and a combo, the way this chapter does it, until it is automatic.</p>
+  <p class="xlink"><span class="lab">Practice it</span><a href="https://cafe-helado.github.io/PutCall-Parity-Game/" target="_blank" rel="noopener">Parity Drill ↗</a>: solve the missing call or put from a straddle and a combo, the way this chapter does it, until it is automatic.</p>
 
   <div class="check">
     <span class="lab">Check yourself</span>
@@ -753,7 +753,7 @@
       </table>
     </div>
   </figure>
-  <p class="xlink"><span class="lab">Practise it</span><a href="https://cafe-helado.github.io/PutCall-Parity-Game/" target="_blank" rel="noopener">Parity Drill ↗</a> is a standalone version of this drill, with the combo and straddle forms.</p>
+  <p class="xlink"><span class="lab">Practice it</span><a href="https://cafe-helado.github.io/PutCall-Parity-Game/" target="_blank" rel="noopener">Parity Drill ↗</a> is a standalone version of this drill, with the combo and straddle forms.</p>
 
 </section>
 

@@ -132,7 +132,7 @@
 <div class="kv" style="margin-top:20px" id="kv_f2"></div>
 </div>
 </div>
-<figcaption>With a dollar rate of 4.5% and a euro rate of 2.5%, the euro is dearer forward. Make the rates equal and the line goes flat.</figcaption>
+<figcaption>With a dollar rate of 4.5% and a euro rate of 2.5%, the euro is more expensive forward. Make the rates equal and the line goes flat.</figcaption>
 </figure>
 <div class="prose">
 <p>At those rates the 90-day forward is <b>1.1054</b> and the one-year is <b>1.1222</b>.</p>
@@ -178,11 +178,11 @@
 <div class="kv" style="margin-top:20px" id="kv_f3"></div>
 </div>
 </div>
-<figcaption>Call delta 25 on the left is the 25-delta call. Call delta 75 on the right is the 25-delta put. Flip the sign of the risk reversal and the dear side changes.</figcaption>
+<figcaption>Call delta 25 on the left is the 25-delta call. Call delta 75 on the right is the 25-delta put. Flip the sign of the risk reversal and the expensive side changes.</figcaption>
 </figure>
 <div class="prose">
 <p>With ATM at 8.00, a risk reversal of &minus;0.60 and a butterfly of 0.25, the 25-delta EUR put trades at <b>8.55</b> and the call at <b>7.95</b>. The strikes are about 1.0754 and 1.1359.</p>
-<b>The tilt can point either way.</b> An index almost always has dearer puts. In a pair, each side is somebody&rsquo;s crash. The dear side is usually the currency people run to when frightened, and it can change sign within a year.
+<b>The tilt can point either way.</b> An index almost always has more expensive puts. In a pair, each side is somebody&rsquo;s crash. The expensive side is usually the currency people run to when frightened, and it can change sign within a year.
 <b>Ask three things about any quote.</b> Is the delta spot or forward? Is the premium taken out of the delta? Does &ldquo;at-the-money&rdquo; mean the forward, or the strike where a straddle has no delta? Different pairs use different answers.
 </div>
 <details class="drop how">
@@ -642,7 +642,7 @@ const kAt = (D, v, cp) => { let lo = 0.7, hi = 1.6; for (let i = 0; i < 60; i++)
 ST.plot("f3", { state: { D: 25, a: 8, rr: -0.6, bf: 0.25 }, x: [10, 90], y: s => [s.a * 0.8, s.a * 1.3], xf: v => nf(v, 0) + "Δ", yf: v => nf(v, 1), l: 50,
   sliders: [{ k: "D", name: "Read at call delta", min: 10, max: 90, step: 5, fmt: v => nf(v, 0) }, { k: "a", name: "At-the-money", min: 5, max: 20, step: 0.25, fmt: v => nf(v, 2) }, { k: "rr", name: "Risk reversal", min: -3, max: 3, step: 0.1, fmt: v => ST.sg(v, 1) || "0" }, { k: "bf", name: "Butterfly", min: 0, max: 1, step: 0.05, fmt: v => nf(v, 2) }],
   curves: s => [[() => s.a, "--grey", 1.4, [5, 4]], [D => smile(D / 100, s.a, s.rr, s.bf), "--blue"]], at: s => [s.D, s.D + " delta"],
-  read: s => { const c = s.a + s.bf + s.rr / 2, p = s.a + s.bf - s.rr / 2; return [["Vol here", nf(smile(s.D / 100, s.a, s.rr, s.bf), 2)], ["25-delta EUR put", nf(p, 2) + " at " + nf(kAt(0.25, p, false), 4)], ["25-delta EUR call", nf(c, 2) + " at " + nf(kAt(0.25, c, true), 4)], ["Dear side", s.rr < 0 ? "EUR puts" : s.rr > 0 ? "EUR calls" : "neither"]]; } },"f3");
+  read: s => { const c = s.a + s.bf + s.rr / 2, p = s.a + s.bf - s.rr / 2; return [["Vol here", nf(smile(s.D / 100, s.a, s.rr, s.bf), 2)], ["25-delta EUR put", nf(p, 2) + " at " + nf(kAt(0.25, p, false), 4)], ["25-delta EUR call", nf(c, 2) + " at " + nf(kAt(0.25, c, true), 4)], ["Expensive side", s.rr < 0 ? "EUR puts" : s.rr > 0 ? "EUR calls" : "neither"]]; } },"f3");
 
 /* 5 — 100 calls on a €100 stock, short shares at the opening delta, euro rate on the stock */
 const EC = S => fxo(S, 100, 30, 0.3, true, 0.025, 0), E0 = EC(100), SH = Math.round(1e4 * E0.delta), eurPL = S => 1e4 * (EC(S).price - E0.price) - SH * (S - 100);

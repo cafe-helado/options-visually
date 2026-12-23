@@ -280,7 +280,7 @@
 <div class="kv" style="margin-top:20px" id="kv_c5"></div>
 </div>
 </div>
-<figcaption>The blue curve sits above the grey one on the left because the put you own gains vega as well as delta. That gap is what the skew markup buys.</figcaption>
+<figcaption>The blue curve sits above the gray one on the left because the put you own gains vega as well as delta. That gap is what the skew markup buys.</figcaption>
 </figure>
 <div class="try">
 <span class="lab">Try this</span>
@@ -683,7 +683,7 @@ ST.fig("v8", {
 {
   const L = [ST.legP(95, 1, 90)], c = ST.px(L, 100), f = v => d => ST.px(L, 90, d, { v: v / 100 }) - c;
   ST.plot("d10", { state: { d: 60, v: 45 }, x: [0, 90], xf: v => v.toFixed(0) + "d", yf: v => v.toFixed(0),
-    sliders: [{ k: "d", name: "The drop takes", min: 0, max: 90, step: 1, fmt: ST.F.days }, { k: "v", name: "Vol afterwards", min: 20, max: 60, step: 1, fmt: ST.F.usd }],
+    sliders: [{ k: "d", name: "The drop takes", min: 0, max: 90, step: 1, fmt: ST.F.days }, { k: "v", name: "Vol afterward", min: 20, max: 60, step: 1, fmt: ST.F.usd }],
     curves: s => [[f(30), "--grey", 2, [5, 4]], [f(s.v), "--blue"]], at: s => [s.d, s.d + " days"],
     read: s => [["Stock loses", "10.00"], ["Put gains", ST.sg(f(s.v)(s.d), 2)], ["Covered", Math.round(10 * f(s.v)(s.d)) + "%"], ["Paid for the put", ST.num(c, 2)]] },"d10");
 }

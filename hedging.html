@@ -250,7 +250,7 @@
 </table></div>
 <div class="prose">
 <p>The put spread saves <b data-e="put(100,75,90,28.5)/(put(100,90,90,21))*100">12%</b> of the price. Past 25% down you are falling again. The collar costs less than either of them and stops you at 10% up.</p>
-<b>Skew matters here.</b> The put you buy sits at 21 vol. The lower put you sell sits at <span data-e="16+0.5*25">28.5</span>, which makes the spread look good. The call you sell sits at 12.5, which makes the collar look bad. You buy dear and sell cheap.
+<b>Skew matters here.</b> The put you buy sits at 21 vol. The lower put you sell sits at <span data-e="16+0.5*25">28.5</span>, which makes the spread look good. The call you sell sits at 12.5, which makes the collar look bad. You buy expensive and sell cheap.
 </div>
 <details class="drop how">
 <summary>Price the collar with and without skew</summary>
@@ -354,7 +354,7 @@
 </table></div>
 <div class="prose">
 <p>Growth goes from <span data-e="(exp(0.9*ln(1.11)+0.1*ln(0.65))-1)*100">5.22%</span> to <b data-e="(exp(0.9*ln(1.10)+0.1*ln(0.74))-1)*100">5.72%</b> on a hedge with no edge at all. The average return did not improve. The bad year got smaller, and that is what compounding cares about.</p>
-<p>Now make the puts dear. If they pay only five times their cost, 1% of spending takes growth to <span data-e="(exp(0.9*ln(1.10)+0.1*ln(0.69))-1)*100">4.99%</span>, below doing nothing. Real index puts have usually been priced on the dear side of fair, so the honest question is how dear.</p>
+<p>Now make the puts expensive. If they pay only five times their cost, 1% of spending takes growth to <span data-e="(exp(0.9*ln(1.10)+0.1*ln(0.69))-1)*100">4.99%</span>, below doing nothing. Real index puts have usually been priced on the expensive side of fair, so the honest question is how expensive.</p>
 <p>At a fair ten times, the best amount is <span data-e="(0.1*9*1.11-0.9*0.65)/9*100">4.6%</span>, which makes the good and bad years equal. At seven times it is already down to <span data-e="(0.1*6*1.11-0.9*0.65)/6*100">1.4%</span>. Small changes in price make large changes in how much you should buy.</p>
 </div>
 <details class="drop how">

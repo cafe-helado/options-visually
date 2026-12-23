@@ -93,7 +93,7 @@
 
   <div class="prose">
     <p class="lead">An American option can be exercised at any moment up to expiry; a European one only at expiry. The American clearly has more rights, so it should cost more. Price both in the same binomial tree, on a stock that pays no dividend, and the difference is not merely small — it is zero at every spot, every volatility, every level of rates.</p>
-    <p>Six hundred cases, spanning spot from 60 to 180 against a 100 strike, expiries from a month to two years, volatility from 15% to 60%, and rates from zero to ten percent. The largest gap anywhere in that grid is <b>1.85 × 10<sup>−13</sup></b>, which is not a small number so much as a rounding artefact of arithmetic on floating point. The extra right is genuinely worthless.</p>
+    <p>Six hundred cases, spanning spot from 60 to 180 against a 100 strike, expiries from a month to two years, volatility from 15% to 60%, and rates from zero to ten percent. The largest gap anywhere in that grid is <b>1.85 × 10<sup>−13</sup></b>, which is not a small number so much as a rounding artifact of arithmetic on floating point. The extra right is genuinely worthless.</p>
     <p>The reason is one line, and it is worth having before the figure. If you exercise a call you receive <span class="term" data-t="Intrinsic value" data-def="What the option is worth if exercised right now: S − K for a call. The floor under its price, never the whole of it.">S − K</span>. If instead you sell the call to somebody else, you receive at least <b>S − Ke<sup>−rτ</sup></b>, because no call can trade below that without opening an arbitrage. And since <b>Ke<sup>−rτ</sup> &lt; K</b> whenever rates are positive, that is strictly <em>more</em> than <b>S − K</b>. Selling beats exercising. Always.</p>
     <p>So the right is never used, and a right that is never used is worth nothing. Notice the argument never mentioned volatility, moneyness or time — which is why the residual panel below stays pinned to zero no matter which slider you drag.</p>
   </div>
@@ -774,7 +774,7 @@
 
   <div class="check">
     <span class="lab">Check yourself</span>
-    <p class="q">Why can't you simply tender against your long calls and exercise afterwards, once you know how many shares were accepted?</p>
+    <p class="q">Why can't you simply tender against your long calls and exercise afterward, once you know how many shares were accepted?</p>
     <div class="opts">
       <button>You can — it is standard practice and the broker handles it</button>
       <button data-ok="1">The tendering rules require you to be net long the shares at the time of tender, and a call is a right to buy rather than ownership</button>

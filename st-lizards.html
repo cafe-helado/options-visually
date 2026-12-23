@@ -218,7 +218,7 @@
 <tr><td>Big lizard 100/100/105</td><td>5</td><td>28.6%</td><td>27.5%</td></tr>
 <tr><td>Twisted sister 105c / 95p / 92p</td><td>3</td><td>35.3%</td><td>36.9%</td></tr></table></div>
 <div class="prose">
-<p>Reads as: skew lowers the bar for jades and big lizards, because their short put is the leg skew makes rich, and raises it for the twisted sister, because its long 92 put gets dearer and its short call cheaper. On the site's steeper −0.8 per unit log-moneyness the column reads 18.5 / 27.7 / 53.1 / 25.7 / 39.9%.</p>
+<p>Reads as: skew lowers the bar for jades and big lizards, because their short put is the leg skew makes rich, and raises it for the twisted sister, because its long 92 put gets more expensive and its short call cheaper. On the site's steeper −0.8 per unit log-moneyness the column reads 18.5 / 27.7 / 53.1 / 25.7 / 39.9%.</p>
 <p><b>When it fails,</b> the upside loss is capped at width − credit (0.18 for 95/105/107) and there's an upside breakeven at K₂ + credit (106.82). The twisted sister has the same pair on the downside: a floor of credit − put width (−0.67 below 92) and an upside breakeven of 105 + 2.33 = 107.33 with no cap above it.</p>
 <p><b>European vs American.</b> The expiry algebra is the same. What changes is that the short legs can be assigned before expiry, which removes a leg and breaks the expiry argument. Chapter 07 has when that happens.</p>
 </div>
@@ -299,7 +299,7 @@
 <section class="chapter" id="c5">
 <div class="chead">
 <div class="cnum">05</div>
-<h2>Sell the dear leg, buy the cheap one</h2>
+<h2>Sell the expensive leg, buy the cheap one</h2>
 <p class="dek">A put skew helps the jade and the big lizard, and hurts the twisted sister.</p>
 </div>
 <div class="prose">
@@ -313,7 +313,7 @@
 <button>The big lizard</button>
 <button data-ok="1">The twisted sister</button>
 </div>
-<div class="ans"><b>The twisted sister.</b> It buys the low put the skew makes dear and sells the call it makes cheap.</div>
+<div class="ans"><b>The twisted sister.</b> It buys the low put the skew makes expensive and sells the call it makes cheap.</div>
 </div>
 <div class="prose">
 <ul><li><b>Level.</b> −0.115 per vol point. Five points of vol up costs 0.58 a share, $58 a contract. Chapter 02's σ* is the level view in one number: 98/102/104 needs 20.8 vol to qualify, 95/105/107 needs 31.7.</li><li><b>Term.</b> Front lizards trade gamma, back ones trade vega (chapter 04). Shorter tenors make the condition harder to meet for a given strike spacing, because credit grows with √T while width doesn't move: the same 98/102/104 collects 5.27 at 90 days against 3.07 at 30.</li><li><b>Skew helps jades and big lizards and hurts the twisted sister.</b> On the standard regular skew, σ(K) = 0.30 − 0.30·ln(K/S), about +0.3 vol pt per 1% lower strike, the 98/102/104 credit rises from 3.07 to 3.19, and 95/105/107 goes from 1.82 to 1.99, still failing by 0.01. The big lizard goes from 5.18 to 5.33. The twisted sister falls from 2.33 to 2.15, because its long 92 put picks up vol and its short 105 call loses it. On <a href="structures.html">page 09</a>'s steeper −0.8 per unit log-moneyness the four read 3.40, 2.27 (holds by 0.27), 5.57 and 1.84.</li><li><b>Skew: the hidden delta.</b> Rule used: <span class="term" data-t="Local vol" data-def="A model where vol depends on where the stock is. Under it a fixed strike&#x27;s implied vol falls as the stock rises.">local-vol</span>-like, where a fixed strike's vol falls by about the skew slope as spot rises, −0.3 vol pt per $1 on the standard regular skew. A short-vega position then picks up delta: vega × dσ/dS = (−0.115) × (−0.30) = <b>+0.035</b>. Under <span class="term" data-t="Sticky strike" data-def="The assumption that each strike keeps its implied vol when the stock moves.">sticky strike</span> the jade's delta is +0.287; under local-vol-like dynamics it's +0.322. On the site's steeper −0.8 slope the hidden delta is +0.092 (delta +0.379). On a put skew you hedge more shares short than Black–Scholes says; on an inverse skew the sign flips (−0.035) and you hedge fewer. That is unlike the straddle, where the hidden delta cancels the Black–Scholes delta.</li><li><b>Vol-of-vol.</b> Volga is +0.0002: no view. If you want to be short wings exploding, a lizard does it only through vega level.</li><li><b>Crush.</b> The classic entry is after a sell-off or before earnings at high IV rank. A five-point crush pays +0.58. The expiry floor (credit − width) is fixed at entry, so a crush improves the mark, not the guarantee.</li><li><b>Inverted skew</b> (calls over puts, typical after a squeeze) is the twisted sister's setup, not the jade's: it makes the short call rich and the long put cheap.</li></ul>

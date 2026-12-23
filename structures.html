@@ -208,7 +208,7 @@
   </figure>
   <div class="prose">
     <p>Read the two panels against each other and one rule does most of the work: <b>a peak in the payoff is short gamma, a valley is long gamma.</b> Curvature is gamma, and a peak curves down. The butterfly's tent at 100 reads <b>−0.0080</b> of gamma at the money (at this page's market: 45 days, 30% vol, a 4% rate; −0.0144 at 30 days) even though it is a long position bought for a debit — you paid for the wings, but the body you sold is closer and dominates. The straddle's valley reads <b>+0.0754</b>. Who paid whom does not tell you the sign; the shape does.</p>
-    <p>The second rule is that time changes the volatility view far more than the payoff view. The grey payoff line never moves when you drag the expiry, because it is the payoff <em>at</em> expiry. The greek panel moves completely: shorten a butterfly to three days and its short gamma concentrates into a spike around the body; push it out to a year and it all but vanishes. Same ticket, very different risk, depending only on the calendar.</p>
+    <p>The second rule is that time changes the volatility view far more than the payoff view. The gray payoff line never moves when you drag the expiry, because it is the payoff <em>at</em> expiry. The greek panel moves completely: shorten a butterfly to three days and its short gamma concentrates into a spike around the body; push it out to a year and it all but vanishes. Same ticket, very different risk, depending only on the calendar.</p>
   </div>
 
   <div class="mline">greek(structure) = Σ qᵢ · greek(legᵢ)</div>
@@ -388,7 +388,7 @@
     <div class="opts">
       <button>Nothing — the premiums offset exactly, which is the point</button>
       <button data-ok="1">The upside above the cap, priced by the skew. Steeper skew means the same protection costs more foregone upside</button>
-      <button>Only the bid-offer on two legs</button>
+      <button>Only the bid-ask on two legs</button>
       <button>The dividend on the underlying shares</button>
     </div>
     <div class="ans"><b>They bought skew, and the price was upside.</b> Zero premium is an accounting statement, not an economic one — the put was paid for with a call, and the exchange rate between them is the skew. In a steep-skew environment the downside put is expensive relative to the upside call, so funding it requires selling a call <em>closer</em> to the money and you keep less upside: the zero-cost call for a 90 put moves from 113 on a flat surface to 106.5 on a steep one. The identical structure in a flat-skew name leaves the cap much further out. This is exactly why the fund on the other side describes the trade as a skew position: that is the variable being traded, even though nobody in the meeting said the word.</div>
@@ -704,7 +704,7 @@
     <p class="rule"><b>Rule of thumb:</b> say the payoff back to the client in their words before you quote a price.</p>
   </aside>
 
-  <p class="xlink"><span class="lab">Practise it</span>Every structure here has a breakeven and a worst case. Drill them in the <a href="https://cafe-helado.github.io/Option-Breakeven-Drill/" target="_blank" rel="noopener">Breakeven Drill ↗</a>.</p>
+  <p class="xlink"><span class="lab">Practice it</span>Every structure here has a breakeven and a worst case. Drill them in the <a href="https://cafe-helado.github.io/Option-Breakeven-Drill/" target="_blank" rel="noopener">Breakeven Drill ↗</a>.</p>
 
   <div class="check">
     <span class="lab">Check yourself</span>

@@ -237,7 +237,7 @@
   <div class="prose">
     <p class="lead">Everything in this series so far has been priced per unit of underlying. A real trade is a number of contracts, each controlling a multiple of something, settling in a specific way on a specific date. Getting that chain wrong is not a modeling error, it is a wire transfer.</p>
     <p>The multiplier is the first link. A single-stock option on a 172.40 share controls 100 shares — <b>$17,240</b> of notional per contract. An index option with a 100 multiplier on a 5,280 index controls <b>$528,000</b>. An E-mini equity index future with a 50 multiplier on the same index controls <b>$264,000</b>. Three instruments on similar-sounding things, differing by a factor of thirty in what one unit commits you to.</p>
-    <p>Then <b>settlement style</b>. A single-stock option is physically settled: exercise and shares move. An index option is <span class="term" data-t="Cash settlement" data-def="Settled by a payment computed from a reference price, with nothing delivered. Standard for index products, because an index cannot be handed over.">cash settled</span>, because there is nothing to deliver — you receive the difference. On a 5,200 call settling at 5,283.47 with a 100 multiplier, that is <b>(5,283.47 − 5,200) × 100 = $8,347</b>, and no position in anything remains afterwards. That distinction changes what happens on expiration weekend entirely: <a href="early-exercise.html#c7" style="color:var(--blue)">page 04's pin risk</a> is a physical-settlement problem and largely evaporates under cash settlement.</p>
+    <p>Then <b>settlement style</b>. A single-stock option is physically settled: exercise and shares move. An index option is <span class="term" data-t="Cash settlement" data-def="Settled by a payment computed from a reference price, with nothing delivered. Standard for index products, because an index cannot be handed over.">cash settled</span>, because there is nothing to deliver — you receive the difference. On a 5,200 call settling at 5,283.47 with a 100 multiplier, that is <b>(5,283.47 − 5,200) × 100 = $8,347</b>, and no position in anything remains afterward. That distinction changes what happens on expiration weekend entirely: <a href="early-exercise.html#c7" style="color:var(--blue)">page 04's pin risk</a> is a physical-settlement problem and largely evaporates under cash settlement.</p>
     <p>Then <b>exercise style</b>. American for most single-stock options, European for most index options — which is why page 04's early-exercise machinery applies to one and not the other.</p>
     <p>And finally <b>the settlement price itself</b>, which is not always the closing price. Some index products settle on a special quotation calculated from opening prices on the expiration morning, a value that may never trade as a level anywhere. A position held to expiry settles against a number the screen never printed.</p>
     <p>The figure walks the chain from a quote to an amount of money, with the multiplier and settlement style as controls. It is deliberately mundane. It is also the calculation most likely to be wrong by a factor of ten in a real book.</p>
@@ -1130,7 +1130,7 @@ const s7={borrow:0.0025,spread:0.005,r:0.05,q:0.02,T:1};
 (function(){
   sliders(document.getElementById("ctl7"),[
     {id:"a7",k:"borrow",lbl:"b",name:"Borrow cost",min:0,max:.20,step:.0025,fmt:pct2},
-    {id:"b7",k:"spread",lbl:"±",name:"Funding bid-offer",min:0,max:.03,step:.0025,fmt:pct2},
+    {id:"b7",k:"spread",lbl:"±",name:"Funding bid-ask",min:0,max:.03,step:.0025,fmt:pct2},
     {id:"c7r",k:"r",lbl:"r",name:"Mid financing",min:0,max:.12,step:.005,fmt:pct2}
   ],s7,()=>draw(),"c7");
   window.draw7=draw;
@@ -1160,7 +1160,7 @@ const s7={borrow:0.0025,spread:0.005,r:0.05,q:0.02,T:1};
     const T=1;
     document.getElementById("kv7").innerHTML=kvHTML([
       ["Mid financing",pct2(s7.r)],
-      ["Funding bid-offer","±"+pct2(s7.spread)],
+      ["Funding bid-ask","±"+pct2(s7.spread)],
       ["Borrow cost",pct2(s7.borrow)],
       ["Textbook 1y forward",fwd(S,s7.r,s7.q,T).toFixed(4)],
       ["Upper bound",fwd(S,s7.r+s7.spread,s7.q,T).toFixed(4)],

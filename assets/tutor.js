@@ -84,7 +84,7 @@ How to answer:
 - Fetch only what you need. The outline below lists every chapter; call read_chapter for the text of one, and search_series to find where another page covers a topic. Do not read chapters you will not use.
 - If the reader is working a check-yourself question, give a hint first and the answer only if they ask again.
 - If the series does not cover something, say so in a few words, then answer from general knowledge and mark it as such.
-- Signs matter in this subject. Before stating a direction (longer or shorter, dearer or cheaper, gains or loses), check it.`;
+- Signs matter in this subject. Before stating a direction (longer or shorter, more expensive or cheaper, gains or loses), check it.`;
 
 function outline(p) {
   const L = [`PAGE ${p.num ? "No. " + p.num + " — " : ""}${p.title}`, p.lede, "", "CHAPTERS (id, number, title, what it shows, figures)"];

@@ -124,7 +124,7 @@
       <div class="mline">vega = S·e<sup>−qT</sup>·n(d<sub>1</sub>)·√T</div>
       <p class="mread">Reads as: <b>vega is large when there is time left and the option is near the money, and vanishes otherwise.</b> The √T kills short expiries; the n(d₁) kills far strikes.</p>
       <p>Both factors shrink together on a short-dated out-of-the-money option, so the denominator becomes tiny while the numerator stays fixed at one cent. That is the whole explanation for the 0.04-versus-0.70 figure in the table: the numerator never changed.</p>
-      <p><b>Where it breaks.</b> The conversion assumes there <em>is</em> an implied volatility to move — that the quoted price sits inside the no-arbitrage bounds and the option has enough value to invert. On the deepest, shortest options the price is essentially all intrinsic and the implied volatility is barely identified, so a one-tick move can imply an enormous volatility change or none at all depending on rounding. At that point the vol quote is an artefact of the price grid rather than a measurement, which is why desks stop quoting those series in volatility and start quoting them in cents.</p>
+      <p><b>Where it breaks.</b> The conversion assumes there <em>is</em> an implied volatility to move — that the quoted price sits inside the no-arbitrage bounds and the option has enough value to invert. On the deepest, shortest options the price is essentially all intrinsic and the implied volatility is barely identified, so a one-tick move can imply an enormous volatility change or none at all depending on rounding. At that point the vol quote is an artifact of the price grid rather than a measurement, which is why desks stop quoting those series in volatility and start quoting them in cents.</p>
     </div>
   </details>
 
@@ -624,7 +624,7 @@
 
   <div class="check" data-quiz="1" style="margin-left:0;max-width:none">
     <span class="lab">Question 2 · chapter 02</span>
-    <p class="q">What is left in a bid–offer spread if no trader is informed?</p>
+    <p class="q">What is left in a bid–ask spread if no trader is informed?</p>
     <div class="opts">
       <button>Nothing — the spread collapses to zero</button>
       <button data-ok="1">Hedge cost, inventory risk, fees and the maker's required edge. Adverse selection is one component of four, not the whole spread</button>

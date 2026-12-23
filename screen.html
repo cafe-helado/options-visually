@@ -293,7 +293,7 @@
   <div class="chead">
     <div class="cnum">04</div>
     <h2>What each column is actually telling you</h2>
-    <p class="dek">The IV column is a single number chosen out of a range, and the width of that range is the bid-offer.</p>
+    <p class="dek">The IV column is a single number chosen out of a range, and the width of that range is the bid-ask.</p>
   </div>
 
   <div class="prose">
@@ -703,7 +703,7 @@ function strikeForDelta(S, T, vf, r, target, isCall) {
   return (lo + hi) / 2;
 }
 /* implied volatility from a price, by bisection — the page needs it to show
-   what a bid-offer does to the IV column */
+   what a bid-ask does to the IV column */
 function ivFrom(price, S, K, T, r, isCall) {
   let lo = 0.001, hi = 6;
   for (let i = 0; i < 160; i++) {
