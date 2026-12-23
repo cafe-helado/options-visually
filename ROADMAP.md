@@ -44,8 +44,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 14. Toolkit: event calendar and position builder (CSV in and out): **done** (`tools.html` 06 and 07).
 15. American English throughout, spelling and idiom: **done** (“expensive”, not “dear”; “bid-ask”, not “bid-offer”).
 16. The paper book: **done** (`paper.html`). Themes, a planner that sizes from the worst loss, daily marks split by greek, limits, a review by theme.
-17. Walk the course as a beginner from day 1: undefined terms, jumps, confusing sentences.
-    First pass **done**: block 1 of the course sent a new reader to 09.01, a desk reference; it now stays on expiry and page 01. `GLOSS` in `lab.js` gives every page a tooltip on the first use of each of fifty terms, and `glossary.html` lists and quizzes them.
+17. Walk the course as a beginner from day 1: **done**. Every chapter in the reading order, in order. Found: a condor three blocks early, a wrong chapter number for the borrow risk, and two places that said costs grow with the number of hedges (they grow with its root).
 18. **Done** (`today.html`, chapter 02). One list of weak spots from the sheets, the exam and the drills, with links to chapter and practice.
 19. **Done** (sixteen more pages). More worked examples on the hardest topics: higher-order greeks, skew, variance, hedging P&L.
 20. **Done** (`sheets.html`, files from `mksheets.py`). Spreadsheets to work through: live formulas, blanks to fill, a check column.
@@ -58,7 +57,12 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 24. **Done** (`today.html`). A “today” page: the course day, what is due for review, open paper trades that need a mark, and the weak spots from item 18. One page to open each morning.
 25. **Done** (`live.html`). Live through it: a small book taken day by day through the real index moves of September to November 2008 and of August 2015, with the next day hidden.
 26. **Done** (`today.html`, chapter 03). A weekly routine for the paper book on one printed page: before the week, at each close, on Friday.
-27. Reread the pages that got new text this month for wrong directions, unclear sentences and British idiom.
+27. Reread the pages that got new text this month: **done**.
+28. Enter an option by its price in the leg form: type the bid and ask you see and let the page find the vol. Say what the gap between bid and ask costs you.
+29. Managing a trade: when it is going right, when it is tested, before a dividend, near expiry. Close, roll, hedge or leave, judged only on what comes next. With a decision to take each day.
+30. The book lab: mix the themed trades over the same 59 real months and one crash. How they move together, the worst month of the mix, and a target to hit.
+31. A fifth workbook: keep the P&L of a small book by greek, with real moves and blanks to fill.
+32. The rules around a small account in the US, with sources: contract types, fees, settlement, assignment, margin and taxes.
 
 ---
 

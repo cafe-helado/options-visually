@@ -71,7 +71,7 @@
       <tr><td>Arrival</td><td>The price at the moment the order was released. The benchmark behind <span class="term" data-t="Implementation shortfall" data-def="The gap between the price when you decided to trade and the price you actually got, including the cost of anything you failed to execute. The benchmark that charges you for hesitating.">implementation shortfall</span>.</td></tr>
       <tr><td>Interval VWAP</td><td>Volume-weighted average price over the execution window. A benchmark that moves with the market.</td></tr>
       <tr><td>NAV</td><td>An ETF's net asset value — the mark-to-market of the basket it holds.</td></tr>
-      <tr><td>AP</td><td>Authorised participant. The firm entitled to create and redeem ETF shares against the basket.</td></tr>
+      <tr><td>AP</td><td>Authorized participant. The firm entitled to create and redeem ETF shares against the basket.</td></tr>
     </table>
   </details>
 </div>
@@ -299,7 +299,7 @@
     <p>Against <b>interval VWAP</b>, it comes in at <b>−0.00</b>. Dead on benchmark. The report says the algorithm did precisely what it was asked to do.</p>
     <p>Against <b>arrival price</b>, the same fills cost about <b>1.5</b> — the exact figure moves with the path, and it is reliably close to <em>half the drift over the window</em>, because a uniform execution buys at the average price and the average of a straight line is its midpoint. The report says the execution lost a point and a half against the price at which the decision was made.</p>
     <p>Both numbers are correct. They answer different questions. VWAP asks "did you trade better than the market's average during your window," which is a question about execution skill with the market's path taken as given. Arrival asks "what did the whole process cost relative to the moment you decided," which includes the market moving away from you while you worked.</p>
-    <p>Neither is right in the abstract, and the choice is not innocent. <b>VWAP forgives trend and punishes deviation; arrival punishes delay.</b> A trader measured on VWAP is incentivised to spread out; the same trader measured on arrival is incentivised to hurry. Hand those two mandates to identical traders and you will get systematically different behavior and each will be optimizing correctly.</p>
+    <p>Neither is right in the abstract, and the choice is not innocent. <b>VWAP forgives trend and punishes deviation; arrival punishes delay.</b> A trader measured on VWAP is incentivized to spread out; the same trader measured on arrival is incentivized to hurry. Hand those two mandates to identical traders and you will get systematically different behavior and each will be optimizing correctly.</p>
     <p>The practical rule: pick the benchmark that matches why you are trading. Hedging a delta you want gone is an arrival problem, because the risk started when you decided. Rebalancing an index is a VWAP problem, because being average <em>is</em> the objective.</p>
   </div>
 
@@ -410,7 +410,7 @@
 
   <div class="prose">
     <p class="lead">Hedging index or sector exposure with an ETF is usually cheaper than trading the basket, and understanding why requires understanding creation and redemption.</p>
-    <p>An <b><span class="term" data-t="Authorised participant" data-def="A firm entitled to create and redeem ETF shares against the underlying basket. The arbitrage that holds an ETF near its NAV runs through them.">authorised participant</span></b> can hand the fund a basket of the underlying shares and receive new ETF shares, or hand back ETF shares and receive the basket. That right is what pins the ETF price to its NAV. If the ETF trades above NAV, an AP buys the basket, creates shares, sells them, and pockets the difference — which pushes the premium back down.</p>
+    <p>An <b><span class="term" data-t="Authorized participant" data-def="A firm entitled to create and redeem ETF shares against the underlying basket. The arbitrage that holds an ETF near its NAV runs through them.">authorized participant</span></b> can hand the fund a basket of the underlying shares and receive new ETF shares, or hand back ETF shares and receive the basket. That right is what pins the ETF price to its NAV. If the ETF trades above NAV, an AP buys the basket, creates shares, sells them, and pockets the difference — which pushes the premium back down.</p>
     <p>The mechanism is not free, so it does not pin exactly. It creates a <b>band</b>: the price can wander from NAV by up to the cost of doing a creation before the arbitrage becomes worth executing. Inside the band, nothing happens. At the edge, APs step in.</p>
     <p>Which gives the practical rule. When creation costs are low — a large liquid domestic equity ETF — the band is a couple of basis points and the ETF is effectively the basket. When creation costs are high — illiquid underlyings, different time zones, closed markets, credit instruments that do not trade — the band is wide, and the ETF's price is its own thing that happens to be related to NAV. Premiums and discounts in those products are not mispricings; they are the band doing its job.</p>
     <p>One more consequence worth knowing: <b>ETF liquidity is inherited, not intrinsic</b>. A thin-looking ETF on a liquid basket can absorb size, because an AP can always create against the underlying. A thick-looking ETF on an illiquid basket cannot. Screen liquidity is the wrong number to look at; the basket's liquidity is the right one.</p>
@@ -452,7 +452,7 @@
     <p class="q">An ETF shows thin volume on screen but its underlying basket is highly liquid. Can you hedge size in it?</p>
     <div class="opts">
       <button>No — screen volume is the binding constraint</button>
-      <button data-ok="1">Usually yes. Liquidity is inherited from the basket, because an authorised participant can create shares against it</button>
+      <button data-ok="1">Usually yes. Liquidity is inherited from the basket, because an authorized participant can create shares against it</button>
       <button>Only if you trade at the close</button>
       <button>Only through a swap instead</button>
     </div>
@@ -571,7 +571,7 @@
     <p class="q">A thin-looking ETF sits on a highly liquid basket. Can you hedge size in it?</p>
     <div class="opts">
       <button>No — screen volume is the binding constraint</button>
-      <button data-ok="1">Usually yes. Liquidity is inherited from the basket, because an authorised participant can create shares against it</button>
+      <button data-ok="1">Usually yes. Liquidity is inherited from the basket, because an authorized participant can create shares against it</button>
       <button>Only at the close</button>
       <button>Only via a swap</button>
     </div>

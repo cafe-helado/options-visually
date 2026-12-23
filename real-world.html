@@ -170,7 +170,7 @@
     <p>The figure reproduces that. Under pure diffusion, the standard deviation falls from <b>2.90</b> at eight rebalances to <b>0.535</b> at 256 — and the diagnostic quantity <b>sd × √N</b> stays flat, <b>8.2</b> at eight rebalances and <b>8.6</b> at 256, which is what a clean 1/√N law looks like.</p>
     <p>Now turn on jumps: one expected jump a year, averaging −12%. Everything else identical.</p>
     <p>The standard deviation now falls from <b>3.50</b> to <b>1.85</b> — and stops. The diagnostic climbs from <b>9.9</b> to <b>29.7</b>, which means the error is no longer falling like 1/√N. It is approaching a <b>floor</b>, and the floor is the jump risk, which no amount of rebalancing can touch because the whole point of a jump is that you do not get to trade during it.</p>
-    <p>Put as a single comparison: going from 8 rebalances to 256 — <b>thirty-two times the trading</b> — buys you a <b>5.4×</b> reduction in error under the model, almost exactly the √32 = 5.66 the theory predicts. In the jumpy world it buys <b>1.9×</b>. These are the figure's opening run of 900 paths per point; press for another run and they move by a few percent. You have paid thirty-two times the transaction costs of page 13 for a third of the benefit.</p>
+    <p>Put as a single comparison: going from 8 rebalances to 256 — <b>thirty-two times as many trades</b> — buys you a <b>5.4×</b> reduction in error under the model, almost exactly the √32 = 5.66 the theory predicts. In the jumpy world it buys <b>1.9×</b>. These are the figure's opening run of 900 paths per point; press for another run and they move by a few percent. Each trade is smaller, so the bill does not rise thirty-two times. You trade about <b>4 times</b> as many shares and pay about four times the costs of page 13, and with jumps you get a third of the benefit.</p>
     <p>That is the most important practical consequence in this series. The instruction "hedge more often" is derived from an assumption, and in a market with gaps it stops paying long before it stops costing. Where exactly it stops is an empirical question about the underlying, which is why hedging frequency is a desk-level judgment rather than a formula.</p>
   </div>
 
@@ -245,7 +245,7 @@
 <li>A rule for one option is √(π ÷ 4) × vega × vol ÷ √(number of hedges). A straddle has twice the vega of a call: <b data-e="svega(30,30)">$0.228</b> a point.</li>
 <li>There are 21 trading days, so 21 hedges. The spread is 0.886 × 0.228 × 30 ÷ √21 = <b data-e="sqrt(pi/4)*svega(30,30)*30/sqrt(21)">$1.32</b> a share.</li>
 <li>That is <b data-e="100*sqrt(pi/4)*svega(30,30)*30/sqrt(21)/str(30,30)">19%</b> of the $6.85 you collected.</li>
-<li>Hedge four times a day and it halves, to <b data-e="sqrt(pi/4)*svega(30,30)*30/sqrt(84)">$0.66</b>. You then pay four times as many spreads.</li>
+<li>Hedge four times a day and it halves, to <b data-e="sqrt(pi/4)*svega(30,30)*30/sqrt(84)">$0.66</b>. Each trade is smaller, so you trade about twice as many shares and pay twice as much in spreads.</li>
 <li>An edge of two vol points is worth <b data-e="2*svega(30,30)">$0.46</b>. One month is therefore not enough to tell a good seller from a lucky one.</li>
 </ol>
 </details>
@@ -489,7 +489,7 @@
       <button>Uniformly across strikes</button>
       <button>Only in the puts</button>
     </div>
-    <div class="ans"><b>The wings, by a wide margin.</b> And the errors have opposite signs either side of the money, so they accumulate on any directional book rather than canceling. The model is accurate exactly where it gets checked.</div>
+    <div class="ans"><b>The wings, by a wide margin.</b> And the errors have opposite signs on either side of the money, so they accumulate on any directional book rather than canceling. The model is accurate exactly where it gets checked.</div>
   </div>
 
   <div class="check" data-quiz="1" style="margin-left:0;max-width:none">
@@ -520,7 +520,7 @@
 </main>
 
 <footer>
-  <p class="n">The jump model here is Merton's — one intensity, one average jump size, lognormally distributed — which is the simplest thing that produces the effect and a caricature of a real gap. Real jumps cluster in time, arrive with partial warning, and have a size distribution that is itself uncertain and time-varying. The mixture in chapter 03 is two regimes with fixed weights, chosen for clarity rather than realism. Every simulation here is Monte Carlo, so the numbers move a little between runs; the diagnostics are stable and the third decimal is not. And this page criticises one model using another one — the comparisons are all inside a world we specified, which is itself the limitation being described.</p>
+  <p class="n">The jump model here is Merton's — one intensity, one average jump size, lognormally distributed — which is the simplest thing that produces the effect and a caricature of a real gap. Real jumps cluster in time, arrive with partial warning, and have a size distribution that is itself uncertain and time-varying. The mixture in chapter 03 is two regimes with fixed weights, chosen for clarity rather than realism. Every simulation here is Monte Carlo, so the numbers move a little between runs; the diagnostics are stable and the third decimal is not. And this page criticizes one model using another one — the comparisons are all inside a world we specified, which is itself the limitation being described.</p>
 </footer>
 
 <script src="assets/lab.js"></script>

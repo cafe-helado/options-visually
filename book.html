@@ -419,7 +419,7 @@
   <div class="prose">
     <p class="lead">Limits look like bureaucracy from a trading seat and like arithmetic from a risk seat, and both readings miss what they are for. A limit is a pre-committed answer to a question nobody can think clearly about while it is happening: how much are we prepared to lose in a scenario we have decided is plausible?</p>
     <p>They come in layers, and the layers exist because each one fails differently.</p>
-    <p><b>Greek limits</b> — maximum dollar delta, gamma cash, <span class="term" data-t="Bucketed" data-def="Grouped by expiry (or by strike) rather than summed into one number. A net vega of zero across buckets of +1,000 and −1,000 is a term-structure position nobody approved.">bucketed</span> vega. Cheap to compute, easy to monitor continuously, and subject to exactly the failure of chapter 03: they describe the book near today's spot and say nothing about the corners. A book can sit inside every greek limit and still be carrying a scenario loss nobody has authorised.</p>
+    <p><b>Greek limits</b> — maximum dollar delta, gamma cash, <span class="term" data-t="Bucketed" data-def="Grouped by expiry (or by strike) rather than summed into one number. A net vega of zero across buckets of +1,000 and −1,000 is a term-structure position nobody approved.">bucketed</span> vega. Cheap to compute, easy to monitor continuously, and subject to exactly the failure of chapter 03: they describe the book near today's spot and say nothing about the corners. A book can sit inside every greek limit and still be carrying a scenario loss nobody has authorized.</p>
     <p><b>Scenario limits</b> — the worst cell of the matrix must be better than some number. This is the one that actually binds, because it is computed from full repricings and therefore does not degrade with move size. Its weakness is that it only covers the scenarios in the grid.</p>
     <p><b>Stress limits</b> — named historical or hypothetical events, deliberately chosen because they hurt rather than because they are likely, and usually including a correlation-goes-to-one case for the reasons on <a href="dispersion.html#c5" style="color:var(--blue)">page 12</a>.</p>
     <p>The figure makes the first layer's weakness concrete. Adjust the position sizes until every greek sits inside its limit, then look at the worst cell of the matrix. It is entirely possible — and on this book, easy — to be green on every greek and red on the scenario, because the greeks are measuring the middle of the grid and the limit that matters lives in a corner.</p>
@@ -439,7 +439,7 @@
         <canvas id="cv5" height="300"></canvas>
       </div>
       <div class="rail panel">
-        <h4>Utilisation</h4>
+        <h4>Utilization</h4>
         <div id="ctl5"></div>
         <div class="kv" style="margin-top:20px" id="kv5"></div>
       </div>

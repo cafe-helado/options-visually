@@ -66,7 +66,7 @@
 <p class="dek">You own 100 straddles for twenty sessions. Trading costs money, and so does waiting.</p>
 </div>
 <div class="prose">
-<p class="lead">You paid 30 vol for 100 at-the-money straddles, which is options on 10,000 calls and 10,000 puts. The stock moves once a session. Before each night you choose: sell or buy enough stock to be flat, do half, or leave the delta alone. You do not know how much the stock will move this month.</p>
+<p class="lead">You paid 30 vol for 100 at-the-money straddles, which is calls on 10,000 shares and puts on 10,000 more. The stock moves once a session. Before each night you choose: sell or buy enough stock to be flat, do half, or leave the delta alone. You do not know how much the stock will move this month.</p>
 <p>Each share you trade costs you the half-spread. Each night you carry a delta, the desk charges you for the risk, and the charge grows with the square of the delta. Run it once by feel.</p>
 </div>
 <figure class="bleed">
@@ -251,7 +251,7 @@
 </figure>
 <div class="prose">
 <p>The table tells you what each line adds to the stress and what one contract costs to close. It leaves out the number you need, which is the cost of removing $1,000 of stress. On the first evening it is $11.5 and $10.7 for the two short puts, and $31.0 for the long-dated call. So the lines are not equal, and the one with the most vega is not the one to cut.</p>
-<p>The 14-session put looks like nothing. It is worth six cents and its vega is the smallest in the table but one. It is also the largest part of the stress, because a crash would turn it from six cents into dollars.</p>
+<p>The 14-session put looks like nothing. It is worth six cents and its vega is the second smallest in the table. It is also the largest part of the stress, because a crash would turn it from six cents into dollars.</p>
 </div>
 <details class="drop how">
 <summary>Which line first?</summary>
@@ -353,7 +353,7 @@
 <p>Funds rarely give up a currency hedge because it failed. They give it up after a year in which it worked, the forwards lost money every month, and someone read only that line of the report.</p>
 <ul>
 <li>Show the forward and the thing it hedges on the same line.</li>
-<li>Agree the cash rule before the first roll. In a bad month everyone else is selling too.</li>
+<li>Agree on the cash rule before the first roll. In a bad month everyone else is selling too.</li>
 <li>Small changes in the hedge are not worth the dealing cost. Let it drift a little.</li>
 </ul>
 <p class="rule"><b>Rule of thumb:</b> keep a little more than one bad month of cash, and fill it up again at once.</p>

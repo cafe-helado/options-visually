@@ -3006,6 +3006,14 @@ PAGES["real-world"] = () => {
     eq("sqrt 32 = 5.66", Math.sqrt(32), 5.66, 0.006);
     const imp = [0, 1, 3, 4].map(k => { H.__rows.length = 0; global.seed2(k); return parseFloat(H.__rows.filter(x => x[0] === "  improvement")[1][1]); });
     yes("jumps cap the improvement below 2.1x on four more runs", imp.every(x => x < 2.1)); }
+  { /* shares traded grow like the root of the number of hedges, not with it */
+    const nc = x => { const t = 1 / (1 + 0.2316419 * Math.abs(x)), p = 0.3989423 * Math.exp(-x * x / 2) * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; };
+    const z = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+    const turn = (N, T, v, two, M) => { let tot = 0; for (let m = 0; m < M; m++) { let S = 100, h = 0; for (let i = 0; i < N; i++) {
+      const u = T * (1 - i / N), d1 = (Math.log(S / 100) + (0.03 + v * v / 2) * u) / (v * Math.sqrt(u)), d = two ? 2 * nc(d1) - 1 : nc(d1);
+      tot += Math.abs(d - h); h = d; S *= Math.exp((0.03 - v * v / 2) * T / N + v * Math.sqrt(T / N) * z()); } } return tot / M; };
+    eq("256 hedges trade about 4 times the shares of 8", turn(256, 1, 0.25, 0, 1500) / turn(8, 1, 0.25, 0, 8000), 4, 0.25);
+    eq("four hedges a day trade about twice the shares of one", turn(84, 30 / 365, 0.3, 1, 2500) / turn(21, 30 / 365, 0.3, 1, 5000), 2, 0.15); }
   /* chapter 01b, break one assumption at a time */
   const BRm = load("real-world.html", ["brStats"]);
   { const S = sw => BRm.brStats(sw), b = S({});
@@ -3196,7 +3204,7 @@ PAGES["fx"] = () => {
     /* brute force: hold each line in euros, mark every one at the new rate */
     const X = 1.1 * .95, S = 112, lines = [1e4 * V(S, 100, 30, .3, .025, 0, true), -sh * S, 100 * sh]; eq("mark line by line", M.bookPL(S, -5, M.OPEN[0]), lines.reduce((a, b) => a + b, 0) * X - v * 1.1, 1); }
   says(P, "A vega of &euro;10,000 is {} at 1.10", 11000); eq("5% on $11,000", .05 * 11000, 550, 1e-9);
-  { const a = 1.1 * 150000, b = 2e6 * -.022, c = 150000 * -.022; grid("explain", tableAt(T, ["Line", "Sum"]), (r, i) => [[a, b, c, a + b + c][i]], 2); eq("the three lines are the whole day", 2.15e6 * 1.1 * .98 - 2.2e6, a + b + c, 1e-6); }
+  { const a = 1.1 * 150000, b = 2e6 * -.022, c = 150000 * -.022; grid("explain", tableAt(T, ["Line", "Calculation"]), (r, i) => [[a, b, c, a + b + c][i]], 2); eq("the three lines are the whole day", 2.15e6 * 1.1 * .98 - 2.2e6, a + b + c, 1e-6); }
   { const w = c => Math.sqrt(900 + 100 + 600 * c); grid("ADR", tableAt(T, ["Correlation", "−0.4", "0.0"]), () => [-.4, 0, .4].map(w)); eq("page's ADR", M.both(30, 10, -.4), w(-.4), 1e-9); const d = Math.round(1e4 * D(110, 110, 30, w(.3) / 100, .045, 0, true)); says(P, "Short {} local shares. Then sell the &euro;{} you", [d, 100 * d]); }
   /* quanto: simulate stock and currency together and pay in dollars */
   { const Q = c => { const f = 100 * Math.exp(.025 - c * .03); return [f, Math.exp(-.045) * V(f, 100, 365, .3, 0, 0, true)]; }; grid("quanto", tableAt(T, ["Correlation", "Quanto forward"]), r => Q(num(r[0]))); eq("page's quanto", M.qC(-.4, 30, 10), Q(-.4)[1], 1e-4); yes("worth about 0.7", [-.4, .4].every(c => Math.abs(Math.abs(Q(c)[1] - Q(0)[1]) - .7) < .05));
@@ -4373,7 +4381,7 @@ PAGES["problems"] = () => {
   const say = (k, label) => { yes(label + (bad[k] ? ": " + bad[k].length + " cases, e.g. " + bad[k].slice(0, 3).join(" ; ") : ""), !bad[k]); };
   say("threw", "problems: every template builds"); say("text", "problems: no broken numbers in any text"); say("long", "problems: no unrounded numbers shown");
   say("finite", "problems: every typed answer is finite, " + nNum + " drawn"); say("typed", "problems: the printed answer is always marked right");
-  say("mistake", "problems: no recognised mistake is inside the tolerance of the right answer"); say("nosum", "problems: every typed part prints a sum");
+  say("mistake", "problems: no recognized mistake is inside the tolerance of the right answer"); say("nosum", "problems: every typed part prints a sum");
   say("sum", "problems: every printed sum comes to the value beside it, " + nSum + " read back"); say("ends", "problems: the working ends at the graded answer");
   say("options", "problems: four distinct choices"); say("why", "problems: every wrong choice says why, every part has a hint"); say("model", "problems: written parts have a model answer and points");
   Object.keys(lost).forEach(k => { if (lost[k] > seen[k] * 0.6) yes("problems: named mistake " + k + " is usually the right answer (" + lost[k] + " of " + seen[k] + ")", false); });

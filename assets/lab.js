@@ -99,7 +99,7 @@ function axes(o,xf,yf,nx,ny){
     const y=Math.round(o.Y(0))+.5;g.beginPath();g.moveTo(P.l,y);g.lineTo(P.l+pw,y);g.stroke();g.globalAlpha=1;}
   g.textAlign="center";g.textBaseline="top";g.fillStyle=C("--grey");
   let xs=nice(o.x1-o.x0,NARROW()?Math.max(2,(nx||5)-2):(nx||5));
-  /* thin the ticks until the widest label fits between neighbours */
+  /* thin the ticks until the widest label fits between neighbors */
   for(let k=0;k<6;k++){let mw=0;
     for(let v=Math.ceil(o.x0/xs)*xs;v<=o.x1+xs*1e-9;v+=xs)mw=Math.max(mw,(g.measureText(xf?xf(v):fnum(v))||{}).width||0);
     if(!mw||Math.abs(o.X(o.x0+xs)-o.X(o.x0))>=mw+10)break; xs*=2;}
@@ -119,7 +119,7 @@ function line(o,xs,ys,col,w,dash,alpha){
   /* A curve drawn exactly on top of an earlier solid one hides it, and the
      figures that do this are showing an identity, the one thing the reader
      must be able to see. So the later curve is dashed automatically, and both
-     colours show. */
+     colors show. */
   if(o.series&&xs&&xs.length>1&&!dash){
     const yr=Math.abs(o.y1-o.y0)||1;
     for(const e of o.series){
