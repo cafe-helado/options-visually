@@ -1,13 +1,13 @@
 """Build the practice spreadsheets in sheets/. Needs openpyxl.
 
-    python3 mksheets.py            write the five files
+    python3 mksheets.py            write the six files
     python3 mksheets.py --solved D write copies with every yellow cell filled in, to test the checks
 
 The files hold formulas and no values until something calculates them, so run each one through
 LibreOffice or Excel once before committing (sheets.html claims in verify.js read the values).
 The real months come from the W table in real-months.html.
 """
-import datetime as dt, json, os, re, sys
+import datetime as dt, json, math, os, re, sys
 from openpyxl import Workbook
 from openpyxl.chart import ScatterChart, Reference, Series
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -280,4 +280,84 @@ for ttl, name1, k, first in (("Vix", "The VIX at each close, day 0 to day 21", 2
             if not i: h = w2.cell(5, 3 + d, d + first); h.font = Font(name=F, size=11, bold=True); h.fill = PALE
     w2.freeze_panes = "C6"
 finish(wb, "5-explain-a-book.xlsx")
+# ─────────────────────────── 6. your open book ───────────────────────────
+from statistics import NormalDist
+def bsp(S, K, d, v, call):
+    sd = v / 100 * (d / 365) ** 0.5; N = NormalDist().cdf; d1 = (math.log(S / K) + 0.045 * d / 365) / sd + sd / 2; c = S * N(d1) - K * math.exp(-0.045 * d / 365) * N(d1 - sd)
+    return c if call else c - S + K * math.exp(-0.045 * d / 365)
+wb = Workbook(); ws = wb.active; ws.title = "Book"; NT, NL = 20, 60
+head(ws, "Your open book", ["Type in the yellow cells of all three tabs. Everything else computes. The trades you see are made up, so type over them.",
+     "Each evening: today’s date here, then the stock and the vol change on the Trades tab. Two minutes for each trade."], {"A": 40, "B": 14, "C": 14, "D": 14, "E": 14, "F": 14, "G": 16, "H": 16})
+heads(ws, 5, ["Set once", "Value"])
+for r, (n, v, f) in enumerate([("Today", dt.date(2026, 1, 20), "yyyy-mm-dd"), ("Account", 100000, "$#,##0"), ("Most one trade may lose, share of the account", 0.01, "0.0%"), ("Most a bad day may cost, share of the account", 0.08, "0.0%"), ("Interest rate", 0.045, "0.0%")], 6):
+    put(ws, f"A{r}", n); put(ws, f"B{r}", v, f, color=BLUE, fill=YELLOW)
+put(ws, "C6", "Or type =TODAY()", color=GREY)
+heads(ws, 13, ["Theme", "Trades", "Result now, $", "Time, $ a day", "Vega, $ a point", "Move of 1%, $", "Bad day, $", "Opposite day, $"]); ws.row_dimensions[13].height = 34
+THEMES = ["event", "premium", "skew", "term", "cheap", "hedge", "other"]
+rng = lambda c: f"Trades!${c}$7:${c}${6 + NT}"
+for r, t in enumerate(THEMES, 14):
+    put(ws, f"A{r}", t); put(ws, f"B{r}", f'=COUNTIF({rng("C")},A{r})', "0")
+    for c, src in zip("CDEFGH", "JMNKOP"): put(ws, f"{c}{r}", f'=SUMIF({rng("C")},$A{r},{rng(src)})', "#,##0;-#,##0;0")
+put(ws, "A21", "The whole book", bold=True)
+for c in "BCDEFGH": put(ws, f"{c}21", f"=SUM({c}14:{c}20)", "#,##0;-#,##0;0", bold=True); ws[f"{c}21"].border = Border(top=THIN)
+heads(ws, 24, ["Before you go home", "Now", "Limit", "Verdict"])
+for r, (n, a, l, f) in enumerate([("What the worse of the two days would cost, $", "MAX(0,-MIN(G21,H21))", "B7*B9", "#,##0"), ("Largest loss you planned for on one trade, $", f'MAX({rng("H")})', "B7*B8", "#,##0"),
+                                  ("Trades past the loss you planned for", f'COUNTIF({rng("Q")},"past the plan")', "0", "0"), ("Trades with an option that ends within 7 days", f'COUNTIF({rng("R")},"<=7")', "0", "0")], 25):
+    put(ws, f"A{r}", n); put(ws, f"B{r}", "=" + a, f, right=True); put(ws, f"C{r}", "=" + l, f, right=True); put(ws, f"D{r}", f'=IF(B{r}<=C{r},"fine","look at it")', bold=True)
+put(ws, "A30", "Bad day: every stock 10% lower, every vol 10 points higher. Opposite day: 10% higher, 3 points lower. A stock can do worse than either.", color=GREY)
+put(ws, "A31", "Move of 1%: what the book makes if every stock rises 1%, from delta alone. Vega: what it makes if every vol rises one point.", color=GREY)
+
+tr = wb.create_sheet("Trades")
+head(tr, "One row a trade", ["When you close one, copy its result to the Record tab of workbook 4 and clear the row here and its legs.", "Vol change: how many points the trade’s options have moved since you opened it. Read the vol of one of them on your screen."],
+     {"A": 7, "B": 20, "C": 11, "D": 12, "E": 11, "F": 11, "G": 11, "H": 12, "I": 34, "J": 11, "K": 11, "L": 12, "M": 11, "N": 11, "O": 11, "P": 11, "Q": 16, "R": 11})
+heads(tr, 6, ["No.", "Name", "Theme", "Opened", "Stock when opened", "Stock now", "Vol change, points", "Most I accept to lose, $", "When I get out", "Result now, $", "Move of 1%, $", "Extra from a 1% move, $", "Time, $ a day", "Vega, $ a point", "Bad day, $", "Opposite day, $", "Against the plan", "Next expiry, days"]); tr.row_dimensions[6].height = 50
+o1, o2, o3 = dt.date(2026, 1, 5), dt.date(2026, 1, 12), dt.date(2026, 1, 14)
+exT = [(1, "Index fund condor", "premium", o1, 600, 588, 2.5, 560, "Half the credit, or 21 days left"), (2, "Chip maker calendar", "term", o2, 180, 184, -1, 350, "At the near expiry, or a move of 8%"), (3, "Retailer puts", "hedge", o3, 52, 50.5, 3, 370, "When the reason is gone")]
+A2, B2 = dt.date(2026, 2, 20), dt.date(2026, 3, 20)
+exL = [(1, 1, "put", 550, A2, 21), (1, -1, "put", 557, A2, 20), (1, -1, "call", 633, A2, 14), (1, 1, "call", 640, A2, 13.5), (2, -1, "call", 180, dt.date(2026, 2, 13), 38), (2, 1, "call", 180, B2, 36), (3, 2, "put", 50, B2, 33)]
+S0 = {t[0]: (t[4], t[3]) for t in exT}
+for i in range(NT):
+    r = 7 + i; e = exT[i] if i < len(exT) else (None,) * 9
+    for c, v, f in zip("ABCDEFGHI", e, ("0", None, None, "yyyy-mm-dd", "0.00", "0.00", "0.0;-0.0;0.0", "#,##0", None)): put(tr, f"{c}{r}", v, f, fill=YELLOW, color=BLUE)
+    s = lambda c: f"SUMIF(Legs!$A$7:$A${6 + NL},$A{r},Legs!${c}$7:${c}${6 + NL})"
+    for c, a, f in [("J", s("M"), 0), ("K", s("N") + f"*F{r}/100", 0), ("L", f"0.5*{s('O')}*(F{r}/100)^2", 1), ("M", s("P"), 1), ("N", s("Q"), 1), ("O", s("S"), 0), ("P", s("U"), 0)]:
+        put(tr, f"{c}{r}", f'=IF($A{r}="","",{a})', "#,##0;-#,##0;0" if not f else "#,##0.0;-#,##0.0;0.0")
+    put(tr, f"Q{r}", f'=IF(OR(A{r}="",N(H{r})<=0),"",IF(J{r}<-H{r},"past the plan",IF(J{r}<=-H{r}/2,"half of it is gone","inside")))')
+    put(tr, f"R{r}", f'=IF($A{r}="","",IF(COUNTIFS(Legs!$A$7:$A${6 + NL},$A{r},Legs!$C$7:$C${6 + NL},"<>stock")=0,"none",SUMPRODUCT(MIN((Legs!$A$7:$A${6 + NL}<>$A{r})*100000+(Legs!$C$7:$C${6 + NL}="stock")*100000+Legs!$V$7:$V${6 + NL}))))', "0", right=True)
+dv = DataValidation(type="list", formula1='"' + ",".join(THEMES) + '"', allow_blank=True); tr.add_data_validation(dv); dv.add(f"C7:C{6 + NT}"); tr.freeze_panes = "C7"
+
+lg = wb.create_sheet("Legs")
+head(lg, "One row an option, or a stock position", ["Contracts: minus if you sold. For stock write the shares, choose stock as the type, and leave strike, date and vol empty.", "Paid is the price a share you really got, as a positive number. The rest is computed with Black–Scholes and no dividends."],
+     {"A": 8, "B": 11, "C": 9, "D": 10, "E": 12, "F": 11, "G": 10, "H": 10, "I": 9, "J": 9, "K": 9, "L": 11, "M": 11, "N": 11, "O": 11, "P": 11, "Q": 11, "R": 12, "S": 11, "T": 12, "U": 11, "V": 9})
+heads(lg, 6, ["Trade no.", "Contracts, or shares", "Type", "Strike", "Expires", "Vol when opened", "Paid", "Stock now", "Days left", "Vol now", "d1", "Worth a share", "Result, $", "Delta, shares", "Gamma, shares", "Time, $ a day", "Vega, $ a point", "Worth on the bad day", "Change, $", "Worth on the opposite day", "Change, $", "Days, for sorting"]); lg.row_dimensions[6].height = 50
+for i in range(NL):
+    r = 7 + i; e = None
+    if i < len(exL):
+        n, q, t, K, x, v = exL[i]; S, o = S0[n]; mid = bsp(S, K, (x - o).days, v, t == "call"); e = (n, q, t, K, x, v, round(mid + (0.05 if q > 0 else -0.05), 2))
+    for c, v, f in zip("ABCDEFG", e or (None,) * 7, ("0", "0;-0", None, "0.00", "yyyy-mm-dd", "0.0", "0.00")): put(lg, f"{c}{r}", v, f, fill=YELLOW, color=BLUE)
+    look = lambda c: f"INDEX(Trades!${c}$7:${c}${6 + NT},MATCH($A{r},Trades!$A$7:$A${6 + NT},0))"
+    st, ph, R = f'$C{r}="stock"', f'IF($C{r}="put",1,0)', "Book!$B$10"
+    def worth(S, V):
+        sd = f"({V}/100*SQRT($I{r}/365))"; d1 = f"((LN({S}/$D{r})+{R}*$I{r}/365)/{sd}+{sd}/2)"
+        return f'IF({st},{S},IF($I{r}<=0,MAX(0,IF($C{r}="put",-1,1)*({S}-$D{r})),{S}*(NORMSDIST({d1})-{ph})-$D{r}*EXP(-{R}*$I{r}/365)*(NORMSDIST({d1}-{sd})-{ph})))'
+    m, sd = f'(IF({st},1,100)*$B{r})', f"($J{r}/100*SQRT($I{r}/365))"; nd = f"(EXP(-($K{r}^2)/2)/SQRT(2*PI()))"; dead = f"OR({st},$I{r}<=0)"
+    put(lg, f"H{r}", f'=IF($A{r}="","",IF(ISNA(MATCH($A{r},Trades!$A$7:$A${6 + NT},0)),"no such trade",IF(COUNT($B{r},$G{r})+IF({st},3,COUNT($D{r}:$F{r}))<5,"row not finished",IF(N({look("F")})<=0,"no stock price",{look("F")}))))', "0.00", right=True)
+    for c, a, f in [("I", f"IF({st},0,MAX(0,$E{r}-Book!$B$6))", "0"), ("J", f"IF({st},0,MAX(1,$F{r}+{look('G')}))", "0.0"), ("K", f"IF({dead},0,(LN($H{r}/$D{r})+{R}*$I{r}/365)/{sd}+{sd}/2)", "0.00;-0.00;0.00"), ("L", worth(f"$H{r}", f"$J{r}"), "0.00"),
+                    ("M", f"{m}*(L{r}-G{r})", "#,##0;-#,##0;0"), ("N", f'{m}*IF({st},1,IF($I{r}<=0,IF({ph}=1,-($H{r}<$D{r}),1*($H{r}>$D{r})),NORMSDIST($K{r})-{ph}))', "#,##0.0;-#,##0.0;0.0"), ("O", f"{m}*IF({dead},0,{nd}/($H{r}*{sd}))", "0.00;-0.00;0.00"),
+                    ("P", f"{m}*IF({dead},0,(-$H{r}*{nd}*$J{r}/100/(2*SQRT($I{r}/365))-{R}*$D{r}*EXP(-{R}*$I{r}/365)*(NORMSDIST($K{r}-{sd})-{ph}))/365)", "#,##0.0;-#,##0.0;0.0"), ("Q", f"{m}*IF({dead},0,$H{r}*{nd}*SQRT($I{r}/365)/100)", "#,##0.0;-#,##0.0;0.0"),
+                    ("R", worth(f"($H{r}*0.9)", f"($J{r}+10)"), "0.00"), ("S", f"{m}*(R{r}-L{r})", "#,##0;-#,##0;0"), ("T", worth(f"($H{r}*1.1)", f"MAX(1,$J{r}-3)"), "0.00"), ("U", f"{m}*(T{r}-L{r})", "#,##0;-#,##0;0")]: put(lg, f"{c}{r}", f'=IF(ISNUMBER($H{r}),{a},"")', f)
+    put(lg, f"V{r}", f'=IF(ISNUMBER(I{r}),I{r},100000)', "0", color=GREY)
+lg.column_dimensions["V"].hidden = True
+dv = DataValidation(type="list", formula1='"call,put,stock"', allow_blank=True); lg.add_data_validation(dv); dv.add(f"C7:C{6 + NL}"); lg.freeze_panes = "E7"
+
+dy = wb.create_sheet("Diary")
+head(dy, "One line a day", ["Copy the whole book’s result from the Book tab by typing it. Write the reason before you look up the news.", "A formula would change yesterday’s line when today’s prices go in, so this tab takes typed numbers only."], {"A": 13, "B": 16, "C": 16, "D": 60})
+heads(dy, 6, ["Date", "Whole book, $", "Change, $", "What moved it, in one line"])
+exD = [(dt.date(2026, 1, 16), -60, "Quiet. Time paid"), (dt.date(2026, 1, 20), None, None)]
+for i in range(130):
+    r = 7 + i; e = exD[i] if i < 1 else (None,) * 3
+    for c, v, f in (("A", e[0], "yyyy-mm-dd"), ("B", e[1], "#,##0;-#,##0;0"), ("D", e[2], None)): put(dy, f"{c}{r}", v, f, fill=YELLOW, color=BLUE)
+    if i: put(dy, f"C{r}", f'=IF(AND(ISNUMBER(B{r}),ISNUMBER(B{r - 1})),B{r}-B{r - 1},"")', "#,##0;-#,##0;0")
+dy.freeze_panes = "A7"
+finish(wb, "6-your-open-book.xlsx")
 print("written to", OUT)

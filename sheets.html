@@ -44,11 +44,12 @@
   <a href="#c3"><span>Price and outcome</span><i></i></a>
   <a href="#c4"><span>Size and record</span><i></i></a>
   <a href="#c5"><span>Explain a book</span><i></i></a>
+  <a href="#c6"><span>Your open book</span><i></i></a>
 </nav>
 <main>
 <div class="orient">
   <h2>Spreadsheets</h2>
-  <p class="lede">Five workbooks with the answers left out. You write the formulas, and each cell tells you when you are right.</p>
+  <p class="lede">Five workbooks with the answers left out, and a sixth for your own trades. In the first five you write the formulas, and each cell tells you when you are right.</p>
   <p>Yellow cells are yours. Blue numbers are inputs that you can change. The checks recompute, so your formula has to keep working when the inputs move. The files open in Excel, Google Sheets, Numbers and LibreOffice, and there are no macros in them.</p>
   <p>A computer is easier than a phone for this. Give the first one about half an hour.</p>
 </div>
@@ -112,6 +113,17 @@
     <div class="opts"><button>Look for an error in the formulas</button><button data-ok="1">Look at how far the index and vol moved that day</button><button>Add it to gamma</button></div>
     <div class="ans"><b>Look at the moves.</b> Greeks are right for small moves. If both moves were ordinary and the gap is still large, look for a wrong price or a missing trade.</div></div>
   <div class="try"><span class="lab">Try this</span><p>Put your own four legs in the blue cells, with strikes around a $100 index, and pick a month. Before you scroll down, write which cause you expect to be the largest.</p></div>
+</section>
+
+<section class="chapter" id="c6">
+  <div class="chead"><div class="cnum">06</div><h2>Your open book</h2><p class="dek">Nothing to solve here. This one is a tool, for people who would rather keep their trades in a spreadsheet.</p></div>
+  <div class="get"><a href="sheets/6-your-open-book.xlsx" download>Download workbook 6</a><span>Read first: <a class="t" href="paper.html#c2">The paper book, chapter 02</a>.</span></div>
+  <div class="prose">
+    <ol><li><b>Trades</b> has one row a trade: the reason, the most you accept to lose, when you get out. Each evening you change two cells in it, the stock and how far the vol has moved.</li><li><b>Legs</b> has one row an option, with the price you really got. It works out the value and the greeks.</li><li><b>Book</b> adds everything up by theme, and compares two bad days with the limits you set.</li><li><b>Diary</b> takes one typed line a day.</li></ol>
+    <p>It opens with three made-up trades on January 20, 2026: a condor, a calendar and two puts. The book is up $164. Now read the two days. If every stock falls 10% and vol rises, the book makes $418. If every stock rises 10%, it loses $863. Three trades were opened for three reasons, and together they are a bet on a fall. No single row says so.</p>
+    <p>Before you type over them, try one thing. Make the condor ten times larger: the four contracts, and the planned loss of $5,600. The day the market rises now costs $4,322. That is inside the limit of $8,000 for the whole book. But the second line turns to “look at it”, because one trade may risk $1,000 and this one risks more than five times that.</p>
+  </div>
+  <aside class="lens"><span class="lab">Trader’s lens</span><p>The sheet does what the site’s <a href="paper.html">paper book</a> does, with less help. The site splits each day by greek and keeps your record by theme. The spreadsheet can hold anything you add to it. Use one of them for real, not both by halves.</p><ul><li>Check one option against your broker’s screen on the first day. If the values differ by more than a few cents, look at the date, the vol and the dividend.</li><li>The sheet knows nothing about dividends, early exercise or margin.</li><li>When a trade is closed, move its result to the Record tab of workbook 4.</li></ul><p class="rule"><b>Rule of thumb:</b> if the evening takes more than ten minutes, you have too many trades.</p></aside>
 </section>
 </main>
 <footer><p class="n">The real months in workbooks 2, 3 and 5 are those of the Real months page, with the same source.</p></footer>
