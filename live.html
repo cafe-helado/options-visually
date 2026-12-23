@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Live through it: an options book in the fall of 2008</title>
+<meta name="description" content="Run a short put, a condor, a hedged index or a straddle through the real closes of 2008, 2015 or a hidden quarter, one day at a time, with a broker who can close you out.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Live through it: an options book in the fall of 2008">
+<meta property="og:description" content="Run a short put, a condor, a hedged index or a straddle through the real closes of 2008, 2015 or a hidden quarter, one day at a time, with a broker who can close you out.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<style>
+  .lv{max-width:1120px;margin:0 auto;padding:0 16px} .setup{display:flex;flex-wrap:wrap;gap:14px 22px;margin:0 0 16px} .setup label{display:block;max-width:100%;min-width:0;font-family:var(--mono);font-size:12px;color:var(--ink2)} .setup select{display:block;margin-top:5px;font:16px var(--body);padding:9px 10px;border:1px solid var(--grey);background:var(--card);color:var(--ink);max-width:100%}
+  .lvg{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px} .lvg>*{min-width:0} .news{font-size:17px;line-height:1.45;min-height:3em;margin:10px 0 0} .news b{font-weight:600}
+  .lvg .panel{padding:16px 18px} .day{font-size:20px;font-weight:600;margin:0 0 6px} .rows{width:100%;border-collapse:collapse;font-size:16px} .rows td{padding:5px 0;border-bottom:1px solid var(--hair)} .rows td:last-child{text-align:right;font-family:var(--mono);font-size:14.5px;white-space:nowrap} .rows .sub td:first-child{padding-left:16px} .rows .sub td{color:var(--ink2);font-size:14.5px} .rows .hot td{color:var(--verm);font-weight:600}
+  .lv .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0} .fin{border-left:4px solid var(--ochre);background:var(--card);padding:16px 20px;margin:20px 0 0} .fin h3{margin:0 0 6px;font-size:21px} .fin p{margin:0 0 10px;font-size:17px;line-height:1.5} .fin table{width:100%} .fin td:not(:first-child),#tq td,#tstop td,#tsize td{white-space:nowrap} #kv_q{margin-top:14px}
+  @media(max-width:900px){.lvg{grid-template-columns:minmax(0,1fr)}.lvg .panel{order:-1}}
+</style>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">Companion &middot; Live through it</span>
+  </div>
+</header>
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>Live it</span><i></i></a>
+  <a href="#c2"><span>What the size did</span><i></i></a>
+  <a href="#c3"><span>Twenty good quarters</span><i></i></a>
+  <a href="#c4"><span>The stop</span><i></i></a>
+  <a href="#c5"><span>How it is built</span><i></i></a>
+</nav>
+<main>
+<div class="orient">
+  <h2>Live through it</h2>
+  <p class="lede">Run a small options book through the fall of 2008, one close at a time.</p>
+  <p>You have $100,000 and one position. The index moves are the real ones. You see each close, decide, and only then see the next. If the account falls below what the broker requires, the broker closes the position for you.</p>
+</div>
+<section class="chapter" id="c1">
+  <div class="chead"><div class="cnum">01</div><h2>One position, sixty closes</h2><p class="dek">Pick a period, a position and a size. Before you start, say out loud what would make you get out.</p></div>
+  <div class="lv">
+    <div class="setup">
+      <label>Period<select id="run"><option value="y08">September to November 2008</option><option value="y15">August to October 2015</option><option value="rnd">A quarter from 2014 to 2018, date hidden</option></select></label>
+      <label>Position<select id="book"></select></label>
+      <label>Size<select id="size"></select></label>
+      <label>&nbsp;<button class="act" data-act="start" style="margin-top:5px">Start over with this</button></label>
+    </div>
+    <p id="what" style="font-size:17px;line-height:1.5;margin:0 0 14px"></p>
+    <figure style="margin:0"><div class="lvg">
+      <div><div class="figtop"><h3>The index, starting from 100</h3></div><canvas id="cv_i" role="img" aria-label="The index at each close so far"></canvas>
+        <div class="figtop"><h3>Your account, and what the broker requires</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Account</span><span><i class="swl" style="background:var(--verm)"></i>Required</span></span></div><canvas id="cv_a" role="img" aria-label="Account value and margin requirement at each close so far"></canvas></div>
+      <div class="panel" style="font-family:var(--body)"><p class="day" id="day"></p><table class="rows" id="rows"></table><p class="news" id="news" aria-live="polite"></p>
+        <div class="btnrow" id="acts"></div></div>
+    </div></figure>
+    <div id="fin"></div>
+  </div>
+</section>
+<section class="chapter" id="c2">
+  <div class="chead"><div class="cnum">02</div><h2>The same trade, three sizes</h2><p class="dek">Thirty puts lost more than twenty by a wide margin, because the broker chose the day.</p></div>
+  <div class="prose">
+    <p class="lead">Sell 90-day puts 10% below the index on September 2, 2008, and do nothing. Each contract covers $10,000 of the index, so ten contracts put the whole account behind the promise to buy.</p>
+    <div class="tblwrap"><table class="wtab num" id="tsize"><thead><tr><th>Puts sold</th><th>Collected</th><th>Lowest point</th><th>Result on November 28</th><th>Closed by the broker</th></tr></thead><tbody>
+<tr><td>10</td><td>$1,012</td><td>−$30,092</td><td>−$18,836</td><td>no</td></tr>
+<tr><td>20</td><td>$2,025</td><td>−$60,184</td><td>−$37,673</td><td>no</td></tr>
+<tr><td>30</td><td>$3,037</td><td>−$77,653</td><td>−$77,653</td><td>Nov 19, 2008</td></tr>
+</tbody></table></div>
+    <p>Ten and twenty contracts were painful and survived. The index bounced at the end of November, and part of the loss came back. Thirty contracts did not get that far. On November 19 the account was worth less than the broker required, and the position was closed that day. The index made its low on the next day.</p>
+    <p>Held to the same end date, thirty contracts would have lost <b>$56,509</b>. The forced close made it <b>$77,653</b>. Being right about the bounce is worth nothing if you are not still in the trade.</p>
+    <div class="check"><p class="q">You sold 30 puts and collected $3,037. The broker’s requirement on day one was $27,000, and you have $100,000. Is that a small position?</p>
+      <div class="opts"><button data-ok="0">Yes, it uses 27% of the account</button><button data-ok="1">No, it promises to buy $270,000 of the index</button><button data-ok="0">Yes, $3,037 is about 3% of the account</button></div>
+      <div class="ans"><b>No.</b> The requirement on a quiet day says little about size. Thirty puts at 90 are a promise to pay 30 × 100 × $90 = $270,000. Both the loss and the requirement grow as the index falls.</div></div>
+    <aside class="lens"><span class="lab">Trader&rsquo;s lens</span><p>A desk sizes a short put by what it costs on a bad day, not by the margin or the premium.</p><ul><li>Work out the loss with the index down 25% and vol at 60 before you sell.</li><li>Add the requirement on that day. If the two together pass the account, you do not control the exit.</li><li>The wing you buy on a calm day is cheap. In the second week of October it was not.</li></ul><p class="rule">If the broker can close it, the broker picks the price.</p></aside>
+  </div>
+</section>
+<section class="chapter" id="c3">
+  <div class="chead"><div class="cnum">03</div><h2>Twenty good quarters, and one fall</h2><p class="dek">Selling 20 puts made money in every quarter from 2014 to 2018. One fall like 2008 costs about 27 of them.</p></div>
+  <figure class="bleed"><div class="split wide"><div><div class="figtop"><h3 id="qh">Result of each quarter</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--moss)"></i>Gain</span><span><i class="swl" style="background:var(--verm)"></i>Loss</span></span></div><canvas id="cv_q" role="img" aria-label="Bars: the result of twenty quarters from 2014 to 2018, then fall 2008"></canvas><p class="simmsg" id="qmsg"></p></div>
+    <div class="rail panel"><h4>Position</h4><div class="seg" id="qseg"></div><div class="kv" id="kv_q"></div></div></div></figure>
+  <div class="prose">
+    <p>Each bar is one trade: opened, left alone, and closed after about three months. The last bar is the fall of 2008.</p>
+    <div class="tblwrap"><table class="wtab num" id="tq"><thead><tr><th>Position, left alone</th><th>Quarters that made money</th><th>Average quarter</th><th>Worst quarter</th><th>Fall of 2008</th></tr></thead><tbody>
+<tr><td>20 short puts</td><td>20 of 20</td><td>+$1,414</td><td>+$792</td><td>−$37,673</td></tr>
+<tr><td>20 condors</td><td>20 of 20</td><td>+$1,906</td><td>+$1,093</td><td>−$17,310</td></tr>
+<tr><td>Index with 10 puts</td><td>15 of 20</td><td>+$1,051</td><td>−$8,520</td><td>−$11,123</td></tr>
+<tr><td>10 straddles, not hedged</td><td>2 of 20</td><td>−$3,465</td><td>−$7,105</td><td>+$22,140</td></tr>
+</tbody></table></div>
+    <p>Read the first row slowly. Twenty wins out of twenty is what this trade looks like from the inside, for years. It says almost nothing about the quarter that decides the result. Twenty quarters of evidence held no crash, so the average had no crash in it.</p>
+    <p>The straddle is the other side of the same table. It lost money in 18 of the 20 quarters, and then made $22,140 in one fall. Few people can hold it that long, and at this size it would have lost about $69,300 on the way.</p>
+    <div class="check"><p class="q">A friend shows you five years of monthly gains from selling index puts, with no losing quarter. What does the record tell you about the risk?</p>
+      <div class="opts"><button data-ok="0">The risk is low, because twenty quarters is a large sample</button><button data-ok="1">Very little, because no crash happened in it</button><button data-ok="0">The trade has a real edge of that size each quarter</button></div>
+      <div class="ans"><b>Very little.</b> The premium is payment for a loss that has not come yet. Ask what one fall like 2008 does at the same size, and compare it with the total collected.</div></div>
+  </div>
+</section>
+<section class="chapter" id="c4">
+  <div class="chead"><div class="cnum">04</div><h2>The stop that saved 2008 and cost you 2015</h2><p class="dek">The same rule, on the same trade, helps once and hurts once.</p></div>
+  <div class="prose">
+    <p class="lead">Take 20 short puts. Close them at the first close where the account is down more than 5%.</p>
+    <div class="tblwrap"><table class="wtab num" id="tstop"><thead><tr><th>Period</th><th>Left alone</th><th>With the 5% stop</th><th>Hedged at every close</th></tr></thead><tbody>
+<tr><td>Fall of 2008</td><td>−$37,673</td><td>−$7,247</td><td>−$12,344</td></tr>
+<tr><td>August to October 2015</td><td>−$542</td><td>−$10,014</td><td>−$1,430</td></tr>
+<tr><td>Average of the twenty quarters</td><td>+$1,414</td><td>+$1,018</td><td>+$549</td></tr>
+</tbody></table></div>
+    <p>In 2008 the stop saved about $30,400. In 2015 it sold on August 24, close to the bottom of a short, violent fall, and turned a loss of $542 into one of about $10,000. Over the twenty quarters it fired once and lowered the average by about $400 a quarter.</p>
+    <p>Two things follow. A stop is insurance, and it has a price even when it works. And a 5% stop did not mean a 5% loss: the exit came at the next close it was seen, at −7.2% in 2008 and −10.0% in 2015, because the index and the vol had both jumped.</p>
+    <p>A smaller position does the same job without choosing a day. Five puts in 2008 lost $9,418 left alone, with no stop to trigger and no call from the broker.</p>
+    <details class="drop how"><summary>Work it through: the worst day of August 2015</summary><ol>
+      <li>At the close on Friday, August 21, the index is at <b data-e="1970.89/2104.18*100">93.67</b> on the page’s scale and the VIX is at 28.03. The put has 79 days left.</li>
+      <li>On Monday it closes at <b data-e="1893.21/2104.18*100">89.97</b>, down 3.9%. The VIX closes at 40.74.</li>
+      <li>The page gives the 90 put a vol of 26.9 on Friday and 33.0 on Monday. Longer options move less than the VIX, which looks at 30 days.</li>
+      <li>So each put goes from <b>$2.99</b> to <b>$5.42</b>. On 20 contracts that is a loss of <b>$4,859</b> in one day.</li>
+      <li>Move only the index, and the loss is <b>$2,377</b>. The rest, <b>$2,481</b>, is the jump in vol. It is the larger half here.</li>
+      <li>In one day the account loses <b data-e="4859/100000*100">4.9</b>% of its $100,000, on a 3.9% fall in the index.</li></ol></details>
+  </div>
+</section>
+<section class="chapter" id="c5">
+  <div class="chead"><div class="cnum">05</div><h2>What is real here, and what is a rule</h2><p class="dek">The index is real. The option prices are the page’s own.</p></div>
+  <div class="prose">
+    <ul>
+      <li><b>The index</b> is the S&amp;P 500 close, scaled to 100 on the first day. No dividends and no interest.</li>
+      <li><b>The VIX</b> is the real close for 2014 to 2018. We had no daily file for 2008, so the page uses a rule: 8.6, plus 0.38 times recent volatility, plus 1.13 times the percent the index sits below its 20-day high. The rule was fitted to 2014 to 2018.</li>
+      <li><b>How good is it?</b> For October 9, 2008 it gives <b>62.8</b>, and the published close was 63.92. For October 27 it gives <b>66.1</b> against 80.06, and for November 20 it gives <b>64.8</b> against 80.86. So the real October and November were harder on a short option than they are here.</li>
+      <li><b>Each option’s vol</b> starts at 20 and moves with the VIX, less for longer options: the move is scaled by √(30 ÷ days left). Lower strikes get more vol and higher strikes less.</li>
+      <li><b>The broker</b> asks for 15% of the index less the distance out of the money, never less than 10%, on top of the option’s value. A spread needs its worst loss. Stock needs 25%.</li>
+      <li><b>Costs</b> are 0.4 of a vol point an option at a VIX of 20, and more when the VIX is higher.</li>
+      <li><b>Left out:</b> moves inside the day, halted markets, a broker that raises its requirement in a crisis, and closing at a price worse than the mark. All of them make it harder.</li></ul>
+    <p>Next, try <a href="practice.html">paper months</a> for shorter trades, <a href="simulators.html">the simulators</a> for hedging, or plan your own position in the <a href="paper.html">paper book</a>.</p>
+    <details class="drop"><summary>Sources for the news lines and the VIX closes</summary><ul>
+      <li><a href="https://fraser.stlouisfed.org/timeline/financial-crisis" target="_blank" rel="noopener">St. Louis Fed: financial crisis timeline</a>, for 2008.</li>
+      <li><a href="https://www.macroption.com/vix-all-time-high/" target="_blank" rel="noopener">Macroption: highest VIX closes</a>, for October 27 and November 20.</li>
+      <li><a href="https://vixandmore.blogspot.com/2008/10/new-record-close-for-volatility-indices.html" target="_blank" rel="noopener">VIX and More</a>, written that evening, for October 9.</li>
+      <li><a href="https://www.etf.com/sections/news/aug-24-2015-flash-crash-part-wall-st-history" target="_blank" rel="noopener">ETF.com on August 24, 2015</a>, for the trading halts.</li>
+      <li><a href="https://financialresearch.gov/financial-markets-monitor/2015/08/24/market-sentitment-deteriorates" target="_blank" rel="noopener">Office of Financial Research, August 2015</a>, for the yuan.</li></ul></details>
+  </div>
+</section>
+</main>
+<footer><p class="n">A model for learning, not a forecast. The S&amp;P 500 moves are history. The option prices are not market quotes.</p></footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+/* ═══════════ live through it ═══════════
+   A book replayed on real S&P 500 closes. play() is pure: a list of actions by day in, the account by day out, so
+   undo and the fixed rules are replays too. The option prices and the 2008 VIX are rules, stated in chapter 05. */
+const DATA={y08:{from:"2008-09-02",back:[1360.68,1361.76,1358.44,1335.49,1339.87,1360.03,1360.14,1350.93,1337.81,1342.83,1317.93,1318,1314.29,1321.97,1283.15,1278.38,1280,1284.91,1261.52,1262.9,1252.31,1273.7,1244.69,1253.39,1239.49,1228.3,1214.91,1245.36,1260.32,1260.68,1260,1277,1282.19,1252.54,1257.76,1234.37,1263.2,1284.26,1267.38,1260.31,1249.01,1284.88,1289.19,1266.07,1296.32,1305.32,1289.59,1285.83,1292.93,1298.2,1278.6,1266.69,1274.54,1277.72,1292.2,1266.84,1271.51,1281.66,1300.68,1282.83],
+ c:[1277.58,1274.98,1236.83,1242.31,1267.79,1224.51,1232.04,1249.05,1251.7,1192.7,1213.6,1156.39,1206.51,1255.08,1207.09,1188.22,1185.87,1209.18,1213.27,1106.42,1166.36,1161.06,1114.28,1099.23,1056.89,996.23,984.94,909.92,899.22,1003.35,998.01,907.84,946.43,940.55,985.4,955.05,896.78,908.11,876.77,848.92,940.51,930.09,954.09,968.75,966.3,1005.75,952.77,904.88,930.99,919.21,898.95,852.3,911.29,873.29,850.75,859.12,806.58,752.44,800.03,851.81,857.39,887.68,896.24],
+ t:[0,1,2,3,6,7,8,9,10,13,14,15,16,17,20,21,22,23,24,27,28,29,30,31,34,35,36,37,38,41,42,43,44,45,48,49,50,51,52,55,56,57,58,59,62,63,64,65,66,69,70,71,72,73,76,77,78,79,80,83,84,85,87]},
+y15:{from:"2015-08-10",back:null,
+ c:[2104.18,2084.07,2086.05,2083.39,2091.54,2102.44,2096.92,2079.61,2035.73,1970.89,1893.21,1867.61,1940.51,1987.66,1988.87,1972.18,1913.85,1948.86,1951.13,1921.22,1969.41,1942.04,1952.29,1961.05,1953.03,1978.09,1995.31,1990.2,1958.03,1966.97,1942.74,1938.76,1932.24,1931.34,1881.77,1884.09,1920.03,1923.82,1951.36,1987.05],
+ t:[0,1,2,3,4,7,8,9,10,11,14,15,16,17,18,21,22,23,24,25,29,30,31,32,35,36,37,38,39,42,43,44,45,46,49,50,51,52,53,56],
+ vix:[12.23,13.71,13.61,13.49,12.83,13.02,13.79,15.25,19.14,28.03,40.74,36.02,30.32,26.1,26.05,28.43,31.4,26.09,25.61,27.8,24.9,26.23,24.37,23.2,24.25,22.54,21.35,21.14,22.28,20.14,22.44,22.13,23.47,23.62,27.63,26.83,24.5,22.55,20.94,19.54]}};
+/* the 2008 VIX by rule, fitted to 2014-2018 (see the page): 8.6 + 0.38 x recent vol + 1.13 x percent below the 20-day high */
+const RULE=[8.6,0.38,1.13],LAM=0.94;
+function ruleVix(back,c){const all=back.concat(c),o=[];let v=null;for(let i=1;i<all.length;i++){const x=100*Math.log(all[i]/all[i-1]);v=v===null?x*x:LAM*v+(1-LAM)*x*x;const hi=Math.max(...all.slice(Math.max(0,i-19),i+1));if(i>=back.length)o.push(RULE[0]+RULE[1]*Math.sqrt(252*v)+RULE[2]*100*(1-all[i]/hi));}return o;}
+DATA.y08.vix=ruleVix(DATA.y08.back,DATA.y08.c);
+const EXP=90,ACCT=100000;
+const mkt=(run,d)=>{const D=DATA[run];return{S:100*D.c[d]/D.c[0],V:D.vix[d],left:EXP-D.t[d],t:D.t[d]};};
+const volOf=(m,K)=>{const a=20+(m.V-20)*Math.min(1,Math.sqrt(30/Math.max(1,m.left)));return a*Math.min(1.5,Math.max(.8,1+2*Math.log(m.S/K)));};
+/* one option: price, delta, gamma, theta a day, vega a point. r = q = 0 */
+const opt=(m,L)=>{const x=bs(m.S,L.K,m.left/365,volOf(m,L.K)/100,0,0,L.type==="call");return{p:x.price,d:x.delta,g:x.gamma,th:x.theta/365,v:x.vega/100};};
+const half=(m,L)=>Math.max(.03,.4*m.V/20*opt(m,L).v);
+const BOOKS={
+ puts:{t:"Sell puts for income",legs:n=>[{type:"put",K:90,q:-n}],sh:n=>0},
+ condor:{t:"Sell a condor",legs:n=>[{type:"put",K:90,q:-n},{type:"put",K:80,q:n},{type:"call",K:108,q:-n},{type:"call",K:118,q:n}],sh:n=>0},
+ owner:{t:"Own the index, with puts",legs:n=>[{type:"put",K:90,q:n}],sh:n=>100*n},
+ straddle:{t:"Buy straddles and hedge",legs:n=>[{type:"call",K:100,q:n},{type:"put",K:100,q:n}],sh:n=>0}};
+const worth=(st,m)=>st.cash+st.sh*m.S+st.legs.reduce((s,L)=>s+100*L.q*opt(m,L).p,0);
+const greeks=(st,m)=>{const o={d:st.sh,g:0,th:0,v:0};st.legs.forEach(L=>{const x=opt(m,L);o.d+=100*L.q*x.d;o.g+=100*L.q*x.g;o.th+=100*L.q*x.th;o.v+=100*L.q*x.v;});return o;};
+/* what the broker wants on top of the marks: 15% of the index less the distance out of the money, floor 10% (of the strike for a put, the index for a call); a covered short needs its worst loss instead; stock 25% */
+function need(st,m){const side=ty=>{const S=st.legs.filter(L=>L.type===ty&&L.q<0),B=st.legs.filter(L=>L.type===ty&&L.q>0).map(L=>({K:L.K,q:L.q}));let n=0;S.forEach(L=>{let q=-L.q;const p=opt(m,L).p,otm=Math.max(0,ty==="put"?m.S-L.K:L.K-m.S),add=Math.max(.15*m.S-otm,.1*(ty==="put"?L.K:m.S));
+    B.forEach(b=>{const k=Math.min(q,b.q);if(k<=0)return;const w=Math.max(0,ty==="put"?L.K-b.K:b.K-L.K),net=p-opt(m,{type:ty,K:b.K}).p;n+=100*k*Math.max(0,Math.min(add,w-net));q-=k;b.q-=k;});n+=100*q*add;});return n;};
+  return Math.max(side("put"),side("call"))+.25*Math.abs(st.sh)*m.S;}
+function start(run,k,n){const m=mkt(run,0),B=BOOKS[k],st={cash:ACCT,sh:0,legs:[],cost:0,out:null};B.legs(n).forEach(L=>trade(st,m,L,L.q));if(B.sh(n))shares(st,m,B.sh(n));return st;}
+function trade(st,m,L,q){if(!q)return;const c=100*Math.abs(q)*half(m,L);st.cash-=100*q*opt(m,L).p+c;st.cost+=c;const e=st.legs.find(x=>x.type===L.type&&x.K===L.K);if(e)e.q+=q;else st.legs.push({type:L.type,K:L.K,q});st.legs=st.legs.filter(x=>x.q);}
+function shares(st,m,q){if(!q)return;const c=.0002*Math.abs(q)*m.S;st.cash-=q*m.S+c;st.cost+=c;st.sh+=q;}
+const flat=(st,m)=>shares(st,m,-Math.round(greeks(st,m).d));
+const closeAll=(st,m,why)=>{st.legs.slice().forEach(L=>trade(st,m,L,-L.q));shares(st,m,-st.sh);st.out=why;};
+const halve=(st,m)=>{st.legs.slice().forEach(L=>trade(st,m,L,-Math.sign(L.q)*Math.ceil(Math.abs(L.q)/2)));shares(st,m,-Math.trunc(st.sh/2));if(!st.legs.length&&!st.sh)st.out="you";};
+const wing=(st,m)=>{const n=st.legs.filter(L=>L.type==="put").reduce((s,L)=>s-L.q,0);if(n>0)trade(st,m,{type:"put",K:Math.round(.85*m.S)},n);};
+const ACT={flat,half:halve,wing,close:(s,m)=>closeAll(s,m,"you")};
+/* replay the actions: acts[d] is a list of names. The broker checks at each close, after your trades of the day before */
+function play(run,k,n,acts,upto){const st=start(run,k,n),N=DATA[run].c.length-1,E=[],end=upto===undefined?N:upto;let called=null;
+  for(let d=0;d<=end;d++){const m=mkt(run,d);if(!st.out&&d&&worth(st,m)<need(st,m)){called=d;closeAll(st,m,"broker");}if(!st.out)((acts&&acts[d])||[]).forEach(a=>{if(!st.out)ACT[a](st,m);});E.push(worth(st,m));}
+  return{st,E,called,m:mkt(run,end)};}
+const rule=(run,k,n,f)=>{const A={},N=DATA[run].c.length-1;for(let d=0;d<=N;d++){const a=f(d,A);if(a)A[d]=a;}return play(run,k,n,A);};
+/* every close from 2014-01-03: index, VIX, and days since the row before */
+const LONG={from:"2014-01-03",c:"1831 1827 1838 1837 1838 1842 1819 1839 1848 1846 1839 1844 1845 1828 1790 1782 1792 1774 1794 1783 1742 1755 1752 1773 1797 1800 1820 1819 1830 1839 1841 1829 1840 1836 1848 1845 1845 1854 1859 1846 1874 1874 1877 1878 1877 1868 1868 1846 1841 1859 1872 1861 1872 1867 1857 1866 1853 1849 1858 1872 1886 1891 1889 1865 1845 1852 1872 1833 1816 1831 1843 1862 1865 1872 1880 1875 1879 1863 1869 1878 1884 1884 1881 1885 1868 1878 1876 1878 1897 1897 1889 1871 1878 1885 1873 1888 1892 1901 1912 1910 1920 1924 1925 1924 1928 1940 1949 1951 1951 1944 1930 1936 1938 1942 1957 1959 1963 1963 1950 1960 1957 1961 1960 1973 1975 1985 1978 1964 1973 1965 1968 1977 1973 1982 1958 1978 1974 1984 1987 1988 1978 1979 1970 1970 1931 1925 1939 1920 1920 1910 1932 1937 1934 1947 1955 1955 1972 1982 1987 1992 1988 1998 2000 2000 1997 2003 2002 2001 1998 2008 2002 1988 1996 1997 1986 1984 1999 2002 2011 2010 1994 1983 1998 1966 1983 1978 1972 1946 1946 1968 1965 1935 1969 1928 1906 1875 1878 1862 1863 1887 1904 1941 1927 1951 1965 1962 1985 1982 1995 2018 2018 2012 2024 2031 2032 2038 2040 2038 2039 2040 2041 2052 2049 2053 2064 2069 2067 2073 2068 2053 2067 2074 2072 2075 2060 2060 2026 2035 2002 1990 1973 2013 2061 2071 2079 2082 2082 2089 2091 2080 2059 2058 2021 2003 2026 2062 2045 2028 2023 2011 1993 2019 2023 2032 2063 2052 2057 2030 2002 2021 1995 2021 2050 2042 2063 2055 2047 2069 2069 2088 2097 2100 2100 2097 2110 2110 2115 2114 2111 2104 2117 2108 2099 2101 2071 2079 2044 2040 2066 2053 2081 2074 2100 2089 2108 2104 2092 2061 2056 2061 2086 2068 2060 2067 2081 2076 2082 2091 2102 2092 2096 2107 2105 2081 2100 2097 2108 2113 2118 2109 2115 2107 2086 2108 2114 2089 2080 2088 2116 2105 2099 2098 2121 2123 2129 2128 2126 2131 2126 2104 2123 2121 2107 2112 2110 2114 2096 2093 2079 2080 2105 2109 2094 2084 2096 2100 2121 2110 2123 2124 2109 2102 2101 2058 2063 2077 2077 2069 2081 2047 2051 2077 2100 2109 2107 2124 2127 2128 2119 2114 2102 2080 2068 2093 2109 2109 2104 2098 2093 2100 2084 2078 2104 2084 2086 2083 2092 2102 2097 2080 2036 1971 1893 1868 1941 1988 1989 1972 1914 1949 1951 1921 1969 1942 1952 1961 1953 1978 1995 1990 1958 1967 1943 1939 1932 1931 1882 1884 1920 1924 1951 1987 1980 1996 2013 2015 2017 2004 1994 2024 2033 2034 2031 2019 2053 2075 2071 2066 2090 2089 2079 2104 2110 2102 2100 2099 2079 2082 2075 2046 2023 2053 2050 2084 2081 2089 2087 2089 2089 2090 2080 2103 2080 2050 2092 2077 2064 2048 2052 2012 2022 2043 2073 2042 2006 2021 2039 2064 2061 2056 2078 2063 2044 2013 2017 1990 1943 1922 1924 1939 1890 1922 1880 1881 1859 1869 1907 1877 1904 1883 1893 1940 1939 1903 1913 1915 1880 1853 1852 1852 1829 1865 1896 1927 1918 1918 1946 1921 1930 1952 1948 1932 1978 1986 1993 2000 2002 1979 1989 1990 2022 2020 2016 2027 2041 2050 2052 2050 2037 2036 2037 2055 2064 2060 2073 2066 2045 2067 2042 2048 2042 2062 2082 2083 2081 2094 2101 2102 2091 2092 2088 2092 2095 2076 2065 2081 2063 2051 2051 2057 2059 2084 2064 2064 2047 2067 2047 2048 2040 2052 2048 2076 2091 2090 2099 2097 2099 2105 2099 2109 2112 2119 2115 2096 2079 2075 2072 2078 2071 2083 2089 2085 2113 2037 2001 2036 2071 2099 2103 2089 2100 2098 2130 2137 2152 2152 2164 2162 2167 2164 2173 2165 2175 2168 2169 2167 2170 2174 2171 2157 2164 2164 2183 2181 2182 2175 2186 2184 2190 2178 2182 2187 2184 2183 2187 2175 2172 2169 2180 2176 2171 2171 2180 2186 2186 2181 2128 2159 2127 2126 2147 2139 2139 2140 2163 2177 2165 2146 2160 2171 2151 2168 2161 2150 2160 2161 2154 2164 2137 2139 2133 2133 2126 2140 2144 2141 2141 2151 2143 2139 2133 2126 2126 2112 2098 2089 2085 2132 2140 2163 2167 2164 2164 2180 2177 2187 2182 2198 2203 2205 2213 2202 2205 2199 2191 2192 2205 2212 2241 2246 2260 2257 2272 2253 2262 2258 2263 2271 2265 2261 2264 2269 2250 2249 2239 2258 2271 2269 2277 2269 2269 2275 2270 2275 2268 2272 2264 2271 2265 2280 2298 2297 2295 2281 2279 2280 2281 2297 2293 2293 2295 2308 2316 2328 2338 2349 2347 2351 2365 2363 2364 2367 2370 2364 2396 2382 2383 2375 2368 2363 2365 2373 2373 2365 2385 2381 2378 2373 2344 2348 2346 2344 2342 2359 2361 2368 2363 2359 2360 2353 2357 2356 2357 2354 2345 2329 2349 2342 2338 2356 2349 2374 2389 2387 2389 2384 2388 2391 2388 2390 2399 2399 2397 2400 2394 2391 2402 2401 2357 2366 2382 2394 2398 2404 2415 2416 2413 2412 2430 2439 2436 2429 2433 2434 2432 2429 2440 2438 2432 2433 2453 2437 2436 2434 2438 2439 2419 2441 2420 2423 2429 2433 2410 2425 2427 2426 2443 2448 2459 2459 2461 2474 2473 2473 2470 2477 2478 2475 2472 2470 2476 2478 2472 2477 2481 2475 2474 2438 2441 2466 2465 2468 2430 2426 2428 2453 2444 2439 2443 2444 2446 2458 2472 2477 2458 2466 2465 2461 2488 2496 2498 2496 2500 2504 2507 2508 2501 2502 2497 2497 2507 2510 2519 2529 2535 2538 2552 2549 2545 2551 2555 2551 2553 2558 2559 2561 2562 2575 2565 2569 2557 2560 2581 2573 2575 2579 2580 2588 2591 2591 2594 2585 2582 2585 2579 2565 2586 2579 2582 2599 2597 2602 2601 2627 2626 2648 2642 2639 2630 2629 2637 2652 2660 2664 2663 2652 2676 2690 2681 2679 2685 2683 2680 2683 2688 2674 2696 2713 2724 2743 2748 2751 2748 2768 2786 2776 2803 2798 2810 2833 2839 2838 2839 2873 2854 2822 2824 2822 2762 2649 2695 2682 2581 2620 2656 2663 2699 2731 2732 2716 2701 2704 2747 2780 2744 2714 2678 2691 2721 2728 2727 2739 2787 2783 2765 2749 2747 2752 2713 2717 2712 2644 2588 2659 2613 2605 2641 2582 2614 2645 2663 2604 2613 2657 2642 2664 2656 2678 2706 2709 2693 2670 2670 2635 2639 2667 2670 2648 2655 2636 2630 2663 2673 2672 2698 2723 2728 2730 2711 2722 2720 2713 2733 2724 2733 2728 2721 2690 2724 2705 2735 2747 2749 2772 2770 2779 2782 2787 2776 2782 2780 2774 2763 2767 2750 2755 2717 2723 2700 2716 2718 2727 2713 2737 2760 2784 2794 2774 2798 2801 2798 2810 2816 2804 2802 2807 2820 2846 2837 2819 2803 2816 2813 2827 2840 2850 2858 2858 2854 2833 2822 2840 2818 2841 2850 2857 2863 2862 2857 2875 2897 2898 2914 2901 2902 2897 2889 2878 2872 2877 2888 2889 2904 2905 2889 2904 2908 2931 2930 2919 2916 2906 2914 2914 2925 2923 2926 2902 2886 2884 2880 2786 2728 2767 2751 2810 2809 2769 2768 2756 2741 2656 2706 2659 2641 2683 2712 2740 2723 2738 2755 2814 2807 2781 2726 2722 2702 2730 2736 2691 2642 2650 2633 2673 2682 2744 2738 2760 2790 2700 2696 2633 2638 2637 2651 2651 2600 2546 2546 2507 2467 2417 2351 2468 2489 2486 2507",v:"138 136 129 129 129 121 133 123 123 125 124 129 128 138 181 174 158 174 173 184 214 191 200 172 153 153 145 143 141 136 139 155 148 147 142 137 144 140 140 160 141 139 142 141 142 148 145 162 178 156 145 151 145 150 151 140 149 146 144 139 131 131 134 140 156 149 138 159 170 161 156 142 134 132 132 133 133 141 140 137 134 132 129 133 138 134 134 129 122 121 122 132 124 124 130 119 120 114 115 117 116 114 116 119 121 117 107 112 110 116 126 122 126 121 106 106 108 110 121 116 116 113 116 112 108 103 113 120 116 126 121 118 120 110 145 121 128 122 115 118 127 126 133 133 170 170 151 169 164 167 158 142 141 129 124 132 123 122 118 118 115 117 116 118 120 120 122 124 126 121 127 135 129 128 133 141 127 126 120 121 137 149 133 156 148 160 163 167 162 146 155 172 151 188 212 246 228 262 252 220 186 161 179 165 161 160 144 152 145 140 147 149 142 137 131 127 129 130 138 133 140 139 140 136 129 126 122 121 133 143 128 125 124 118 142 149 185 201 211 204 236 194 168 165 152 148 144 145 151 159 192 178 199 211 193 170 176 196 206 215 224 210 199 188 164 167 155 172 204 188 210 194 173 183 168 173 186 172 170 153 147 158 154 153 143 146 137 138 139 133 130 139 142 140 152 151 167 169 154 160 156 157 140 141 130 134 136 154 158 151 145 153 151 147 147 148 140 131 126 139 137 128 126 139 133 132 127 125 123 131 124 134 146 127 128 143 152 151 129 138 139 138 127 124 127 128 129 121 121 141 133 133 138 140 142 137 147 142 153 145 132 128 138 154 148 145 132 140 127 121 133 140 140 188 182 161 168 170 161 197 200 168 139 134 132 121 120 122 122 121 126 137 156 134 125 121 121 126 130 125 138 134 122 137 136 135 128 130 138 152 191 280 407 360 303 261 260 284 314 261 256 278 249 262 244 232 242 225 214 211 223 201 224 221 235 236 276 268 245 226 209 195 194 184 174 171 162 177 180 160 150 150 158 167 144 145 153 154 143 146 151 142 145 155 150 143 165 153 161 184 201 182 188 168 170 155 156 159 152 151 161 147 159 181 148 158 176 196 193 244 227 210 179 189 207 187 166 156 157 169 161 173 182 207 193 206 250 270 243 225 252 240 270 260 276 267 223 242 225 231 224 202 200 220 216 218 234 260 265 263 281 254 241 223 216 205 194 210 207 191 198 206 177 171 167 169 174 187 183 180 165 169 168 150 144 140 138 142 149 147 152 138 136 140 131 141 154 141 162 154 163 148 138 137 136 134 132 133 140 132 141 140 138 152 157 147 156 160 159 147 146 136 147 144 150 147 156 160 163 152 158 144 139 134 131 142 142 136 135 136 140 141 146 170 210 205 201 194 194 184 185 212 172 258 238 188 166 156 148 156 150 148 132 135 136 130 128 127 124 120 118 127 120 129 130 128 127 119 124 134 129 124 114 115 117 120 117 116 118 126 122 114 113 123 124 134 136 136 129 131 134 135 120 120 119 125 175 152 178 181 163 154 155 159 133 120 123 145 131 124 140 133 136 136 130 128 135 134 154 159 167 161 162 153 144 138 133 130 135 142 154 162 171 186 193 221 225 187 187 144 147 142 145 134 137 134 128 124 124 124 123 132 129 133 141 141 121 118 122 126 118 126 127 132 128 122 117 114 113 114 114 120 130 134 140 128 118 117 113 116 115 113 115 112 119 125 128 115 118 111 108 106 106 119 120 118 119 110 114 113 114 109 108 111 107 120 118 115 116 117 117 115 121 129 125 118 110 112 114 119 123 117 114 123 116 112 113 113 125 128 131 130 125 115 114 115 124 124 118 129 124 129 140 151 158 160 147 144 149 142 146 108 108 108 104 108 101 106 107 105 106 98 100 102 106 104 104 106 156 147 120 109 107 100 100 98 104 104 99 98 101 104 104 102 107 115 104 106 109 104 104 109 108 105 100 99 111 100 114 112 112 111 125 112 111 109 103 99 95 98 99 98 96 94 94 94 96 101 103 103 101 103 104 100 99 110 111 160 155 123 120 117 156 143 132 114 122 122 113 113 117 112 106 101 122 116 116 121 107 106 105 104 102 102 102 98 97 96 102 102 99 96 95 94 95 96 92 96 103 101 98 99 96 99 103 101 100 100 111 112 112 113 98 105 102 102 99 91 94 99 98 105 113 115 116 131 118 114 106 97 99 97 99 100 107 113 114 117 113 110 102 96 93 99 102 105 94 95 100 97 96 99 102 105 102 110 98 92 92 92 95 101 98 99 102 117 119 122 113 110 111 115 116 111 138 148 135 135 173 373 300 277 335 291 256 250 193 191 195 206 200 187 165 158 186 198 225 196 187 184 178 165 146 158 164 172 166 158 190 182 179 233 249 210 225 229 200 236 211 201 189 215 218 205 202 185 174 166 152 156 160 169 163 180 178 162 154 159 155 160 159 148 148 147 134 132 126 129 146 134 134 134 131 132 126 125 132 170 149 154 135 127 124 116 121 122 124 123 129 121 120 123 134 128 146 138 173 159 179 168 161 156 161 150 134 127 126 136 126 122 128 121 121 129 129 126 124 123 121 130 143 128 132 122 116 113 109 108 113 132 148 133 146 134 126 125 129 122 124 120 122 125 122 135 129 132 139 146 149 142 132 131 124 121 137 128 118 118 117 122 124 129 124 121 120 120 116 142 148 157 160 230 250 213 213 176 174 201 199 196 207 252 242 242 247 234 212 193 195 200 199 164 167 174 204 200 212 200 181 201 225 208 215 189 190 185 188 181 164 207 212 232 226 218 215 206 216 245 256 256 284 301 361 304 300 283 254",g:"031111311114111311113111131111411131111311113111131111311113111131111311141111311113111131111311114111311113111131111311113111411113111131111311113111131111311113111141113111131111311113111131111311113111131111311113111131111311231111311113111131123112311113111141113111131111311114111311113111131111311113111131114111131111311113111131111311113111141113111131111311113111131114111131111311113111131111311113111131111311114111311113111131111311113111131111311113111131111311113112311113111131111311141114111131111411131111311113111141113111131111311113111131114111131111311113111131111311113111131111311114111311113111131111311114111311113111131111311113111131111311113111141113111131111311113111131111311113111131111311113111131123111131111311113111141114111311114111311113111131111311114111311113111131111311113111131111311141111311113111131111311113111141113111131111311113111132113111131111311113111131111311113111131111411131111311113111131111311113111131111311113111131111311231111311113111131111411141113111141113111131111311113111141113111131111311113111131114111131111311113111131111311113111131111411131111311113111131111312131111311113111131111311113111131111311114111311113111131111311113111131111311113111131111311113112311113121311113111132113"};
+
+/* a quarter out of 2014-2018, by the row it starts on */
+const lc=LONG.c.split(" ").map(Number),lv=LONG.v.split(" ").map(x=>x/10),lg=LONG.g.split("").map(Number),cum=[0];for(let i=1;i<lg.length;i++)cum[i]=cum[i-1]+lg[i];
+function setRnd(i){let e=i;while(e+1<lc.length&&cum[e+1]-cum[i]<=88)e++;DATA.rnd={at:i,c:lc.slice(i,e+1),vix:lv.slice(i,e+1),t:cum.slice(i,e+1).map(x=>x-cum[i])};}
+const QS=[];for(let i=0;i+61<lc.length;i+=61)QS.push(i);
+const LASTQ=lc.length-62;
+setRnd(QS[0]);
+const stopAt=(run,k,n,lim)=>{const A={};for(let d=1;d<DATA[run].c.length;d++){const p=play(run,k,n,{},d);if(p.st.out)break;if(p.E[d]<ACCT*(1-lim)){A[d]=["close"];break;}}return play(run,k,n,A);};
+const endOf=p=>p.E[p.E.length-1]-ACCT;
+const quarter=(k,n)=>QS.map(i=>{setRnd(i);return endOf(play("rnd",k,n));});
+/* what moved the account from one close to the next: the index first, then vol, then the day */
+function why(st,a,b){const v=m=>worth(st,m),x={...a,S:b.S},y={...x,V:b.V};return{S:v(x)-v(a),V:v(y)-v(x),t:v(b)-v(y)};}
+const NEWS={y08:{6:"Over the weekend the government took control of Fannie Mae and Freddie Mac.",13:"Lehman Brothers filed for bankruptcy this morning.",15:"Last night the Fed agreed to lend AIG up to $85 billion.",17:"The Treasury will guarantee money market funds, and short sales of financial stocks are banned.",27:"The House voted down the rescue bill.",31:"The House passed the rescue bill, and it was signed today.",36:"Central banks in the US and Europe cut rates together before the open.",42:"The Treasury will buy up to $250 billion of bank shares.",57:"The Fed cut its rate to 1%.",64:"Yesterday was election day.",71:"The Treasury dropped its plan to buy troubled mortgage assets.",83:"Overnight the government agreed to support Citigroup.",84:"The Fed will buy up to $600 billion of mortgage debt."},
+ y15:{1:"China let the yuan fall, in a surprise change to how it sets the rate.",14:"More than 1,200 trading halts today, most of them in exchange-traded funds.",15:"China cut interest rates.",38:"The Fed left its rate where it was."}};
+const SIZES={puts:[10,20,30],condor:[10,20,30],owner:[5,10,20],straddle:[5,10,20]};
+const SAY={puts:n=>`Sell ${n} puts at 90, with 90 days to run. You keep the premium if the index stays above 90. Below it, you own the fall.`,condor:n=>`Sell ${n} puts at 90 and ${n} calls at 108, and buy ${n} puts at 80 and ${n} calls at 118. You keep the credit if the index stays inside, and the bought options cap the loss.`,owner:n=>`Own ${n*100} shares of the index and ${n} puts at 90. The puts take over below 90.`,straddle:n=>`Buy ${n} calls and ${n} puts at 100. You need a large move. Hedging turns the back and forth into money, and each quiet day costs.`};
+const money=(x,s)=>(x<-.5?"−":s&&x>.5?"+":"")+"$"+Math.round(Math.abs(x)).toLocaleString("en-US"),pctS=x=>(x<0?"−":"+")+Math.abs(x).toFixed(1)+"%";
+const dateOf=(run,d)=>{const D=DATA[run],b=run==="rnd"?Date.parse(LONG.from)+cum[D.at]*864e5:Date.parse(D.from);return new Date(b+D.t[d]*864e5).toLocaleDateString("en-US",{timeZone:"UTC",month:"short",day:"numeric",year:"numeric"});};
+const $=i=>document.getElementById(i);
+let G={run:"y08",k:"puts",n:20,d:0,A:{},at:0};
+const lastD=()=>DATA[G.run].c.length-1,over=p=>!!p.st.out||G.d>=lastD();
+const picked=(id,ok,d)=>{const v=$(id).value;return ok[v]?v:d;};
+function begin(){const r=picked("run",{y08:1,y15:1,rnd:1},"y08"),k=picked("book",SIZES,"puts");G={run:r,k,n:+$("size").value||SIZES[k][1],d:0,A:{},at:G.at};if(r==="rnd"){G.at=Math.floor(Math.random()*LASTQ);}pin();drawLive();}
+/* chapters 03 and 04 borrow the hidden quarter; put the reader's own back */
+const pin=()=>{if(G.run==="rnd")setRnd(G.at);};
+function drawLive(){pin();const D=DATA[G.run],p=play(G.run,G.k,G.n,G.A,G.d),m=p.m,st=p.st,fin=over(p),N=lastD();
+  $("what").textContent=SAY[G.k](G.n);
+  /* the state as it stood coming into today, for the split of the day */
+  let w=null;if(G.d){const q=play(G.run,G.k,G.n,G.A,G.d-1);if(!q.st.out)w=why(q.st,mkt(G.run,G.d-1),m);}
+  const g=greeks(st,m),nd=need(st,m),E=p.E,ch=G.d?E[G.d]-E[G.d-1]:0;
+  $("day").textContent=G.run==="rnd"&&!fin?`Close ${G.d+1} of ${N+1}, date hidden`:`${dateOf(G.run,G.d)}: close ${G.d+1} of ${N+1}`;
+  const R=[["Index",m.S.toFixed(2)+(G.d?" ("+pctS(100*(D.c[G.d]/D.c[G.d-1]-1))+")":"")],["VIX"+(G.run==="y08"?", by our rule":""),m.V.toFixed(1)],["Account",money(E[G.d])]];
+  if(G.d){R.push(["Today",money(ch,1)]);if(w){R.push(["from the index",money(w.S,1),"sub"]);R.push(["from vol",money(w.V,1),"sub"]);R.push(["from time",money(w.t,1),"sub"]);}}
+  if(!st.out){R.push(["Acts like this much index",money(g.d*m.S)]);R.push(["Broker requires",money(nd),E[G.d]<1.5*nd?"hot":""]);}
+  $("rows").innerHTML=R.map(r=>`<tr class="${r[2]||""}"><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+  const nx=(NEWS[G.run]||{})[D.t[G.d]],b=(a,t,gh)=>`<button class="act${gh?" ghost":""}" data-act="${a}">${t}</button>`,sp=st.legs.filter(L=>L.type==="put").reduce((s,L)=>s-L.q,0);
+  $("news").innerHTML=(p.called===G.d&&p.called?"<b>The broker closed your position at this close.</b> ":"")+(nx||(G.d?"":"Nothing has happened yet. What would make you get out?"));
+  $("acts").innerHTML=fin?"":b("next","Next close")+b("five","Five closes")+b("flat","Hedge to flat",1)+(st.legs.length||Math.abs(st.sh)>1?b("half","Close half",1):"")+(sp>0?b("wing","Buy puts 15% lower",1):"")+b("close","Close it all",1)+(G.d||Object.keys(G.A).length?b("undo","Take back a step",1):"");
+  charts(p);
+  if(!fin){$("fin").innerHTML="";return;}
+  /* the finish: the same start under three fixed rules, to the last day of the run */
+  const full=play(G.run,G.k,G.n,G.A),rows=[["Yours",full],["Left alone",play(G.run,G.k,G.n)],["Hedged to flat at every close",rule(G.run,G.k,G.n,()=>["flat"])],["Closed when down 5%",stopAt(G.run,G.k,G.n,.05)]],best=Math.max(...rows.slice(1).map(r=>endOf(r[1])));
+  const mine=endOf(full),lo=Math.min(...full.E)-ACCT,how=st.out==="broker"?"The broker closed you out on "+dateOf(G.run,p.called)+".":st.out==="you"?"You closed it on "+dateOf(G.run,G.d)+".":"You held to the end.";
+  $("fin").innerHTML=`<div class="fin"><h3>${how} ${money(mine,1)}</h3><p>${Math.abs(mine-endOf(rows[1][1]))<.5?"That is the same as leaving it alone. Run it again and change one decision.":mine>best+.5?"You did better than all three fixed rules. One period proves little. Try the same choices on a hidden quarter.":mine<Math.min(...rows.slice(1).map(r=>endOf(r[1])))-.5?"All three fixed rules did better. Look for the close where you changed your mind, and what you knew that day.":"Your result sits among the fixed rules."} Your lowest point was ${lo<-.5?money(lo,1):"the start"}.</p><div class="tblwrap"><table class="wtab num"><thead><tr><th>From the same start</th><th>Result</th><th>Lowest point</th><th>Closed by the broker</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${money(endOf(r[1]),1)}</td><td>${money(Math.min(0,Math.min(...r[1].E)-ACCT),1)}</td><td>${r[1].called?dateOf(G.run,r[1].called):"no"}</td></tr>`).join("")}</tbody></table></div><div class="btnrow"><button class="act" data-act="again">${G.run==="rnd"?"Another hidden quarter":"Run it again"}</button>${G.run==="rnd"?"":'<button class="act ghost" data-act="hidden">Now a hidden quarter</button>'}</div></div>`;}
+function charts(p){const D=DATA[G.run],T=D.t,X=T[T.length-1],xs=T.slice(0,G.d+1),I=xs.map((t,i)=>100*D.c[i]/D.c[0]),lo=Math.min(85,...I)-2,hi=Math.max(108,...I)+2;
+  const o=Fig($("cv_i"),{h:190,x0:0,x1:X,y0:lo,y1:hi,pad:{l:50,r:14,t:12,b:30}});axes(o,x=>x?"day "+x:"start",y=>y.toFixed(0),4,4);line(o,xs,I,C("--ink"),2);
+  const req=[];for(let d=0;d<=G.d;d++){const q=play(G.run,G.k,G.n,G.A,d);req.push(q.st.out?0:need(q.st,q.m)/1e3);}const E=p.E.map(x=>x/1e3),a=Math.min(0,...E),b=Math.max(110,...E,...req)*1.04;
+  const u=Fig($("cv_a"),{h:210,x0:0,x1:X,y0:a,y1:b,pad:{l:50,r:14,t:12,b:30}});axes(u,x=>x?"day "+x:"start",y=>(y<0?"−$":"$")+Math.abs(y).toFixed(0)+"k",4,4);line(u,xs,req,C("--verm"),1.8);line(u,xs,E,C("--blue"),2.4);}
+/* chapter 03 */
+const yearOf=i=>new Date(Date.parse(LONG.from)+cum[i]*864e5).getUTCFullYear();
+let qk="puts";const QN={puts:20,condor:20,owner:10,straddle:10},QT={puts:"20 short puts",condor:"20 condors",owner:"Index with 10 puts",straddle:"10 straddles, not hedged"},QC={};
+const qOf=k=>QC[k]||(QC[k]=(()=>{const q=quarter(k,QN[k]);return{q,y08:endOf(play("y08",k,QN[k]))};})());
+function drawQ(){const r=qOf(qk),all=r.q.concat(r.y08).map(x=>x/1e3),lo=Math.min(0,...all)*1.1-.5,hi=Math.max(0,...all)*1.1+.5,o=Fig($("cv_q"),{h:300,x0:0,x1:22,y0:lo,y1:hi,pad:{l:56,r:12,t:14,b:32}}); 
+  axes(o,x=>QS[x]===undefined?"2008":yearOf(QS[x]),y=>(y<0?"−$":"$")+Math.abs(y).toFixed(0)+"k",5,5);all.forEach((y,i)=>{const x=i===20?21:i;o.g.fillStyle=C(y<0?"--verm":"--moss");o.g.globalAlpha=i===20?1:.75;const a=o.Y(Math.max(0,y)),b=o.Y(Math.min(0,y));o.g.fillRect(o.X(x+.14),a,o.X(x+.86)-o.X(x+.14),Math.max(1.5,b-a));});o.g.globalAlpha=1;
+  const sum=r.q.reduce((a,b)=>a+b,0),w=r.q.filter(x=>x>0).length;$("qh").textContent=QT[qk]+": result of each quarter";$("qmsg").textContent=`Twenty quarters added up to ${money(sum,1)}. The fall of 2008 alone was ${money(r.y08,1)}.`;
+  $("kv_q").innerHTML=kvHTML([["Quarters that made money",w+" of 20"],["Average quarter",money(sum/20,1)],["Worst quarter",money(Math.min(...r.q),1)],["Fall of 2008",money(r.y08,1)]]);pin();}
+function sizes(){const k=picked("book",SIZES,"puts");$("size").innerHTML=SIZES[k].map((n,i)=>`<option value="${n}"${i===1?" selected":""}>${["Small","Medium","Large"][i]}: ${n} contracts</option>`).join("");}
+$("book").innerHTML=Object.keys(BOOKS).map(k=>`<option value="${k}">${BOOKS[k].t}</option>`).join("");sizes();
+$("qseg").innerHTML=[["puts","Puts"],["condor","Condor"],["owner","Index + puts"],["straddle","Straddle"]].map(x=>`<button data-q="${x[0]}" aria-pressed="${x[0]===qk}">${x[1]}</button>`).join("");
+$("book").addEventListener("change",()=>{sizes();begin();});["run","size"].forEach(i=>$(i).addEventListener("change",begin));
+function forward(k){for(let i=0;i<k&&G.d<lastD();i++){G.d++;if(play(G.run,G.k,G.n,G.A,G.d).st.out)break;if((NEWS[G.run]||{})[DATA[G.run].t[G.d]])break;}}
+document.addEventListener("click",e=>{const q=e.target.closest&&e.target.closest("[data-q]");if(q){qk=q.dataset.q;$("qseg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===q)));drawQ();return;}
+  const b=e.target.closest&&e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;pin();
+  if(a==="start"||a==="again")begin();else if(a==="hidden"){$("run").value="rnd";begin();$("c1").scrollIntoView();}
+  else if(a==="next")forward(1),drawLive();else if(a==="five")forward(5),drawLive();
+  else if(a==="undo"){if(G.A[G.d]&&G.A[G.d].length){G.A[G.d].pop();if(!G.A[G.d].length)delete G.A[G.d];}else if(G.d)G.d--;drawLive();}
+  else if(ACT[a]){(G.A[G.d]=G.A[G.d]||[]).push(a);drawLive();}
+});
+LAB.boot(()=>{drawLive();drawQ();});
+
+</script>
+</body>
+</html>

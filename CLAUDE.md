@@ -518,6 +518,10 @@ hedges tied to a mark. `lifeOf` splits the P&L by greek and must always add up t
 **Paper months** (`practice.html`) plays a themed trade through a real month. A round is `{i,k,risk,goal,stop,n,d,h}` under
 `ov-practice-v1`; everything else is computed from it by `setUp`, `netAt` and `runRule`. Its `M` table must match `W` in `real-months.html`.
 
+**Live through it** (`live.html`) replays one position on real S&P 500 closes with a broker's requirement. `play(run,k,n,acts,upto)`
+is pure, so undo, the fixed rules and the tables are all replays. The 2008 VIX is a fitted rule (`ruleVix`), because no daily
+file was reachable; if one turns up, replace it and rerun the tables, which are typed into the HTML and checked by `verify.js`.
+
 **Today** (`today.html`) reads every other page's saved state and writes none, except when a backup is loaded.
 `results()` keeps the latest result on each problem, exam question, drill and course day, and `weakList()` groups the
 misses by page. A new state key goes in its `KEYS`, and a new drill needs a line in its `DR` (the harness checks both).

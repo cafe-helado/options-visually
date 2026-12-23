@@ -3791,6 +3791,64 @@ PAGES["sheets"] = () => {
 };
 
 /* ═══ practice.html ═══ every rule replayed with WK's pricers and plain cash */
+PAGES["live"] = () => {
+  const X = load("live.html", ["DATA", "LONG", "QS", "setRnd", "play", "rule", "stopAt", "need", "mkt", "start", "worth", "why", "ruleVix", "dateOf", "NEWS", "SIZES", "BOOKS"]), P = proseOf("live.html"), T = tablesOf("live.html").filter(t => t.length > 1), W = load("real-months.html", ["W"]).W;
+  /* a second book: legs as [type 1 call 0 put, strike, contracts], priced by put-call parity from a call */
+  const vol = (S, K, V, n) => (20 + (V - 20) * Math.min(1, Math.sqrt(30 / n))) * Math.min(1.5, Math.max(0.8, 1 + 2 * Math.log(S / K)));
+  const px = (S, V, n, l) => { const c = WK.fxcall(S, l[1], n, vol(S, l[1], V, n), 0, 0); return l[0] ? c : c - S + l[1]; };
+  const vg = (S, V, n, l) => { const v = vol(S, l[1], V, n), f = x => WK.fxcall(S, l[1], n, x, 0, 0); return (f(v + 0.05) - f(v - 0.05)) / 0.1; }, hs = (S, V, n, l) => Math.max(0.03, 0.02 * V * vg(S, V, n, l));
+  const dl = (S, V, n, l) => { const v = vol(S, l[1], V, n), f = s => WK.fxcall(s, l[1], n, v, 0, 0); return (f(S + 0.01) - f(S - 0.01)) / 0.02 - (l[0] ? 0 : 1); };
+  const L = { puts: n => [[0, 90, -n]], condor: n => [[0, 90, -n], [0, 80, n], [1, 108, -n], [1, 118, n]], owner: n => [[0, 90, n]], straddle: n => [[1, 100, n], [0, 100, n]] };
+  const at = (run, d) => { const D = X.DATA[run]; return [100 * D.c[d] / D.c[0], D.vix[d], 90 - D.t[d]]; };
+  /* mode: 0 left alone, 1 stop at 5%, 2 hedged at every close. The broker's rule is written out for the short put only */
+  const sim = (run, k, n, mode) => { const N = X.DATA[run].c.length - 1, legs = L[k](n); let m = at(run, 0), cash = 1e5, sh = k === "owner" ? 100 * n : 0, out = null, E = [];
+    cash -= sh * m[0] * 1.0002; legs.forEach(l => { cash -= 100 * l[2] * px(...m, l) + 100 * Math.abs(l[2]) * hs(...m, l); });
+    for (let d = 0; d <= N; d++) { m = at(run, d); if (out !== null) { E.push(out); continue; }
+      const val = () => cash + sh * m[0] + legs.reduce((s, l) => s + 100 * l[2] * px(...m, l), 0), shut = () => { legs.forEach(l => { cash -= 100 * Math.abs(l[2]) * hs(...m, l); }); out = val() - 0.0002 * Math.abs(sh) * m[0]; };
+      const req = k === "puts" ? 100 * n * Math.max(0.15 * m[0] - Math.max(0, m[0] - 90), 9) + 0.25 * Math.abs(sh) * m[0] : 0;
+      if (d && val() < req) { shut(); E.push(out); E.called = d; continue; }
+      if (mode === 1 && d && val() < 95000) shut();
+      if (mode === 2) { const q = -Math.round(sh + legs.reduce((s, l) => s + 100 * l[2] * dl(...m, l), 0)); cash -= q * m[0] + 0.0002 * Math.abs(q) * m[0]; sh += q; }
+      E.push(out === null ? val() : out); }
+    return E; };
+  const about = (tpl, v, step) => says(P, tpl, Math.round(v / step) * step);
+  const end = E => E[E.length - 1] - 1e5, near = (a, b, t) => Math.abs(a - b) <= t;
+  yes("the page's book and a second one agree, every book and size", ["y08", "y15"].every(r => Object.keys(L).every(k => X.SIZES[k].every(n => { const p = X.play(r, k, n), E = sim(r, k, n, 0); return E.every((e, i) => near(e, p.E[i], 1.5)); }))));
+  yes("and with the stop and the daily hedge", ["y08", "y15"].every(r => [10, 20].every(n => near(end(sim(r, "puts", n, 1)), end(X.stopAt(r, "puts", n, 0.05).E), 1.5) && near(end(sim(r, "puts", n, 2)), end(X.rule(r, "puts", n, () => ["flat"]).E), 2.5))));
+  const S3 = [10, 20, 30].map(n => sim("y08", "puts", n, 0));
+  grid("three sizes", T[0], (row, i) => { const m = at("y08", 0), n = +row[0], l = [0, 90, -n]; return [100 * n * (px(...m, l) - hs(...m, l)), Math.min(...S3[i]) - 1e5, end(S3[i]), null]; });
+  yes("the broker closes 30 puts on November 19, and never 10 or 20", !S3[0].called && !S3[1].called && X.DATA.y08.t[S3[2].called] === 78 && T[0][3][4] === "Nov 19, 2008" && T[0][1][4] === "no" && T[0][2][4] === "no");
+  yes("the index makes its low the next day", X.DATA.y08.c.indexOf(Math.min(...X.DATA.y08.c)) === S3[2].called + 1);
+  const m0 = at("y08", 0), mE = at("y08", X.DATA.y08.c.length - 1), l30 = [0, 90, -30];
+  says(P, "thirty contracts would have lost {}", 3000 * (px(...mE, l30) - px(...m0, l30) + hs(...m0, l30))); says(P, "The forced close made it {}", -end(S3[2]));
+  says(P, "collected {}. The broker’s requirement on day one was {}, and you have $100,000", [3000 * (px(...m0, l30) - hs(...m0, l30)), 3000 * Math.max(15 - 10, 9)]); eq("30 puts promise", 30 * 100 * 90, 270000, 0); says(P, "Yes, it uses {}% of the account", 3000 * 9 / 1000);
+  /* twenty quarters, end to end */
+  const KN = { puts: 20, condor: 20, owner: 10, straddle: 10 }, Q = {}; X.QS.forEach(i => { X.setRnd(i); Object.keys(KN).forEach(k => (Q[k] = Q[k] || []).push(end(sim("rnd", k, KN[k], 0)))); [1, 2].forEach(m => (Q["m" + m] = Q["m" + m] || []).push(end(sim("rnd", "puts", 20, m)))); });
+  const avg = a => a.reduce((s, x) => s + x, 0) / a.length;
+  eq("twenty quarters", X.QS.length, 20, 0);
+  grid("quarters", T[1], (row, i) => { const k = ["puts", "condor", "owner", "straddle"][i], q = Q[k]; return [q.filter(x => x > 0).length, avg(q), Math.min(...q), end(sim("y08", k, KN[k], 0))]; });
+  grid("the stop", T[2], (row, i) => [0, 1, 2].map(m => i < 2 ? end(sim(["y08", "y15"][i], "puts", 20, m)) : avg(m ? Q["m" + m] : Q.puts)));
+  says(P, "One fall like 2008 costs about {} of them", -end(S3[1]) / avg(Q.puts)); says(P, "made {} in one fall", end(sim("y08", "straddle", 10, 0))); about("lost about {} on the way", -20 * avg(Q.straddle), 100); says(P, "lost money in {} of the 20", Q.straddle.filter(x => x < 0).length);
+  about("In 2008 the stop saved about {}", end(sim("y08", "puts", 20, 1)) - end(S3[1]), 100); says(P, "turned a loss of {}", -end(sim("y15", "puts", 20, 0))); about("lowered the average by about {}", avg(Q.puts) - avg(Q.m1), 100);
+  yes("the stop fires once in twenty quarters", Q.puts.filter((x, i) => Math.abs(x - Q.m1[i]) > 1).length === 1);
+  says(P, "at −{}% in 2008 and −{}% in 2015", ["y08", "y15"].map(r => -end(sim(r, "puts", 20, 1)) / 1000)); says(P, "Five puts in 2008 lost {}", -end(sim("y08", "puts", 5, 0)));
+  const E5 = sim("y15", "puts", 20, 1); yes("the 2015 stop sells on August 24", X.DATA.y15.t[E5.findIndex(e => e < 95000)] === 14 && !sim("y08", "puts", 5, 0).called && Math.min(...sim("y08", "puts", 5, 0)) > 80000);
+  const i = X.DATA.y15.t.indexOf(14), a = at("y15", i - 1), b = at("y15", i), pl = [0, 90, 1], mid = [b[0], a[1], a[2]];
+  says(P, "The put has {} days left", a[2]); says(P, "a vol of {} on Friday and {} on Monday", [vol(a[0], 90, a[1], a[2]), vol(b[0], 90, b[1], b[2])]); says(P, "each put goes from {} to {}", [px(...a, pl), px(...b, pl)]); says(P, "that is a loss of {} in one day", 2000 * (px(...b, pl) - px(...a, pl)));
+  says(P, "Move only the index, and the loss is {}. The rest, {}", [2000 * (px(...mid, pl) - px(...a, pl)), 2000 * (px(...b, pl) - px(...mid, pl))]); yes("vol is the larger half", px(...b, pl) - px(...mid, pl) > px(...mid, pl) - px(...a, pl)); says(P, "down {}%. The VIX closes at {}", [100 * (1 - b[0] / a[0]), b[1]]); says(P, "the VIX is at {}", a[1]);
+  /* the 2008 rule, rebuilt */
+  const D = X.DATA.y08, all = D.back.concat(D.c), rv = t => { const n = D.back.length + D.t.indexOf(t); let v = Math.pow(100 * Math.log(all[1] / all[0]), 2); for (let j = 2; j <= n; j++) v = 0.94 * v + 0.06 * Math.pow(100 * Math.log(all[j] / all[j - 1]), 2); return 8.6 + 0.38 * Math.sqrt(252 * v) + 1.13 * 100 * (1 - all[n] / Math.max(...all.slice(n - 19, n + 1))); };
+  says(P, "For October 9, 2008 it gives {}, and the published close was {}", [rv(37), 63.92]); says(P, "For October 27 it gives {} against {}", [rv(55), 80.06]); says(P, "for November 20 it gives {} against {}", [rv(79), 80.86]);
+  yes("those are the right days", X.dateOf("y08", D.t.indexOf(37)) === "Oct 9, 2008" && X.dateOf("y08", D.t.indexOf(55)) === "Oct 27, 2008" && X.dateOf("y08", D.t.indexOf(79)) === "Nov 20, 2008");
+  yes("every news line sits on a trading day", ["y08", "y15"].every(r => Object.keys(X.NEWS[r]).every(t => X.DATA[r].t.includes(+t))) && X.dateOf("y08", D.t.indexOf(13)) === "Sep 15, 2008" && X.dateOf("y08", D.t.indexOf(27)) === "Sep 29, 2008" && X.dateOf("y08", D.t.indexOf(71)) === "Nov 12, 2008" && X.dateOf("y15", X.DATA.y15.t.indexOf(38)) === "Sep 17, 2015");
+  /* the long file against the months on Real months, and 2015 against the long file */
+  const c = X.LONG.c.split(" ").map(Number), v = X.LONG.v.split(" ").map(x => x / 10), g = X.LONG.g.split("").map(Number); let day = 0; const byDay = {}; g.forEach((x, j) => { day += x; byDay[day] = j; });
+  const off = (Date.parse("2015-08-10") - Date.parse("2014-01-03")) / 864e5; yes("the 2015 run is a slice of the long file", X.DATA.y15.t.every((t, j) => { const q = byDay[off + t]; return q !== undefined && near(c[q], X.DATA.y15.c[j], 0.51) && near(v[q], X.DATA.y15.vix[j], 0.051); }));
+  yes("and matches the months on Real months", W.every(w => c.some((x, j) => j + 21 < c.length && near(v[j], w[1], 0.051) && w[2].every((r, q) => near(1e4 * (c[j + q + 1] / c[j + q] - 1), r, 6.5)))));
+  /* a day's split adds up, and an undone action leaves no trace */
+  yes("the split of a day adds up", [5, 19, 40].every(d => { const s = X.play("y08", "condor", 20, {}, d - 1).st, x = X.mkt("y08", d - 1), y = X.mkt("y08", d), w = X.why(s, x, y); return near(w.S + w.V + w.t, X.worth(s, y) - X.worth(s, x), 1e-6); }));
+  yes("a spread never needs more than its width", ["y08", "y15"].every(r => X.DATA[r].t.every((t, d) => X.need(X.start(r, "condor", 10), X.mkt(r, d)) <= 10000 + 1e-6)));
+};
 PAGES["today"] = () => {
   const X = load("today.html", ["DR", "KEYS", "results", "weakList", "drillsDue", "jobsFor", "unpack", "backup", "PROB", "STUDY", "COURSE"]), G = load("program.html", ["DRILLS", "dueList"]), has = (p, c) => new RegExp('id="' + c + '"').test(fs.readFileSync(path.join(ROOT, p + ".html"), "utf8"));
   yes("every drill has a chapter, and every chapter exists", Object.keys(G.DRILLS).sort().join() === Object.keys(X.DR).sort().join() && Object.values(X.DR).every(d => has(...d[1].split("#"))));
