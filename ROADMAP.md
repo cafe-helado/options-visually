@@ -78,7 +78,8 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 45. **Done.** Problems and exam questions for `what-moved.html`: the four sums on new numbers, and what an evening can and cannot tell you.
 46. **Done** as a table in `book-lab.html` chapter 02, which already had the monthly figure. Two trades at once: a figure that adds a second theme to an open book and shows whether the bad days fall on the same evenings, from the 59 real months.
 47. **Done** as `practice.html` chapter 04, “Stay or go?”. The exit, practiced: real months stopped at the moment a rule fires, where the reader decides and then sees all the ways the month could have gone from days like it.
-48. Read the six newest companions (`builder`, `what-moved`, `manage`, `book-lab`, `account`, `event-days`) in one sitting for repeated advice, and keep each piece in one place.
+48. **Done**, nothing worth cutting, one link added. Read the six newest companions (`builder`, `what-moved`, `manage`, `book-lab`, `account`, `event-days`) in one sitting for repeated advice, and keep each piece in one place.
+49. **Done.** In the paper book: guess the cause before each mark, with a running count, and a calendar file of the expiry dates.
 
 ---
 

@@ -4131,7 +4131,7 @@ PAGES["real-months"] = () => {
 
 /* ═══ paper.html ═══ payoffs by hand at the strikes, chances from the breakevens, and a trade followed with WK's pricer */
 PAGES["paper"] = () => {
-  const M = load("paper.html", ["ahead", "THEMES", "best", "cleanBook", "lifeOf", "netOf", "costOf", "fillLegs", "oneSet", "planOf", "stress", "totals", "addMark", "endTrade", "review", "recordCSV", "demoBook", "heldAt", "POS", "needed", "habits", "pathOf"]);
+  const M = load("paper.html", ["ahead", "THEMES", "best", "cleanBook", "lifeOf", "netOf", "costOf", "fillLegs", "oneSet", "planOf", "stress", "totals", "addMark", "endTrade", "review", "recordCSV", "demoBook", "heldAt", "POS", "needed", "habits", "pathOf", "guessAt", "guesses", "icsOf"]);
   const P = proseOf("paper.html"), px = (l, S, d, dv) => l[1] === "s" ? S : l[3] - d <= 0 ? Math.max(0, l[1] === "c" ? S - l[2] : l[2] - S) : (l[1] === "c" ? WK.call : WK.put)(S, l[2], l[3] - d, l[4] + 100 * dv);
   const L = { event: [[-1, "p", 100, 8, 60], [-1, "c", 100, 8, 60], [1, "p", 90, 8, 62], [1, "c", 110, 8, 58]], premium: [[-1, "p", 95, 45, 23], [1, "p", 90, 45, 26], [-1, "c", 105, 45, 18], [1, "c", 110, 45, 16]],
     skew: [[1, "p", 98, 45, 21], [-2, "p", 91, 45, 25], [1, "p", 84, 45, 30]], term: [[-1, "c", 100, 30, 30], [1, "c", 100, 60, 28]], cheap: [[1, "c", 100, 90, 22], [1, "p", 100, 90, 22]], hedge: [[1, "p", 95, 60, 32], [-1, "p", 80, 60, 38]] };
@@ -4191,6 +4191,14 @@ PAGES["paper"] = () => {
   const csv = M.recordCSV([{ ...B.trades[0], name: '=1+1,"x"' }]); yes("a name cannot become a spreadsheet formula", csv.includes('"\'=1+1,""x"""'));
   yes("0.92 to the 14th is 0.31", Math.abs(0.92 ** 14 - 0.31) < 0.005);
   yes("chapter 05's example adds up", P.includes("Delta made $1,100, vega made −$150 and the rest is small") && Math.abs(900 - (1100 - 150)) <= 60);
+  { /* the guess at a mark, against causes worked out by bumping; and the calendar file */
+    const T = M.demoBook().trades; let n = 0, ok = 0, same = true; const four = ["delta", "gamma", "theta", "vega"];
+    T.forEach(t => t.marks.forEach((m, i) => { if (!i) return; const L = M.heldAt(t, i - 1), a = t.marks[i - 1], f = (S, d, v) => L.reduce((s, l) => s + l.qty * (l.type === "stock" ? S : 100 * (l.days - d <= 0 ? Math.max(0, l.type === "call" ? S - l.K : l.K - S) : WK[l.type](S, l.K, l.days - d, l.vol + 100 * v))), 0), h = 0.02, w = f(a.S, a.day, a.dv), up = f(a.S + h, a.day, a.dv), dn = f(a.S - h, a.day, a.dv), D = m.S - a.S; if (L.some(l => l.type !== "stock" && l.days - a.day < 1)) return;
+      const p = [(up - dn) / 2 / h * D, (up - 2 * w + dn) / h / h / 2 * D * D, (f(a.S, a.day + 0.01, a.dv) - f(a.S, a.day - 0.01, a.dv)) / 0.02 * (m.day - a.day), (f(a.S, a.day, a.dv + 2e-4) - f(a.S, a.day, a.dv - 2e-4)) / 4e-4 * (m.dv - a.dv)].map(Math.abs), top = Math.max(...p);
+      four.forEach((g, j) => { m.g = g; const r = M.guessAt(t, i); if (Math.abs(p[j] / top - 0.9) > 0.01 && r.ok !== (p[j] >= 0.9 * top)) same = false; }); m.g = four[n % 4]; n++; ok += M.guessAt(t, i).ok ? 1 : 0; }));
+    yes("a guess is right when that cause was the largest", same && n > 10); const G = M.guesses(T); yes("  and the count adds up", G.n === n && G.ok === ok); const cb = M.cleanBook(JSON.parse(JSON.stringify({ trades: T }))); yes("  a saved book keeps the guesses, and drops nonsense", M.guesses(cb.trades).ok === ok && M.cleanBook({ trades: [{ ...T[0], marks: T[0].marks.map(m => ({ ...m, g: "<b>" })) }] }).trades[0].marks.every(m => m.g === undefined));
+    const t = { id: 3, name: "Fund, one; two", d0: Date.UTC(2026, 11, 23) / 864e5, S0: 100, out: "At half, or\n21 days " + "é".repeat(60), legs: [{ qty: -1, type: "put", K: 95, days: 30, vol: 30, paid: 1 }, { qty: 1, type: "put", K: 90, days: 58, vol: 30, paid: 1 }, { qty: 100, type: "stock", paid: 100 }], marks: [{ day: 0, S: 100, dv: 0 }], adj: [], end: null }, I = M.icsOf([t, { ...t, end: { kept: true, cost: 0 } }], "20261223T120000Z"), un = I.replace(/\r\n /g, "");
+    yes("calendar: a week left on January 15, expiries on January 22 and February 19", [...un.matchAll(/DTSTART;VALUE=DATE:(\d+)/g)].map(m => m[1]).join() === "20270115,20270122,20270219"); yes("  lines fold, text is escaped, closed trades stay out", I.split("\r\n").every(l => Buffer.byteLength(l) <= 75) && un.includes("SUMMARY:One week left: Fund\\, one\\; two") && un.includes("At half\\, or\\n21 days") && (un.match(/BEGIN:VEVENT/g) || []).length === 3 && new Set([...un.matchAll(/UID:(.*)/g)].map(m => m[1])).size === 3); }
 };
 
 /* ═══ simulators.html ═══

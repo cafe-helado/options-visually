@@ -197,6 +197,7 @@
   </div>
   <div class="prose">
     <p class="lead">For each open trade enter the date, the stock price and the change in implied vol <b>since you opened it</b>. You do not have to know that last one. Add up what the options are worth on your screen, at the middle of the market, and type it. Count what you owe as less than zero. The page finds the vol change that gives that value.</p>
+    <p>Before you press the button, say what you think moved the trade most. The page tells you if you were right and keeps the count. If that is hard, <a href="what-moved.html">practice on real evenings</a> first.</p>
     <p>You can also add a stock hedge at the price you just marked. A trade about movement, such as the straddle, needs one, or your result will be mostly direction.</p>
     <p>The limits compare the whole book with two bad days. In one, every stock falls 10% and every vol rises 10 points. In the other, every stock rises 10% and vol falls 3. The worse of the two should cost less than 8% of the account. Different names do not save you on days like these, so the page does not pretend they do.</p>
   </div>
@@ -206,6 +207,8 @@
     <div class="tblwrap"><table class="bk" id="tot"></table></div>
     <div id="lims"></div>
     <div id="open"></div>
+    <p class="say1" id="guessmsg"></p>
+    <div class="btnrow" id="icsb" hidden><button class="act ghost" data-act="ics">Save the expiry dates to a calendar file</button></div>
   </div>
 </section>
 
@@ -351,7 +354,7 @@ const str=(x,n)=>typeof x==="string"?x.slice(0,n):"",fin=(x,d)=>typeof x==="numb
 /* a book from storage or a file is not trusted: keep only what has the right shape */
 window.cleanBook=o=>{const s=fresh();if(!o||typeof o!=="object")return s;s.acct=Math.max(1,fin(o.acct,1e5));s.risk=Math.min(100,Math.max(0.01,fin(o.risk,1)));s.half=Math.max(0,fin(o.half,0.05));
   (Array.isArray(o.trades)?o.trades:[]).slice(0,1000).forEach((t,i)=>{if(!t||typeof t!=="object")return;const legs=(Array.isArray(t.legs)?t.legs:[]).filter(L=>L&&["call","put","stock"].includes(L.type)&&isFinite(L.qty)&&isFinite(L.paid)&&(L.type==="stock"||(L.K>0&&L.days>=0&&L.vol>0))).slice(0,20).map(L=>L.type==="stock"?{qty:+L.qty,type:L.type,paid:+L.paid}:{qty:+L.qty,type:L.type,K:+L.K,days:+L.days,vol:+L.vol,paid:+L.paid});
-    const marks=(Array.isArray(t.marks)?t.marks:[]).filter(m=>m&&fin(m.day,-1)>=0&&fin(m.S,0)>0&&isFinite(m.dv)).map(m=>({day:m.day,S:m.S,dv:m.dv}));
+    const marks=(Array.isArray(t.marks)?t.marks:[]).filter(m=>m&&fin(m.day,-1)>=0&&fin(m.S,0)>0&&isFinite(m.dv)).map(m=>["delta","gamma","theta","vega"].includes(m.g)?{day:m.day,S:m.S,dv:m.dv,g:m.g}:{day:m.day,S:m.S,dv:m.dv});
     if(!legs.length||!marks.length||!(fin(t.S0,0)>0)||!isFinite(t.d0))return;
     s.trades.push({id:i+1,theme:TH(t.theme).k,name:str(t.name,24),d0:+t.d0,S0:t.S0,legs,why:str(t.why,240),out:str(t.out,240),plan:t.plan===null?null:fin(t.plan,0),cost:Math.max(0,fin(t.cost,0)),marks,
       adj:(Array.isArray(t.adj)?t.adj:[]).filter(a=>a&&isFinite(a.qty)&&fin(a.px,0)>0&&Number.isInteger(a.i)&&a.i>=0&&a.i<marks.length).map(a=>({i:a.i,qty:+a.qty,px:a.px})),end:t.end&&typeof t.end==="object"?{kept:!!t.end.kept,cost:Math.max(0,fin(t.end.cost,0))}:null});});
@@ -409,7 +412,7 @@ function openTrade(){
 }
 
 /* ── 04 · marking ── */
-const last=t=>t.marks[t.marks.length-1],GK=["delta","gamma","theta","vega","other"];
+const last=t=>t.marks[t.marks.length-1],GK=["delta","gamma","theta","vega","other"],GW={delta:"Direction",gamma:"The size of the move",theta:"Time",vega:"The change in vol"};
 window.stress=(t,ds,dv)=>{const n=t.marks.length-1,m=t.marks[n],L=heldAt(t,n);return bookAt(L,m.S*(1+ds),m.day,m.dv+dv,t.S0).t.pl-bookAt(L,m.S,m.day,m.dv,t.S0).t.pl;};
 window.totals=T=>{const o={dollar:0,gamma1:0,theta:0,vega:0,net:0,down:0,up:0,themeDown:{},themeUp:{}};T.filter(t=>!t.end).forEach(t=>{const n=t.marks.length-1,m=t.marks[n],g=bookAt(heldAt(t,n),m.S,m.day,m.dv,t.S0).t,d=stress(t,-0.1,0.1),u=stress(t,0.1,-0.03);
   o.dollar+=g.delta*m.S;o.gamma1+=g.gamma*m.S*m.S/100;o.theta+=g.theta;o.vega+=g.vega;o.net+=netOf(t);o.down+=d;o.up+=u;o.themeDown[t.theme]=(o.themeDown[t.theme]||0)+d;o.themeUp[t.theme]=(o.themeUp[t.theme]||0)+u;});return o;};
@@ -427,11 +430,19 @@ function drawBook(){
     return `<div class="trd"><h3>${safe(t.name)} <span class="lb" style="display:inline">${TH(t.theme).t}, opened ${isoDay(t.d0)}</span></h3><p class="q">${t.legs.concat(t.adj.map(a=>({qty:a.qty,type:"stock",paid:a.px}))).map(L=>legName(L,t.d0)).join("; ")}</p><p class="q"><b>Why:</b> ${safe(t.why)}<br><b>Out:</b> ${safe(t.out)}</p>
 <div class="tblwrap"><table class="bk"><tr><th class="nw">Marked ${isoDay(t.d0+m.day)}</th>${GK.map(k=>"<th>"+PART[k]+"</th>").join("")}<th>Total</th></tr>${d?`<tr><td>Since the last mark</td>${partRow(d)}<td>${money(d.total)}</td></tr>`:""}<tr><td>Since the open</td>${partRow(f)}<td>${money(GK.reduce((s,k)=>s+f[k],0))}</td></tr></table></div>
 <p class="say1">Stock ${m.S.toFixed(2)}, vol ${m.dv<0?"−":"+"}${Math.abs(100*m.dv).toFixed(1)} points since the open. Options worth ${money(bookAt(t.legs.filter(L=>L.type!=="stock"),m.S,m.day,m.dv,t.S0).t.val)}. P&amp;L after costs: <b>${money(netOf(t))}</b>. Delta ${cnt(g.delta)} shares, theta ${money(g.theta)} a day, vega ${money(g.vega)} a point.</p>
-<div class="fld"><label>Date<input class="in1" type="date" data-f="d" value="${isoDay(Math.max(t.d0+m.day,today()))}"></label><label>Stock price<input class="in1" data-f="S" inputmode="decimal" value="${m.S}"></label><label>Vol change since the open, points<input class="in1" data-f="v" inputmode="text" value="${+(100*m.dv).toFixed(2)}"></label><label>Or type what the options are worth now, $<input class="in1" data-f="w" inputmode="text" placeholder="${Math.round(bookAt(t.legs.filter(L=>L.type!=="stock"),m.S,m.day,m.dv,t.S0).t.val)}"></label></div>
-<div class="btnrow"><button class="act" data-act="mark" data-t="${t.id}">Mark it</button><button class="act ghost" data-act="flat" data-t="${t.id}">Hedge to flat with stock</button><button class="act ghost" data-act="close1" data-t="${t.id}">Close, as planned</button><button class="act ghost" data-act="close0" data-t="${t.id}">Close, off plan</button></div><p class="say1 flag" data-msg></p></div>`;}).join("")||'<p class="say1">No open trades. Plan one in chapter 03, or load the example to see how the page reads.</p>';
-  $("bookbtns").style.display=ST.trades.length?"none":"";
+<div class="fld"><label>Date<input class="in1" type="date" data-f="d" value="${isoDay(Math.max(t.d0+m.day,today()))}"></label><label>Stock price<input class="in1" data-f="S" inputmode="decimal" value="${m.S}"></label><label>Vol change since the open, points<input class="in1" data-f="v" inputmode="text" value="${+(100*m.dv).toFixed(2)}"></label><label>Or type what the options are worth now, $<input class="in1" data-f="w" inputmode="text" placeholder="${Math.round(bookAt(t.legs.filter(L=>L.type!=="stock"),m.S,m.day,m.dv,t.S0).t.val)}"></label><label>Before you mark: what moved it most?<select class="in1" data-f="g"><option value="">I have not guessed</option>${GK.slice(0,4).map(k=>`<option value="${k}">${GW[k]}</option>`).join("")}</select></label></div>
+${(r=>r?`<p class="say1">You said ${GW[r.said].toLowerCase()}. ${r.ok?"Right.":"The largest was "+GW[r.top].toLowerCase()+"."}</p>`:"")(guessAt(t,n))}<div class="btnrow"><button class="act" data-act="mark" data-t="${t.id}">Mark it</button><button class="act ghost" data-act="flat" data-t="${t.id}">Hedge to flat with stock</button><button class="act ghost" data-act="close1" data-t="${t.id}">Close, as planned</button><button class="act ghost" data-act="close0" data-t="${t.id}">Close, off plan</button></div><p class="say1 flag" data-msg></p></div>`;}).join("")||'<p class="say1">No open trades. Plan one in chapter 03, or load the example to see how the page reads.</p>';
+  $("bookbtns").style.display=ST.trades.length?"none":"";const gs=guesses(ST.trades);$("guessmsg").textContent=gs.n?"Your guesses: "+gs.ok+" of "+gs.n+" right.":"";$("icsb").hidden=!O.some(t=>t.legs.some(L=>L.type!=="stock"&&L.days>last(t).day));
   drawReview();
 }
+/* the reader's guess at a mark: right if the cause named is the largest of the four, or within a tenth of it */
+window.guessAt=(t,i)=>{const g=i>0&&t.marks[i]&&t.marks[i].g;if(!g)return null;const s=split(heldAt(t,i-1),t.S0,t.marks[i-1],t.marks[i]),four=GK.slice(0,4),top=four.reduce((a,b)=>Math.abs(s[b])>Math.abs(s[a])?b:a);return {said:g,top,ok:Math.abs(s[g])>=0.9*Math.abs(s[top])};};
+window.guesses=T=>{const o={n:0,ok:0};T.forEach(t=>t.marks.forEach((_,i)=>{const r=guessAt(t,i);if(r){o.n++;o.ok+=r.ok?1:0;}}));return o;};
+/* a calendar file: for each open trade, the day with a week left and every expiry */
+window.icsOf=(T,stamp)=>{const E=x=>String(x).replace(/\\/g,"\\\\").replace(/\r?\n/g,"\\n").replace(/([,;])/g,"\\$1"),dt=n=>isoDay(n).replace(/-/g,""),fold=l=>{const o=[];let c="",n=0;for(const ch of l){const b=new TextEncoder().encode(ch).length;if(n+b>73){o.push(c);c=" ";n=1;}c+=ch;n+=b;}o.push(c);return o.join("\r\n");},L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Options visually//Paper book//EN"];
+  T.filter(t=>!t.end).forEach(t=>{const now=last(t).day,ends=[...new Set(t.legs.filter(x=>x.type!=="stock"&&x.days>now).map(x=>x.days))].sort((a,b)=>a-b),ev=[];if(ends.length&&ends[0]-7>now)ev.push([ends[0]-7,"One week left: "+t.name]);ends.forEach(d=>ev.push([d,"Options expire: "+t.name]));
+    ev.forEach(([d,s])=>L.push("BEGIN:VEVENT","UID:paper-"+t.id+"-"+t.d0+"-"+d+(s[1]==="n"?"w":"x")+"@options-visually","DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+dt(t.d0+d),"DTEND;VALUE=DATE:"+dt(t.d0+d+1),"SUMMARY:"+E(s),"DESCRIPTION:"+E("Your exit rule: "+t.out),"TRANSP:TRANSPARENT","END:VEVENT"));});
+  L.push("END:VCALENDAR");return L.map(fold).join("\r\n")+"\r\n";};
 /* add a mark; the same day replaces that day's mark unless a hedge hangs on it */
 window.addMark=(t,day,S,dv)=>{const m=last(t);if(!(S>0)||!isFinite(dv)||!isFinite(day))return "Enter a date, a price and a vol change.";if(day<m.day)return "That date is before the last mark, "+isoDay(t.d0+m.day)+".";if(t.legs.some(L=>L.vol&&L.vol/100+dv<=0))return "That vol change would take a leg to zero vol or below.";
   const n=t.marks.length-1;if(day===m.day&&n>0&&!t.adj.some(a=>a.i===n))t.marks[n]={day,S,dv};else t.marks.push({day,S,dv});return "";};
@@ -487,10 +498,12 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   else if(t&&["mark","flat","close1","close0"].includes(a)){const card=b.closest(".trd"),v=k=>card.querySelector('[data-f="'+k+'"]').value,m=last(t),day=dayNo(v("d"))-t.d0,S=numOf(v("S")),dv=numOf(v("v"))/100;let err="";
     if(day!==m.day||S!==m.S||Math.abs(dv-m.dv)>1e-9||a==="mark")err=addMark(t,day,S,dv);
     if(err){card.querySelector("[data-msg]").textContent=err;return;}
+    if(a==="mark"&&v("g")&&t.marks.length>1)last(t).g=v("g");
     if(a==="flat"){const n=t.marks.length-1,z=last(t),q=-Math.round(bookAt(heldAt(t,n),z.S,z.day,z.dv,t.S0).t.delta);if(q)t.adj.push({i:n,qty:q,px:z.S});}
     if(a==="close1"||a==="close0")endTrade(t,a==="close1",ST.half);
     store();drawBook();}
   else if(a==="demo"){ST=demoBook();store();drawBook();$("bookmsg").textContent="This is a made-up month. Clear it in chapter 05 before you start your own.";$("iomsg").textContent="";}
+  else if(a==="ics"){give("paper-book-dates.ics",icsOf(ST.trades,new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z"),"text/calendar");$("bookmsg").textContent="Saved. Open the file to add the dates to your calendar.";}
   else if(a==="csv")give("paper-record.csv",recordCSV(ST.trades),"text/csv");
   else if(a==="save")give("paper-book.json",JSON.stringify(ST),"application/json");
   else if(a==="reset"){if(!sure){sure=1;$("iomsg").textContent="This deletes every trade in the book. Save a backup first if you want one, then press Clear again.";return;}sure=0;ST=fresh();store();drawBook();$("bookmsg").textContent="";$("iomsg").textContent="The book is empty.";}
