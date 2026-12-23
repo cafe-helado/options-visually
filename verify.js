@@ -4008,7 +4008,7 @@ PAGES["event-days"] = () => {
   yes("the best evening made more than the straddle had cost", top[0][0] > two(100, 30, D[top[0][1]][1])); const f = D.findIndex(x => x[0] === "2015-08-17"), z = D.findIndex(x => x[0] === "2015-08-25"); let w = 1; for (let i = f + 1; i <= z; i++) w *= 1 + D[i][2] / 100; yes("the index fell 11% in six days, three weeks before", z - f === 6 && Math.round(100 * (1 - w)) === 11);
 };
 PAGES["where-to-look"] = () => {
-  const X = load("where-to-look.html", ["reading", "words", "clean", "addTo", "rank", "G", "rule"]), W = load("real-months.html", ["W"]).W, P = proseOf("where-to-look.html"), T = tablesOf("where-to-look.html").filter(t => t.length);
+  const X = load("where-to-look.html", ["reading", "words", "clean", "addTo", "rank", "G", "rule", "pairs", "apart", "tested"]), W = load("real-months.html", ["W"]).W, P = proseOf("where-to-look.html"), T = tablesOf("where-to-look.html").filter(t => t.length);
   /* the pairs again from the months: log changes squared, added up, times 252 over 21 */
   const rv = w => 100 * Math.sqrt(252 / w[2].length * w[2].reduce((s, x) => s + Math.log(1 + x / 1e4) ** 2, 0)), Z = W.slice(1).map((w, i) => { const r = rv(w); return [w[1] - rv(W[i]), (w[1] - r) * (w[1] + r) / 2 / w[1], w[0]]; });
   yes("58 pairs, each as computed from the record", X.G.length === 58 && Z.every((z, i) => Math.abs(z[0] - X.G[i][0]) < 0.006 && Math.abs(z[1] - X.G[i][1]) < 0.006 && new Date(z[2] + "T12:00:00Z").toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }) === X.G[i][2]));
@@ -4026,6 +4026,11 @@ PAGES["where-to-look"] = () => {
   /* chapter 04 */
   const c = WK.call(100, 100, 8, 60), p = WK.put(100, 100, 8, 60), sd = 0.6 * Math.sqrt(8 / 365), inside = h => PN((Math.log(1 + h / 100) - 0.045 * 8 / 365) / sd + sd / 2) - PN((Math.log(1 - h / 100) - 0.045 * 8 / 365) / sd + sd / 2);
   says(P, "has a straddle worth {}", [c + p]); says(P, "the band is {} each way", [0.85 * (c + p)]); says(P, "A standard deviation is wider, {}, and holds the stock about {}% of the time", [100 * sd, 100 * inside(100 * sd)]); yes("the band holds it half the time", Math.abs(inside(0.85 * (c + p)) - 0.5) < 0.01);
+  { /* the log against itself: 100 weekdays of made-up readings, paired here by hand */
+    const day0 = Date.UTC(2026, 0, 5) / 864e5, lg = []; for (let k = 0; lg.length < 100; k++) { const D = new Date((day0 + k) * 864e5); if (D.getUTCDay() % 6 === 0) continue; const i = lg.length; lg.push({ d: D.toISOString().slice(0, 10), v: 18 + (i * 7 % 11) / 2, q: 20, r: 12 + (i * 5 % 13) / 2, a: 16, p: 20 + (i * 3 % 7) / 2 }); }
+    const at = {}; lg.forEach(x => at[Date.parse(x.d) / 864e5] = x); const own = []; lg.forEach(x => { const n = Date.parse(x.d) / 864e5; for (const k of [30, 29, 31, 28, 32, 33, 34]) if (at[n + k]) { own.push([x.v, at[n + k].r, k]); break; } });
+    const p = X.pairs(lg); yes("the log pairs each vol with the 21 days that followed", p.length === own.length && p.length > 70 && p.every((z, i) => z.v === own[i][0] && (z.r === own[i][1] || own[i][2] === 29 || own[i][2] === 31))); let c = 1, z = Date.parse(p[0].d); p.forEach(q => { if (Date.parse(q.d) - z >= 30 * 864e5) { c++; z = Date.parse(q.d); } }); eq("  and counts the months that do not overlap", X.apart(p), c, 0);
+    const t = X.tested(lg), av = p.reduce((s, q) => s + q.v - q.r, 0) / p.length; yes("  the average and the ranks are said", t.length === 3 && t[0][1] === "+" + av.toFixed(1) + " points on average" && t[2][2].includes(" on " + lg.slice(0, -1).filter(q => q.p - q.a < lg[99].p - lg[99].a).length + " of the 99 days")); yes("  one reading says to wait, none says nothing", X.tested([{ d: "2026-01-05", v: 17 }])[0][1] === "not yet" && X.tested([]).length === 0); says(P, "Then the options cost {} points more than what followed", [17 - 13]); }
 };
 PAGES["account"] = () => {
   const X = load("account.html", ["credit", "cost", "small", "taxed"]), P = proseOf("account.html"), cr = w => 100 * (WK.put(100, 95, 30, 30) - WK.put(100, 95 - w, 30, 30));

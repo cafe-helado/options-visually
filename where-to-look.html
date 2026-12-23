@@ -78,10 +78,13 @@
     <div class="tblwrap"><table class="bk" id="say" style="min-width:0"></table></div>
     <div class="btnrow" style="margin-top:14px"><button class="act" type="button" data-act="keep">Write it down</button><button class="act ghost" type="button" data-act="drop">Remove the last one</button></div>
     <p class="simmsg" id="msg" role="status"></p>
-    <div class="tblwrap"><table class="bk" id="log"></table></div></div></figure>
+    <div class="tblwrap"><table class="bk" id="log"></table></div>
+    <h3 id="testh" hidden style="margin:22px 0 4px">What your log says about each theme</h3><div class="tblwrap"><table class="bk" id="test" style="min-width:0"></table></div></div></figure>
   <div class="prose">
     <p>The boxes open with an example. With a VIX of 17 the options price an ordinary day at 1.07%. The index has been moving at 12, so they cost 5 points more than the recent past. The three-month vol of 20 needs 21.3 in the two months after the first. And the low put costs 5 points more than the middle.</p>
-    <p>The log stays in this browser. <a href="today.html">Today</a> asks for the next reading on weekdays once you have started, and its backup includes the log. Free sites rarely give you the history of one stock’s vol, so after two months your own list is something you could not have looked up.</p></div>
+    <p>The log stays in this browser. <a href="today.html">Today</a> asks for the next reading on weekdays once you have started, and its backup includes the log. Free sites rarely give you the history of one stock’s vol, so after two months your own list is something you could not have looked up.</p>
+    <p>The log also checks itself. Suppose you wrote 17 for the one-month vol, and the reading a month later says that the last 21 days moved at 13. Then the options cost 4 points more than what followed. That is the whole case for selling premium, tested on prices you saw. The page pairs readings that are 28 to 34 days apart and adds them up.</p>
+    <p>It cannot test the other two themes that way, because five vols do not say what a calendar or a low put earned. For those it tells you how unusual today is against your own list. Whether unusual pays is what the paper book is for.</p></div>
   <div class="mline">later vol = √( ( 90 × q² − 30 × v² ) ÷ 60 )</div>
   <p class="mread"><b>Reads as:</b> take the first month’s variance out of the three months, and spread what is left over the two months that remain. Here q is the three-month vol and v the one-month vol.</p>
   <details class="drop how"><summary>Do the example by hand</summary><ol>
@@ -162,11 +165,23 @@ const clean=o=>(o&&Array.isArray(o.log)?o.log:[]).filter(e=>e&&/^\d{4}-\d\d-\d\d
 /* one row a date, in order */
 const addTo=(log,e)=>log.filter(x=>x.d!==e.d).concat([e]).sort((a,b)=>a.d<b.d?-1:1);
 const rank=(log,k)=>{const h=log.filter(x=>k in x),z=h[h.length-1];return z?{n:h.length-1,below:h.slice(0,-1).filter(x=>x[k]<z[k]).length}:null;};
+/* the log against itself: each one-month vol, less the vol of the 21 days up to a reading 28 to 34 days later. The closest to 30 days is used. */
+const dayOf=s=>Date.parse(s+"T00:00:00Z")/864e5;
+const pairs=log=>log.filter(x=>"v" in x).map(x=>{const c=log.filter(y=>"r" in y&&dayOf(y.d)-dayOf(x.d)>=28&&dayOf(y.d)-dayOf(x.d)<=34).sort((a,b)=>Math.abs(dayOf(a.d)-dayOf(x.d)-30)-Math.abs(dayOf(b.d)-dayOf(x.d)-30))[0];return c?{d:x.d,v:x.v,r:c.r,gap:x.v-c.r}:null;}).filter(Boolean);
+/* months that do not overlap: take a pair, then the first one at least 30 days later */
+const apart=P=>{let n=0,last=-1e9;P.forEach(p=>{if(dayOf(p.d)-last>=30){n++;last=dayOf(p.d);}});return n;};
+const rankOf=(log,f)=>{const h=log.map(f).filter(isFinite),z=h[h.length-1];return h.length>1?{n:h.length-1,below:h.slice(0,-1).filter(y=>y<z).length,now:z}:null;};
+const tested=log=>{const P=pairs(log),R=[],few=" Too few to mean anything yet.";
+  if(P.length){const m=P.reduce((s,p)=>s+p.gap,0)/P.length,w=Math.min(...P.map(p=>p.gap)),k=apart(P);R.push(["Selling index premium",(m<0?"−":"+")+Math.abs(m).toFixed(1)+" points on average",P.length+(P.length===1?" reading has":" readings have")+" a month behind "+(P.length===1?"it":"them")+", and "+(k===1?"one month does":k+" months do")+" not overlap. The worst was "+pts(w)+"."+(k<12?few:"")]);}
+  else if(log.some(x=>"v" in x))R.push(["Selling index premium","not yet","The first answer comes a month after your first reading, if you also write down the vol of the last 21 days."]);
+  [["One month against the next",x=>"v" in x&&"q" in x?x.v-x.q:NaN,"The one-month vol less the three-month vol"],["Low puts that cost too much",x=>"a" in x&&"p" in x?x.p-x.a:NaN,"The low put less the middle"]].forEach(([t,f,s])=>{const q=rankOf(log,f);if(q)R.push([t,pts(q.now)+" now",s+" is higher than on "+q.below+" of the "+q.n+(q.n===1?" day":" days")+" before."+(q.n<40?few:"")]);});
+  return R;};
 let LOG=[];try{const s=typeof localStorage!=="undefined"&&localStorage.getItem(KEY);if(s)LOG=clean(JSON.parse(s));}catch(e){}
 function store(){try{localStorage.setItem(KEY,JSON.stringify({log:LOG}));return true;}catch(e){return false;}}
 const typed=()=>{const x={};FLD.forEach(k=>x[k]=num($("r"+k).value));return x;};
 function drawSay(){const R=words(typed());$("say").innerHTML=R.length?R.map(r=>`<tr><td style="white-space:normal">${r[0]}</td><td><b>${r[1]}</b></td><td style="white-space:normal;text-align:left">${r[2]}</td></tr>`).join(""):"<tr><td>Type a number to start.</td></tr>";}
-function drawLog(){if(!LOG.length){$("log").innerHTML="";return;}
+function drawLog(){const Q=tested(LOG);$("testh").hidden=!Q.length;$("test").innerHTML=Q.map(r=>`<tr><td style="white-space:normal">${r[0]}</td><td style="white-space:normal"><b>${r[1]}</b></td><td style="white-space:normal;text-align:left">${r[2]}</td></tr>`).join("");
+  if(!LOG.length){$("log").innerHTML="";return;}
   $("log").innerHTML="<tr><th>Date</th><th>30-day</th><th>3-month</th><th>Past 21</th><th>Middle</th><th>Low put</th><th>Gap</th><th>Skew</th></tr>"+LOG.slice(-15).reverse().map(x=>{const f=k=>k in x?x[k].toFixed(1):"–";return `<tr><td>${x.d}</td>${FLD.map(k=>"<td>"+f(k)+"</td>").join("")}<td>${"v" in x&&"r" in x?pt(x.v-x.r):"–"}</td><td>${"a" in x&&"p" in x?pt(x.p-x.a):"–"}</td></tr>`;}).join("");}
 function sayRank(){const r=rank(LOG,"v");return LOG.length+(LOG.length===1?" reading":" readings")+" in your log."+(r&&r.n>0?" The latest 30-day vol is higher than "+(r.n===1?(r.below?"the one before it.":"none so far."):r.below+" of the "+r.n+" before it."):"");}
 let sure=0;

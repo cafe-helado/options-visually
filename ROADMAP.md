@@ -82,8 +82,11 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 49. **Done.** In the paper book: guess the cause before each mark, with a running count, and a calendar file of the expiry dates.
 50. **Done.** In the paper book: seven real market days run through the reader's own open trades.
 51. **Done.** Practice for “Stay or go?”, the condor's worst evenings and the seven days: two problems and three exam questions.
-52. A theme tested on history before it is traded: for the calendar and skew themes, which the 59 months cannot price from the VIX alone, say what would be needed and what can be checked for free.
+52. **Done** in `where-to-look.html` chapter 02: the vol log scores the premium theme against what followed, and ranks today for the calendar and skew themes, which five vols cannot score.
 53. **Done.** Read `paper.html` from top to bottom on a phone as somebody with three open trades, and cut or fold what gets in the way of the daily mark.
+54. An evening with a real chain: a worked page that takes one screen of quotes to a paper trade, finding the stale quote, the forward, the vol and the size on the way, with the reader typing each step.
+55. Two more structure drills for the program that use the themes of the paper book: name the greek a theme should earn from, and spot the trade that belongs to another theme.
+56. Read the seven companions with a log or a form (`paper`, `today`, `where-to-look`, `practice`, `what-moved`, `live`, `tools`) with a full year of made-up use in the browser: speed, long tables, and what a second device sees after a backup.
 
 ---
 
