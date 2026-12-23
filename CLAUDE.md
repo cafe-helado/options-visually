@@ -203,7 +203,7 @@ tutor steps still apply.
 `greeks-story.html` is 19.01 (after page 19). `vol-desk.html`, `corners.html`,
 `fx.html`, `notes.html`, `last-day.html` and `small-print.html` are 21.01 to 21.06, and `hedging.html`
 is 24.01. The case studies `case-vol.html`, `case-franc.html`, `case-oil.html`,
-`case-squeeze.html` and `case-quotes.html` are 24.02 to 24.06: facts and sources in chapter 01 only, our own model after it. Each has its own entry on the
+`case-squeeze.html`, `case-quotes.html` and `case-hedge.html` are 24.02 to 24.07 (the last puts its facts in chapter 02, after the reader has played the week): facts and sources in chapter 01 only, our own model after it. Each has its own entry on the
 index and in the route. The story page sets only stock, vol, borrow and day per
 step; every other number is computed, and `verify.js` checks each figure the
 story text quotes against that step, so change a path and the text must follow.

@@ -2329,6 +2329,7 @@ PAGES["workbook"] = () => {
     "24.02": [[400, 1e-9], [33.33333, 1e-4], [0.2, 1e-9]],
     "24.03": [[0.03, 1e-9], [1.8, 1e-9], [0.333333, 1e-5]],
     "24.04": [[-8, 1e-9], [25.6, 1e-9], [4.010605, 1e-5]],
+    "24.07": [[0.1212, 2e-4], [0.13766, 1e-4], [0.032757, 1e-5]],
     "24.06": [[1, 1e-9], [3.1, 1e-9], [0.666667, 1e-5]],
     "24.05": [[0.666667, 1e-5], [0.285714, 1e-5], [0.251976, 1e-5]],
     "24.01": [[18, 1e-9], [0.6, 1e-9], [6.4, 1e-9]],
@@ -3546,6 +3547,7 @@ PAGES["exam"] = () => {
   chk("spread cost by adding four tickets, against the credit", "own-spreadcost", (x, q, p) => { let c = 0; for (const o of ["in", "in", "out", "out"]) c += q.fee + q.b; return Math.abs(c / q.cr - p[0].ans) < 1e-6; });
   chk("at that many crashes the hedge makes nothing", "own-hedgecount", (x, q, p) => Math.abs(p[0].ans * q.y - q.n * q.h) < 1e-6);
   chk("eight crossings of the half-spread, as a share of the credit", "own-condorcost", (x, q, p) => { let c = 0; for (let leg = 0; leg < 4; leg++) for (let way = 0; way < 2; way++) c += q.h / 100; return Math.abs(100 * c / q.cr - p[0].ans) < 1e-9; });
+  chk("the account before and after, valued whole", "ch-half", (x, q, p) => { const S = 1000, before = 200 * S + 200 * q.c, after = 200 * (S - q.d) + 100 * q.p + 100 * q.p; return Math.abs(p[0].ans - (after - before)) < 0.01; });
   chk("cash in when sold, cash out when closed", "cs-back", (x, q, p) => { const cash = 100 * q.c - 100 * q.a1 + 100 * q.b2; return cash < 0 && Math.abs(p[0].ans + cash) < 0.01; });
   chk("the plan's stop, from the payoff", "own-plan", (x, q, p) => { const at = S => 100 * (q.c - Math.max(0, 100 - S) + Math.max(0, 100 - q.w - S)), one = -Math.min(...Array.from({ length: 121 }, (_, i) => at(i))); return Math.abs(p[0].ans - q.n * one / 2) < 0.01; });
   chk("spreads added until the budget is passed", "own-spreads", (x, q, p) => { let n = 0, left = q.A / 100; for (;;) { left -= 100 * q.w - 100 * (q.b - q.a); if (left < -1e-9) break; n++; } return n === p[0].ans; });
@@ -3698,6 +3700,32 @@ PAGES["case-oil"] = () => {
   { const s = M.sdOf(20, 30, 100); eq("both models agree at the money", WK.nput(20, 20, s), WK.bput(20, 20, 30, 100), 2e-3); let a = 0, b = 0; for (let x = -100; x < 300; x += .01) { a += .01 * M.dPct(20, x, 30, 100); b += .01 * M.dUsd(20, x, s); } eq("density by percent adds to one", a, 1, 1e-3); eq("density by dollars adds to one", b, 1, 1e-3); }
   { const s = M.sdOf(18, 1, 200); yes("a day before, even by dollars the settlement is too unlikely to print", (18 + 37.63) / s > 12); }
   eq("future at the settlement", M.fut4(-37.63), -55360, .01); eq("short put at the settlement", M.put4(-37.63, 5, .5), -42130, .01); eq("a put spread stops at its width", M.spr4(-37.63, 5, .5, 0), -4500, .01); eq("wherever it settles", M.spr4(-200, 5, .5, 0), -4500, .01);
+};
+PAGES["case-hedge"] = () => {
+  const M = load("case-hedge.html", ["play", "rule", "vixAt", "REAL", "COST", "opt"]), P = proseOf("case-hedge.html"), T = tablesOf("case-hedge.html").filter(t => t.length > 1), n = c => +String(c).replace(/−/g, "-").replace(/[+$,%]/g, "");
+  /* the record, from the reported point changes */
+  const C = [5670.97, 5396.52, 5074.08, 5062.25, 4982.77, 5456.90], X = [21.51, 30.02, 45.31, 46.98, 52.33, 33.62], left = [30, 29, 28, 25, 24, 23], rec = tableAt(T, ["Close of"]);
+  eq("April 3 is 274.45 lower", C[0] - C[1], 274.45, 1e-6); eq("April 4 is 322.44 lower", C[1] - C[2], 322.44, 1e-6); eq("April 8 is 79.48 lower", C[3] - C[4], 79.48, 1e-6);
+  C.forEach((c, i) => { eq("record, close " + (i + 1), n(rec[i + 1][1]), c, 1e-9); eq("  VIX", n(rec[i + 1][3]), X[i], 1e-9); if (i) eq("  that day", n(rec[i + 1][2]), 100 * (c / C[i - 1] - 1), 0.051); });
+  says(P, "the index lost {}%", [100 * (1 - C[4] / C[0])]); yes("more than two thirds came back", (C[5] - C[4]) / (C[0] - C[4]) > 2 / 3 && (C[5] - C[4]) / (C[0] - C[4]) < 0.75); says(P, "one-day fall on record, {}%", [100 * (1 - X[5] / X[4])]);
+  const day = X[4] / Math.sqrt(252); says(P, "a normal day is about {}%", [day]); says(P, "This one was {} times that", [100 * (C[5] / C[4] - 1) / day]);
+  /* the puts, by the second pricer; accounts valued whole */
+  const S = C.map(c => c / 10), vol = (s, K, x) => { const m = 100 * (1 - K / s); return x + (m > 0 ? 0.6 : 0.4) * m; }, put = (s, K, d, x) => WK.put(s, K, d, vol(s, K, x)), call = (s, K, d, x) => WK.call(s, K, d, vol(s, K, x)), c0 = put(S[0], 540, 30, X[0]), start = 200 * S[0] + 200 * c0, SS = S.map((s, i) => put(s, 540, left[i], X[i]));
+  says(P, "200 shares at {}, which is {}", [S[0], 200 * S[0]]); says(P, "and costs {}. The two together cost {}, or {}%", [c0, 200 * c0, 100 * 200 * c0 / (200 * S[0])]);
+  const end = (r, m) => { const s = S[4] * (1 + m / 100), x = X[4] + (X[5] - X[4]) * (m / 100) / (C[5] / C[4] - 1), k = Math.round(S[2] * 0.95 / 5) * 5, p = SS[2], v = K => put(s, K, 23, x); return 200 * s - start + (r === 0 ? 200 * v(540) : r === 1 ? 100 * p + 100 * v(540) : r === 2 ? 200 * p : 200 * p - 200 * put(S[2], k, 28, X[2]) + 200 * v(k)); }, up = 100 * (C[5] / C[4] - 1), t = tableAt(T, ["On April 9 the index"]);
+  [up, 0, -10].forEach((m, i) => [0, 1, 2, 3].forEach(r => { eq("table 3, row " + (i + 1) + " col " + (r + 1), n(t[i + 1][r + 1]), end(r, m), 0.6); eq("  the page's own", M.rule(["keep", "one", "all", "roll"][r], 2, m), end(r, m), 0.6); }));
+  yes("five times its cost first on April 4", SS[1] / c0 < 5 && SS[2] / c0 > 5); says(P, "April 4, when a put cost {}", [SS[2]]); says(P, "rolls down to the {} put", [Math.round(S[2] * 0.095 * 2) * 5]);
+  says(P, "Whoever sold both is {} ahead", [end(2, 9.5) - end(0, 9.5)]); says(P, "the same person is {} behind", [end(0, -10) - end(2, -10)]);
+  [-10, -7, -5, -3, 0, 5, 7, 10].forEach(m => { const v = [0, 1, 2, 3].map(r => end(r, m)), a = Math.min(v[0], v[2]), b = Math.max(v[0], v[2]); yes("the middle rules stay between, at " + m + "%", v[1] > a && v[1] < b && v[3] > a && v[3] < b); });
+  [1, 3, 4].forEach(k => yes("  also when they act on evening " + k, [-10, 10].every(m => { const v = ["keep", "one", "all", "roll"].map(a => M.rule(a, k, m)), a = Math.min(v[0], v[2]), b = Math.max(v[0], v[2]); return v[1] > a && v[1] < b && v[3] > a && v[3] < b; }))); yes("the gaps grow when they wait until Tuesday", M.rule("all", 4, 9.5) - M.rule("keep", 4, 9.5) > end(2, 9.5) - end(0, 9.5));
+  eq("two VIX points for each 1%", (X[4] - X[5]) / up, 2, 0.05); says(P, "By Tuesday the puts are worth {}", [200 * SS[4]]); says(P, "about {} a share for insurance", [SS[4]]); eq("  for five", c0, 5, 0.05);
+  says(P, "still {}% below where you bought", [100 * (1 - S[5] / S[0])]); says(P, "worth only {}, after {} the evening before", [SS[5], SS[4]]); says(P, "the index was at {}, so the 540 put had {} of intrinsic", [S[4], 540 - S[4]]); yes("one day of time is worth cents", put(S[5], 540, 24, X[5]) - SS[5] < 0.6); yes("the rally sent it out of the money", S[5] > 540 && S[4] < 540);
+  /* a replay with a different order of actions */
+  { const R = M.play(["keep", "roll", "one", "all"], 5), k = 480, cash = -200 * c0 + 200 * SS[2] - 200 * put(S[2], k, 28, X[2]) + 100 * put(S[3], k, 25, X[3]) + 100 * put(S[4], k, 24, X[4]); eq("keep, roll, sell one, sell the rest", R[5].net, 200 * (S[5] - S[0]) + cash, 0.5); eq("  nothing left", R[5].q, 0, 0); }
+  /* Tuesday evening */
+  const b = tableAt(T, ["At the close of April 8, 30 days left"]), now = [put(S[4], 475, 30, X[4]), call(S[4], 525, 30, X[4]), call(S[4], 525, 30, X[4]) - call(S[4], 535, 30, X[4])], nxt = [put(S[5], 475, 29, X[5]), call(S[5], 525, 29, X[5]), call(S[5], 525, 29, X[5]) - call(S[5], 535, 29, X[5])];
+  [0, 1, 2].forEach(i => { eq("trade " + (i + 1) + ", price", n(b[i + 1][1]), now[i], 0.0051); eq("  next day", n(b[i + 1][2]), nxt[i], 0.0051); eq("  result", n(b[i + 1][3]), 100 * (i ? now[i] - nxt[i] : nxt[i] - now[i]), 0.6); });
+  yes("almost four times the first put, just as far below", now[0] / c0 > 3.8 && now[0] / c0 < 4 && Math.abs(475 / S[4] - 540 / S[0]) < 0.002); says(P, "It lost {}% in a day in which the shares made {}", [100 * (1 - nxt[0] / now[0]), 100 * (S[5] - S[4])]); says(P, "{} looked like good pay", [100 * now[1]]); eq("it took back a third", (nxt[1] - now[1]) / (S[5] - S[4]), 1 / 3, 0.02); says(P, "It could lose {} and no more", [100 * (10 - now[2])]);
 };
 PAGES["case-quotes"] = () => {
   const M = load("case-quotes.html", ["gauge", "at2", "quote", "back", "CR", "sdl", "PAID"]), P = proseOf("case-quotes.html"), T = tablesOf("case-quotes.html").filter(t => t.length > 2), n = c => +String(c).replace(/−/g, "-").replace(/[$,%]/g, "");
@@ -4683,6 +4711,7 @@ const PROBLEM_CLAIMS = {
   "ep-floor": g => { const q = 1000 * g.N, one = p => q * (g.c - pp(g.K - p)), two = p => one(p) + q * (pp(-p) - g.b); return [-one(0), -one(g.X), -two(g.X), 100 * g.b / g.c]; },
   "ep-lend": g => { const run = q => { let s = 0; for (let i = 0; i < 500; i++) s = (100 + s) * q / 100; return s; }, m = g.Fl * run(g.q) / 100; return [m, PSOLVE(q => run(q) - g.SI, 0, 90), 4 * m / g.v]; },
   "ep-short": g => { const sh = g.C0 * g.w / 100 / g.P0, eq = p => g.C0 + sh * (g.P0 - p), wt = n => n * g.P1 / eq(g.P1) * 100, n = PSOLVE(n => wt(n) - g.w, 0, sh); return [eq(g.P1), wt(sh), 100 * (sh - n) / sh, PSOLVE(p => -eq(p), g.P0, 1e5)]; },
+  "hw-multiple": g => { const own = 100 * g.n, start = own * g.S0 + own * g.c, half = own / 2; return [g.p / g.c, own * g.S1 + own * g.p - start, half * g.p, own * g.S2 + half * g.p + half * g.p2 - start]; },
   "cq-middle": g => { const mid = (a, b) => b + (a - b) / 2, cash = (s, l) => -s + l; return [mid(g.a1, g.b1) - mid(g.a2, g.b2), mid(g.A1, g.b1) - mid(g.A2, g.b2), -cash(g.A1, g.b2), 100 * (cash(g.a1, g.b2) - cash(g.A1, g.b2))]; },
   "ep-crush": g => { const v = (s, y) => g.c + g.D * s - g.V * y; return [v(g.s, 0) - g.c, g.c - v(0, g.y), v(g.s, g.y) - g.c, PSOLVE(y => g.c - v(g.s, y), 0, 5000), PSOLVE(x => x + g.c - g.K, 0, g.K)]; }
 };

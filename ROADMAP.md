@@ -97,7 +97,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 64. **Done**, one wrong tip on workbook 7 fixed. Reread chapters 01 to 04 of `one-month.html`, workbook 7 and the reordered front page for sentences with a sign or a comparison in them, and check each one in node.
 65. **Done.** Let `today.html` suggest `one-month.html` and `first-ticket.html` to a reader who has a paper book planned but no trade in it.
 66. **Done** as `case-quotes.html` (24.06): August 5, 2024, an index built from quotes, and what wide quotes do to a stop.
-67. April 2025 as a second recent case, if the closes can be sourced: a week with the largest one-day rise in years in the middle of a sell-off, and what a short call or a hedge did in it.
+67. **Done** as `case-hedge.html` (24.07). April 2025 as a second recent case, if the closes can be sourced: a week with the largest one-day rise in years in the middle of a sell-off, and what a short call or a hedge did in it.
 
 ---
 
@@ -675,6 +675,7 @@ before changing a figure. The rest is our own model, with every assumption on a 
 - **24.02** funds must trade L(L−1) × assets × move; a 30% rise becomes 75% at 12% impact per $1bn; best share of capital 64% or 24%, depending on how rare the bad day is.
 - **24.03** two worlds, 5% chance of a break to 1.02: the 1.10 put is worth 0.0043, an implied vol of 14.4 against 2 realized; 10 times leverage loses 126% at a fill of 1.05.
 - **24.04** storage, Black against Bachelier with the same at-the-money price, and a short 5 put that loses 9.4 times its “maximum”.
+- **24.07** (`case-hedge.html`) 200 shares and two 540 puts from April 2, 2025: by April 9 kept −$2,248, sold one +$534, sold both +$3,316, rolled +$937; on a further 10% fall −$5,739, −$10,936, −$16,132, −$9,131.
 - **24.06** (`case-quotes.html`) our chain gives 22.1 on Friday, 35.6 on Monday, 40.3 with low puts quoted 80% wide on the ask side; a stop into 20% quotes costs $452 against $231 in normal ones; a straddle at the close of August 5 lost 28% by the next close.
 - **24.05** short interest = q/(1−q); a 5% short is 31% of what is left at five times the price; a 300 put bought at 500 vol makes 7.61 on a 36% fall.
 

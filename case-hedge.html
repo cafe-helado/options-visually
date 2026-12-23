@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>The Hedge That Worked</title>
+<meta name="description" content="Case study: April 2025. You own stocks and bought two puts the day before a 12% fall and a 9.5% rebound. Decide each evening, then see what each rule for selling a hedge would have done on another day.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Hedge That Worked">
+<meta property="og:description" content="Case study: April 2025. You own stocks and bought two puts the day before a 12% fall and a 9.5% rebound. Decide each evening, then see what each rule for selling a hedge would have done on another day.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<style>#acts button:disabled{opacity:.35;cursor:default}#acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}#msg1:empty{display:none}</style>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">No. 24.07 &middot; The Hedge That Worked</span>
+  </div>
+</header>
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>Four evenings</span><i></i></a>
+  <a href="#c2"><span>The record</span><i></i></a>
+  <a href="#c3"><span>Another April 9</span><i></i></a>
+  <a href="#c4"><span>Trades at the bottom</span><i></i></a>
+  <a href="#c5"><span>Write it first</span><i></i></a>
+</nav>
+<div class="hero">
+  <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="heroInner">
+    <div class="eyebrow">A case study &middot; No. 24.07</div>
+    <h1>The hedge that <em>worked</em></h1>
+    <p class="sub">April 2025. You own stocks, and you bought two puts the day before they fell. Buying was the easy part. When do you sell the puts?</p>
+  </div>
+  <div class="scrollcue">Scroll &darr;</div>
+</div>
+<main>
+<div class="orient">
+<h2>Start here</h2>
+<p class="lede">This is the case study for someone who owns an index fund and has thought about protecting it.</p>
+<p>You make four decisions first and read the record after. The index closes and the VIX are real, a tenth of the S&amp;P 500’s size. The option prices are ours, made from the VIX with one fixed rule, without spreads or fees.</p>
+</div>
+
+<section class="chapter" id="c1">
+<div class="chead"><div class="cnum">01</div><h2>Four evenings</h2><p class="dek">It is Wednesday, April 2, 2025. You own 200 shares at 567.10, which is $113,419. You buy two puts for this month.</p></div>
+<div class="prose"><p>Each put covers 100 shares, has a strike of 540, and costs <b>$5.03</b>. The two together cost $1,006, or 0.9% of what you own. After the close, the news arrives. From now on you decide once each evening, and you only see what has happened so far.</p></div>
+<figure class="bleed"><div class="split wide"><div>
+<div class="figtop"><h3>Your account since Wednesday</h3></div>
+<p class="simmsg" id="msg1" role="status"></p>
+<canvas id="cv1"></canvas>
+<div class="legend"><span><i class="swl" style="background:var(--blue)"></i>Shares and puts</span><span><i class="swl" style="background:var(--grey)"></i>The shares alone</span></div>
+</div><div class="rail panel"><h4 id="day1">Thursday</h4>
+<div id="acts"><button class="act" type="button" data-a="keep">Keep the puts</button><button class="act ghost" type="button" data-a="one">Sell one put</button><button class="act ghost" type="button" data-a="all">Sell them all</button><button class="act ghost" type="button" data-a="roll">Roll down</button><button class="act ghost" type="button" data-a="undo">Undo</button><button class="act ghost" type="button" data-a="new">Start over</button></div>
+<div class="kv" style="margin-top:18px" id="kv1"></div></div></div>
+<figcaption>Rolling down means selling the puts you have and buying as many with a strike 5% below the index, for the same expiry. You take money out and stay protected, from a lower level.</figcaption></figure>
+<div class="tblwrap"><table class="wtab num" id="log1"></table></div>
+<div class="prose"><p>Play it once without reading on. Then write one sentence: why did you sell, or keep, on the evening you did? If the reason was a price you had chosen before, good. If it was a feeling about tomorrow, chapter 03 is for you.</p></div>
+</section>
+
+<section class="chapter" id="c2">
+<div class="chead"><div class="cnum">02</div><h2>What is documented</h2><p class="dek">Four falling days, and then the best day since 2008, inside the same week.</p></div>
+<div class="tblwrap"><table class="wtab num" id="rec">
+<tr><th>Close of</th><th>S&amp;P 500</th><th>That day</th><th>VIX</th><th>Source</th></tr>
+<tr><td>April 2</td><td>5,670.97</td><td></td><td>21.51</td><td><a href="https://www.cboe.com/insights/posts/index-insights-april" rel="noopener">Cboe</a></td></tr>
+<tr><td>April 3</td><td>5,396.52</td><td>−4.8%</td><td>30.02</td><td><a href="https://kaaltv.com/?p=832789" rel="noopener">AP</a></td></tr>
+<tr><td>April 4</td><td>5,074.08</td><td>−6.0%</td><td>45.31</td><td><a href="https://www.bloomberg.com/news/articles/2025-04-04/options-volatility-spike-shows-stock-market-slide-turning-messy" rel="noopener">Bloomberg</a></td></tr>
+<tr><td>April 7</td><td>5,062.25</td><td>−0.2%</td><td>46.98</td><td><a href="https://fidelity.com/news/article/us-markets/202504071702RTRSNEWSCOMBINED_L2N3QL12V_1" rel="noopener">Reuters</a></td></tr>
+<tr><td>April 8</td><td>4,982.77</td><td>−1.6%</td><td>52.33</td><td><a href="https://www.macroption.com/vix-all-time-high/" rel="noopener">Macroption</a></td></tr>
+<tr><td>April 9</td><td>5,456.90</td><td>+9.5%</td><td>33.62</td><td><a href="https://finance.yahoo.com/news/stock-futures-struggle-trumps-reciprocal-111039567.html" rel="noopener">Yahoo Finance</a></td></tr>
+</table></div>
+<div class="prose">
+<p>The tariffs were announced after the close on April 2. In four days the index lost 12.1%. On April 9 most of them were paused for ninety days, and more than two thirds of the loss came back in one session. The VIX had its <a href="https://www.tradingkey.com/news/more-news/250543801-cboe-vix-index-record-trump-tariff-pause-tradingkey-estebanma" rel="noopener">largest one-day fall on record</a>, 35.8%.</p>
+<p>Was the rise a surprise? At a VIX of 52.33 a normal day is about 3.3% in either direction. This one was 2.9 times that. It was large even for a market that expected large days, but this is where they come from. Most of the biggest rises in the record sit in the middle of the worst falls.</p>
+</div>
+</section>
+
+<section class="chapter" id="c3">
+<div class="chead"><div class="cnum">03</div><h2>Another April 9</h2><p class="dek">With the record in front of you, “sell it all on Tuesday” looks obvious. Change Wednesday and see if it still does.</p></div>
+<div class="prose"><p>Four people had the same shares and the same two puts. Each had a rule for the evening on which a put was worth five times its cost. That was Friday, April 4, when a put cost $43.02. One keeps both, one sells one, one sells both, and one rolls down to the 480 put.</p></div>
+<div class="tblwrap"><table class="wtab num" id="t3">
+<tr><th>On April 9 the index</th><th>Kept both</th><th>Sold one</th><th>Sold both</th><th>Rolled down</th></tr>
+<tr><td>Rises 9.5%, as it did</td><td>−$2,248</td><td>+$534</td><td>+$3,316</td><td>+$937</td></tr>
+<tr><td>Does not move</td><td>−$4,691</td><td>−$5,429</td><td>−$6,167</td><td>−$5,449</td></tr>
+<tr><td>Falls another 10%</td><td>−$5,739</td><td>−$10,936</td><td>−$16,132</td><td>−$9,131</td></tr>
+</table></div>
+<figure class="bleed"><div class="split wide"><div>
+<div class="figtop"><h3>The whole trade, by what April 9 brings</h3></div>
+<canvas id="cv3"></canvas>
+<div class="legend"><span><i class="swl" style="background:var(--blue)"></i>Kept both</span><span><i class="swl" style="background:var(--ochre)"></i>Sold one</span><span><i class="swl" style="background:var(--verm)"></i>Sold both</span><span><i class="swl" style="background:var(--moss)"></i>Rolled down</span></div>
+</div><div class="rail panel"><h4>That Wednesday</h4><div id="ctl3"></div><div class="kv" style="margin-top:18px" id="kv3"></div></div></div>
+<figcaption>Gain or loss since April 2 on shares and puts. The VIX moves two points for each 1% of the index the other way, which is what it did on April 9. That is our assumption for all the other days.</figcaption></figure>
+<div class="try"><span class="lab">Try this</span><ul>
+<li><button data-preset="c3" data-patch='{"m":9.5,"t":2}' data-focus="cv3">The real day</button> Whoever sold both is $5,555 ahead of whoever kept both.</li>
+<li><button data-preset="c3" data-patch='{"m":-10,"t":2}' data-focus="cv3">The other side of the news</button> Now the same person is $10,393 behind.</li>
+<li><button data-preset="c3" data-patch='{"m":9.5,"t":4}' data-focus="cv3">Everybody waits until Tuesday</button> The gaps grow, but nobody knew it was the last evening.</li>
+</ul></div>
+<div class="prose">
+<p>Selling both puts is not taking a profit. It is a new position: 200 shares with no protection, at a moment when the market expects 3.3% a day. That may be what you want. You should then be able to say, “I would buy stocks here.”</p>
+<p>Keeping both is a new position too. By Tuesday the puts are worth $10,159, and they lose value every day the market is quiet. You would be paying about $51 a share for insurance you had for five.</p>
+<p>Look at the ends of the chart: the two rules in the middle are never the best there and never the worst. If you do not know what comes next, that is a good description of what you are looking for.</p>
+</div>
+<div class="check"><span class="lab">Check yourself</span><p class="q">On April 9 the index was still 3.8% below where you bought the puts. Why is the 540 put, almost at the money, worth only $15.20, after $50.79 the evening before?</p>
+<div class="opts"><button>Most of its time value expired overnight</button><button data-ok="1">It went from deep in the money to out of it, and vol fell as well</button><button>The dealer refused to pay more</button></div>
+<div class="ans"><b>Both went against it at once.</b> On April 8 the index was at 498.28, so the 540 put had $41.72 of intrinsic value. A day later it had none. One day of time is worth cents beside that.</div></div>
+<div data-prob="hw-multiple"></div>
+</section>
+
+<section class="chapter" id="c4">
+<div class="chead"><div class="cnum">04</div><h2>Three trades made on Tuesday evening</h2><p class="dek">You had no puts, and on April 8 you have had enough. Here is what the usual reactions became in one day.</p></div>
+<div class="tblwrap"><table class="wtab num" id="t4">
+<tr><th>At the close of April 8, 30 days left</th><th>Price</th><th>One day later</th><th>One contract makes</th></tr>
+<tr><td>Buy the 475 put, for safety</td><td>$19.69</td><td>$3.19</td><td>−$1,650</td></tr>
+<tr><td>Sell the 525 call against 100 shares</td><td>$18.54</td><td>$34.69</td><td>−$1,615</td></tr>
+<tr><td>Sell the 525/535 call spread, sure that it goes no higher</td><td>$3.59</td><td>$6.70</td><td>−$312</td></tr>
+</table></div>
+<div class="prose">
+<p>The late put cost almost four times what the first one did, for a strike just as far below the index. It lost 84% in a day in which the shares made $4,741 for each hundred. Protection is sold at the price of the day, and on April 8 the price was high because everybody wanted it.</p>
+<p>The covered call is the quieter mistake. $1,854 looked like good pay for waiting. But it gave away the rise above 525, and after a fall that rise is what your shares need most. A month later the call can still end at nothing. On this one evening it took back a third of the recovery.</p>
+<p>The call spread was the same view as the call, with a limit. It could lose $641 and no more.</p>
+</div>
+<aside class="lens"><span class="lab">Trader’s lens</span><p>A desk that runs a hedge book does not ask whether the crash is over. It asks how much the hedge is worth now, and whether it would buy that hedge today at that price. If it would not, it sells some.</p><ul>
+<li>A put that has gone deep in the money behaves like a short position in the shares. It no longer protects much against the next surprise. Rolling turns it back into a hedge.</li>
+<li>Sell part when vol is high and quotes are wide only with a limit order, as in <a href="case-quotes.html#c3">page 24.06</a>.</li>
+<li>The money you take out has a job. Decide before whether it buys shares or stays in cash.</li></ul>
+<p class="rule"><b>Rule of thumb:</b> the plan for selling a hedge is part of the hedge. Without it you own a lottery ticket and a decision on the worst evening of the year.</p></aside>
+</section>
+
+<section class="chapter" id="c5">
+<div class="chead"><div class="cnum">05</div><h2>Write it on the day you buy</h2><p class="dek">Four lines. They take two minutes when nothing is happening.</p></div>
+<div class="tblwrap"><table class="wtab txt">
+<tr><th>Line</th><th>An example, for these two puts</th></tr>
+<tr><td>What it protects, and what it costs</td><td>200 shares, $1,006 for a month, which I expect to lose</td></tr>
+<tr><td>When I take money out</td><td>When a put is worth five times its cost at the close: sell one, or roll both down</td></tr>
+<tr><td>What the money does</td><td>Half buys shares at the next close, half stays for the next hedge</td></tr>
+<tr><td>What I do if nothing happens</td><td>Ten days before expiry I sell what is left, whatever the news says</td></tr>
+</table></div>
+<div class="prose">
+<p>Five is not a magic number. A lower one is reached more often and leaves you unprotected earlier. The point is that you chose it on a calm day, for a reason you can still read.</p>
+<p>In your <a href="paper.html#book">paper book</a>, enter the shares and the puts as one trade and copy the four lines into the plan. How large a hedge should be, and what a year of it costs, is on <a href="hedging.html#c4">page 24.01</a>. If you would like a worse fall, <a href="live.html#c1">Live through it</a> has the one of 2008.</p>
+</div>
+<div class="check"><span class="lab">Check yourself</span><p class="q">Your put is worth nine times its cost. Your plan said to sell half at five times. You think the fall has further to go. What do you do?</p>
+<div class="opts"><button>Keep it all, since you were right so far</button><button data-ok="1">Sell half, as written, and let the other half be right</button><button>Sell it all before it falls back</button></div>
+<div class="ans"><b>Sell half.</b> The plan already covers the case in which you are right: half of the hedge is still there. If you change a rule on the evening it applies, you did not have one.</div></div>
+</section>
+</main>
+<footer>
+  <p class="n">The closes and the VIX are in chapter 02 with sources. We read them through search summaries, so check the original before you quote a figure. The close of April 7 follows from the fall of 79.48 points reported for April 8. All option prices are ours: the VIX, plus 0.6 vol points for each percent a strike lies below the index, less 0.4 for each percent above, at 4.5% interest and without dividends. Not advice to trade.</p>
+</footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script src="assets/problems.js"></script>
+<script src="assets/problem-sets.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const RT=0.045,DAYS=["Wednesday, April 2","Thursday, April 3","Friday, April 4","Monday, April 7","Tuesday, April 8","Wednesday, April 9"];
+const SPX=[567.097,539.652,507.408,506.225,498.277,545.69],VX=[21.51,30.02,45.31,46.98,52.33,33.62],GONE=[0,1,2,5,6,7],N=200,LIFE=30;
+const usd=(x,d=0)=>(x<0?"−$":"$")+Math.abs(x).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const sgn=x=>(Math.round(x)>0?"+":"")+usd(x);
+/* the one rule behind every option price here */
+const volOf=(S,K,x)=>{const m=100-100*K/S;return Math.max(8,x+(m>0?0.6:0.4)*m)/100;};
+const opt=(S,K,d,x,c)=>bs(S,K,d/365,volOf(S,K,x),RT,0,!!c).price;
+const K0=540,COST=opt(SPX[0],K0,LIFE,VX[0]);
+/* replay: one action an evening, from Thursday on. last=[S,VIX] replaces the real April 9 */
+function play(acts,upto,last){
+  let q=2,K=K0,cash=-200*COST;const rows=[];
+  for(let i=0;i<=upto;i++){
+    const S=i===5&&last?last[0]:SPX[i],V=i===5&&last?last[1]:VX[i],p=opt(S,K,LIFE-GONE[i],V);
+    const r={i,S,V,K,q,p,shares:N*(S-SPX[0]),net:N*(S-SPX[0])+cash+100*q*p,act:""};
+    if(i>0&&i<5&&acts[i-1]){const a=acts[i-1];r.act=a;
+      if(a==="one"){cash+=100*p;q--;}else if(a==="all"){cash+=100*q*p;q=0;}
+      else if(a==="roll"){const k=Math.round(S*0.95/5)*5,c=opt(S,k,LIFE-GONE[i],V);cash+=100*q*(p-c);r.took=100*q*(p-c);K=k;}}
+    r.after=q;r.cash=cash;rows.push(r);
+  }
+  return rows;
+}
+const RULES=[["Kept both","keep","--blue"],["Sold one","one","--ochre"],["Sold both","all","--verm"],["Rolled down","roll","--moss"]];
+const ruleActs=(a,t)=>[1,2,3,4].map(i=>i===t?a:"keep");
+const vixAt=m=>VX[4]+(VX[5]-VX[4])/(SPX[5]/SPX[4]-1)*m/100;
+const rule=(a,t,m)=>play(ruleActs(a,t),5,[SPX[4]*(1+m/100),vixAt(m)])[5].net;
+const REAL=100*(SPX[5]/SPX[4]-1);
+
+/* ── 01 ── */
+let acts=[];
+const WORD={keep:"kept",one:"sold one",all:"sold all",roll:"rolled down"};
+function draw1(){
+  const u=Math.min(5,acts.length+1),R=play(acts,u),z=R[u],done=u===5;
+  const lo=Math.min(-6000,...R.map(r=>Math.min(r.net,r.shares)))*1.1,hi=Math.max(2000,...R.map(r=>r.net))*1.15,o=Fig($("cv1"),{h:290,x0:0,x1:5,y0:lo,y1:hi,pad:{l:62}});
+  const nm=["Apr 2","3","4","7","8","9"];axes(o,v=>nm[Math.round(v)]||"",v=>usd(v),5,5);
+  line(o,[0,5],[0,0],C("--hair"),1);line(o,R.map(r=>r.i),R.map(r=>r.shares),C("--grey"),1.8,[5,4]);line(o,R.map(r=>r.i),R.map(r=>r.net),C("--blue"),2.6);
+  o.g.fillStyle=C("--blue");R.forEach(r=>{o.g.beginPath();o.g.arc(o.X(r.i),o.Y(r.net),3.5,0,7);o.g.fill();});
+  $("day1").textContent=DAYS[u]+(done?"":", evening");
+  document.querySelectorAll("[data-a]").forEach(b=>{const a=b.dataset.a;b.disabled=a==="undo"||a==="new"?!acts.length:done||(a!=="keep"&&!z.q);if(a==="keep")b.textContent=z.q||done?"Keep the puts":"Wait";});
+  $("kv1").innerHTML=kvHTML([["Index",z.S.toFixed(2)+" ("+(z.S<R[u-1].S?"−":"+")+Math.abs(100*(z.S/R[u-1].S-1)).toFixed(1)+"%)"],["VIX",z.V.toFixed(2)],["Puts you hold",z.q?z.q+" × "+z.K+" strike":"none"],["Each is worth",z.q?usd(z.p,2)+(z.K===K0?", "+(z.p/COST).toFixed(1)+" × cost":""):"–"],["Shares alone",sgn(z.shares)],["Shares and puts",sgn(z.net)]]);
+  let m="";const L=acts[acts.length-1];
+  if(done){const t=RULES.map(r=>[r[0].toLowerCase(),rule(r[1],2,REAL)]);m="The week is over. You are at "+sgn(z.net)+", and the shares alone at "+sgn(z.shares)+". On Friday’s prices the four plain choices ended at "+t.map(x=>x[0]+" "+sgn(x[1])).join(", ")+".";}
+  else if(!L)m="The first fall. Your puts work, and the shares still lose more than the puts make.";
+  else if(L==="roll")m="You took "+usd(R[u-1].took)+" out, and you hold the "+z.K+" puts now.";
+  else if(!z.q)m="You have no protection. Each 1% down costs you "+usd(N*z.S/100)+".";
+  else m="Another evening. Would you buy this put today, at "+usd(z.p,2)+"?";
+  $("msg1").textContent=m;
+  $("log1").innerHTML="<tr><th>Evening</th><th>Index</th><th>VIX</th><th>Put</th><th>You</th><th>Account</th></tr>"+R.map(r=>"<tr><td>"+DAYS[r.i].split(", ")[1]+"</td><td>"+r.S.toFixed(2)+"</td><td>"+r.V.toFixed(2)+"</td><td>"+(r.q?usd(r.p,2):"–")+"</td><td>"+(r.i?(r.act?(r.q||r.act!=="keep"?WORD[r.act]:"waited"):"–"):"bought two")+"</td><td>"+sgn(r.net)+"</td></tr>").join("");
+}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;if(a==="new")acts=[];else if(a==="undo")acts=acts.slice(0,-1);else if(acts.length<4)acts=[...acts,a];draw1();});
+
+/* ── 03 ── */
+const s3={m:9.5,t:2};
+sliders($("ctl3"),[
+  {id:"m3",k:"m",lbl:"ΔS",name:"The index on April 9",min:-10,max:10,step:0.5,fmt:v=>(v<0?"−":"+")+Math.abs(v).toFixed(1)+"%"},
+  {id:"t3",k:"t",lbl:"t",name:"Evening on which they act",min:1,max:4,step:1,fmt:v=>["Apr 3","Apr 4","Apr 7","Apr 8"][v-1]}
+],s3,()=>draw3(),"c3");
+function draw3(){
+  const xs=[];for(let m=-10;m<=10.001;m+=0.5)xs.push(m);const Y=RULES.map(r=>xs.map(m=>rule(r[1],s3.t,m))),all=Y.flat();
+  const o=Fig($("cv3"),{h:320,x0:-10,x1:10,y0:Math.min(...all)*1.06,y1:Math.max(...all)*1.2,pad:{l:66}});
+  axes(o,v=>(v<0?"−":v>0?"+":"")+Math.abs(v).toFixed(0)+"%",v=>usd(v),4,6);line(o,[-10,10],[0,0],C("--hair"),1);
+  RULES.forEach((r,i)=>line(o,xs,Y[i],C(r[2]),2.3));vline(o,s3.m,C("--ink"),"April 9");
+  $("kv3").innerHTML=kvHTML([["VIX that evening",vixAt(s3.m).toFixed(1)],["No puts at all",sgn(N*(SPX[4]*(1+s3.m/100)-SPX[0]))],...RULES.map(r=>[r[0],sgn(rule(r[1],s3.t,s3.m))])]);
+}
+function hero(){const cv=$("heroCv");if(!cv||!cv.getContext)return;const c=cv.getContext("2d"),w=cv.width=cv.clientWidth||1200,h=cv.height=cv.clientHeight||500,x=i=>w*(0.3+0.68*i/5),a=play(["keep","keep","keep","keep"],5),b=play(["keep","roll","keep","keep"],5);c.clearRect(0,0,w,h);const y=v=>h*(0.3+0.6*(-v)/14500);
+  [[a.map(r=>r.shares),"--grey"],[a.map(r=>r.net),"--blue"],[b.map(r=>r.net),"--moss"]].forEach(([v,k])=>{c.strokeStyle=C(k);c.globalAlpha=0.35;c.lineWidth=3;c.beginPath();v.forEach((q,i)=>i?c.lineTo(x(i),y(q)):c.moveTo(x(i),y(q)));c.stroke();});c.globalAlpha=1;}
+function drawAll(){hero();draw1();draw3();}
+PROB.embed();
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>
