@@ -127,7 +127,7 @@ const ST = (function () {
     return state;
   }
   /* a figure that is only curves of the sliders:
-     curves(s) -> [[f, "--colour", width, dash], …], at(s) -> [x, label], read(s) -> rows */
+     curves(s) -> [[f, "--color", width, dash], …], at(s) -> [x, label], read(s) -> rows */
   function plot(id, c, key) {
     return fig(id, Object.assign({}, c, { draw(s) {
       const fs = c.curves(s), [x0, x1] = c.x, [y0, y1] = (typeof c.y === "function" ? c.y(s) : c.y) || span(fs.map(f => f[0]), x0, x1), o = Fig(el("cv_" + id), { h: c.h || 290, x0, x1, y0, y1, pad: { l: c.l || 54 } });

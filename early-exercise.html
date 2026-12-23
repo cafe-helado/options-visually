@@ -423,7 +423,7 @@
     <p>The screen is the rule from chapter 03, applied strike by strike, with the put quote taken off the market rather than modeled. Three columns: the dividend on the left, the hurdle in the middle, the difference on the right. Sort by the difference. Everything positive is an exercise notice.</p>
     <p>The table below is live. It builds the hurdle from the interest floor plus a put valued on a skewed surface, so the low strikes carry the higher volatilities the way a real chain does. What to watch is where the line falls: at a stock of 112.40 with a $1.42 dividend and 38 days to run, the 100 strike clears by <b>22 cents</b> and the 105 strike misses by <b>79 cents</b>. The boundary between "exercise" and "hold" runs between two adjacent strikes, and it takes a real change to move it: about 25 cents less dividend to lose the 100 strike, about a dollar more to gain the 105.</p>
     <p>Which is the practical warning. The rule of thumb people carry — "exercise the ones where the dividend is bigger than the put" — is the right equation with the interest floor deleted from it. At $1.42 the two rules happen to agree. Cut the dividend to $1.10 and they do not: the 100 strike now misses by <b>7 cents</b>, and the shortcut still says exercise, with <b>40 cents</b> to spare. The floor on that strike is 47 cents, so every strike whose true edge is between zero and minus 47 cents is one the shortcut gets wrong.</p>
-    <p>The bottom line adds up what is at stake. Across the strikes that clear, at a hundred contracts each, this chain is worth <b>$28,407</b> to get right, on positions whose total value is a small multiple of that. This is the highest ratio of dollars-to-effort anywhere in options operations, which is why it is a checklist item rather than a judgement call.</p>
+    <p>The bottom line adds up what is at stake. Across the strikes that clear, at a hundred contracts each, this chain is worth <b>$28,407</b> to get right, on positions whose total value is a small multiple of that. This is the highest ratio of dollars-to-effort anywhere in options operations, which is why it is a checklist item rather than a judgment call.</p>
   </div>
 
   <figure class="bleed">
@@ -628,7 +628,7 @@
     <div class="opts">
       <button>Nothing — a one-cent option is worthless, so it will not be exercised</button>
       <button data-ok="1">File a do-not-exercise instruction, or sell the calls before the close. Left alone they will be auto-exercised and you own a thousand shares on Monday</button>
-      <button>Buy puts at the same strike to neutralise the position</button>
+      <button>Buy puts at the same strike to neutralize the position</button>
       <button>Short a thousand shares now to pre-hedge the exercise</button>
     </div>
     <div class="ans"><b>File the instruction, or trade out.</b> Exercise by exception means the default is exercise, and the default does not care that the option is worth a cent. The first answer is the expensive one and it is the most commonly held: "worthless" describes the option's value, not its deliverable, and the deliverable is $100,000 of stock. The fourth answer looks prudent and is actively bad — if the stock ticks down a cent in the closing auction the calls are not exercised, and you are now short a thousand shares you chose deliberately.</div>

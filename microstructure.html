@@ -59,7 +59,7 @@
   <h2>Start here</h2>
   <p class="lede">Needs <a href="black-scholes.html" style="color:var(--blue)">page 01</a> for the greeks and vega in particular. It is the sibling of <a href="execution.html" style="color:var(--blue)">page 13</a> — that one is what happens when you are taking, this one is what happens when you are quoting.</p>
   <ol>
-    <li><b>Chapter 01 is the one to internalise.</b> A tick is a fixed amount of money and a wildly variable amount of volatility.</li>
+    <li><b>Chapter 01 is the one to internalize.</b> A tick is a fixed amount of money and a wildly variable amount of volatility.</li>
     <li><b>Chapter 03 is felt rather than read.</b> Quote a market, get filled, and notice who filled you.</li>
     <li><b>Chapter 05 states the condition.</b> Dealer-gamma stories are usually told without the one assumption that makes them true.</li>
   </ol>
@@ -432,7 +432,7 @@
     <p class="lead">Everything in this page compounds on expiration day. Gamma is at its maximum, so hedging flows per unit of price move are at their largest. Open interest is concentrated at round strikes. And the deadline is absolute — whatever is unhedged at the close is a decision, not a position.</p>
     <p>Pinning is the observable result, and the mechanism is chapter 05's with the dial turned up. But two other things happen that are worth knowing separately.</p>
     <p><b>Delta discontinuity.</b> An option's delta at expiry is a step function, so a stock oscillating around a heavily-owned strike hands hedgers alternating large buy and sell orders. That is what makes the last hour at a pinned strike look strange.</p>
-    <p><b>The exercise decision.</b> Near the money at the close, whether a contract is exercised stops being automatic and becomes a judgement about where the stock will open. This is where the assignment lottery and the exercise arithmetic of <a href="early-exercise.html" style="color:var(--blue)">page 04</a> meet the microstructure — and it is the reason expiration is an operations problem as much as a trading one.</p>
+    <p><b>The exercise decision.</b> Near the money at the close, whether a contract is exercised stops being automatic and becomes a judgment about where the stock will open. This is where the assignment lottery and the exercise arithmetic of <a href="early-exercise.html" style="color:var(--blue)">page 04</a> meet the microstructure — and it is the reason expiration is an operations problem as much as a trading one.</p>
     <p>The practical stance: treat a large open-interest strike as a place where the price is more likely to spend the last session than a random walk would suggest, and treat that tendency as a weak statistical regularity rather than a reliable trade. The effect is real, measurable, and much smaller than the confidence with which it is usually discussed.</p>
   </div>
 
@@ -469,7 +469,7 @@
   </div>
 
   <div class="prose">
-    <p class="lead">The popular picture of a market maker is someone with a view who trades on it. The real job is closer to the opposite: quote both sides, try to end the day with as little position as possible, and get paid the spread for the service. The optimisation is over <b>inventory</b>, not over price.</p>
+    <p class="lead">The popular picture of a market maker is someone with a view who trades on it. The real job is closer to the opposite: quote both sides, try to end the day with as little position as possible, and get paid the spread for the service. The optimization is over <b>inventory</b>, not over price.</p>
     <p>That changes what the quotes are for. A market maker who is long too much does not simply hedge and carry on — they <b>skew</b>: they move both bid and offer down, so that selling becomes more likely and buying less likely, and the position drifts back toward flat on its own. The skew is the inventory control, and it is why the mid-price you observe is not the market maker's estimate of fair value. It is fair value plus a position adjustment you cannot see.</p>
     <p>Three consequences follow, and each explains something that looks irrational from outside.</p>
     <p><b>The quote moves when nothing happened.</b> A market can reprice by a tick with no trade in the underlying and no news, because someone's inventory changed. Reading that as information is a mistake, and it is a common one.</p>
@@ -1037,7 +1037,7 @@ const s5={impact:.0006,gamma:4000,steps:80,noise:.35};
 })();
 
 
-/* ══════════ 07 — a market maker's day, optimising inventory ══════════ */
+/* ══════════ 07 — a market maker's day, optimizing inventory ══════════ */
 const sInv={aversion:0.25,arrivals:300,edge:0.9,vol:0.30};
 (function(){
   sliders(document.getElementById("ctlInv"),[

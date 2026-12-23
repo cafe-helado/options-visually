@@ -71,7 +71,7 @@ const say = (q, model, pts) => ({ t: "say", q, model, pts });
 
 /* ── the likely mistake ──────────────────────────────────────────────────
    Named mistakes from the template come first, then the ones anybody makes.
-   A mistake that lands on the right answer cannot be recognised, so it is
+   A mistake that lands on the right answer cannot be recognized, so it is
    dropped; verify.js counts how often that happens to a named one. */
 function mistakes(p){
   const a = p.ans, L = [], add = (v, why, named) => { if (isFinite(v) && Math.abs(v - a) > p.tol * 1.6) L.push({ v, why, named: !!named }); };
@@ -158,7 +158,10 @@ const esc = s => String(s === null || s === undefined ? "" : s).replace(/&/g, "&
 const LET = "abcdefghij";
 function working(p){
   if (p.t === "say") return '<div class="pwork"><p class="plab">Model answer</p><p>' + p.model + "</p>" + (p.pts ? "<p class=\"plab\">Give yourself credit for</p><ul>" + p.pts.map(x => "<li>" + x + "</li>").join("") + "</ul>" : "") + "</div>";
-  const end = p.t === "num" ? "<p>Answer: <b>" + withUnit(p.ans, p.d, p.u) + "</b></p>" : "<p>Answer: <b>" + p.opts[p.ok] + "</b></p>";
+  const shown = p.t === "num" ? withUnit(p.ans, p.d, p.u) : "", last = p.w.length ? (p.w[p.w.length - 1].match(/<b>([^<]*)<\/b><\/span>[^<]*$/) || [])[1] : "";
+  /* the working prints rounded inputs, so its last figure can sit a hair from the unrounded answer: say so */
+  const num1 = t => parseFloat(String(t).replace("−", "-").replace(/[^\d.\-]/g, "")), near = last && last !== shown && num1(last) !== num1(shown);
+  const end = p.t === "num" ? "<p>Answer: <b>" + shown + "</b>" + (near ? ". The line above uses rounded figures" : "") + "</p>" : "<p>Answer: <b>" + p.opts[p.ok] + "</b></p>";
   return '<div class="pwork"><p class="plab">Working</p>' + p.w.map(x => "<p>" + x + "</p>").join("") + end + "</div>";
 }
 /* one part. o.graded: no feedback until o.handed. */
@@ -166,11 +169,11 @@ function partHTML(q, i, j, st, o){
   const p = q.parts[j], id = o.ns + "_" + i + "_" + j; st = st || {};
   const lock = st.ok || st.shown || o.handed || (p.t === "say" && st.open);
   let h = '<div class="pq"><span class="pl">' + LET[j] + '</span><div class="pbody"><p class="pt" id="' + id + 't">' + p.q + "</p>";
-  if (p.t === "num") h += '<div class="prow"><input id="' + id + '" type="text" inputmode="text" autocomplete="off" aria-labelledby="' + id + 't" data-in value="' + esc(st.a) + '"' + (lock ? " disabled" : "") + ">" + '<span class="punit">' + unitLabel(p.u) + "</span>" +
+  if (p.t === "num") h += '<div class="prow"><input id="' + id + '" type="text" inputmode="text" autocomplete="off" aria-labeledby="' + id + 't" data-in value="' + esc(st.a) + '"' + (lock ? " disabled" : "") + ">" + '<span class="punit">' + unitLabel(p.u) + "</span>" +
       (!o.graded && !lock ? '<button class="act" data-pa="check">Check</button>' : "") + "</div>";
-  else if (p.t === "mc") h += '<div class="popts" role="group" aria-labelledby="' + id + 't">' + p.opts.map((t, k) => { const c = lock && (o.handed || st.ok || st.shown) && k === p.ok ? " right" : (st.tried || []).indexOf(k) >= 0 || (o.handed && st.a === k && k !== p.ok) ? " wrong" : "";
+  else if (p.t === "mc") h += '<div class="popts" role="group" aria-labeledby="' + id + 't">' + p.opts.map((t, k) => { const c = lock && (o.handed || st.ok || st.shown) && k === p.ok ? " right" : (st.tried || []).indexOf(k) >= 0 || (o.handed && st.a === k && k !== p.ok) ? " wrong" : "";
       return '<button class="' + (c + (o.graded && st.a === k ? " sel" : "")).trim() + '" data-pa="pick" data-k="' + k + '"' + (o.graded ? ' aria-pressed="' + (st.a === k) + '"' : "") + (lock || (st.tried || []).indexOf(k) >= 0 ? " disabled" : "") + ">" + t + "</button>"; }).join("") + "</div>";
-  else h += '<textarea data-in rows="3" aria-labelledby="' + id + 't" placeholder="Write it as you would say it"' + (lock ? " disabled" : "") + ">" + esc(st.a) + "</textarea>" + (!o.graded && !st.open ? '<div class="btnrow"><button class="act ghost" data-pa="model">Compare with a model answer</button></div>' : "");
+  else h += '<textarea data-in rows="3" aria-labeledby="' + id + 't" placeholder="Write it as you would say it"' + (lock ? " disabled" : "") + ">" + esc(st.a) + "</textarea>" + (!o.graded && !st.open ? '<div class="btnrow"><button class="act ghost" data-pa="model">Compare with a model answer</button></div>' : "");
   h += '<div class="pfb" aria-live="polite">' + feedback(p, st, o) + "</div></div></div>";
   return h;
 }
@@ -280,5 +283,5 @@ function embed(){
   if (cards.length){ let t; window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => cards.forEach(c => c.redraw()), 180); }); }
 }
 
-return { rng, hash, fmt, withUnit, calc, E, num, mc, say, mistakes, parseNum, right, diagnose, BANK, BY, add, make, sibling, sheet, credit, isDone, KEY, clean, get S(){ return S; }, set S(v){ S = clean(v); }, store, restore, record, working, partHTML, solvedHTML, links, card, gradeSheet, calcPanel, embed, esc };
+return { drawFig, unitLabel, rng, hash, fmt, withUnit, calc, E, num, mc, say, mistakes, parseNum, right, diagnose, BANK, BY, add, make, sibling, sheet, credit, isDone, KEY, clean, get S(){ return S; }, set S(v){ S = clean(v); }, store, restore, record, working, partHTML, solvedHTML, links, card, gradeSheet, calcPanel, embed, esc };
 })();

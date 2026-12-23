@@ -48,6 +48,8 @@
     body[data-print]>*:not(#printHost){display:none !important}
     body[data-print] #printHost{display:block} #printHost .pq{break-inside:avoid} #printHost .rule{border-bottom:1px solid #999;height:34px}
     #printHost .popts div{padding:2px 0} #printHost h2{font-size:22px}
+    #printHost .keep{break-inside:avoid} #printHost h2,#printHost h3{break-after:avoid} #printHost canvas{display:block;width:100%;max-width:560px}
+    #printHost .un{float:right;font-size:12px;color:#555;margin-top:12px}
   }
 </style>
 <div id="printHost"></div>
@@ -186,11 +188,18 @@ function drawSheet(){
       save(){ if (x.handed){ const g = P.gradeSheet(x.items); P.record(set, g.got, g.max, x.seed, g.open > 0); drawHand(); drawBook(); drawSets(); } P.store(); tally(); } })); });
   tally(); drawHand(); drawSets();
 }
-function doPrint(html){ $("printHost").innerHTML = html; document.body.setAttribute("data-print", "1"); try { window.print(); } finally { setTimeout(() => document.body.removeAttribute("data-print"), 500); } }
+function doPrint(html, figs){ const host = $("printHost"); host.innerHTML = html; document.body.setAttribute("data-print", "1");
+  if (figs) host.querySelectorAll("canvas[data-pf]").forEach(cv => { try { P.drawFig(cv, figs[+cv.dataset.pf]); } catch (e) {} });
+  try { window.print(); } catch (e) { document.body.removeAttribute("data-print"); } }
+window.addEventListener("afterprint", () => document.body.removeAttribute("data-print"));
 function printSheet(key){
   const x = sheetFor(set, mode);
-  return "<h2>" + nameOf(set) + ": " + P.SETS[set - 1][0] + (key ? ", with working" : "") + "</h2>" + x.items.map((it, i) => { const q = P.make(it.id, it.seed);
-    return "<h3>" + (i + 1) + ". " + q.title + "</h3><p>" + q.intro + "</p>" + q.parts.map((p, j) => '<div class="pq"><span class="pl">' + "abcdefgh"[j] + "</span><div><p>" + p.q + "</p>" + (p.t === "mc" && !key ? '<div class="popts">' + p.opts.map(o => "<div>&#9744; " + o + "</div>").join("") + "</div>" : key ? P.working(p) : '<div class="rule"></div>') + "</div></div>").join(""); }).join("");
+  const figs = [], unit = p => p.t !== "num" ? "" : '<span class="un">' + P.unitLabel(p.u) + "</span>";
+  const line = p => p.t === "say" ? '<div class="rule"></div><div class="rule"></div><div class="rule"></div><div class="rule"></div>' : '<div class="rule">' + unit(p) + "</div>";
+  const part = (p, j) => '<div class="pq"><span class="pl">' + "abcdefgh"[j] + "</span><div><p>" + p.q + "</p>" + (key ? P.working(p) : p.t === "mc" ? '<div class="popts">' + p.opts.map(o => "<div>&#9744; " + o + "</div>").join("") + "</div>" : line(p)) + "</div></div>";
+  const html = "<h2>" + nameOf(set) + ": " + P.SETS[set - 1][0] + (key ? ", with working" : "") + "</h2>" + x.items.map((it, i) => { const q = P.make(it.id, it.seed), ps = q.parts.map(part); if (q.fig) figs.push(q.fig);
+    return '<div class="keep"><h3>' + (i + 1) + ". " + q.title + "</h3><p>" + q.intro + "</p>" + (q.fig ? '<canvas class="pfig" height="200" data-pf="' + (figs.length - 1) + '" role="img" aria-label="' + q.fig.alt + '"></canvas>' : "") + ps[0] + "</div>" + ps.slice(1).join(""); }).join("");
+  return [html, figs];
 }
 function go(s, m){ set = s; mode = m; sure = false; drawSheet(); }
 document.addEventListener("click", e => {
@@ -200,7 +209,7 @@ document.addEventListener("click", e => {
   else if (a === "fresh"){ delete P.S.sheets[set + mode]; go(set, mode); $("c2").scrollIntoView({ behavior: RM ? "auto" : "smooth" }); }
   else if (a === "hand"){ const x = sheetFor(set, mode), g = P.gradeSheet(x.items); if (g.blank && !sure){ sure = true; drawHand(); return; }
     x.handed = true; P.record(set, g.got, g.max, x.seed, g.open > 0); drawSheet(); drawBook(); $("c2").scrollIntoView({ behavior: RM ? "auto" : "smooth" }); }
-  else if (a === "print") doPrint(b.dataset.what === "book" ? "<h2>Options, visually: gradebook</h2>" + $("bookHost").innerHTML : printSheet(b.dataset.what === "key"));
+  else if (a === "print") doPrint(...(b.dataset.what === "book" ? ["<h2>Options, visually: gradebook</h2>" + $("bookHost").innerHTML] : printSheet(b.dataset.what === "key")));
   else if (a === "export"){ $("jsonBox").value = JSON.stringify(P.S); $("ioMsg").textContent = "Copy the text above and keep it somewhere safe."; }
   else if (a === "import"){ try { const o = JSON.parse($("jsonBox").value); if (o && o.sheets && o.marks){ P.S = o; P.store(); drawBook(); drawSheet(); $("ioMsg").textContent = "Loaded."; } else $("ioMsg").textContent = "That is not an export from this page."; } catch (x) { $("ioMsg").textContent = "Could not read that. Paste the exported text exactly."; } }
   else if (a === "reset"){ if ($("jsonBox").value.trim() === "RESET"){ P.S = null; P.store(); $("jsonBox").value = ""; drawBook(); drawSheet(); $("ioMsg").textContent = "Cleared."; } else $("ioMsg").textContent = "Type RESET in the box first."; }

@@ -102,7 +102,7 @@
   </details>
 </div>
 
-<section class="hub" id="hub" aria-labelledby="hubH">
+<section class="hub" id="hub" aria-labeledby="hubH">
   <h2 id="hubH">The structures, one page each</h2>
   <p class="lede">Twenty-one common structures, grouped by what they are a bet on. Each gets its own page, numbered under this one (09.01 to 09.21), built to the same plan: who is on the other side, build and twins, bounds, value across spot and time, greeks, the surface, hedged P&amp;L, desk mechanics, worked scenarios and traps. This page stays the overview: the two readings, the fingerprint and the field guide in chapter 07. Entries without a link are still to come.</p>
   <div class="hubFam">
@@ -458,14 +458,14 @@
 
   <div class="check">
     <span class="lab">Check yourself</span>
-    <p class="q">A pension runs a monthly overwriting programme — selling calls against stock it holds. In greek terms, what is the dealer on the other side buying?</p>
+    <p class="q">A pension runs a monthly overwriting program — selling calls against stock it holds. In greek terms, what is the dealer on the other side buying?</p>
     <div class="opts">
       <button>Direction, since the pension is long the stock</button>
       <button data-ok="1">Upside volatility: long gamma and long vega in the calls, from a seller who sells on a calendar rather than on price</button>
       <button>Skew, because overwriting is a skew trade</button>
       <button>Nothing — a covered call is hedged, so there is nothing to buy</button>
     </div>
-    <div class="ans"><b>Upside volatility, sold on a schedule.</b> Long stock and short calls is exactly a short put (<a href="atlas.html" style="color:var(--blue)">page 19</a>), so what changes hands is gamma and vega. The fourth answer confuses the delta the stock covers with the volatility exposure the stock cannot touch. And because the programme sells regardless of price, it is a persistent supply of upside vol — chapter 06's reason upside strikes are offered.</div>
+    <div class="ans"><b>Upside volatility, sold on a schedule.</b> Long stock and short calls is exactly a short put (<a href="atlas.html" style="color:var(--blue)">page 19</a>), so what changes hands is gamma and vega. The fourth answer confuses the delta the stock covers with the volatility exposure the stock cannot touch. And because the program sells regardless of price, it is a persistent supply of upside vol — chapter 06's reason upside strikes are offered.</div>
   </div>
 
 </section>
@@ -613,7 +613,7 @@
 
   <div class="check">
     <span class="lab">Check yourself</span>
-    <p class="q">A large wave of new overwriting programmes launches and keeps selling calls every month. All else equal, which part of the surface moves?</p>
+    <p class="q">A large wave of new overwriting programs launches and keeps selling calls every month. All else equal, which part of the surface moves?</p>
     <div class="opts">
       <button>The downside, because more call selling means more put buying elsewhere</button>
       <button data-ok="1">The upside. Persistent call supply has to be absorbed, so upside implied vols fall and the 90–110 skew steepens from the right-hand end</button>
@@ -1196,15 +1196,15 @@ const FG=[
  {n:"Long put",c:"hedge",l:[["p",0.95,1]],v:"Down, or insurance against it.",
   why:"Portfolio insurance and bearish speculation with a capped loss. Pensions and insurers buy index puts as mandated hedges; that demand is one reason downside implied vols sit above realized.",
   win:"Puts carry the skew premium, so on average they lose money relative to their payoff — they win when the drop is larger or faster than the price assumed. They are worth most when bought while the market is calm and skew is flat.",
-  pit:"The bleed: a permanent put programme can cost more than the drawdowns it prevents. Buying after a sell-off, when implied and skew are already high. Choosing a strike so far out that it pays only in a crash you will not get.",
-  how:"Finance with a put spread or a collar if you only need protection over a range. Roll on a schedule rather than on fear. Measure the programme by the drawdown it caps per dollar spent, not by whether this month's put paid.",pg:["st-long-options.html","Page 09.01"]},
+  pit:"The bleed: a permanent put program can cost more than the drawdowns it prevents. Buying after a sell-off, when implied and skew are already high. Choosing a strike so far out that it pays only in a crash you will not get.",
+  how:"Finance with a put spread or a collar if you only need protection over a range. Roll on a schedule rather than on fear. Measure the program by the drawdown it caps per dollar spent, not by whether this month's put paid.",pg:["st-long-options.html","Page 09.01"]},
  {n:"Short put (cash-secured)",c:"income",l:[["p",0.95,-1]],v:"Flat to up; happy to own the stock lower.",
   why:"Paid to place a limit order to buy. It harvests both the variance risk premium and the put-skew premium, which is why systematic put-writing indices have historically earned equity-like returns with lower volatility — until the drawdowns.",
   win:"Implied must exceed what is realized often enough to pay for the occasional gap. The edge is real on average and concentrated in calm periods following a spike, when implied is still elevated and realized has come down.",
   pit:"It is short a crash and correlated with everything else you own. Selling in a calm market at low implied gives the least premium for the same tail. Margin calls arrive at the worst moment, so leverage turns a drawdown into a forced exit.",
   how:"Size so a 30% gap is survivable without selling. Sell more after vol spikes and less in calm. Spread expiries so a single month cannot sink the book. Sell only on names or indices you would actually hold.",pg:["st-short-put.html","Page 09.02"]},
  {n:"Covered call",c:"income",l:[["s",1,1],["c",1.05,-1]],v:"Hold the stock, collect income, accept a cap.",
-  why:"The most common option strategy in the world. Overwriting programmes at pensions, funds and in buy-write ETFs sell calls monthly against holdings — the structural supply of upside volatility from chapter 06.",
+  why:"The most common option strategy in the world. Overwriting programs at pensions, funds and in buy-write ETFs sell calls monthly against holdings — the structural supply of upside volatility from chapter 06.",
   win:"A covered call is identical to a short put (page 19), so it earns when the call's implied vol exceeds the vol the stock then delivers. It underperforms the stock in strong rallies by construction.",
   pit:"Capping the upside in exactly the months that make a year's return. Selling the cheapest part of an equity surface — upside calls usually carry the lowest implieds. Early assignment before an ex-dividend date (page 04). Treating the premium as yield rather than as the price of volatility sold.",
   how:"Overwrite when call implied is rich against the cone, not on a calendar. Put the strike above the expected move. Know that you are short volatility and size the stock position accordingly.",pg:["st-covered-call.html","Page 09.03"]},

@@ -1498,7 +1498,7 @@ function qdBook(n30, n90){ const a = qdLeg(30), b = qdLeg(90); return { g: n30 *
     g.fillText("long gamma, short vega", o.X(gx) - 6, o.Y(-vy) - 6);
     clip(o, () => { line(o, [-10 * a.g, 10 * a.g], [-10 * a.v, 10 * a.v], C("--blue"), 1.6, [6, 4]); line(o, [-10 * b.g, 10 * b.g], [-10 * b.v, 10 * b.v], C("--ochre"), 1.6, [6, 4]); });
     /* label each line near its end, kept inside the plot */
-    /* the shallower line is labelled below itself, the steeper one above, so neither label sits on a line */
+    /* the shallower line is labeled below itself, the steeper one above, so neither label sits on a line */
     const lab = (t, x, y, col, below) => { const w = (g.measureText(t) || {}).width || t.length * 6; g.fillStyle = col; g.textAlign = "left"; g.textBaseline = below ? "top" : "bottom";
       g.fillText(t, Math.max(o.P.l + 4, Math.min(o.P.l + o.pw - w - 4, o.X(x) + 8)), Math.max(o.P.t + 12, Math.min(o.P.t + o.ph - 14, o.Y(y) + (below ? 8 : -8)))); };
     lab(NARROW() ? "30-day line" : "every 30-day structure", 6 * a.g, 6 * a.v, C("--blue"), true);

@@ -262,7 +262,7 @@
   <div class="chead">
     <div class="cnum">03</div>
     <h2>The menu</h2>
-    <p class="dek">Each algorithm optimises something. Knowing which thing is the entire skill.</p>
+    <p class="dek">Each algorithm optimizes something. Knowing which thing is the entire skill.</p>
   </div>
 
   <div class="prose">
@@ -272,7 +272,7 @@
   <figure>
     <div class="panel">
       <table class="rot">
-        <tr><th>Algorithm</th><th>What it optimises</th><th>When it is the wrong tool</th></tr>
+        <tr><th>Algorithm</th><th>What it optimizes</th><th>When it is the wrong tool</th></tr>
         <tr><td>TWAP</td><td>Even participation across time</td><td>When volume is concentrated — you trade heavily when nobody is there</td></tr>
         <tr><td>VWAP</td><td>Matching the volume-weighted average</td><td>When you have alpha; it guarantees you trade late in a trend</td></tr>
         <tr><td>POV</td><td>A fixed share of whatever trades</td><td>When volume collapses, so does your fill rate — no completion guarantee</td></tr>
@@ -299,7 +299,7 @@
     <p>Against <b>interval VWAP</b>, it comes in at <b>−0.00</b>. Dead on benchmark. The report says the algorithm did precisely what it was asked to do.</p>
     <p>Against <b>arrival price</b>, the same fills cost about <b>1.5</b> — the exact figure moves with the path, and it is reliably close to <em>half the drift over the window</em>, because a uniform execution buys at the average price and the average of a straight line is its midpoint. The report says the execution lost a point and a half against the price at which the decision was made.</p>
     <p>Both numbers are correct. They answer different questions. VWAP asks "did you trade better than the market's average during your window," which is a question about execution skill with the market's path taken as given. Arrival asks "what did the whole process cost relative to the moment you decided," which includes the market moving away from you while you worked.</p>
-    <p>Neither is right in the abstract, and the choice is not innocent. <b>VWAP forgives trend and punishes deviation; arrival punishes delay.</b> A trader measured on VWAP is incentivised to spread out; the same trader measured on arrival is incentivised to hurry. Hand those two mandates to identical traders and you will get systematically different behavior and each will be optimising correctly.</p>
+    <p>Neither is right in the abstract, and the choice is not innocent. <b>VWAP forgives trend and punishes deviation; arrival punishes delay.</b> A trader measured on VWAP is incentivised to spread out; the same trader measured on arrival is incentivised to hurry. Hand those two mandates to identical traders and you will get systematically different behavior and each will be optimizing correctly.</p>
     <p>The practical rule: pick the benchmark that matches why you are trading. Hedging a delta you want gone is an arrival problem, because the risk started when you decided. Rebalancing an index is a VWAP problem, because being average <em>is</em> the objective.</p>
   </div>
 

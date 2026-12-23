@@ -125,7 +125,7 @@
       <button>Because rows contain errors</button>
       <button>Because the deltas are more reliable than the prices</button>
     </div>
-    <div class="ans"><b>The information is in the whole column, not in any one row.</b> Slowness is a symptom. The real cost is that a single row cannot tell you whether a price is high or low — that judgement is always relative to its neighbors, and the neighbors are what the eye is for.</div>
+    <div class="ans"><b>The information is in the whole column, not in any one row.</b> Slowness is a symptom. The real cost is that a single row cannot tell you whether a price is high or low — that judgment is always relative to its neighbors, and the neighbors are what the eye is for.</div>
   </div>
 </section>
 
@@ -195,7 +195,7 @@
 
   <aside class="lens">
     <span class="lab">Trader's lens</span>
-    <p>Before anything else on a chain, a trader converts the strikes into sigmas, because every other judgement, cheap or rich, near or far, hedge or not, depends on it. The arithmetic is done in the head in a few seconds, with round numbers, and checked against the deltas on the screen.</p>
+    <p>Before anything else on a chain, a trader converts the strikes into sigmas, because every other judgment, cheap or rich, near or far, hedge or not, depends on it. The arithmetic is done in the head in a few seconds, with round numbers, and checked against the deltas on the screen.</p>
     <ul>
       <li>Daily sigma ≈ annual vol ÷ 16, so a 32-vol stock moves about 2% a day.</li>
       <li>The roughly 16-delta call sits near one sigma out; the screen gives you a free check.</li>
@@ -527,7 +527,7 @@
     <p class="q">Why does the scan start with the sigma rather than with the prices?</p>
     <div class="opts">
       <button>Because volatility is the most important greek</button>
-      <button data-ok="1">Because until you have it, no strike distance on the screen means anything — every later judgement is relative to that one number</button>
+      <button data-ok="1">Because until you have it, no strike distance on the screen means anything — every later judgment is relative to that one number</button>
       <button>Because the prices change too quickly</button>
       <button>Because the sigma is the hardest number to compute</button>
     </div>
@@ -662,7 +662,7 @@
 </main>
 
 <footer>
-  <p class="n">Every chain on this page is generated from a smooth parametric surface, which makes it cleaner than any real screen. A real chain has strikes with no market at all, implieds computed from stale mids, and a spot that has moved since the last print — and the wings, where this page's arithmetic is least reliable, are exactly where those problems are worst. The sigma conversion in chapter 02 uses the at-the-money implied for every strike, which is a deliberate simplification: on a skewed surface each strike has its own volatility, and the correct distance uses that one. It changes the numbers in the wings by a fair amount and changes none of the judgements. And every implied volatility here is derived from a mid, which <a href="microstructure.html" style="color:var(--blue)">page 14</a> argues is not a price at all.</p>
+  <p class="n">Every chain on this page is generated from a smooth parametric surface, which makes it cleaner than any real screen. A real chain has strikes with no market at all, implieds computed from stale mids, and a spot that has moved since the last print — and the wings, where this page's arithmetic is least reliable, are exactly where those problems are worst. The sigma conversion in chapter 02 uses the at-the-money implied for every strike, which is a deliberate simplification: on a skewed surface each strike has its own volatility, and the correct distance uses that one. It changes the numbers in the wings by a fair amount and changes none of the judgments. And every implied volatility here is derived from a mid, which <a href="microstructure.html" style="color:var(--blue)">page 14</a> argues is not a price at all.</p>
 </footer>
 
 <script src="assets/lab.js"></script>

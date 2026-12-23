@@ -935,7 +935,7 @@
 
   {t:3,q:"Twenty names, each at 40% implied volatility. The index of exactly those twenty trades at 25%. What are you being told?",
    o:["That the index options are cheap against the components","That an average pairwise correlation of 0.36 is being quoted","That the single names are overpriced","Nothing — index volatility is always lower than the average name"],ok:1,
-   why:"The gap is a correlation quote, and it is the only number in the problem nobody prints. At zero correlation the index would sit at 40/√20 = 8.94%; at one it would sit at 40%. Twenty-five per cent solves to ρ = 0.359.",
+   why:"The gap is a correlation quote, and it is the only number in the problem nobody prints. At zero correlation the index would sit at 40/√20 = 8.94%; at one it would sit at 40%. Twenty-five percent solves to ρ = 0.359.",
    fig:{title:"Index volatility against average pairwise correlation",cap:"Steep at the left, flat at the right. Almost all the index's volatility is bought with the first tenth of correlation.",
      x0:0,x1:1,xf:v=>v.toFixed(1),yf:v=>(v*100).toFixed(0)+"%",
      leg:[["Index vol, 20 names at 40%","--blue"],["Quoted level","--ochre"]],
