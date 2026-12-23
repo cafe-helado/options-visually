@@ -3964,6 +3964,19 @@ PAGES["paper"] = () => {
   /* chapter 03 */
   says(P, "the four options bring in ${} and cost ${} to get into, so the most one set can lose is ${}", [-cost("event"), 4 * 5, -W.event[0] + 20]);
   const pl = M.planOf(legs("event"), 100, 1e5, 1, 0.05); eq("the plan's worst case", pl.w.pl, W.event[0] - 20, 0.05); yes("two sets fit", pl.sets === 2 && Math.floor(1000 / (20 - W.event[0])) === 2);
+  { /* a leg from its quote: the vol comes back from prices made with another pricer, and the fill is the far side */
+    const VF = M.POS.volFor, FQ = M.POS.fromQuote; let worstGap = 0;
+    [["call", 100, 105, 30, 28], ["put", 100, 95, 30, 33], ["call", 250, 200, 400, 45], ["put", 40, 55, 12, 90], ["put", 4000, 3500, 60, 24]].forEach(([k, S, K, d, v]) => { const p = S / 100 * WK[k](100, 100 * K / S, d, v); worstGap = Math.max(worstGap, Math.abs(VF(k, S, K, d, p) - v)); });
+    yes("the vol found from a price is the vol that made it, within 0.02", worstGap < 0.02);
+    const q = FQ(-1, "put", 100, 95, 30, 1.70, 1.80), b = FQ(1, "put", 100, 95, 30, 1.70, 1.80);
+    yes("a sale is filled at the bid and a purchase at the ask", q.paid === 1.70 && b.paid === 1.80 && Math.abs(q.half - 0.05) < 1e-12);
+    yes("a call below its floor gets a reason and no vol", FQ(1, "call", 100, 80, 30, 20.0, 20.2).err && FQ(1, "call", 100, 100, 30, 2, 1).err && !isFinite(VF("call", 100, 80, 30, 20.1)));
+    const SF = M.POS.shiftFor, cd = [["put", 90, -1], ["call", 110, -1], ["put", 85, 1], ["call", 115, 1]], cl = cd.map(([k, K, n]) => ({ qty: n, type: k, K, days: 45, vol: 25 })), wv = v => 100 * cd.reduce((s, [k, K, n]) => s + n * WK[k](97, K, 30, v), 0);
+    eq("a condor's value on day 15 gives back the four points vol rose", 100 * SF(cl, 97, 15, wv(29), 0), 4, 0.03);
+    yes("no vol change makes a short condor worth money", !isFinite(SF(cl, 97, 15, 50, 0)));
+    const cal = [{ qty: -1, type: "call", K: 100, days: 30, vol: 30 }, { qty: 1, type: "call", K: 100, days: 90, vol: 30 }], cv = v => 100 * (WK.call(108, 100, 80, v) - WK.call(108, 100, 20, v));
+    eq("a calendar away from its strike, nearest answer", 100 * SF(cal, 108, 10, cv(33), 0.02), 3, 0.05);
+    const typed = M.fillLegs([{ qty: 1, type: "put", K: 95, days: 30, vol: 30, paid: WK.put(100, 95, 30, 30) + 0.05 }], 100, 0.05); eq("a typed ask five cents over the middle counts $5 of entry cost", typed.cost, 5, 0.02); }
   yes("a naked call has no limit, and no size fits", M.planOf([{ qty: -1, type: "call", K: 110, days: 30, vol: 30, paid: NaN }], 100, 1e5, 1, 0.05).sets === 0);
   yes("a set is the common factor of the legs", M.oneSet([{ qty: 4, type: "put" }, { qty: -8, type: "put" }, { qty: 200, type: "stock" }]) === 2);
   /* chapter 04: one trade from open to close, hedge and all */

@@ -588,4 +588,6 @@ canvas.pfig{display:block;width:100%;height:200px;margin:10px 0 4px}
 .lg{display:block;width:100%;box-sizing:border-box;margin-top:3px;font-family:var(--mono);font-size:16px;border:1px solid var(--hair);background:var(--chalk);color:var(--ink);padding:7px 6px;height:42px;min-width:0}
 .lg:focus-visible,.legx:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 .legx{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;font-size:22px;line-height:1;color:var(--ink2);cursor:pointer} .legx:hover{color:var(--verm)}
+.legq{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end;border-top:1px dashed var(--hair);padding-top:8px} .legq .lc{flex:0 1 110px} .legq p{flex:1 1 240px;margin:0;font-family:var(--body);font-size:14px;line-height:1.45;color:var(--ink2);align-self:center}
+.legb{flex:1 1 100%;text-align:left;border:0;background:none;padding:6px 0 0;min-height:32px;font-family:var(--mono);font-size:12px;color:var(--blue);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .legtext summary{font-family:var(--mono);font-size:12px;color:var(--ink2);cursor:pointer;padding:8px 0}

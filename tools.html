@@ -301,7 +301,7 @@
   </div>
   <div class="prose">
     <p class="lead">The example owns 300 shares, is short a 110 call and a 90 put ten times each, and owns ten 85 puts. Each piece sounds cautious. Together they are long 233 shares, collect about $44 a day, and lose about $4,100 if the stock falls 10% and vol rises 10 points. That is 94 days of collecting, gone in one move.</p>
-    <p>Fill in one row for each leg. One option contract covers 100 shares, and stock is counted in shares. Leave the price out and the tool assumes you paid the model price on the day you opened. Put in the price you were really filled at, because the difference is the first cost of the trade.</p>
+    <p>Fill in one row for each leg. One option contract covers 100 shares, and stock is counted in shares. If your screen shows a bid and an ask, type them and the tool finds the vol. Leave the price out and the tool assumes you paid the model price on the day you opened. Put in the price you were really filled at, because the difference is the first cost of the trade.</p>
     <p>The last two rows of the panel are the ones to read every day. They move the stock and the vol together, the way they tend to move. If either number is more than you are willing to lose, the position is too large, whatever it earns in a day. <a href="book.html" style="color:var(--blue)">The book</a> takes this further.</p>
   </div>
   <figure class="bleed">
@@ -620,9 +620,9 @@ const RAW7="-10,call,110,30,28\n-10,put,90,30,34\n10,put,85,30,37\n300,stock";
     {id:"z7",k:"S0",lbl:"S₀",name:"Stock when you opened",min:5,max:1000,step:1,fmt:v=>"$"+v.toFixed(0)},
     {id:"d7",k:"day",lbl:"t",name:"Days since you opened",min:0,max:120,step:1,fmt:v=>v.toFixed(0)+"d"},
     {id:"x7",k:"dv",lbl:"Δσ",name:"Every vol moves by",min:-0.2,max:0.4,step:0.01,fmt:v=>(v<0?"−":"+")+Math.abs(v*100).toFixed(0)+" pts"}
-  ],s7,()=>draw(),"c7");
+  ],s7,()=>{ed.requote();draw();},"c7");
   window.draw7=draw;
-  const ed=POS.editor($("form7"),ta,()=>draw());ed.load();
+  const ed=POS.editor($("form7"),ta,()=>draw(),null,()=>s7.S0);ed.load();
   $("demo7").addEventListener("click",()=>{ta.value=RAW7;ed.load();draw();});
   $("save7").addEventListener("click",()=>{const L=readBook(ta.value).legs;if(!L.length)return;const u=URL.createObjectURL(new Blob([bookCSV(L,s7)],{type:"text/csv"})),a=document.createElement("a");a.href=u;a.download="position.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);});
   $("file7").addEventListener("change",ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;if(f.size>200000){$("msg7").textContent="That file is too large for a position.";return;}f.text().then(t=>{ta.value=t;const bad=ed.load();draw();if(bad.length)$("msg7").textContent="Left out line "+bad.join(", ")+" of the file: it could not be read.";});ev.target.value="";});
