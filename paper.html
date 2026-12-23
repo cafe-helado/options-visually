@@ -39,6 +39,8 @@
   .wide1{max-width:980px;margin:0 auto 26px;padding:0 16px}
   .flag{color:var(--verm)} .fine{color:var(--moss)} .say1{font-family:var(--mono);font-size:13px;line-height:1.5;margin:8px 0} .say1:empty{display:none}
   @media(max-width:600px){.thm dl{grid-template-columns:1fr;gap:0} .thm dd{margin-bottom:6px}}
+  @media(max-width:700px){#path th:nth-child(2),#path td:nth-child(2){display:none} #path th,#path td{padding:6px 4px}}
+  .sub1{font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.04em;margin:26px 0 8px}
 </style>
 <header class="serieshead">
   <div class="in">
@@ -222,6 +224,9 @@
     <p class="say1" id="revmsg"></p>
     <div class="tblwrap"><table class="bk" id="src"></table></div>
     <p class="say1" id="keptmsg"></p>
+    <h3 class="sub1">What your record can prove so far</h3>
+    <div class="tblwrap"><table class="bk" id="proof"></table></div>
+    <p class="say1" id="proofmsg"></p>
     <div id="closed"></div>
     <div class="btnrow" style="margin-top:18px"><button class="act ghost" data-act="csv">Save the record as CSV</button><button class="act ghost" data-act="save">Save a backup</button><button class="act ghost" data-act="reset">Clear the book</button></div>
     <label class="lb" for="load" style="margin-top:12px">Load a backup<input class="in1" id="load" type="file" accept=".json,application/json"></label>
@@ -229,6 +234,8 @@
   </div>
   <div class="mline">luck = 1 − N( average ÷ ( sd ÷ √n ) )</div>
   <p class="mread">Reads as: <b>if the theme made nothing on average, how often would a record at least this good turn up?</b> Below 5% is worth a second look. The formula assumes that results are roughly bell shaped. Sold options are not, so for those themes the true number is worse than the one shown.</p>
+  <div class="mline">trades needed = ( 1.645 × sd ÷ average )²</div>
+  <p class="mread">Reads as: <b>how many trades like yours it takes before luck alone would do as well only 1 time in 20.</b> A theme that averages $60 with results that spread by $300 needs 68 trades. At two a week that is most of a year. Few themes can be proved in twelve weeks, and that is why the plan in the next chapter counts what you did and not what you made.</p>
   <div class="check">
     <span class="lab">Check yourself</span>
     <p class="q">Your earnings theme has made $900 over 12 trades. Delta made $1,100, vega made −$150 and the rest is small. The theme was that options overprice the report. What now?</p>
@@ -248,13 +255,15 @@
     <h2>Twelve weeks, and what has to be true at the end</h2>
     <p class="dek">The goal is a process you can repeat. The profit cannot tell you yet.</p>
   </div>
-  <div class="tblwrap"><table class="wtab">
+  <div class="wide1"><p class="say1" id="pathmsg" role="status"></p><div class="tblwrap"><table class="bk" id="path" style="min-width:0"></table></div>
+  <p class="say1">This reads your own book, up to its last mark. It counts habits, never profit. The example month in <a href="#c4">chapter 04</a> shows it with numbers in.</p></div>
+  <div class="wide1"><div class="tblwrap"><table class="wtab txt">
     <tr><th>Weeks</th><th>Do this</th><th>Move on when</th></tr>
     <tr><td>1–2</td><td>One theme, one set at a time. Mark every trade every day, even when nothing happened.</td><td>You can explain each day’s number without looking at the split first.</td></tr>
     <tr><td>3–6</td><td>Add the second theme. Size from the worst loss. Write the exit before you open.</td><td>Ten trades closed, and at least nine of them by the rule you wrote.</td></tr>
     <tr><td>7–10</td><td>Run both together and stay inside the limits. When a limit turns red, cut something that day.</td><td>You have cut a trade because of the book, not because of the trade.</td></tr>
     <tr><td>11–12</td><td>Open nothing new. Close, review, and write one page: what paid, what did not, what you broke.</td><td>You can name the loss that has not happened yet, and its size.</td></tr>
-  </table></div>
+  </table></div></div>
   <div class="prose">
     <p>Then, if you trade real money, start with the smallest size there is and keep this book beside it. The fills will be worse and your exits will be later. The difference between the two records is the most useful thing paper trading can give you.</p>
     <p>Ten minutes is enough each day. Before the open: which trades have news, an ex-dividend date or an expiry today? After the close: mark, read the split, check the limits, and do what the plan says. Useful company: <a href="tools.html#c6">the event calendar</a>, <a href="screen.html">reading the screen</a>, <a href="playbook.html">the playbook</a> and <a href="program.html#c5">the trade memo</a>.</p>
@@ -422,13 +431,30 @@ window.endTrade=(t,kept,half)=>{t.end={kept,cost:liveOpt(t,last(t))*100*half};};
 /* ── 05 · the review ── */
 window.review=T=>{const by={};T.filter(t=>t.end).forEach(t=>{const r=by[t.theme]=by[t.theme]||{n:0,win:0,sum:0,sq:0,worst:Infinity,cost:0,part:{delta:0,gamma:0,theta:0,vega:0,other:0,fill:0}},x=netOf(t),f=lifeOf(t);r.n++;r.win+=x>0;r.sum+=x;r.sq+=x*x;r.worst=Math.min(r.worst,x);r.cost+=costOf(t);Object.keys(r.part).forEach(k=>r.part[k]+=f[k]);});
   Object.values(by).forEach(r=>{r.avg=r.sum/r.n;r.sd=r.n>1?Math.sqrt(Math.max(0,(r.sq-r.n*r.avg*r.avg)/(r.n-1))):NaN;r.luck=r.n>=5&&r.sd>0?1-ncdf(r.avg/(r.sd/Math.sqrt(r.n))):NaN;});return by;};
+/* trades needed before luck alone would do as well 1 time in 20, if the average and the spread stay as they are */
+window.needed=r=>r.n>=5&&r.sd>0&&r.avg>0?Math.ceil((1.645*r.sd/r.avg)**2):NaN;
+/* habits, counted up to the last mark in the book. A trade should have one mark for each weekday it was open */
+const weekdays=(a,b)=>{let n=0;for(let d=a+1;d<=b;d++){const w=(d+4)%7;if(w>0&&w<6)n++;}return n;};
+window.habits=(T,acct,risk)=>{if(!T.length)return null;const end=t=>t.d0+last(t).day,asOf=Math.max(...T.map(end)),Z=T.filter(t=>t.end),W=T.map(t=>weekdays(t.d0,t.end?end(t):asOf)),M=T.map(t=>new Set(t.marks.filter(m=>m.day>0&&(t.d0+m.day+4)%7%6).map(m=>m.day)).size),sum=a=>a.reduce((s,x)=>s+x,0),cost=sum(Z.map(costOf)),net=sum(Z.map(netOf));
+  return{asOf,week:Math.floor((asOf-Math.min(...T.map(t=>t.d0)))/7)+1,closed:Z.length,kept:Z.filter(t=>t.end.kept).length,themes:new Set(T.map(t=>t.theme)).size,due:sum(W),marked:sum(M.map((m,i)=>Math.min(m,W[i]))),
+    big:T.filter(t=>t.plan===null||-t.plan>acct*risk/100+0.5).length,over:Z.filter(t=>t.plan!==null&&netOf(t)<t.plan-(costOf(t)-t.cost)-1).length,noexit:T.filter(t=>!t.out.trim()||!t.why.trim()).length,open:T.length-Z.length,cost,before:net+cost};};
+/* the four stages: [weeks, what, how it stands, done] */
+window.pathOf=h=>[["1–2","Mark every trade on every weekday",h.marked+" of "+h.due+" marks made",h.due>0&&h.marked>=0.9*h.due],["1–2","A reason and an exit written for every trade",h.noexit?h.noexit+" without one":"all have both",!h.noexit],
+  ["3–6","A second theme",h.themes+(h.themes===1?" theme":" themes")+" so far",h.themes>=2],["3–6","No trade that can lose more than your limit",h.big?h.big+" too large":"none",!h.big],["3–6","Ten trades closed, nine of ten by the rule",h.closed+" closed, "+h.kept+" by the rule",h.closed>=10&&h.kept>=0.9*h.closed],
+  ["7–10","No loss larger than you planned",h.over?h.over+" larger":h.closed?"none so far":"nothing closed yet",h.closed>0&&!h.over],["11–12","Everything closed, and one page written",h.open?h.open+" still open":"nothing open",!h.open&&h.closed>=10]];
+function drawPath(){const h=habits(ST.trades,ST.acct,ST.risk);if(!h){$("path").innerHTML="";$("pathmsg").textContent="Your book is empty. Week one starts with your first trade.";return;}
+  const p=pathOf(h),n=p.filter(x=>x[3]).length,next=p.find(x=>!x[3]);$("pathmsg").textContent=(h.week<=12?"Week "+h.week+" of twelve. ":"More than twelve weeks in. ")+n+" of "+p.length+" done."+(next?" Next: "+next[1].toLowerCase()+".":" Write your page, then decide whether to go on.");
+  $("path").innerHTML="<tr><th>Habit</th><th>Weeks</th><th>Where you are</th><th></th></tr>"+p.map(x=>`<tr><td style="white-space:normal">${x[1]}</td><td>${x[0]}</td><td style="white-space:normal">${x[2]}</td><td>${x[3]?"<b>done</b>":"not yet"}</td></tr>`).join("");}
 function drawReview(){
+  drawPath();
   const Z=ST.trades.filter(t=>t.end),R=review(ST.trades),ks=THEMES.map(x=>x.k).filter(k=>R[k]);
-  if(!Z.length){["rev","src","closed"].forEach(i=>$(i).innerHTML="");$("revmsg").textContent="Nothing closed yet. The review starts with your first closed trade.";$("keptmsg").textContent="";return;}
+  if(!Z.length){["rev","src","closed","proof"].forEach(i=>$(i).innerHTML="");$("proofmsg").textContent="Close five trades of one theme and this will say how many you need.";$("revmsg").textContent="Nothing closed yet. The review starts with your first closed trade.";$("keptmsg").textContent="";return;}
   $("rev").innerHTML="<tr><th>Theme</th><th>Trades</th><th>Won</th><th>Average</th><th>Worst</th><th>Costs</th><th>Total</th><th>Luck</th></tr>"+ks.map(k=>{const r=R[k];return `<tr><td>${TH(k).t}</td><td>${r.n}</td><td>${(100*r.win/r.n).toFixed(0)}%</td><td>${money(r.avg)}</td><td>${money(r.worst)}</td><td>${money(r.cost)}</td><td>${money(r.sum)}</td><td>${isFinite(r.luck)?(100*r.luck).toFixed(0)+"%":"too few"}</td></tr>`;}).join("");
   $("src").innerHTML="<tr><th>Where it came from</th>"+GK.map(k=>"<th>"+PART[k]+"</th>").join("")+"</tr>"+ks.map(k=>`<tr><td>${TH(k).t}</td>${GK.map(p=>`<td>${TH(k).src.includes(p)?"<b>"+money(R[k].part[p])+"</b>":money(R[k].part[p])}</td>`).join("")}</tr>`).join("");
   $("revmsg").innerHTML=ks.map(k=>{const r=R[k],q=GK.reduce((s,p)=>s+r.part[p],0),own=TH(k).src.reduce((s,p)=>s+r.part[p],0);return TH(k).t+": the parts in bold made "+money(own)+" of "+money(q)+" before costs."+(q>0&&own<=0?" <span class=\"flag\">The profit did not come from the theme.</span>":"");}).join("<br>");
   const a=Z.filter(t=>t.end.kept),b=Z.filter(t=>!t.end.kept),m=x=>x.reduce((s,t)=>s+netOf(t),0)/x.length;$("keptmsg").textContent="Closed as planned: "+a.length+(a.length?", "+money(m(a))+" on average":"")+". Closed off plan: "+b.length+(b.length?", "+money(m(b))+" on average":"")+".";
+  $("proof").innerHTML="<tr><th>Theme</th><th>Closed</th><th>Average</th><th>Usual spread</th><th>Trades needed</th></tr>"+ks.map(k=>{const r=R[k],q=needed(r);return `<tr><td>${TH(k).t}</td><td>${r.n}</td><td>${money(r.avg)}</td><td>${isFinite(r.sd)?money(r.sd):"–"}</td><td>${r.n<5?"too few to say":r.avg<=0?"it is losing":q<=r.n?"enough, look closer":q>1000?"over 1,000":q}</td></tr>`;}).join("");
+  const H=habits(ST.trades,ST.acct,ST.risk);$("proofmsg").textContent="Costs so far: "+money(H.cost)+(H.before>0?", which is "+(100*H.cost/H.before).toFixed(0)+"% of what the trades made before costs.":". The trades made nothing before costs.")+(H.over?" "+H.over+(H.over===1?" loss was":" losses were")+" larger than planned. Find out why before you open anything.":" No loss was larger than planned.");
   $("closed").innerHTML='<div class="tblwrap"><table class="bk"><tr><th>Closed trades</th><th>Opened</th><th>Days</th><th>Planned worst</th><th>Result</th><th>Plan kept</th></tr>'+Z.slice().reverse().map(t=>`<tr><td>${safe(t.name)}</td><td>${isoDay(t.d0)}</td><td>${last(t).day}</td><td>${t.plan===null?"no limit":money(t.plan)}</td><td>${money(netOf(t))}</td><td>${t.end.kept?"yes":"no"}</td></tr>`).join("")+"</table></div>";
 }
 window.recordCSV=T=>{const q=x=>{const s=String(x);return '"'+(/^[=+\-@\t]/.test(s)&&!/^-?[\d.]+$/.test(s)?"'":"")+s.replace(/"/g,'""')+'"';};return ["theme,name,opened,days,planned_worst,delta,gamma,theta,vega,other,costs,result,plan_kept,why,exit"].concat(T.filter(t=>t.end).map(t=>{const f=lifeOf(t);return [q(TH(t.theme).t),q(t.name),isoDay(t.d0),last(t).day,t.plan===null?"":t.plan.toFixed(2),...GK.map(k=>f[k].toFixed(2)),costOf(t).toFixed(2),netOf(t).toFixed(2),t.end.kept?"yes":"no",q(t.why),q(t.out)].join(",");})).join("\n")+"\n";};
