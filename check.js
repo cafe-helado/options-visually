@@ -76,6 +76,8 @@ function check(file) {
   const all = [...h.matchAll(/id="([^"]+)"/g)].map(x => x[1]);
   const ids = new Set(all);
   const dup = [...new Set(all.filter((v, i) => all.indexOf(v) !== i))];
+  /* lab.js moves the progress bar on every scroll and stops working without it */
+  if (/src="assets\/lab\.js"/.test(h) && !ids.has("prog")) problems.push("no progress bar: copy the header, #prog and #chapnav from another page");
   if (dup.length) problems.push("duplicate ids: " + dup.join(", "));
   const refs = [...new Set([...js.matchAll(/getElementById\("([^"]+)"\)/g)].map(x => x[1]))];
   const missing = refs.filter(i => !ids.has(i));

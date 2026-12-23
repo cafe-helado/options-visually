@@ -524,6 +524,9 @@ on `practice.html`. If the trades or the months there change, make `R` again; `v
 **Account rules** (`account.html`) states US rules with a date and sources. They go stale: check them again each year, starting with
 FINRA Notice 26-10, whose phase-in ends on October 20, 2027. `verify.js` can only check the sums.
 
+**Where to look** (`where-to-look.html`) keeps a log of five vols a day under `ov-readings-v1`. Its `G` array is derived from `W` in
+`real-months.html`, and `verify.js` rebuilds it. The outside links were found through a search, not opened, because the build machine could not reach the sites.
+
 **Managing a trade** (`manage.html`) follows one 95/90 put spread. `rule(vol,profit,stop)` carries the density of the stock from close to
 close, so its figures are exact and need no seed; `verify.js` checks it by simulation. Costs are 3 cents an option, each way.
 

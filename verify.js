@@ -3893,6 +3893,7 @@ PAGES["today"] = () => {
   yes("every course day and problem points at a chapter that exists", X.results({ "ov-study-v1": { days: Object.fromEntries(X.STUDY.days.map((d, i) => [i + 1, { g: "F" }])) } }).every(r => has(...r.where.split("#"))) && X.PROB.BANK.every(t => has(t.page.replace(".html", ""), t.ch)));
   const day = d => Math.floor(d / D), book = m => ({ "ov-paper-v1": { trades: [{ d0: day(now) - 3, marks: [{ day: 0 }, { day: m }] }, { d0: 1, marks: [{ day: 0 }], end: {} }] } }), J = (A, t) => X.jobsFor(A, t || now);
   yes("an open trade with no mark for today is a job", J(book(2))[0].t === "Mark 1 paper trade" && J(book(3))[0].ok === true && !J({}).some(j => /paper trade/.test(j.t)));
+  { const lg = d => ({ "ov-readings-v1": { log: [{ d, v: 15 }] } }), iso = new Date(day(now) * D).toISOString().slice(0, 10); yes("the vol log asks once a weekday, and only when it has been started", J(lg("2020-01-02")).some(j => /^Write down/.test(j.t) && !j.ok) && J(lg(iso)).some(j => /written down/.test(j.t) && j.ok) && !J({}).some(j => /five numbers/.test(j.t))); }
   yes("no marks on a Sunday, and the review only on a Friday", !J(book(2), now + 4 * D).some(j => /Mark/.test(j.t)) && J(book(2), now + 2 * D).some(j => /^Friday/.test(j.t)) && !J(book(2)).some(j => /^Friday/.test(j.t)));
   yes("a new reader is sent to page 00 first", J({})[0].h === "expiry.html" && !J(st).some(j => j.h === "expiry.html"));
   const back = X.unpack(JSON.stringify(X.backup(Object.assign({ "ov-tutor-key": { x: 1 } }, st), "now")));
@@ -3922,6 +3923,26 @@ PAGES["practice"] = () => {
 };
 
 /* ═══ account.html ═══ the sums; the rules themselves are quoted from the sources listed on the page */
+PAGES["where-to-look"] = () => {
+  const X = load("where-to-look.html", ["reading", "words", "clean", "addTo", "rank", "G", "rule"]), W = load("real-months.html", ["W"]).W, P = proseOf("where-to-look.html"), T = tablesOf("where-to-look.html").filter(t => t.length);
+  /* the pairs again from the months: log changes squared, added up, times 252 over 21 */
+  const rv = w => 100 * Math.sqrt(252 / w[2].length * w[2].reduce((s, x) => s + Math.log(1 + x / 1e4) ** 2, 0)), Z = W.slice(1).map((w, i) => { const r = rv(w); return [w[1] - rv(W[i]), (w[1] - r) * (w[1] + r) / 2 / w[1], w[0]]; });
+  yes("58 pairs, each as computed from the record", X.G.length === 58 && Z.every((z, i) => Math.abs(z[0] - X.G[i][0]) < 0.006 && Math.abs(z[1] - X.G[i][1]) < 0.006 && new Date(z[2] + "T12:00:00Z").toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }) === X.G[i][2]));
+  const by = g => { const p = Z.filter(z => z[0] >= g).map(z => z[1]), t = p.reduce((a, b) => a + b, 0); return [p.length, t / p.length, t, Math.min(...p)]; }, R = [-99, 0, 3, 6].map(by);
+  grid("sell when the gap is at least", tableAt(T, ["Sell when the gap is at least"]), (r, i) => R[i]); R.forEach((r, i) => { const q = X.rule([-99, 0, 3, 6][i]); eq("the figure's average, rule " + i, q.avg, r[1], 0.01); eq("  and worst", q.worst, r[3], 0.01); });
+  const m = k => Z.reduce((s, z) => s + z[k], 0) / 58, a = m(0), b = m(1); says(P, "the correlation is {}", [Z.reduce((s, z) => s + (z[0] - a) * (z[1] - b), 0) / Math.sqrt(Z.reduce((s, z) => s + (z[0] - a) ** 2, 0) * Z.reduce((s, z) => s + (z[1] - b) ** 2, 0))]);
+  const aug = Z.find(z => z[2].startsWith("2015-08")), rest = Z.filter(z => z !== aug); says(P, "when the gap was {}, and that one month", [aug[0]]); says(P, "the average there is {}", [rest.reduce((s, z) => s + z[1], 0) / 57]); says(P, "skipped {} months, and the total fell", [58 - R[2][0]]);
+  const L = Z.filter(z => z[1] < 0), top = L.reduce((p, z) => z[0] > p[0] ? z : p); says(P, "The VIX stood {} points above the past month and the seller lost {}", [top[0], -top[1]]); yes("that was October 2018", top[2].startsWith("2018-10"));
+  says(P, "There are {} losing months here", [L.length]); const s = L.map(z => z[1]).sort((p, q) => p - q); yes("three of them hold most of the loss", (s[0] + s[1] + s[2]) / s.reduce((p, q) => p + q, 0) > 0.6);
+  /* chapter 02 */
+  says(P, "With a VIX of 17 the options price an ordinary day at {}%", [17 / 15.8745]); says(P, "so they cost {} points more than the recent past", [17 - 12]); says(P, "needs {} in the two months after the first", [Math.sqrt((3 * 400 - 289) / 2)]);
+  const o = X.reading({ v: 17, q: 20, r: 12, a: 16, p: 21 }); eq("the page's later vol adds back to three months", Math.sqrt((30 * 289 + 60 * o.later ** 2) / 90), 20, 1e-9); eq("skew", o.skew, 5, 1e-12); yes("no later vol when the near one is too high", isNaN(X.reading({ v: 40, q: 20 }).later) && X.words({ v: 40, q: 20 }).some(r => r[1] === "none")); yes("empty boxes give no lines", X.words({}).length === 0);
+  const lg = X.addTo(X.addTo(X.addTo([], { d: "2026-01-06", v: 15 }), { d: "2026-01-05", v: 14 }), { d: "2026-01-06", v: 13 }); yes("one row a date, in order, the last one kept", lg.length === 2 && lg[0].v === 14 && lg[1].v === 13 && X.rank(lg, "v").below === 0 && X.rank(lg, "v").n === 1);
+  yes("a damaged log loads what it can", X.clean({ log: [null, { d: "x", v: 1 }, { d: "2026-01-05" }, { d: "2026-01-05", v: "9" }, { d: "2026-01-05", v: 9, p: -1 }] }).length === 1 && X.clean("no").length === 0);
+  /* chapter 04 */
+  const c = WK.call(100, 100, 8, 60), p = WK.put(100, 100, 8, 60), sd = 0.6 * Math.sqrt(8 / 365), inside = h => PN((Math.log(1 + h / 100) - 0.045 * 8 / 365) / sd + sd / 2) - PN((Math.log(1 - h / 100) - 0.045 * 8 / 365) / sd + sd / 2);
+  says(P, "has a straddle worth {}", [c + p]); says(P, "the band is {} each way", [0.85 * (c + p)]); says(P, "A standard deviation is wider, {}, and holds the stock about {}% of the time", [100 * sd, 100 * inside(100 * sd)]); yes("the band holds it half the time", Math.abs(inside(0.85 * (c + p)) - 0.5) < 0.01);
+};
 PAGES["account"] = () => {
   const X = load("account.html", ["credit", "cost", "small", "taxed"]), P = proseOf("account.html"), cr = w => 100 * (WK.put(100, 95, 30, 30) - WK.put(100, 95 - w, 30, 30));
   for (const w of [1, 5, 12]) eq("credit, $" + w + " wide", X.credit(w), cr(w), 0.01); eq("four options in and out", X.cost(4, 0.65, 3), 2 * 2 * 0.65 + 4 * 0.03 * 100, 1e-9); says(P, "Getting in and out costs {}", [14.6]);

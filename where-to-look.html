@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Where to look</title>
+<meta name="description" content="Which free public page answers each paper-trading theme&#x27;s question, five numbers to log every day, and a test of the vol gap as a signal on 58 real months.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Where to look">
+<meta property="og:description" content="Which free public page answers each paper-trading theme&#x27;s question, five numbers to log every day, and a test of the vol gap as a signal on 58 real months.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<style>
+  .bk{font-family:var(--mono);font-size:12.5px;border-collapse:collapse;width:100%} .bk th,.bk td{padding:7px 8px;border-bottom:1px solid var(--hair);text-align:right} .bk th:first-child,.bk td:first-child{text-align:left} .bk th{font-weight:400;color:var(--ink2)} #log td{white-space:nowrap}
+  .wide1{max-width:980px;margin:0 auto 26px;padding:0 16px}
+  .lb{display:block;font-family:var(--mono);font-size:11px;color:var(--ink2)} .rdg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;margin-bottom:16px} @media(max-width:700px){.rdg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .in1{display:block;width:100%;box-sizing:border-box;margin-top:4px;font-family:var(--mono);font-size:16px;border:1px solid var(--hair);background:var(--card);color:var(--ink);padding:8px;min-height:42px} .in1:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">Companion &middot; Where to look</span>
+  </div>
+</header>
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>One question each</span><i></i></a>
+  <a href="#c2"><span>Five numbers a day</span><i></i></a>
+  <a href="#c3"><span>Does it tell you when?</span><i></i></a>
+  <a href="#c4"><span>What they leave out</span><i></i></a>
+</nav>
+<main>
+<div class="orient">
+  <h2>Where to look, and what to write down</h2>
+  <p class="lede">Every reason for a trade rests on a number that somebody publishes for free.</p>
+  <p>Six themes from the <a href="paper.html#c2">paper book</a>, the page that answers each one’s question, and a log for five numbers a day. Then a test: would those numbers have told you when to trade?</p>
+</div>
+
+<section class="chapter" id="c1">
+  <div class="chead"><div class="cnum">01</div><h2>One question for each theme</h2><p class="dek">If you cannot name the number your theme depends on, you do not have a theme yet.</p></div>
+  <div class="wide1"><div class="tblwrap"><table class="wtab txt"><tr><th>Theme</th><th>The question</th><th>Where to read it</th><th>What to write down</th></tr>
+    <tr><td>Earnings and other dated news</td><td>How far do the options say the stock will move, and how far did it move the last eight times?</td><td><a href="https://www.nasdaq.com/market-activity/earnings" target="_blank" rel="noopener">Nasdaq earnings calendar</a>, then the company’s own investor page for the date. The chain at your broker for the price.</td><td>The straddle that expires first after the report, as a percent of the stock. Next to it, the last eight moves.</td></tr>
+    <tr><td>Selling index premium</td><td>Do index options cost more than the index has been moving?</td><td><a href="https://fred.stlouisfed.org/series/VIXCLS" target="_blank" rel="noopener">VIX</a> and <a href="https://fred.stlouisfed.org/series/SP500" target="_blank" rel="noopener">S&amp;P 500 closes</a>, both at FRED</td><td>The VIX, the vol of the last 21 trading days, and the difference.</td></tr>
+    <tr><td>Low puts that cost too much</td><td>How much more vol does the low put cost than the middle strike, and is that a lot for this index?</td><td>The chain, about 30 days out. <a href="https://www.cboe.com/us/indices/dashboard/skew/" target="_blank" rel="noopener">Cboe’s SKEW index</a> for the long view</td><td>The vol of the put 5% below the stock less the vol of the middle strike.</td></tr>
+    <tr><td>One month against the next</td><td>Is the near month dearer than the later one, and does the calendar say why?</td><td>VIX against <a href="https://fred.stlouisfed.org/series/VXVCLS" target="_blank" rel="noopener">the three-month version</a>. <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">Fed meetings</a> and <a href="https://www.bls.gov/schedule/" target="_blank" rel="noopener">jobs and inflation reports</a></td><td>Both vols, the vol they leave for the time between, and any date inside it.</td></tr>
+    <tr><td>Movement that costs too little</td><td>Is this vol low against its own past year?</td><td>The same VIX page, set to one year. For a stock, your own log</td><td>Today’s vol and how many of your readings are lower.</td></tr>
+    <tr><td>Paying for a bad day</td><td>What does a year of protection cost, as a share of the account?</td><td>The chain, for the put you would buy</td><td>Its ask × the number you need × how often you must buy it again.</td></tr></table></div></div>
+  <div class="prose"><p>Two dates matter for almost every trade. <a href="https://www.nasdaq.com/market-activity/dividends" target="_blank" rel="noopener">The ex-dividend date</a> decides whether a short call may be exercised early, and <a href="manage.html#c4">that has its own chapter</a>. The date of the next report decides whether your calm trade is a trade on news.</p></div>
+  <div class="check"><span class="lab">Check yourself</span><p class="q">You sell a 45-day iron condor on a stock because its options look expensive. The company reports in 30 days. What did you sell?</p>
+    <div class="opts"><button>Calm, and the report is priced in, so it does not matter</button><button data-ok="1">Mostly the report</button><button>Skew</button></div>
+    <div class="ans"><b>Mostly the report.</b> The options look expensive because one large day sits inside them. That can still be a trade, but it belongs under news, with the size and the exit of a news trade. <a href="tools.html#c6">The event calendar</a> takes the two apart.</div></div>
+</section>
+
+<section class="chapter" id="c2">
+  <div class="chead"><div class="cnum">02</div><h2>Five numbers a day</h2><p class="dek">Type what you read. The page works out what the numbers say together, and keeps them.</p></div>
+  <figure class="bleed"><div class="figtop"><h3>Today’s reading</h3></div>
+    <div class="wide1" style="padding:0"><div class="rdg">
+      <label class="lb" for="rd">Date<input class="in1" id="rd" type="date"></label>
+      <label class="lb" for="rv">VIX, or your stock’s 30-day vol<input class="in1" id="rv" inputmode="decimal" value="17"></label>
+      <label class="lb" for="rq">Three-month vol<input class="in1" id="rq" inputmode="decimal" value="20"></label>
+      <label class="lb" for="rr">Vol of the last 21 days<input class="in1" id="rr" inputmode="decimal" value="12"></label>
+      <label class="lb" for="ra">Vol at the middle strike<input class="in1" id="ra" inputmode="decimal" value="16"></label>
+      <label class="lb" for="rp">Vol of the put 5% lower<input class="in1" id="rp" inputmode="decimal" value="21"></label></div>
+    <div class="tblwrap"><table class="bk" id="say" style="min-width:0"></table></div>
+    <div class="btnrow" style="margin-top:14px"><button class="act" type="button" data-act="keep">Write it down</button><button class="act ghost" type="button" data-act="drop">Remove the last one</button></div>
+    <p class="simmsg" id="msg" role="status"></p>
+    <div class="tblwrap"><table class="bk" id="log"></table></div></div></figure>
+  <div class="prose">
+    <p>The boxes open with an example. With a VIX of 17 the options price an ordinary day at 1.07%. The index has been moving at 12, so they cost 5 points more than the recent past. The three-month vol of 20 needs 21.3 in the two months after the first. And the low put costs 5 points more than the middle.</p>
+    <p>The log stays in this browser. <a href="today.html">Today</a> asks for the next reading on weekdays once you have started, and its backup includes the log. Free sites rarely give you the history of one stock’s vol, so after two months your own list is something you could not have looked up.</p></div>
+  <div class="mline">later vol = √( ( 90 × q² − 30 × v² ) ÷ 60 )</div>
+  <p class="mread"><b>Reads as:</b> take the first month’s variance out of the three months, and spread what is left over the two months that remain. Here q is the three-month vol and v the one-month vol.</p>
+  <details class="drop how"><summary>Do the example by hand</summary><ol>
+    <li>An ordinary day: 17 ÷ √252 = <b data-e="17/sqrt(252)">1.07</b>%.</li>
+    <li>Three months of variance: 90 × 20² = <b data-e="90*20*20">36,000</b>.</li>
+    <li>The first month’s part: 30 × 17² = <b data-e="30*17*17">8,670</b>.</li>
+    <li>What is left, over 60 days: <b data-e="(90*20*20-30*17*17)/60">455.5</b>.</li>
+    <li>Its square root is the later vol: <b data-e="sqrt((90*20*20-30*17*17)/60)">21.3</b>.</li></ol></details>
+</section>
+
+<section class="chapter" id="c3">
+  <div class="chead"><div class="cnum">03</div><h2>Would the gap have told you when to sell?</h2><p class="dek">Sell only when options look expensive. It sounds right, and here it is on 58 real months.</p></div>
+  <figure class="bleed"><div class="split wide">
+    <div><div class="figtop"><h3>The gap before the month, and what the seller then made</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>You sell</span><span><i class="swl" style="background:var(--grey)"></i>You stay out</span></span></div><canvas id="cv3"></canvas><figcaption>One dot a month. Left to right: the gap at the start. Up: the points the seller made.</figcaption><p class="simmsg" id="msg3" role="status"></p></div>
+    <div class="rail panel"><h4>Your rule</h4><div id="ctl3"></div><div class="btnrow"><button class="act" data-preset="c3" data-patch='{"g":-5}' data-focus="cv3">Every month</button><button class="act ghost" data-preset="c3" data-patch='{"g":3}' data-focus="cv3">Gap of 3</button><button class="act ghost" data-preset="c3" data-patch='{"g":6}' data-focus="cv3">Gap of 6</button></div><div class="kv" id="kv3"></div></div>
+  </div></figure>
+  <div class="prose">
+    <p>The gap is the VIX less the vol of the 21 trading days before. The seller’s pay is counted in vol points, as in <a href="real-months.html#c1">Real months</a>. If the gap were a good signal, the dots would climb from left to right. They hardly do: the correlation is 0.13, where 1 is a straight line and 0 is nothing.</p></div>
+  <div class="wide1"><div class="tblwrap"><table class="wtab num"><tr><th>Sell when the gap is at least</th><th>Months sold</th><th>Average, points</th><th>Total, points</th><th>Worst, points</th></tr>
+    <tr><td>Any</td><td>58</td><td>2.05</td><td>118.9</td><td>−27.8</td></tr>
+    <tr><td>0</td><td>48</td><td>1.73</td><td>82.8</td><td>−27.8</td></tr>
+    <tr><td>3</td><td>37</td><td>2.63</td><td>97.4</td><td>−12.8</td></tr>
+    <tr><td>6</td><td>9</td><td>1.85</td><td>16.6</td><td>−12.8</td></tr></table></div></div>
+  <div class="prose">
+    <p>A gap of 3 looks like an improvement. The average goes up and the worst month is much smaller. But look at why. The rule skipped August 2015, when the gap was 1.1, and that one month is the difference: leave it out of the first row and the average there is 2.57. The rule also skipped 21 months, and the total fell.</p>
+    <p>The largest gap that still lost was in October 2018. The VIX stood 8.2 points above the past month and the seller lost 12.8. A calm past makes the gap wide, and a calm past is exactly what comes before a surprise.</p>
+    <p>So why read the numbers at all? Because they set the size and name the trade. They tell you what you are paid and which risk you hold. They do not tell you which month is safe.</p></div>
+  <div class="check"><span class="lab">Check yourself</span><p class="q">You try 20 different gaps on this record and keep the best one. What have you found?</p>
+    <div class="opts"><button data-ok="1">The gap that best avoided a handful of bad months in this record</button><button>The level at which options are expensive</button><button>A rule that is safe as long as the worst month stays small</button></div>
+    <div class="ans"><b>A rule that fits this record.</b> There are 10 losing months here, and three of them hold most of the loss. Any rule that happens to miss those three looks clever. The next bad month will arrive at a gap of its own.</div></div>
+</section>
+
+<section class="chapter" id="c4">
+  <div class="chead"><div class="cnum">04</div><h2>What free numbers leave out</h2><p class="dek">None of them is wrong. Each answers a slightly different question from yours.</p></div>
+  <div class="wide1"><div class="tblwrap"><table class="wtab txt"><tr><th>The number</th><th>What it does not say</th><th>So do this</th></tr>
+    <tr><td>VIX</td><td>It covers 30 calendar days and all strikes of the S&amp;P 500, low puts included. It is usually above the vol at the middle strike.</td><td>Use it for the level. Take the vol of your trade from the chain.</td></tr>
+    <tr><td>FRED’s daily series</td><td>Closes only, and today’s arrives tomorrow</td><td>Good for history. Not for a price.</td></tr>
+    <tr><td>Free option chains</td><td>Many run about 15 minutes late. After the close the bid and ask go wide and the vols with them.</td><td>Read them in the middle of the day. Check that call and put vols agree at one strike.</td></tr>
+    <tr><td>Earnings dates</td><td>Calendars often guess from past dates until the company confirms</td><td>Trust the company’s own page. Never sell a first expiry on a guessed date.</td></tr>
+    <tr><td>“Expected move”</td><td>Some sites show 85% of the straddle, others one standard deviation. They are not the same size.</td><td>Find out which one it is, or take the straddle yourself.</td></tr>
+    <tr><td>“IV rank”</td><td>One wild day a year ago can hold it near zero for months</td><td>Count the share of days below today. <a href="tools.html#c2">The toolkit</a> shows both.</td></tr></table></div></div>
+  <div class="prose">
+    <p>Take the expected move. A stock at $100 with 8 days left and 60 vol has a straddle worth $7.08. If the site shows 85% of it, the band is $6.02 each way, and by the options’ own odds the stock ends inside it only half the time. A standard deviation is wider, $8.88, and holds the stock about 68% of the time. Someone who sells at the edges of the first band while thinking of the second will be tested far more often than they expect.</p></div>
+  <details class="drop how"><summary>Check the band</summary><ol>
+    <li>The call at 100: <b data-e="call(100,100,8,60)">3.59</b>. The put: <b data-e="put(100,100,8,60)">3.49</b>.</li>
+    <li>The straddle: <b data-e="call(100,100,8,60)+put(100,100,8,60)">7.08</b>. Times 0.85: <b data-e="0.85*(call(100,100,8,60)+put(100,100,8,60))">6.02</b>.</li>
+    <li>One standard deviation: 100 × 0.60 × √(8 ÷ 365) = <b data-e="100*0.6*sqrt(8/365)">8.88</b>.</li>
+    <li>The band in standard deviations: <b data-e="0.85*(call(100,100,8,60)+put(100,100,8,60))/(100*0.6*sqrt(8/365))">0.68</b>. A bell curve holds <b data-e="100*(2*N(0.68)-1)">50</b>% inside that.</li></ol></details>
+  <aside class="lens"><span class="lab">Trader’s lens</span>
+    <p>A desk starts the day with the same few numbers in the same order, and writes them down even when nothing has changed. The habit is what makes a strange number visible.</p>
+    <ul><li>Look at the calendar first. Many strange vols on a screen are a date you had not seen.</li><li>Write the number before you form a view. Afterward you will remember a better one.</li><li>If two sources disagree, find out why before you trade on either.</li></ul>
+    <p class="rule"><b>Rule of thumb:</b> the reading decides which trade and how large. It does not decide whether this month will be kind.</p></aside>
+  <details class="drop"><summary>Sources, and how we chose them</summary><p>The months are those of <a href="real-months.html#c6">Real months</a>, which lists where its data come from. The first of the 59 has no month before it, so 58 are left. The pages in chapter 01 are official or run by an exchange, and we looked up each address in December 2026. That earnings calendars estimate their dates is stated by <a href="https://www.nasdaq.com/market-activity" target="_blank" rel="noopener">Nasdaq</a>, and the 85% rule by <a href="https://www.barchart.com/stocks/quotes/$SPX/expected-move" target="_blank" rel="noopener">Barchart</a>. Sites move and change what is free.</p></details>
+</section>
+</main>
+<footer><p class="n">Links go to other people’s sites. Nothing here is advice to trade.</p></footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),KEY="ov-readings-v1",num=x=>{const s=String(x).trim();return s===""?NaN:Number(s);};
+/* the five numbers: v one-month vol, q three-month vol, r last month's vol, a middle strike, p the put 5% lower */
+const FLD=["v","q","r","a","p"];
+const reading=x=>{const w=(90*x.q*x.q-30*x.v*x.v)/60;return{day:x.v/Math.sqrt(252),gap:x.v-x.r,later:w>=0?Math.sqrt(w):NaN,skew:x.p-x.a};};
+const pt=(v,d=1)=>(v<0?"−":"")+Math.abs(v).toFixed(d),pts=v=>pt(v)+(Math.abs(v).toFixed(1)==="1.0"?" point":" points");
+const words=x=>{const o=reading(x),has=(...k)=>k.every(i=>isFinite(x[i])),R=[];
+  if(has("v"))R.push(["An ordinary day, as priced",o.day.toFixed(2)+"%","About one day in three should be larger."]);
+  if(has("v","r"))R.push(["Options less the past month",pts(o.gap),o.gap<0?"Options cost less than the past month moved. Either the storm is expected to pass, or they are cheap.":"The past month was calmer than the price. That is the usual state of an index."]);
+  if(has("v","q"))R.push(["Vol of the later two months",isFinite(o.later)?o.later.toFixed(1):"none",!isFinite(o.later)?"No vol fits: the near one is too high for the far one. Check both numbers.":x.v>x.q?"The near month is dearer. Find the date or the scare that explains it.":"The later months are dearer. That is the usual shape when the market is calm."]);
+  if(has("a","p"))R.push(["Low put less the middle",pts(o.skew),o.skew<=0?"Unusual for an index. Check the strikes and the quote.":"Compare it with your own log. A few points are normal on an index."]);
+  return R;};
+/* a stored log is not trusted: keep only rows with a date and at least one number */
+const clean=o=>(o&&Array.isArray(o.log)?o.log:[]).filter(e=>e&&/^\d{4}-\d\d-\d\d$/.test(e.d)).slice(-2000).map(e=>{const x={d:e.d};FLD.forEach(k=>{if(typeof e[k]==="number"&&e[k]>0&&e[k]<=500)x[k]=e[k];});return x;}).filter(x=>FLD.some(k=>k in x));
+/* one row a date, in order */
+const addTo=(log,e)=>log.filter(x=>x.d!==e.d).concat([e]).sort((a,b)=>a.d<b.d?-1:1);
+const rank=(log,k)=>{const h=log.filter(x=>k in x),z=h[h.length-1];return z?{n:h.length-1,below:h.slice(0,-1).filter(x=>x[k]<z[k]).length}:null;};
+let LOG=[];try{const s=typeof localStorage!=="undefined"&&localStorage.getItem(KEY);if(s)LOG=clean(JSON.parse(s));}catch(e){}
+function store(){try{localStorage.setItem(KEY,JSON.stringify({log:LOG}));return true;}catch(e){return false;}}
+const typed=()=>{const x={};FLD.forEach(k=>x[k]=num($("r"+k).value));return x;};
+function drawSay(){const R=words(typed());$("say").innerHTML=R.length?R.map(r=>`<tr><td style="white-space:normal">${r[0]}</td><td><b>${r[1]}</b></td><td style="white-space:normal;text-align:left">${r[2]}</td></tr>`).join(""):"<tr><td>Type a number to start.</td></tr>";}
+function drawLog(){if(!LOG.length){$("log").innerHTML="";return;}
+  $("log").innerHTML="<tr><th>Date</th><th>30-day</th><th>3-month</th><th>Past 21</th><th>Middle</th><th>Low put</th><th>Gap</th><th>Skew</th></tr>"+LOG.slice(-15).reverse().map(x=>{const f=k=>k in x?x[k].toFixed(1):"–";return `<tr><td>${x.d}</td>${FLD.map(k=>"<td>"+f(k)+"</td>").join("")}<td>${"v" in x&&"r" in x?pt(x.v-x.r):"–"}</td><td>${"a" in x&&"p" in x?pt(x.p-x.a):"–"}</td></tr>`;}).join("");}
+function sayRank(){const r=rank(LOG,"v");return LOG.length+(LOG.length===1?" reading":" readings")+" in your log."+(r&&r.n>0?" The latest 30-day vol is higher than "+(r.n===1?(r.below?"the one before it.":"none so far."):r.below+" of the "+r.n+" before it."):"");}
+let sure=0;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-act]");if(!b)return;
+  if(b.dataset.act==="keep"){sure=0;const x=typed(),e2={d:$("rd").value};if(!/^\d{4}-\d\d-\d\d$/.test(e2.d)){$("msg").textContent="Choose a date first.";return;}
+    const bad=FLD.filter(k=>$("r"+k).value.trim()&&!(x[k]>0&&x[k]<=500));if(bad.length){$("msg").textContent="A vol is a number above 0, such as 17.4. Leave a box empty if you did not read it.";return;}
+    FLD.forEach(k=>{if(isFinite(x[k]))e2[k]=x[k];});if(FLD.every(k=>$("r"+k).value===$("r"+k).defaultValue)){$("msg").textContent="These are the example numbers. Type your own first.";return;}if(!FLD.some(k=>k in e2)){$("msg").textContent="Type at least one number.";return;}
+    const had=LOG.some(z=>z.d===e2.d);LOG=addTo(LOG,e2);const ok=store();drawLog();$("msg").textContent=(had?"Replaced the reading for that date. ":"Written down. ")+sayRank()+(ok?"":" The browser refused to store it, so it is lost when you leave.");}
+  else if(b.dataset.act==="drop"){if(!LOG.length){$("msg").textContent="The log is empty.";return;}const z=LOG[LOG.length-1].d;if(!sure){sure=1;$("msg").textContent="This removes the reading for "+z+". Press again to do it.";return;}sure=0;LOG=LOG.slice(0,-1);store();drawLog();$("msg").textContent="Removed "+z+". "+sayRank();}});
+FLD.forEach(k=>$("r"+k).addEventListener("input",drawSay));
+/* 03: [VIX less the vol of the 21 days before, what the seller then made in vol points, month], from the record on real-months.html */
+const G=[[4.3,6.56,"February 2014"],[3.51,3.76,"March 2014"],[4.2,1.63,"April 2014"],[1.58,4.66,"May 2014"],[3.82,4.17,"June 2014"],[5.09,0.26,"July 2014"],[5.81,7.04,"August 2014"],[5.78,1.47,"September 2014"],[3.47,-3.64,"October 2014"],[-3.09,6.34,"November 2014"],[6.99,-4.47,"December 2014"],[3.58,3.1,"January 2015"],[1.8,6.88,"February 2015"],[6.04,1.61,"March 2015"],[1.28,4.2,"April 2015"],[5.44,4.87,"May 2015"],[5.15,2.57,"June 2015"],[4.73,4,"July 2015"],[1.1,-27.78,"August 2015"],[-3.57,4.87,"September 2015"],[-0.62,6.06,"October 2015"],[2.49,1.44,"November 2015"],[5.09,0.32,"December 2015"],[1.56,-4.19,"January 2016"],[-1.31,3.18,"February 2016"],[-1.04,5.49,"March 2016"],[3.57,3.95,"April 2016"],[6.57,4.7,"May 2016"],[3.47,-6.11,"June 2016"],[-3.83,5.68,"July 2016"],[5.08,5.03,"August 2016"],[6.57,-2.54,"September 2016"],[-0.66,4.97,"October 2016"],[12.23,6.99,"November 2016"],[3.97,4.45,"December 2016"],[3.27,4.49,"January 2017"],[5.14,3.24,"February 2017"],[4.44,3.89,"March 2017"],[6.42,4.59,"April 2017"],[3.65,2.06,"May 2017"],[2.2,2.56,"June 2017"],[5.08,5.42,"July 2017"],[5.41,0.21,"August 2017"],[2.41,5.06,"September 2017"],[4.55,3.57,"October 2017"],[5.04,2.82,"November 2017"],[5.15,3.97,"December 2017"],[2.62,-13.97,"January 2018"],[18.81,12.88,"February 2018"],[-3.01,-5.53,"March 2018"],[-1.14,7.18,"April 2018"],[2.38,3.75,"May 2018"],[1.29,2.77,"June 2018"],[4.94,4.3,"July 2018"],[3.28,3.39,"August 2018"],[6.8,5.66,"September 2018"],[8.21,-12.79,"October 2018"],[-4.28,-2.19,"November 2018"]];
+const rule=g=>{const S=G.filter(x=>x[0]>=g),p=S.map(x=>x[1]),t=p.reduce((a,b)=>a+b,0);return{n:S.length,avg:S.length?t/S.length:NaN,tot:t,worst:S.length?Math.min(...p):NaN,won:p.filter(x=>x>0).length};};
+const s3={g:3};
+sliders($("ctl3"),[{id:"s3g",k:"g",lbl:"g",name:"Sell when the gap is at least",min:-5,max:12,step:0.5,fmt:v=>v<=-5?"any gap":pt(v)}],s3,()=>draw3(),"c3");
+function draw3(){const o=Fig($("cv3"),{h:320,x0:-6,x1:20,y0:-30,y1:15}),c=o.g,g=s3.g<=-5?-99:s3.g,R=rule(g);axes(o,v=>pt(v,0),v=>pt(v,0),5,5);line(o,[-6,20],[0,0],C("--hair"),1);
+  G.forEach(x=>{c.fillStyle=C(x[0]>=g?"--blue":"--grey");c.beginPath();c.arc(o.X(x[0]),o.Y(x[1]),x[0]>=g?4.5:3,0,7);c.fill();});if(s3.g>-5)vline(o,s3.g,C("--ochre"),"your rule");
+  const w=G.find(x=>x[0]===Math.max(...G.filter(y=>y[1]===R.worst).map(y=>y[0])));$("msg3").textContent=R.n===G.length?"You sell every month. The worst is "+w[2]+", at "+pt(R.worst)+" points.":R.n?"You sell "+R.n+" of "+G.length+" months and win "+R.won+". The worst you hold is "+w[2]+", at "+pt(R.worst)+" points.":"No month passes this rule.";
+  $("kv3").innerHTML=kvHTML([["Months sold",String(R.n)],["Average",R.n?pt(R.avg,2)+" points":"–"],["Total",pt(R.tot)+" points"],["Worst month",R.n?pt(R.worst)+" points":"–"]]);}
+{const d=new Date();$("rd").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+drawSay();drawLog();if(LOG.length)$("msg").textContent=sayRank();
+LAB.boot(()=>draw3());
+
+</script>
+</body>
+</html>
