@@ -3310,7 +3310,10 @@ PAGES["program"] = () => {
   eq("straddle to vol: the head estimate is inside tolerance of the true vol", each("strad2iv", d => Math.abs(d.ans.n - d.trueVol * 100) < d.ans.tol), 0, 0);
   eq("conversion rate: tolerance admits the simple-interest answer", each("revcon", d => d.ans.tol >= 0.12 && (d.ans.c === 0) === (d.imp > d.fund)), 0, 0);
   eq("fair vol: buy below fair, sell above, nothing inside a point", each("fairiv", d => d.ans.c === (Math.abs(d.pts) < 1 ? 2 : d.pts > 0 ? 1 : 0)), 0, 0);
-  yes("the page says how many drills there are", proseOf("program.html").includes("forty-five timed drills") && Object.keys(M.DRILLS).length === 45);
+  yes("the page says how many drills there are", proseOf("program.html").includes("forty-six timed drills") && Object.keys(M.DRILLS).length === 46);
+  eq("what are you really paid: vol solved from the straddle, then the profit priced again", each("vixgap", d => { const q = d.q, near = q.rows.reduce((a, b) => Math.abs(b.K - q.S) < Math.abs(a.K - q.S) ? b : a), v = PSOLVE(x => WK.fxcall(q.S, near.K, q.d, x, 4, 1.2) * 2 - q.S * Math.exp(-0.012 * q.d / 365) + near.K * Math.exp(-0.04 * q.d / 365) - near.c - near.p, 2, 60), left = q.A - (q.vix - v) * q.vega;
+    return Math.abs(q.vix - v - d.ans.n) < 0.45 && Math.abs(v - q.atm) < 0.5 && d.ans.c === (left <= 0 ? 2 : left < q.A / 2 ? 1 : 0); }), 0, 0);
+  { M.seed(5); const c = [0, 0, 0]; for (let i = 0; i < 300; i++) c[M.deal("vixgap").ans.c]++; yes("and each of its three answers comes up often enough", c.every(x => x > 30)); }
   eq("did your reason pay: the four cases, from the parts added one by one", each("themepay", d => { const q = d.q, paid = [q.gamma, q.theta].reduce((a, b) => a + b, 0), all = [q.delta, q.gamma, q.theta, q.vega, -q.cost].reduce((a, b) => a + b, 0); return d.ans.n === paid && d.choices[d.ans.c].startsWith(all > 0 ? "It made" : "It lost") && (d.ans.c === 0 || d.ans.c === 2) === (paid > 0) && q.gamma * q.theta < 0; }), 0, 0);
   eq("whose trade: a report inside the near expiry makes it news, and nothing else does", each("themesort", d => { const m = d.html.match(/(?:reports in|next one is in) (\d+) days/), exp = Math.min(...[...d.html.matchAll(/(\d+)-day/g)].map(x => +x[1])), news = !!m && +m[1] < exp; return (d.ans.c === 0) === news && d.q.rep < d.q.near && d.q.after > d.q.near && d.q.far > d.q.near; }), 0, 0);
   eq("half Kelly is half of full, and zero when the edge is negative", each("kelly", d => Math.abs(d.ans.n - Math.max(0, d.full * 50)) < 1e-9), 0, 0);
@@ -3318,7 +3321,7 @@ PAGES["program"] = () => {
     const d = M.deal(t); if (!d.key || !d.template || !(d.sec > 0) || /NaN|undefined/.test(d.key + d.html)) return false; } return true; }));
 
   /* the second batch: carry, exercise, assignment, hedging behavior, games */
-  eq("forty-five drills", Object.keys(M.DRILLS).length, 45, 0);
+  eq("forty-six drills", Object.keys(M.DRILLS).length, 46, 0);
   /* the handbook banks, against the drill bank's and field manual's audited answers */
   { const F = [534, -0.466, 228, 1140, 1.57, 6.85, 0.0462, 0.0959, 92.4, 0.196, 0.057, 9243, 0.145, 2.72, 0.149, 0.345, 124, 0, 37.5, 4095], tF = [0.5, 0.0005, 0.5, 0.01, 0.005, 0.005, 0.00005, 0.00005, 0.05, 0.0005, 0.0005, 1, 0.0005, 0.005, 0.0005, 0.0005, 0.6, 0.0005, 0.05, 1];
     M.FIELDBANK.forEach((x, i) => eq("field manual drill " + (i + 1), x[2](), F[i], tF[i])); eq("  all twenty", M.FIELDBANK.length, 20, 0);

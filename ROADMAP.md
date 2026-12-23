@@ -105,7 +105,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 72. **Done** as `book-lab.html` chapter 05: the 59-month record priced again at one to four points below the VIX, where the condor’s profit disappears, and a warning on each page that quotes the record.
 73. **Done.** In the paper book: when the options of a trade have expired, close it and carry the shares into a new trade at the price of that day.
 74. **Done.** `event-days.html` and `real-months.html` say what their straddles made at 3 points below the VIX.
-75. A spreadsheet or a drill for reading the gap between the VIX and the option at the money from a chain, if a reader asks how to find it.
+75. **Done.** A drill on the program page, “What are you really paid?”: read the gap between the VIX and the option at the money from a chain, and say what it leaves of a test.
 76. **Done.** Reread `manage.html`, `live.html` and `builder.html` for conclusions that rest on one price assumption. `manage.html` and `builder.html` take the vol from the reader. `live.html` now says what its quarters earn at 3 points less.
 
 ---
