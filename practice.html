@@ -49,7 +49,8 @@
   <a href="#c1"><span>Trade a month</span><i></i></a>
   <a href="#c2"><span>Your rounds</span><i></i></a>
   <a href="#c3"><span>Simple rules</span><i></i></a>
-  <a href="#c4"><span>What it cannot teach</span><i></i></a>
+  <a href="#c4"><span>Stay or go?</span><i></i></a>
+  <a href="#c5"><span>What it cannot teach</span><i></i></a>
 </nav>
 <main>
 <div class="orient">
@@ -101,7 +102,34 @@
 </section>
 
 <section class="chapter" id="c4">
-  <div class="chead"><div class="cnum">04</div><h2>What two minutes cannot teach</h2><p class="dek">Use this for decisions. Use the paper book for patience.</p></div>
+  <div class="chead"><div class="cnum">04</div><h2>Stay or go?</h2><p class="dek">Your trade has just crossed a line, up or down. Decide, and then see how every month like it went on.</p></div>
+  <figure class="bleed"><div class="split wide"><div><div class="figtop"><h3 id="sgT">What staying added, evening by evening after the line</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--moss)"></i>Staying did better</span><span><i class="swl" style="background:var(--verm)"></i>Staying did worse</span><span><i class="swl" style="background:var(--ink)"></i>Average</span></span></div>
+    <p class="sayp" id="sgQ"></p><div class="btnrow"><button class="act" type="button" data-act="stay">Stay to the end</button><button class="act ghost" type="button" data-act="go">Get out now</button></div>
+    <p class="simmsg" id="sgM" role="status">Decide first.</p><canvas id="cv_s"></canvas></div>
+  <div class="rail panel"><h4>The line</h4><label class="fl">Trade<select class="in1" id="sgK"></select></label><label class="fl">It crosses this result, as a share of the risk<select class="in1" id="sgL"><option value="50">up 50%</option><option value="30" selected>up 30%</option><option value="10">up 10%</option><option value="5">up 5%</option><option value="-10">down 10%</option><option value="-20">down 20%</option><option value="-30">down 30%</option><option value="-50">down 50%</option></select></label><div class="kv" id="kv_s" style="margin-top:16px"></div></div></div></figure>
+  <div class="prose">
+    <p>The page opens with a straddle that you bought. It was up 30% at some close in 13 of the 59 months. In 2 of them it paid to stay. On average, staying gave back 28.7% of the risk. A straddle makes money quickly when the index jumps and the vol jumps with it. Then the vol comes back down, and time goes on.</p>
+    <p>The condor is the other way around. It was down 10% in 23 months, and staying did better in 20 of them, by 11.8% on average. A bad week in a condor is often a jump in vol, and that fades.</p>
+  </div>
+  <div class="wide1 tblwrap"><table class="bk"><thead><tr><th>Trade, and the line it crossed</th><th>Months</th><th>Staying did better</th><th>Average of staying</th><th>Worst</th></tr></thead><tbody>
+    <tr><td>Straddle bought, up 30%</td><td>13</td><td>2</td><td>−28.7%</td><td>−81%</td></tr>
+    <tr><td>Put spread bought, up 30%</td><td>28</td><td>9</td><td>−25.9%</td><td>−151%</td></tr>
+    <tr><td>Call spread bought, up 30%</td><td>29</td><td>18</td><td>+2.5%</td><td>−118%</td></tr>
+    <tr><td>Condor sold, down 10%</td><td>23</td><td>20</td><td>+11.8%</td><td>−35%</td></tr>
+    <tr><td>Condor sold, down 20%</td><td>9</td><td>6</td><td>+13.4%</td><td>−23%</td></tr>
+    <tr><td>Put spread sold, up 5%</td><td>35</td><td>28</td><td>−0.4%</td><td>−39%</td></tr>
+  </tbody></table></div>
+  <div class="prose">
+    <p>Do not turn this into “never stop out of a condor”. These five years had several sharp falls, and the index came back from most of them within weeks. A record in which every fall recovers will always say stay. The put spread in the last row shows the other side: staying won 28 times in 35 and still lost on average.</p>
+    <p>What you can keep is the question. When a line is crossed, ask what moved the trade. If it was vol, it may fade, for you or against you. If it was direction, the table has little to say, as the call spread shows.</p>
+  </div>
+  <div class="check"><span class="lab">Check yourself</span><p class="q">You own a straddle. After six days it is up 35%, mostly because vol jumped. What do these months suggest?</p>
+    <div class="opts"><button>Hold, since the stock is finally moving</button><button data-ok="1">Take at least part of it: a jump in vol usually fades</button><button>Buy more, since the trade is working</button></div>
+    <div class="ans"><b>Take at least part of it.</b> In 11 of 13 months the straddle made less by the end than it had made at the line. Thirteen months is a small number, so treat it as a reason to have a rule, and not as proof.</div></div>
+</section>
+
+<section class="chapter" id="c5">
+  <div class="chead"><div class="cnum">05</div><h2>What two minutes cannot teach</h2><p class="dek">Use this for decisions. Use the paper book for patience.</p></div>
   <div class="prose"><ul>
     <li><b>Waiting.</b> Here a losing week is five clicks. In life you see it at dinner.</li>
     <li><b>Price moves between closes.</b> You act at the close. A stop in a real account fills wherever the market is when it trades.</li>
@@ -267,6 +295,21 @@ function drawH(){const R=ruleAll(sR.k,sR.g,sR.s),x=R.map(r=>100*r.x),a=Math.min(
   const m=f=>R.reduce((s,r)=>s+f(r),0)/59;$("kv_h").innerHTML=kvHTML([["Months won",x.filter(v=>v>0).length+" of 59"],["Average",sg(100*m(r=>r.x),1)+"% of the risk"],["Best month",sg(Math.max(...x),0)+"%"],["Worst month",sg(Math.min(...x),0)+"%"],["Days in the trade",m(r=>r.d).toFixed(1)]]);}
 $("rT").innerHTML=Object.keys(TR).map(k=>`<option value="${k}">${TR[k].t}</option>`).join("");
 [["rT","k"],["rG","g"],["rS","s"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{sR[k]=k==="k"?e.target.value:+e.target.value;drawH();}));
+/* ── 04 · stay or go: every month that first crossed a line, and what holding on added from there ── */
+const sS={k:"straddle",l:30,said:""},memoP={};
+const pathsOf=k=>memoP[k]||(memoP[k]=M.map((_,i)=>{const u=setUp(i,k,500);return u.c.map(c=>100*netAt(u.legs,1,c)/u.lose);}));
+const crossed=(k,l)=>{const o=[];pathsOf(k).forEach((p,i)=>{const d=p.findIndex((x,j)=>j>0&&j<21&&(l>0?x>=l:x<=l));if(d>0)o.push({i,d,rest:p.slice(d).map(x=>x-p[d])});});return o;};
+const LAST=a=>a[a.length-1];
+function drawS(){const T=crossed(sS.k,sS.l),n=T.length,t=TR[sS.k],up=sS.l>0,g=T.map(x=>LAST(x.rest)),av=g.reduce((s,x)=>s+x,0)/(n||1),win=g.filter(x=>x>0).length,open=!!sS.said&&n>0;
+  $("sgQ").textContent=n?`${t.t}, one month, no stop. At a close it is ${up?"up":"down"} ${Math.abs(sS.l)}% of the risk for the first time. That happened in ${n} of the 59 months, on evening ${(T.reduce((s,x)=>s+x.d,0)/n).toFixed(0)} on average. Do you stay until the end of the month?`:`${t.t}: it was never ${up?"up":"down"} ${Math.abs(sS.l)}% in these months. Choose another line.`;
+  document.querySelectorAll('[data-act="stay"],[data-act="go"]').forEach(b=>{b.disabled=open||!n;});
+  $("sgM").textContent=!n?"Nothing to decide.":!open?"Decide first.":`Staying did better in ${win} of ${n}. On average it changed the result by ${sg(av,1)}% of the risk. You said ${sS.said==="stay"?"stay":"go"}${(sS.said==="stay")===(av>0)?", and the average agrees.":", and the average does not agree."}`+(n<15?" Few months, so little proof.":"");
+  $("cv_s").style.display=open?"":"none";$("kv_s").innerHTML=open?kvHTML([["Months",String(n)],["Staying did better",String(win)],["Average of staying",sg(av,1)+"%"],["Best",sg(Math.max(...g),0)+"%"],["Worst",sg(Math.min(...g),0)+"%"]]):"";if(!open)return;
+  const all=T.flatMap(x=>x.rest),lo=Math.min(0,...all),hi=Math.max(0,...all),pd=(hi-lo)*0.06||1,o=Fig($("cv_s"),{h:300,x0:0,x1:20,y0:lo-pd,y1:hi+pd,pad:{l:52}});axes(o,v=>v.toFixed(0),v=>sg(v,0)+"%",5,5);
+  clip(o,()=>{T.forEach(x=>{const c=C(LAST(x.rest)>0?"--moss":"--verm");o.g.strokeStyle=c;o.g.globalAlpha=0.45;o.g.lineWidth=1.3;o.g.beginPath();x.rest.forEach((y,j)=>j?o.g.lineTo(o.X(j),o.Y(y)):o.g.moveTo(o.X(j),o.Y(y)));o.g.stroke();o.g.globalAlpha=0.8;o.g.fillStyle=c;o.g.beginPath();o.g.arc(o.X(x.rest.length-1),o.Y(LAST(x.rest)),3,0,7);o.g.fill();o.g.globalAlpha=1;});
+    line(o,[0,20],[0,0],C("--grey"),1,[3,3]);line(o,[0,20],[av,av],C("--ink"),2,[6,4]);});}
+$("sgK").innerHTML=Object.keys(TR).map(k=>`<option value="${k}"${k===sS.k?" selected":""}>${TR[k].t}</option>`).join("");
+$("sgK").addEventListener("change",e=>{sS.k=e.target.value;sS.said="";drawS();});$("sgL").addEventListener("change",e=>{sS.l=+e.target.value;sS.said="";drawS();});
 
 /* ── every button ── */
 function act(a,el){const g=st.g;
@@ -278,13 +321,14 @@ function act(a,el){const g=st.g;
   else if(a==="close"&&g&&!g.done&&g.d)finish(g,setUp(g.i,g.k,g.risk));
   else if(a==="again"){st.g=null;st.pos++;}
   else if(a==="wipe"){if(!window.confirm("Clear every round you have played?"))return;const p=st.pick;st=fresh();st.pick=p;}
+  else if(a==="stay"||a==="go"){sS.said=a;drawS();return;}
   else if(a==="rule"){const[k,x,y]=el.dataset.r.split(",");Object.assign(sR,{k,g:+x,s:+y});$("rT").value=k;$("rG").value=x;$("rS").value=y;drawH();return;}
   else return;
   save();paint();if(a==="open"||a==="again"||a==="skip"){const b=$("stage").querySelector(a==="open"?'[data-act="next"]':'[data-act="pick"]');if(b)b.focus({preventScroll:true});}else{const b=$("stage").querySelector(a==="pick"?`[data-k="${el.dataset.k}"]`:`[data-act="${st.g&&st.g.done?"again":a}"]`);if(b)b.focus({preventScroll:true});}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-act]");if(b&&!b.disabled)act(b.dataset.act,b);});
 $("stage").addEventListener("change",e=>{const f=e.target.dataset&&e.target.dataset.f;if(!f)return;st.pick[f]=+e.target.value;save();paint();const b=$("stage").querySelector(`[data-f="${f}"]`);if(b)b.focus({preventScroll:true});});
 
-function drawAll(){paint();drawH();}
+function drawAll(){paint();drawH();drawS();}
 LAB.boot(drawAll);
 
 </script>
