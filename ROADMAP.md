@@ -109,6 +109,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 76. **Done.** Reread `manage.html`, `live.html` and `builder.html` for conclusions that rest on one price assumption. `manage.html` and `builder.html` take the vol from the reader. `live.html` now says what its quarters earn at 3 points less.
 77. **Done** as `reports.html`: twelve Nvidia earnings reports in a row, priced move against real move, wings, two public studies on costs, and a form for eight reports of the reader’s own company.
 78. **Done.** A problem at the end of `reports.html`: priced move, past moves, size and result, with numbers that change.
+79. **Done** (`sheets/9-before-the-report.xlsx`): the twelve reports in a spreadsheet, and a ticket for the afternoon before a report of your own.
 
 ---
 

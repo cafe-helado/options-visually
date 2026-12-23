@@ -1,6 +1,6 @@
 """Build the practice spreadsheets in sheets/. Needs openpyxl.
 
-    python3 mksheets.py            write the eight files
+    python3 mksheets.py            write the nine files
     python3 mksheets.py --solved D write copies with every yellow cell filled in, to test the checks
 
 The files hold formulas and no values until something calculates them, so run each one through
@@ -463,3 +463,45 @@ for c, colr in ((6, "1F4CE8"), (7, "B7791F"), (8, "D9432F"), (9, "12805C")):
 ch.y_axis.tickLblPos = "low"; w2.add_chart(ch, "A29")
 finish(wb, "8-a-hedge-that-worked.xlsx")
 print("written to", OUT)
+
+# ─────────────────────────── 9. before the report ───────────────────────────
+wb = Workbook(); ws = wb.active; ws.title = "Twelve reports"
+head(ws, "Sell twelve reports, with a limit", ["Twelve Nvidia earnings reports in a row. Priced is what the call and the put cost together. Moved is the next close. Both are in percent of the stock.", "Fill the yellow columns with formulas. Write the first row, check it, then copy it down. Read a percent as dollars on a $100 stock."], {"A": 20, "B": 10, "C": 10, "D": 11, "E": 13, "F": 12, "G": 12, "H": 12, "I": 12, "J": 13, "K": 11, "L": 11})
+for r, (n, v, f) in enumerate([("Wings, in priced moves", 1.5, "0.00"), ("Costs, share of priced", 0.03, "0%"), ("At risk each time, $", 500, "#,##0")], 5): put(ws, f"A{r}", n); put(ws, f"B{r}", v, f, color=BLUE)
+for r, t in enumerate(["D: ABS of moved.  E: priced less D. That is the seller without wings, before costs.", "F: one standard deviation, priced × SQRT(PI() ÷ 2).  G: both wings, 2 × F × (NORMDIST(z,0,1,FALSE) − z × NORMSDIST(−z)), with z = B5 × priced ÷ F.", "H: the most you can lose, B5 × priced − priced + G + costs.  Costs are B6 × priced.", "I: priced − G − costs − the smaller of D and B5 × priced.  J: B7 × I ÷ H."], 5): put(ws, f"D{r}", t, color=GREY)
+heads(ws, 10, ["Report", "Priced, %", "Moved, %", "Size of the move", "Seller, no wings", "One standard deviation", "Both wings cost", "Most you can lose", "Result a share", "Result for B7 dollars", "Check wings", "Check result"]); ws.row_dimensions[10].height = 48
+REPORTS = [(d, float(p), float(m)) for d, p, m in re.findall(r'\["([A-Z][a-z]+ \d+, \d{4})",([\d.]+),(-?[\d.]+)\]', open(os.path.join(ROOT, "reports.html"), encoding="utf-8").read())]
+assert len(REPORTS) >= 12
+
+
+def wing9(p, k): return f"(2*{p}*SQRT(PI()/2)*(NORMDIST({k}/SQRT(PI()/2),0,1,FALSE)-{k}/SQRT(PI()/2)*NORMSDIST(-{k}/SQRT(PI()/2))))"
+
+
+def fly9(p, m, k, c): return f"({p}*(1-{c})-{wing9(p, k)}-MIN(ABS({m}),{k}*{p}))/({k}*{p}-{p}*(1-{c})+{wing9(p, k)})"
+
+
+for r, (d, p, m) in enumerate(REPORTS, 11):
+    put(ws, f"A{r}", d); put(ws, f"B{r}", p, "0.0", color=BLUE); put(ws, f"C{r}", m, "0.0;-0.0", color=BLUE)
+    for col9, a, f in (("D", f"ABS(C{r})", "0.0"), ("E", f"B{r}-D{r}", "0.0;-0.0;0.0"), ("F", f"B{r}*SQRT(PI()/2)", "0.00"), ("H", f"$B$5*B{r}-B{r}+G{r}+$B$6*B{r}", "0.00"), ("I", f"B{r}-G{r}-$B$6*B{r}-MIN(D{r},$B$5*B{r})", "0.00;-0.00;0.00")): put(ws, f"{col9}{r}", "=" + a if SOLVED else None, f, fill=YELLOW)
+    ask(ws, f"G{r}", wing9(f"B{r}", "$B$5"), "0.00", f"K{r}", 0.006); ask(ws, f"J{r}", "$B$7*" + fly9(f"B{r}", f"C{r}", "$B$5", "$B$6"), "#,##0;-#,##0;0", f"L{r}", 1)
+e9 = 10 + len(REPORTS); t9 = e9 + 2
+put(ws, f"A{t9}", "All of them", bold=True); put(ws, f"E{t9}", f"=SUM(E11:E{e9})", "0.0;-0.0;0.0", bold=True); put(ws, f"J{t9}", f"=SUM(J11:J{e9})", "#,##0;-#,##0;0", bold=True)
+put(ws, f"A{t9 + 1}", "Won"); put(ws, f"E{t9 + 1}", f'=COUNTIF(E11:E{e9},">0")', "0"); put(ws, f"J{t9 + 1}", f'=COUNTIF(J11:J{e9},">0")', "0")
+put(ws, f"A{t9 + 3}", "Before you change anything: write down how many percent of the straddle you could pay in costs before the twelve reports make nothing.", bold=True)
+put(ws, f"A{t9 + 4}", "The wings are priced with a bell curve, and real ones cost more. Sources for every number: Before the report, chapter 05.", color=GREY)
+ws.freeze_panes = "B11"
+
+w2 = wb.create_sheet("Your company")
+head(w2, "Your company, and tonight’s ticket", ["Type into the yellow cells. The first report is an example: write over it. A row without a priced move counts only as a move.", "The rest is worked out. B5 is the name, and the ticket at the right needs prices from your screen."], {"A": 16, "B": 11, "C": 11, "D": 13, "E": 13, "F": 4, "G": 40, "H": 13, "I": 60})
+put(w2, "A5", "Company"); put(w2, "B5", "ACME", fill=YELLOW)
+heads(w2, 7, ["Report", "Priced, %", "Moved, %", "Seller, no wings", "Moved more?"]); w2.row_dimensions[7].height = 32
+for r in range(8, 20):
+    for c, v, f in (("A", "Example" if r == 8 else None, None), ("B", 6.0 if r == 8 else None, "0.0"), ("C", -4.5 if r == 8 else None, "0.0;-0.0")): put(w2, f"{c}{r}", v, f, fill=YELLOW, color=BLUE)
+    put(w2, f"D{r}", f'=IF(OR(ISBLANK(B{r}),ISBLANK(C{r})),"",B{r}-ABS(C{r}))', "0.0;-0.0;0.0"); put(w2, f"E{r}", f'=IF(D{r}="","",IF(D{r}<0,"yes","no"))')
+for r, (n, a, f) in enumerate([("Reports with a move", "COUNT(C8:C19)", "0"), ("Average move, %", 'IF(COUNT(C8:C19)=0,"",SUMPRODUCT(ABS(C8:C19))/COUNT(C8:C19))', "0.0"), ("Largest move, %", 'IF(COUNT(C8:C19)=0,"",MAX(MAX(C8:C19),-MIN(C8:C19)))', "0.0"), ("Moved more than priced", 'COUNTIF(E8:E19,"yes")&" of "&COUNT(D8:D19)', None), ("Seller, no wings, average", 'IF(COUNT(D8:D19)=0,"",AVERAGE(D8:D19))', "0.0;-0.0;0.0"), ("One more move that takes it all back, %", 'IF(COUNT(D8:D19)=0,"",IF(SUM(D8:D19)>0,SUM(D8:D19)+SUMIF(E8:E19,"?*",B8:B19)/COUNT(D8:D19),"it lost"))', "0.0")], 21):
+    put(w2, f"A{r}", n); put(w2, f"D{r}", "=" + a, f, bold=True)
+put(w2, "G5", "Tonight’s ticket", bold=True, size=13)
+for r, (n, v, f, t, y) in enumerate([("Stock", 100, "0.00", "Just before the close", 1), ("Call and put at that strike, together", 6.0, "0.00", "The middle prices, first expiry after the report", 1), ("Distance to the wings, $", 9, "0.00", "About one and a half priced moves", 1), ("The two wings, together", 0.9, "0.00", "The middle prices", 1), ("Costs, $ a share, in and out", 0.2, "0.00", "Half the spread of every leg, twice", 1), ("Account, $", 25000, "#,##0", "", 1), ("Share of it you risk on one report", 0.02, "0.0%", "", 1),
+    ("Priced move, %", "=100*H9/H8", "0.0", "Compare it with the average move at the left", 0), ("One contract can lose, $", "=100*(H10-H9+H11+H12)", "#,##0", "The distance, less what you keep, plus costs", 0), ("Contracts you may sell", "=IF(H16>0,INT(H13*H14/H16+0.000001),0)", "0", "Rounded down. Zero means pass", 0), ("You make money if the stock moves less than, %", "=100*(H9-H11-H12)/H8", "0.0", "Up or down", 0), ("Reports at the left that moved more than that", '=SUMPRODUCT((ABS(C8:C19)>H18)*1)&" of "&COUNT(C8:C19)', None, "", 0)], 8):
+    put(w2, f"G{r}", n); put(w2, f"H{r}", v, f, fill=YELLOW if y else None, color=BLUE if y else INK, bold=not y); put(w2, f"I{r}", t, color=GREY)
+finish(wb, "9-before-the-report.xlsx")
