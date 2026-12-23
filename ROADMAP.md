@@ -86,7 +86,11 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 53. **Done.** Read `paper.html` from top to bottom on a phone as somebody with three open trades, and cut or fold what gets in the way of the daily mark.
 54. **Done** (`first-ticket.html`). An evening with a real chain: a worked page that takes one screen of quotes to a paper trade, finding the stale quote, the forward, the vol and the size on the way, with the reader typing each step.
 55. **Done.** Two more structure drills for the program that use the themes of the paper book: name the greek a theme should earn from, and spot the trade that belongs to another theme.
-56. Read the seven companions with a log or a form (`paper`, `today`, `where-to-look`, `practice`, `what-moved`, `live`, `tools`) with a full year of made-up use in the browser: speed, long tables, and what a second device sees after a backup.
+56. **Done**: 110 trades, 255 readings and 1,500 drills open in under 0.2 seconds, nothing overflows, and a backup comes back the same in a second browser. Only the list of closed trades was too long, and it now folds. Read the seven companions with a log or a form (`paper`, `today`, `where-to-look`, `practice`, `what-moved`, `live`, `tools`) with a full year of made-up use in the browser: speed, long tables, and what a second device sees after a backup.
+57. Exam and problem practice for `first-ticket.html`, and a place for it in the twelve weeks of `paper.html`.
+58. A plan for one theme, start to finish: a worked month for selling index premium from the first reading of the log to the review, on real closes, with every page of the site used once in the order a trader would.
+59. Read the text on the index as a visitor who has never seen the site: what to open first, whether the count of pages is right, and whether the entries say what a reader will do.
+60. A workbook for `first-ticket.html`: paste a chain, and the sheet finds the forward, the vols, the odd quote and the size.
 
 ---
 
