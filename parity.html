@@ -62,7 +62,7 @@
   <ol>
     <li><b>Everything here is a construction.</b> Each chapter builds one instrument out of others and then prices the difference.</li>
     <li><b>The numbers are live.</b> Both pricers below implement the desk formulas exactly, including the sign conventions that cause most of the errors.</li>
-    <li><b>Drill chapter 09 until it's automatic.</b> Solving for a missing leg under time pressure is a real interview question and a real desk skill.</li>
+    <li><b>Drill chapter 10 until it's automatic.</b> Solving for a missing leg under time pressure is a real interview question and a real desk skill.</li>
   </ol>
   <details class="drop">
     <summary>Notation — every symbol used on this page</summary>
@@ -91,7 +91,7 @@
 
   <div class="prose">
     <p class="lead">Buy a call and sell a put at the same strike and expiry. At expiry you will own the stock at K no matter what happens — if it finishes above, you exercise; if below, you are assigned. There is no outcome in which you do not end up long stock at K. That combination is therefore <b>not similar to</b> a forward on the stock. It <b>is</b> a forward on the stock.</p>
-    <p>Two things that are the same must cost the same, and the only difference between owning the stock today and agreeing to own it at expiry is the carry in between: the financing you pay or earn, less any dividends you would have collected. Write that down and you have parity:</p>
+    <p>Two things that are the same must cost the same, and the only difference between owning the stock today and agreeing to own it at expiry is the carry in between: the financing you pay or earn, less any dividends you would have collected. Desks quote that carry in dollars and write it r/c, after the reversal and the conversion that trade it. Write that down and you have parity:</p>
     <div class="mline">C − P = S + r/c − K</div>
     <p class="mread">Reads as: <b>the price of the synthetic minus the price of the actual is exactly the carry.</b> Nothing in it is a model — no volatility, no distribution, no assumption about how the stock moves.</p>
     <p>That last point is worth pausing on, because it makes this page different from every other page in the series. Black–Scholes is a model and can be wrong. Parity is an <b>arbitrage relationship</b>: if it fails by more than transaction costs, you can construct a portfolio that takes in money today and can never lose. There is no view involved, no distributional assumption, and no volatility input. It holds for any process the stock could possibly follow.</p>
@@ -131,7 +131,7 @@
         <p>Two portfolios with identical payoffs in every state must have identical prices today, or you buy the cheap one, sell the expensive one, and hold to expiry with no residual risk. Setting the costs equal:</p>
         <div class="mline">C − P = S − PV(K) = S + r/c − K</div>
         <p class="mread">Reads as: <b>the difference between discounting K and simply subtracting it is the carry.</b> Writing it as "+ r/c − K" instead of "− PV(K)" is the desk convention, because r/c is the number actually being traded.</p>
-        <p><b>Where it breaks.</b> Three places, all real. American options can be exercised early, so the short call of a conversion — or the short put of a reversal — can be assigned before expiry and the relationship becomes an inequality rather than an equation. Dividends must be <em>announced</em> — an unexpected special dividend changes r/c after you have traded. And the reversal's short stock leg requires a borrow that can be recalled, which is chapter 08's subject and the single most common way this "riskless" trade loses money.</p>
+        <p><b>Where it breaks.</b> Three places, all real. American options can be exercised early, so the short call of a conversion — or the short put of a reversal — can be assigned before expiry and the relationship becomes an inequality rather than an equation. Dividends must be <em>announced</em> — an unexpected special dividend changes r/c after you have traded. And the reversal's short stock leg requires a borrow that can be recalled, which is chapter 09's subject and the single most common way this "riskless" trade loses money.</p>
       </div>
     </details>
   </div>
@@ -145,7 +145,7 @@
       <button>It means options can be priced without knowing the stock price</button>
       <button>It means implied volatility is unnecessary</button>
     </div>
-    <div class="ans"><b>It converts a disagreement into a trade.</b> If your model says an option is cheap, you might be wrong about vol. If parity is violated, no view is required — you construct the box, hold it, and collect the difference regardless of what the stock does. That is why revcon desks are financing desks rather than volatility desks: they are not taking a position on the distribution, they are lending and borrowing money through the options market and competing on rate.</div>
+    <div class="ans"><b>It converts a disagreement into a trade.</b> If your model says an option is cheap, you might be wrong about vol. If parity is violated, no view is required — you put on the conversion or the reversal of chapter 06, hold it, and collect the difference regardless of what the stock does. That is why revcon desks are financing desks rather than volatility desks: they are not taking a position on the distribution, they are lending and borrowing money through the options market and competing on rate.</div>
   </div>
 </section>
 
@@ -650,7 +650,7 @@
   </div>
 
   <div class="prose">
-    <p class="lead">Everything so far assumed you can short the stock at a normal rate. When you cannot, nothing about the pricing changes — the formula is identical — but the number you compare against does. Instead of EFFR ± 25 basis points you use the rebate on that name's stock loan, which is the overnight rate less the borrow fee and is often negative, and the pricer needs a manual override for it.</p>
+    <p class="lead">Everything so far assumed you can short the stock at a normal rate. When you cannot, nothing about the pricing changes — the formula is identical — but the number you compare against does. Instead of the overnight rate banks lend at (EFFR), give or take 25 basis points, you use the rebate on that name's stock loan, which is the overnight rate less the borrow fee and is often negative, and the pricer needs a manual override for it.</p>
     <p>This produces results that look alarming and are not. <b>Negative implied rates are ordinary on hard-to-borrow names.</b> A negative rate means the converter is paying to hold the trade, which makes sense when the cost of borrowing exceeds the interest earned on the short sale proceeds. The test is never whether the rate is positive. It is whether the rate beats <em>your</em> funding: a reversal that pays you 12% a year, against a stock loan that charges you 15%, is a three-point loss even though 12% sounds enormous.</p>
     <p><b>Where the real risk lives.</b> A revcon is described as riskless and is not, and on the <em>reversal</em> side the gap is almost entirely the borrow. The reverser is short the stock. If it becomes harder to borrow after the trade is on, the borrow fee rises while the package price is fixed — you are locked into borrowing at a rate that was fair and no longer is. Worse, a <b>recall</b> forces you to buy in the short leg at whatever the market offers, which converts a financing trade into a directional one at the worst possible moment. The converter is on the other side of that event: long the shares, it can lend them out at the new, higher fee. This is the mechanism behind most of the memorable revcon losses, and it is not in any of the formulas above.</p>
     <p>The conversion carries two smaller risks of its own. <b>Early exercise:</b> the options are American, so a short in-the-money call can be exercised against you before an ex-dividend date, unwinding one leg and taking away the dividend you had priced in. And <b>unannounced dividends:</b> parity requires knowing r/c, and a special dividend declared after you trade changes it retroactively.</p>

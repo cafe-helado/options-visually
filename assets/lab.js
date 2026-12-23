@@ -103,7 +103,7 @@ function axes(o,xf,yf,nx,ny){
   for(let k=0;k<6;k++){let mw=0;
     for(let v=Math.ceil(o.x0/xs)*xs;v<=o.x1+xs*1e-9;v+=xs)mw=Math.max(mw,(g.measureText(xf?xf(v):fnum(v))||{}).width||0);
     if(!mw||Math.abs(o.X(o.x0+xs)-o.X(o.x0))>=mw+10)break; xs*=2;}
-  /* a label centred on a tick at the plot's edge runs half off the canvas, so
+  /* a label centered on a tick at the plot's edge runs half off the canvas, so
      the outermost ones are pulled in to sit flush with the edge */
   for(let v=Math.ceil(o.x0/xs)*xs;v<=o.x1+xs*1e-9;v+=xs){
     const t=xf?xf(v):fnum(v),tw=(g.measureText(t)||{}).width||0,cx=o.X(v);

@@ -197,7 +197,7 @@
 <details class="drop how">
 <summary>From a straddle to the odds</summary>
 <ol>
-<li>A 30-day at-the-money straddle at 30 vol costs <b data-e="str(30,30)">$6.85</b>.</li>
+<li>With interest at 4.5%, a 30-day at-the-money straddle at 30 vol costs <b data-e="str(30,30)">$6.85</b>.</li>
 <li>That is the average move, in either direction, that the price allows for. It is not one standard deviation. One standard deviation is 100 × 0.30 × √(30 ÷ 365) = <b data-e="30*sqrt(30/365)">$8.60</b>.</li>
 <li>The ratio is 6.85 ÷ 8.60 = <b data-e="str(30,30)/(30*sqrt(30/365))">0.80</b>. It is close to 0.80 for any at-the-money straddle.</li>
 <li>How often does the buyer make money at expiry? The stock must move more than $6.85, which is 0.80 standard deviations. A bell curve is outside that <b data-e="200*N(-0.798)">42%</b> of the time.</li>
@@ -620,7 +620,7 @@ function tPdfStd(x, v) {                       /* standardized t density */
 function breachT(v) {
   if (!(v > 2)) return NaN;
   const a = tRatio(v);
-  /* integrate the centre and subtract, which converges far faster than
+  /* integrate the center and subtract, which converges far faster than
      chasing a fat tail out to infinity */
   const N = 4000, hi = a;
   let s = 0;

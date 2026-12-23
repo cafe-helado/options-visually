@@ -47,7 +47,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 17. Walk the course as a beginner from day 1: undefined terms, jumps, confusing sentences.
     First pass **done**: block 1 of the course sent a new reader to 09.01, a desk reference; it now stays on expiry and page 01. `GLOSS` in `lab.js` gives every page a tooltip on the first use of each of fifty terms, and `glossary.html` lists and quizzes them.
 18. **Done** (`today.html`, chapter 02). One list of weak spots from the sheets, the exam and the drills, with links to chapter and practice.
-19. More worked examples on the hardest topics: higher-order greeks, skew, variance, hedging P&L.
+19. **Done** (sixteen more pages). More worked examples on the hardest topics: higher-order greeks, skew, variance, hedging P&L.
 20. **Done** (`sheets.html`, files from `mksheets.py`). Spreadsheets to work through: live formulas, blanks to fill, a check column.
 21. **Done** (`real-months.html`; its data tables come from `mkhistory.py`). Real history: what S&P 500 options charged against what happened, month by month, from public data.
 22. **Done** (chapter 06 of `real-months.html`). A checked list of other sites: free chains, earnings dates, vol history, filings.
