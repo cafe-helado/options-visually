@@ -466,7 +466,7 @@ print("written to", OUT)
 
 # ─────────────────────────── 9. before the report ───────────────────────────
 wb = Workbook(); ws = wb.active; ws.title = "Twelve reports"
-head(ws, "Sell twelve reports, with a limit", ["Twelve Nvidia earnings reports in a row. Priced is what the call and the put cost together. Moved is the next close. Both are in percent of the stock.", "Fill the yellow columns with formulas. Write the first row, check it, then copy it down. Read a percent as dollars on a $100 stock."], {"A": 20, "B": 10, "C": 10, "D": 11, "E": 13, "F": 12, "G": 12, "H": 12, "I": 12, "J": 13, "K": 11, "L": 11})
+head(ws, "Sell twelve reports, with a limit", ["Twelve Nvidia earnings reports in a row. Priced is what the call and the put cost together. Moved is the next close. Both are in percent of the stock.", "Fill the yellow columns with formulas. Write the first row, check it, then copy it down. Read a percent as dollars on a $100 stock."], {"A": 25, "B": 10, "C": 10, "D": 12, "E": 13, "F": 12, "G": 12, "H": 12, "I": 12, "J": 14, "K": 11, "L": 11})
 for r, (n, v, f) in enumerate([("Wings, in priced moves", 1.5, "0.00"), ("Costs, share of priced", 0.03, "0%"), ("At risk each time, $", 500, "#,##0")], 5): put(ws, f"A{r}", n); put(ws, f"B{r}", v, f, color=BLUE)
 for r, t in enumerate(["D: ABS of moved.  E: priced less D. That is the seller without wings, before costs.", "F: one standard deviation, priced × SQRT(PI() ÷ 2).  G: both wings, 2 × F × (NORMDIST(z,0,1,FALSE) − z × NORMSDIST(−z)), with z = B5 × priced ÷ F.", "H: the most you can lose, B5 × priced − priced + G + costs.  Costs are B6 × priced.", "I: priced − G − costs − the smaller of D and B5 × priced.  J: B7 × I ÷ H."], 5): put(ws, f"D{r}", t, color=GREY)
 heads(ws, 10, ["Report", "Priced, %", "Moved, %", "Size of the move", "Seller, no wings", "One standard deviation", "Both wings cost", "Most you can lose", "Result a share", "Result for B7 dollars", "Check wings", "Check result"]); ws.row_dimensions[10].height = 48
@@ -492,7 +492,7 @@ put(ws, f"A{t9 + 4}", "The wings are priced with a bell curve, and real ones cos
 ws.freeze_panes = "B11"
 
 w2 = wb.create_sheet("Your company")
-head(w2, "Your company, and tonight’s ticket", ["Type into the yellow cells. The first report is an example: write over it. A row without a priced move counts only as a move.", "The rest is worked out. B5 is the name, and the ticket at the right needs prices from your screen."], {"A": 16, "B": 11, "C": 11, "D": 13, "E": 13, "F": 4, "G": 40, "H": 13, "I": 60})
+head(w2, "Your company, and tonight’s ticket", ["Type into the yellow cells. The first report is an example: write over it. A row without a priced move counts only as a move.", "The rest is worked out. B5 is the name, and the ticket at the right needs prices from your screen."], {"A": 16, "B": 11, "C": 11, "D": 13, "E": 13, "F": 4, "G": 46, "H": 13, "I": 60})
 put(w2, "A5", "Company"); put(w2, "B5", "ACME", fill=YELLOW)
 heads(w2, 7, ["Report", "Priced, %", "Moved, %", "Seller, no wings", "Moved more?"]); w2.row_dimensions[7].height = 32
 for r in range(8, 20):
