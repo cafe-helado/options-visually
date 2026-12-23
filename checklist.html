@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>Go or no go</title>
+<meta name="description" content="Seven questions before you open an options trade, nine tickets to judge, five rules for each evening, and one card to print.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Go or no go">
+<meta property="og:description" content="Seven questions before you open an options trade, nine tickets to judge, five rules for each evening, and one card to print.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<style>
+  .fm{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;max-width:560px;margin:8px 0 14px}
+  .fm label,.yn label{font-family:var(--mono);font-size:12px;color:var(--ink2);line-height:1.4}
+  .fm label{display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+  .in1{width:100%;box-sizing:border-box;font-family:var(--mono);font-size:16px;border:1px solid var(--hair);background:var(--card);color:var(--ink);padding:7px 8px;min-height:42px}
+  .in1:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+  .yn{max-width:560px;margin:0 0 14px}
+  .yn label{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--hair);cursor:pointer;font-size:13px}
+  .yn input{width:20px;height:20px;flex:none;accent-color:var(--blue);margin:0}
+  .vd{font-family:var(--disp,inherit);font-size:26px;line-height:1.25;margin:0 0 12px}
+  .vd.ok{color:var(--moss)}.vd.no{color:var(--verm)}.vd.less{color:var(--ink)}
+  .ck{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:12.5px;line-height:1.5}
+  .ck li{padding:7px 0;border-top:1px solid var(--hair)}
+  .ck b{color:var(--moss)}.ck .x b{color:var(--verm)}
+  .tk{font-size:19px;line-height:1.5;margin:4px 0 14px;max-width:60ch}
+  .simmsg{margin:12px 0}.simmsg:empty{display:none}
+  .card3{max-width:760px;margin:0 auto 26px;padding:0 16px}
+  .card3 h3{margin:22px 0 6px}
+  .card3 li{margin:0 0 7px}
+  @media print{body[data-print] main>*:not(#c4),body[data-print] header,body[data-print] nav,body[data-print] footer,body[data-print] .noprint,body[data-print] .todo,body[data-print] [class*="tutor"]{display:none!important}body[data-print] #c4{opacity:1!important;transform:none!important;margin:0;padding:0;border:0}#card{font-size:13px;line-height:1.4}#card a{color:inherit;text-decoration:none}}
+</style>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">Companion &middot; Go or no go</span>
+  </div>
+</header>
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>Your trade</span><i></i></a>
+  <a href="#c2"><span>Nine tickets</span><i></i></a>
+  <a href="#c3"><span>Tonight</span><i></i></a>
+  <a href="#c4"><span>The card</span><i></i></a>
+</nav>
+<main>
+<div class="orient">
+  <h2>Go or no go</h2>
+  <p class="lede">You have found a trade and you like it. What would have to be wrong with it for you to say no?</p>
+  <p>This page puts the site’s rules for a trade in one place. Check a trade before you open it, check it again each evening, and print the card.</p>
+</div>
+
+<section class="chapter" id="c1">
+  <div class="chead"><div class="cnum">01</div><h2>Seven questions before you open</h2><p class="dek">Four are yes or no. Three are sums. One no is enough to stop.</p></div>
+  <figure class="bleed"><div class="split wide">
+    <div><div class="figtop"><h3>The trade you want to open</h3></div>
+      <div class="fm" id="f1"></div>
+      <div class="yn" id="y1"></div>
+      <div class="btnrow"><button class="act ghost" type="button" data-act="ex">Back to the example</button></div></div>
+    <div class="rail panel"><h4>The answer</h4><p class="vd" id="v1" role="status"></p><ul class="ck" id="l1"></ul></div>
+  </div></figure>
+  <div class="prose">
+    <div class="try"><span class="lab">Try this</span><ul>
+      <li>Ask for 5 contracts instead of 2. The answer changes to a smaller size, not to no.</li>
+      <li>Then raise what your book already loses on a bad day from $4,000 to $7,800. Now there is no size that fits.</li></ul></div>
+    <p>The form opens with a spread on a $100 stock: sell the 95 put and buy the 90, with 30 days left. You collect $<b data-e="put(100,95,30,30)-put(100,90,30,30)">0.93</b> a share. With 3 cents of cost on each option, the most it can lose is $413.</p>
+    <p>The three sums use limits from other pages. <a href="paper.html#c3">One trade</a> may lose 1% of the account. The whole book may lose 8% <a href="paper.html#c4">on its bad day</a>. And <a href="account.html#c2">costs</a> may take a fifth of what you collect or pay. These limits are choices, not laws. Change the first one if yours is different, but change it before you look at a trade.</p>
+    <p>The sum for the book is strict. It counts the new trade as a full loss on that day, on top of everything else. If the trade would gain on that day, the page is too hard on you. Reprice the book in <a href="paper.html#c4">the paper book</a> to see by how much.</p></div>
+  <div class="check"><span class="lab">Check yourself</span><p class="q">Your limit is $1,000 a trade. One contract can lose $413. A friend says: “Take three, you will close it long before that.” How many do you take?</p>
+    <div class="opts"><button>Three, with a stop at $1,000</button><button data-ok="1">Two</button><button>One, to be safe</button></div>
+    <div class="ans"><b>Two.</b> Three could lose $1,239. A stop does not help on a night when the stock opens far below it, and that is the night when the limit matters.</div></div>
+  <p class="todo"><b>What to do</b>Fill this in before you look up the price a second time. If the answer is no, write down which line failed and move on to another trade.</p>
+</section>
+
+<section class="chapter" id="c2">
+  <div class="chead"><div class="cnum">02</div><h2>Nine tickets on your desk</h2><p class="dek">Same account, same limits. Some are fine, some are too large, and some should not be sent at all.</p></div>
+  <figure class="bleed"><div class="split wide">
+    <div><div class="figtop"><h3 id="tT">Ticket 1 of 9</h3></div>
+      <p class="tk" id="tQ"></p>
+      <div class="btnrow"><button class="act" type="button" data-act="go">Send it</button><button class="act" type="button" data-act="less">Send fewer</button><button class="act" type="button" data-act="no">Do not send it</button></div>
+      <p class="simmsg" id="tM" role="status"></p>
+      <div class="btnrow"><button class="act ghost" type="button" data-act="next">Next ticket</button><button class="act ghost" type="button" data-act="again">Start again</button></div></div>
+    <div class="rail panel"><h4>Your account</h4><div class="kv" id="kv2"></div><h4 style="margin-top:18px">The seven questions</h4><ul class="ck" id="l2"></ul></div>
+  </div></figure>
+  <div class="prose"><p>Five of the nine should not be sent, and only one of those fails because the book is full. The others fail on something that no greek shows: the cost, a date, an exit, or shares that nobody planned to own.</p>
+  <p>When the only thing wrong is the size, the answer is to send fewer. When something else is wrong, a smaller size makes the mistake cheaper and leaves it there.</p></div>
+  <p class="todo"><b>What to do</b>Note which line you missed most often. Put it first when you check your own next trade.</p>
+</section>
+
+<section class="chapter" id="c3">
+  <div class="chead"><div class="cnum">03</div><h2>Tonight, for a spread you sold</h2><p class="dek">Five rules in a fixed order. The first one that applies decides.</p></div>
+  <figure class="bleed"><div class="split wide">
+    <div><div class="figtop"><h3>Your spread at the close</h3></div>
+      <div class="seg" id="seg3" role="group" aria-label="Which spread" style="max-width:360px;margin-bottom:12px"><button type="button" data-side="put" aria-pressed="true">Put spread</button><button type="button" data-side="call" aria-pressed="false">Call spread</button></div>
+      <div class="fm" id="f3"></div>
+      <div class="yn" id="y3"></div></div>
+    <div class="rail panel"><h4>Tonight</h4><p class="vd" id="v3" role="status"></p><p id="w3"></p><div class="kv" id="kv3"></div></div>
+  </div></figure>
+  <div class="prose">
+    <div class="try"><span class="lab">Try this</span><ul>
+      <li>Set the stock to 94 and the cost to close to 1.99. The spread is tested, and the plan closes it.</li>
+      <li>Set the stock back to 101 and the cost to close to 0.15. Look at what is left to win, and what you could still lose.</li></ul></div>
+    <ol>
+      <li><b>The reason is gone.</b> Close, whatever the profit or loss is.</li>
+      <li><b>One day left or less.</b> Close, unless you want the shares.</li>
+      <li><b>A dividend tomorrow on a short call.</b> If the call is in the money and the dividend is more than the put at that strike plus the interest, <a href="manage.html#c4">buy it back</a> before today’s close. Do this check in the afternoon, because after the close it is too late.</li>
+      <li><b>The stock is through your short strike.</b> Close the spread. Do not roll it on the same day.</li>
+      <li><b>Most of the credit is made.</b> At 80%, close it.</li></ol>
+    <p>If none of them applies, do nothing. These are the rules of the plan in <a href="manage.html#c6">Managing a trade</a>, where you can practice them on eight mornings. They keep the risk where you put it. They do not make a bad trade good: <a href="manage.html#c2">early exits</a> change how often you win far more than what you earn.</p>
+    <p>If you bought options, you need a different plan: a goal, a stop and a last date, all written on the first day. <a href="practice.html">Paper months</a> lets you try one on real months.</p></div>
+  <p class="todo"><b>What to do</b>Run every open spread through this after the close. If the answer is “close it”, send the order the next morning before you read any news.</p>
+</section>
+
+<section class="chapter" id="c4">
+  <div class="chead"><div class="cnum">04</div><h2>One card</h2><p class="dek">The whole page, for the wall beside your screen.</p></div>
+  <div class="card3" id="card">
+    <h3>Before I open</h3><ol>
+      <li>I can finish this sentence: “They pay me because …” It belongs to one of <a href="paper.html#c2">my themes</a>.</li>
+      <li>I have written where I take the profit and where I admit that I am wrong.</li>
+      <li>I know <a href="calendar.html">every report and dividend</a> before the expiry, and the price includes them.</li>
+      <li>I can take the shares, or I will be out before the last day.</li>
+      <li>Getting in and out takes less than a fifth of what I collect or pay.</li>
+      <li>The worst loss is inside my limit for one trade.</li>
+      <li>The book’s bad day, with this trade, is inside my limit for the book.</li></ol>
+    <h3>Every evening</h3><ol>
+      <li>I mark the trade and <a href="what-moved.html">say what moved it</a> before I look.</li>
+      <li>Would I open it at tonight’s price? If not, I close it.</li>
+      <li>I check my exits: reason, last day, dividend, strike, profit.</li>
+      <li>I ask what the whole book loses if the market falls 10%.</li></ol>
+    <h3>When it is over</h3><ol>
+      <li>Did the money come from <a href="paper.html#c5">where I said it would</a>?</li>
+      <li>Did I keep to the plan? I write yes or no before I write the result.</li>
+      <li>If the loss was larger than planned, I trade half the size until I know why.</li></ol>
+    <h3>Never</h3><ol>
+      <li>Add to a loser, or roll on the day it hurts.</li>
+      <li>Raise the size because the last trades won.</li></ol>
+  </div>
+  <div class="card3 noprint"><button class="act" type="button" data-act="print">Print the card</button></div>
+  <p class="todo"><b>What to do</b>Print it and use it on your next five paper trades. Then cross out any line that has never changed your mind, and add the mistake that you did make.</p>
+</section>
+</main>
+<footer><p class="n">Limits are choices, and yours may differ. Not advice to trade.</p></footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),usd=v=>(v<0?"−$":"$")+Math.abs(Math.round(v)).toLocaleString("en-US"),cents=v=>"$"+v.toFixed(2);
+const numOf=s=>{s=String(s).trim().replace(/[−–]/g,"-").replace(/[$%,]/g,"");return s===""||!isFinite(Number(s))?NaN:Number(s);};
+/* 01 · the seven questions. q: account, limit % for one trade, bad day of the book now, credit or price a share, worst loss of one set, sets, options in a set, cost per option a share */
+const BOOK=8,FIFTH=20,ASK=[["why","I can say why someone pays me for this trade."],["out","I have written both exits: one for a gain, one for a loss."],["dates","I know every report and dividend before the expiry, and the price includes them."],["shares","I can take the shares, or I will be out before the last day."]];
+const EX={acct:100000,risk:1,bad:4000,px:0.93,loss:413,sets:2,n:2,half:0.03,why:true,out:true,dates:true,shares:true};
+const SHORT={why:["The reason","you can say why you are paid","no reason, so no trade"],out:["The exits","both are written down","no plan for leaving"],dates:["The dates","known and priced","a date inside the trade that the price may not include"],shares:["The shares","planned for","shares could arrive that you did not plan for"]};
+const fits=(room,loss)=>Math.max(0,Math.floor(room/loss+1e-9));
+const check=q=>{const nums=[q.acct,q.risk,q.bad,q.px,q.loss,q.sets,q.n,q.half];if(nums.some(v=>!isFinite(v)||v<0)||!(q.acct>0&&q.px>0&&q.loss>0&&q.sets>0))return null;
+  const cost=2*q.n*q.half*100,share=100*cost/(q.px*100),one=q.acct*q.risk/100,book=q.acct*BOOK/100,all=q.loss*q.sets,fit=Math.min(fits(one,q.loss),fits(book-q.bad,q.loss));
+  const list=ASK.map(([k])=>({k,ok:!!q[k],t:SHORT[k][0],d:SHORT[k][q[k]?1:2]}));
+  list.push({k:"cost",ok:share<=FIFTH,t:"The cost",d:usd(cost)+" in and out, "+share.toFixed(0)+"% of "+usd(q.px*100)});
+  list.push({k:"one",ok:all<=one+1e-9,t:"This trade",d:"can lose "+usd(all)+", limit "+usd(one)});
+  list.push({k:"book",ok:q.bad+all<=book+1e-9,t:"The book",d:"could lose "+usd(q.bad+all)+" on its bad day, limit "+usd(book)});
+  const bad=list.slice(0,5).filter(x=>!x.ok),v=bad.length||!fit?"no":q.sets>fit?"less":"go";return{list,fit,v,bad,share,cost,all};};
+const listHTML=r=>r.list.map(x=>'<li class="'+(x.ok?"":"x")+'"><b>'+(x.ok?"Yes":"No")+"</b> · "+x.t+": "+x.d+"</li>").join("");
+const F1=[["acct","Account, $"],["risk","Limit for one trade, %"],["bad","Book’s loss on a bad day now, $"],["px","You collect or pay, a share"],["loss","Most one contract can lose, $"],["sets","Contracts of each option"],["n","Different options in the trade"],["half","Cost for each option, a share"]];
+const F3=[["credit","You collected, a share"],["now","Cost to close, a share"],["width","Between the strikes, $"],["S","Stock"],["K","Your short strike"],["days","Days left"],["div","Dividend tomorrow, a share"],["put","Price of the put at that strike"]];
+const fields=(host,F,D,g)=>{$(host).innerHTML=F.map(([k,t])=>"<label>"+t+'<input class="in1" inputmode="decimal" autocomplete="off" data-g="'+g+'" data-k="'+k+'" value="'+D[k]+'"></label>').join("");};
+let q1={...EX};
+function form1(){fields("f1",F1,q1,"1");$("y1").innerHTML=ASK.map(([k,t])=>'<label><input type="checkbox" data-g="1" data-k="'+k+'"'+(q1[k]?" checked":"")+"><span>"+t+"</span></label>").join("");}
+function draw1(){const r=check(q1),v=$("v1");if(!r){v.className="vd";v.textContent="Fill in every line with a number.";$("l1").innerHTML="";return;}
+  v.className="vd "+(r.v==="go"?"ok":r.v);v.textContent=r.v==="go"?"Go, with "+q1.sets+".":r.v==="less"?"Go, but with "+r.fit+" and not "+q1.sets+".":r.bad.length?"No go.":"No go. Not even one fits.";$("l1").innerHTML=listHTML(r);}
+/* 02 · nine tickets on one account */
+const A={acct:100000,risk:1,bad:4000,half:0.03,why:true,out:true,dates:true,shares:true};
+const T=[
+ {t:"Sell the 95 put and buy the 90 put, 2 of each, for 0.93. Your theme: puts on this name cost more than the stock has moved. Close at 80% of the credit, or if the stock closes under 95.",q:{px:0.93,loss:413,sets:2,n:2},w:"Every line holds. Two contracts can lose $826."},
+ {t:"The same put spread, with the same reason and the same exits. You feel sure about this one, so you write 5 of each.",q:{px:0.93,loss:413,sets:5,n:2},w:"Nothing is wrong with the trade. Feeling sure does not change the most it can lose, so send two."},
+ {t:"Sell the 95 put and buy the 94 put for 0.25, 10 of each. The spread is only $1 wide, so each one can lose just $81. Reason and exits as before.",q:{px:0.25,loss:81,sets:10,n:2},w:"The size fits. But getting in and out costs $12 on a credit of $25. Fewer contracts would not change that share."},
+ {t:"Sell an iron condor, 90/95/105/110, for 1.94, 2 of each. The credit is larger than last month. You have just noticed that the company reports in nine days, and you had not counted it.",q:{px:1.94,loss:318,sets:2,n:4,dates:false},w:"The credit is larger because of the report. You may still sell it, but then as a trade on the report, priced as one."},
+ {t:"Buy the 100 straddle for 6.85, 1 of each. The options ask for less movement than this stock has shown in ten months out of twelve. Sell at a gain of half, at a loss of half, or with two weeks left.",q:{px:6.85,loss:691,sets:1,n:2},w:"It costs far more than the spread and it can lose all of it. Still, $691 is inside the limit, and the plan is complete."},
+ {t:"Sell the 95/90 put spread for 0.93, 2 of each, in a new name. You already own nine trades that earn when nothing happens. On a bad day the book would lose $7,800.",q:{px:0.93,loss:413,sets:2,n:2,bad:7800},w:"The trade is fine and the book is full. A new name does not help, because on that day the names fall together."},
+ {t:"Sell the 95/90 put spread for 0.93, 1 of each. The reason is good. For the exit you have written: “I will see how it goes.”",q:{px:0.93,loss:413,sets:1,n:2,out:false},w:"That is not an exit. Write a price, a loss or a date, and the ticket is fine."},
+ {t:"Sell the iron condor for 1.94, 4 of each, in an index. No report that you have not counted, the reason and the exits are written, and it is settled in cash.",q:{px:1.94,loss:318,sets:4,n:4},w:"Four can lose $1,272, and three can lose $954. So send three."},
+ {t:"Sell the 95/90 put spread for 0.93, 1 of each, on a stock. You plan to hold it through the last afternoon to save the cost of closing. You do not want the shares, and you have not thought about them.",q:{px:0.93,loss:413,sets:1,n:2,shares:false},w:"If the stock ends between the strikes, you own 100 shares at $95 on Monday, and the put that protected you is gone."}];
+const askT=i=>({...A,...T[i].q}),SAY={go:"send it",less:"send fewer",no:"do not send it"};let at=0,said=[];
+function draw2(){const q=askT(at),r=check(q),s=said[at];$("tT").textContent="Ticket "+(at+1)+" of "+T.length;$("tQ").textContent=T[at].t;
+  $("tM").textContent=s?(s===r.v?"Right. ":"Our answer is: "+SAY[r.v]+". ")+T[at].w:"";$("l2").innerHTML=s?listHTML(r):"<li>Answer first. Then they appear here.</li>";
+  const done=said.filter(Boolean).length,ok=said.filter((x,i)=>x&&x===check(askT(i)).v).length;
+  $("kv2").innerHTML=kvHTML([["Account",usd(q.acct)],["Limit for one trade",usd(q.acct*q.risk/100)],["Limit for the book’s bad day",usd(q.acct*BOOK/100)],["The book loses on that day now",usd(q.bad)],["Most one of these can lose",usd(q.loss)],["Right so far",done?ok+" of "+done:"–"]]);}
+/* 03 · one spread, tonight */
+const EX3={side:"put",credit:0.93,now:0.60,width:5,S:101,K:95,days:15,div:0,put:0.5,why:true};let q3={...EX3};
+const RATE=0.045,tonight=q=>{const nums=[q.credit,q.now,q.width,q.S,q.K,q.days,q.div,q.put];if(nums.some(v=>!isFinite(v)||v<0)||!(q.credit>0&&q.width>0&&q.S>0&&q.K>0))return null;
+  const made=(q.credit-q.now)/q.credit,win=q.now*100,lose=Math.max(0,q.width-q.now)*100,itm=q.side==="call"?q.S>q.K:q.S<q.K,int=q.K*(1-Math.exp(-RATE*q.days/365)),need=q.put+int;
+  const say=!q.why?["reason","Close it.","The reason for the trade is over, so the trade is over."]:q.days<=1?["last","Close it.","It is the last day. If you want the shares, that is a decision too, so write it down."]:q.side==="call"&&itm&&q.div>need?["div","Buy the call back before the close.","The dividend is "+cents(q.div)+". The put and the interest come to "+cents(need)+", so expect to be assigned tonight. Close the whole spread if you can."]:itm?["test","Close it.","The stock is through your short strike. Do not roll it on the same day."]:made>=0.8-1e-9?["gain","Close it.",(100*made).toFixed(0)+"% of the credit is made. What is left is not worth what it risks."]:["hold","Do nothing.","No rule applies. Look again tomorrow after the close."];
+  return{rule:say[0],head:say[1],why:say[2],made,win,lose,need};};
+function form3(){fields("f3",F3,q3,"3");$("y3").innerHTML='<label><input type="checkbox" data-g="3" data-k="why"'+(q3.why?" checked":"")+"><span>The reason I wrote down is still true.</span></label>";}
+function draw3(){const r=tonight(q3),v=$("v3");if(!r){v.className="vd";v.textContent="Fill in every line with a number.";$("w3").textContent="";$("kv3").innerHTML="";return;}
+  v.className="vd "+(r.rule==="hold"?"ok":"no");v.textContent=r.head;$("w3").textContent=r.why;
+  $("kv3").innerHTML=kvHTML([["Result so far, one contract",usd((q3.credit-q3.now)*100)],["Share of the credit made",(100*r.made).toFixed(0).replace("-","−")+"%"],["Still to win",usd(r.win)],["Still to lose",usd(r.lose)]]);}
+document.addEventListener("input",ev=>{const x=ev.target;if(!x.dataset||!x.dataset.g)return;const q=x.dataset.g==="1"?q1:q3;q[x.dataset.k]=x.type==="checkbox"?x.checked:numOf(x.value);x.dataset.g==="1"?draw1():draw3();});
+document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-act],[data-side]");if(!b)return;const a=b.dataset.act;
+  if(b.dataset.side){q3.side=b.dataset.side;document.querySelectorAll("#seg3 button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));draw3();}
+  else if(a==="ex"){q1={...EX};form1();draw1();}else if(a==="print"){document.body.setAttribute("data-print","1");try{window.print();}catch(e){document.body.removeAttribute("data-print");}}
+  else if(a==="next"){at=(at+1)%T.length;draw2();}else if(a==="again"){at=0;said=[];draw2();}
+  else if(SAY[a]&&!said[at]){said[at]=a;draw2();}});
+window.addEventListener("afterprint",()=>document.body.removeAttribute("data-print"));
+form1();form3();
+function drawAll(){draw1();draw2();draw3();}
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>

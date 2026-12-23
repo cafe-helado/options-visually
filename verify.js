@@ -4280,6 +4280,32 @@ PAGES["account"] = () => {
   const t = X.taxed(1000, 24, 15); eq("stock option", t.stock, 240, 1e-9); eq("index option", t.index, 0.6 * 150 + 0.4 * 240, 1e-9); says(P, "60% × {} + 40% × {} = {}", [150, 240, 186]);
 };
 
+/* ═══ checklist.html ═══ prices from the harness, sizes by counting up one contract at a time, exits against the rules typed again */
+PAGES["checklist"] = () => {
+  const X = load("checklist.html", ["check", "askT", "T", "EX", "EX3", "tonight"]), P = proseOf("checklist.html"), { put, call } = WK;
+  const sp = (K, L) => put(100, K, 30, 30) - put(100, L, 30, 30), fly = put(100, 95, 30, 30) - put(100, 90, 30, 30) + call(100, 105, 30, 30) - call(100, 110, 30, 30), std = put(100, 100, 30, 30) + call(100, 100, 30, 30);
+  /* price and worst loss of each kind of ticket: width less credit plus 3 cents an option to get in */
+  const kinds = [[sp(95, 90), 5, 2], [sp(95, 90), 5, 2], [sp(95, 94), 1, 2], [fly, 5, 4], [std, 0, 2], [sp(95, 90), 5, 2], [sp(95, 90), 5, 2], [fly, 5, 4], [sp(95, 90), 5, 2]], want = ["go", "less", "no", "no", "go", "no", "no", "less", "no"];
+  yes("nine tickets", X.T.length === 9);
+  kinds.forEach(([px, w, n], i) => { const q = X.askT(i), c = +px.toFixed(2); eq("ticket " + (i + 1) + ": price", q.px, px, 0.0051); eq("ticket " + (i + 1) + ": worst loss", q.loss, 100 * ((w ? w - c : c) + 0.03 * n), 0.6); yes("ticket " + (i + 1) + ": options", q.n === n);
+    let fit = 0; while ((fit + 1) * q.loss <= 1000 && q.bad + (fit + 1) * q.loss <= 8000) fit++;
+    const stop = !(q.why && q.out && q.dates && q.shares) || 2 * n * 3 > 20 * q.px, r = X.check(q), v = stop || !fit ? "no" : fit < q.sets ? "less" : "go";
+    yes("ticket " + (i + 1) + ": " + want[i], v === want[i] && r.v === v && r.fit === fit); if (v === "less") yes("ticket " + (i + 1) + ": how many to send", X.T[i].w.includes("send " + ["", "one", "two", "three"][fit])); });
+  yes("five of nine, one because the book is full", want.filter(x => x === "no").length === 5 && [...want.keys()].filter(i => want[i] === "no" && !X.check(X.askT(i)).bad.length).length === 1);
+  const t = (i, tpl, vals) => says(X.T[i].w + " " + X.T[i].t, tpl, vals);
+  t(0, "Two contracts can lose {}", [2 * 413]); t(2, "costs {} on a credit of {}", [100 * 2 * 2 * 0.03, 100 * sp(95, 94)]); t(2, "can lose just {}", [100 * (1 - 0.25 + 0.06)]); t(4, "Still, {} is inside", [100 * (std + 0.06)]); t(7, "Four can lose {}, and three can lose {}.", [4 * 318, 3 * 318]);
+  says(P, "the most it can lose is {}. The three", 100 * (5 - 0.93 + 0.06)); says(P, "Three could lose {}. A stop", 3 * 413);
+  eq("the example passes with two", X.check(X.EX).fit, 2, 0); yes("example: go", X.check(X.EX).v === "go"); yes("five becomes fewer", X.check({ ...X.EX, sets: 5 }).v === "less"); yes("a full book leaves no size", X.check({ ...X.EX, bad: 7800 }).v === "no" && X.check({ ...X.EX, bad: 7800 }).fit === 0);
+  yes("an empty line gives no answer", X.check({ ...X.EX, loss: NaN }) === null && X.check({ ...X.EX, sets: 0 }) === null);
+  /* tonight: one case for each rule, then the order */
+  const N = o => X.tonight({ ...X.EX3, ...o }).rule;
+  yes("the evening opens on nothing to do", N({}) === "hold"); yes("94 is tested", N({ S: 94, now: 1.99 }) === "test"); eq("the spread at 94 with 15 days left", put(94, 95, 15, 30) - put(94, 90, 15, 30), 1.99, 0.006); yes("0.15 is most of the credit", N({ now: 0.15 }) === "gain" && (0.93 - 0.15) / 0.93 > 0.8); yes("0.20 is not", N({ now: 0.2 }) === "hold");
+  yes("the order: reason, last day, dividend, strike, profit", N({ why: false, days: 1, S: 94 }) === "reason" && N({ days: 1, S: 94 }) === "last" && N({ side: "call", S: 110, div: 5 }) === "div" && N({ side: "call", S: 110, div: 0.1 }) === "test" && N({ now: 0.1, S: 94 }) === "test");
+  yes("an exit at 80% exactly", N({ credit: 1, now: 0.2 }) === "gain"); const z = X.tonight({ ...X.EX3, now: 0.15 }); eq("still to win", z.win, 15, 1e-9); eq("still to lose", z.lose, 485, 1e-9);
+  /* the dividend line of manage.html: a $1 dividend, ten days, crossed near 102.79 */
+  eq("the dividend line meets the one in Managing a trade", X.tonight({ ...X.EX3, side: "call", K: 100, S: 102.79, days: 10, div: 1, put: put(102.79, 100, 10, 30) }).need, 1, 0.01);
+};
+
 /* ═══ manage.html ═══ rules checked by simulating the stock against the prices where each rule acts; the choices by integrating with WK */
 PAGES["manage"] = () => {
   const X = load("manage.html", ["sprd", "dlt", "C0", "rule", "ends", "odds", "giveUp", "crossAt", "alone", "closed"]), P = proseOf("manage.html"), T = tablesOf("manage.html").flat(), num = s => +s.replace("−", "-").replace(/[%+$,]/g, "");

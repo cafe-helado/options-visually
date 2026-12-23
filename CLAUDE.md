@@ -553,6 +553,9 @@ results, because the build machine could not open the sites. Add a row each quar
 **Managing a trade** (`manage.html`) follows one 95/90 put spread. `rule(vol,profit,stop)` carries the density of the stock from close to
 close, so its figures are exact and need no seed; `verify.js` checks it by simulation. Costs are 3 cents an option, each way.
 
+**Go or no go** (`checklist.html`) repeats rules that other pages own: 1% a trade and 8% on the bad day (`paper.html`), a fifth for costs (`account.html`),
+the five exits (`manage.html` chapter 06). Change a rule there and it must change here. It keeps no state.
+
 **Live through it** (`live.html`) replays one position on real S&P 500 closes with a broker's requirement. `play(run,k,n,acts,upto)`
 is pure, so undo, the fixed rules and the tables are all replays. The 2008 VIX is a fitted rule (`ruleVix`), because no daily
 file was reachable; if one turns up, replace it and rerun the tables, which are typed into the HTML and checked by `verify.js`.
