@@ -518,6 +518,9 @@ hedges tied to a mark. `lifeOf` splits the P&L by greek and must always add up t
 **Paper months** (`practice.html`) plays a themed trade through a real month. A round is `{i,k,risk,goal,stop,n,d,h}` under
 `ov-practice-v1`; everything else is computed from it by `setUp`, `netAt` and `runRule`. Its `M` table must match `W` in `real-months.html`.
 
+**The book lab** (`book-lab.html`) holds one number a month for each of the five trades (`R`, and `CR` for the crash), made by `ruleAll(k,0,0)`
+on `practice.html`. If the trades or the months there change, make `R` again; `verify.js` prices all of them afresh.
+
 **Live through it** (`live.html`) replays one position on real S&P 500 closes with a broker's requirement. `play(run,k,n,acts,upto)`
 is pure, so undo, the fixed rules and the tables are all replays. The 2008 VIX is a fitted rule (`ruleVix`), because no daily
 file was reachable; if one turns up, replace it and rerun the tables, which are typed into the HTML and checked by `verify.js`.

@@ -3910,6 +3910,36 @@ PAGES["practice"] = () => {
   yes("the order holds 58 months, once each", new Set(X.orderOf(11)).size === 58 && !X.orderOf(11).includes(0));
 };
 
+/* ═══ book-lab.html ═══ every month of every trade priced again with WK, the crash from the closes of 2008, the accounts by hand */
+PAGES["book-lab"] = () => {
+  const MM = load("practice.html", ["M"]).M, D = load("live.html", ["DATA"]).DATA.y08, X = load("book-lab.html", ["R", "CR", "ride", "corr", "withN", "draws"]), P = proseOf("book-lab.html"), KS = ["condor", "putsale", "callbuy", "putbuy", "straddle"];
+  const legsOf = (k, v) => { const s = Math.max(2, Math.round(v * Math.sqrt(45 / 365))), a = 100 - s, b = 100 + s; return { condor: [[-1, 0, a], [1, 0, a - s], [-1, 1, b], [1, 1, b + s]], putsale: [[-1, 0, a], [1, 0, a - s]], callbuy: [[1, 1, 100], [-1, 1, b]], putbuy: [[1, 0, 100], [-1, 0, a]], straddle: [[1, 0, 100], [1, 1, 100]] }[k]; };
+  /* result at the last close, as a percent of the most the trade can lose */
+  const held = (k, S1, day, v0, v1) => { const L = legsOf(k, v0), vol = (K, v) => Math.max(1, Math.max(5, v0 + (K < 100 ? 0.6 : 0.4) * (100 - K)) + v - v0), mid = (S, d, v) => L.reduce((s, l) => s + 100 * l[0] * (l[1] ? WK.call : WK.put)(S, l[2], 45 - d, vol(l[2], v)), 0), c = mid(100, 0, v0) + 2 * L.length,
+    lose = -Math.min(...[0, ...L.map(l => l[2]), 300].map(S => 100 * L.reduce((s, l) => s + l[0] * Math.max(0, l[1] ? S - l[2] : l[2] - S), 0) - c)); return 100 * (mid(S1, day, v1) - 2 * L.length - c) / lose; };
+  const mine = {}; KS.forEach(k => { mine[k] = MM.map(m => held(k, m[3].reduce((s, x) => s * (1 + x / 1e4), 100), m[1][20], m[2][0] / 100, m[2][21] / 100)); yes(k + ": 59 months priced again", mine[k].length === 59 && mine[k].every((x, i) => Math.abs(x - X.R[k][i]) < 0.12)); });
+  /* the 10th close after September 2 is September 16, and 21 trading days later is October 15, 29 days on */
+  yes("the crash runs from September 16 to October 15, 2008", D.from === "2008-09-02" && Math.abs(D.c[10] - 1213.6) < 0.1 && Math.abs(D.c[31] - 907.84) < 0.1); says(P, "after September 16, 2008, when the index fell {}%", [100 * (1 - D.c[31] / D.c[10])]);
+  KS.forEach(k => eq(k + " in the crash", X.CR[k], held(k, 100 * D.c[31] / D.c[10], 29, D.vix[10], D.vix[31]), 0.35));
+  const acc = (w, at) => { let v = 100, top = 100, dd = 0, sum = 0, n = 0, lost = 0; const crash = KS.reduce((s, k, j) => s + w[j] * X.CR[k] / 100, 0), go = x => { v *= 1 + x / 100; top = Math.max(top, v); dd = Math.max(dd, 1 - v / top); sum += x; n++; if (x < 0) lost++; }; for (let i = 0; i < 59; i++) { if (i === at - 1) go(crash); go(KS.reduce((s, k, j) => s + w[j] * X.R[k][i] / 100, 0)); } return { v, dd: 100 * dd, avg: sum / n, crash, lost }; };
+  const calm = acc([10, 0, 0, 0, 0], 0), hit = acc([10, 0, 0, 0, 0], 31); says(P, "grows from 100 to {} and loses in {} months of 59", [calm.v, calm.lost]); says(P, "It takes {}% of the account in one month, and the book ends at {}", [-hit.crash, hit.v]);
+  const T = tablesOf("book-lab.html").flat(), num = s => +s.replace("−", "-").replace(/[%+]/g, "");
+  [["10% condors", [10, 0, 0, 0, 0]], ["5% condors, 5% put spreads sold", [5, 5, 0, 0, 0]], ["5% condors", [5, 0, 0, 0, 0]], ["10% condors, 1% put spreads bought", [10, 0, 0, 1, 0]]].forEach(([t, w]) => { const r = T.find(q => q[0] === t), a = acc(w, 31), p = X.ride(Object.fromEntries(KS.map((k, j) => [k, w[j]])), 31); [a.avg, a.crash, a.dd, a.v].forEach((x, j) => eq(t + ", column " + (j + 2), num(r[j + 1]), x, j ? 0.051 : 0.0051)); eq("  the page's own path ends there", p.end, a.v, 1e-6); eq("  and falls as far", p.dd, a.dd, 1e-6); });
+  let top = null; for (let a = 0; a <= 15; a++) for (let b = 0; b <= 15; b++) for (let c = 0; c <= 10; c++) for (let d = 0; d <= 5; d++) for (let e = 0; e <= 5; e++) { const w = [a, b, c, d, e], x = KS.reduce((s, k, j) => s + w[j] * X.CR[k] / 100, 0); if (x < -5) continue; const r = acc(w, 31); if (r.dd <= 5 && (!top || r.v > top.v)) top = { ...r, w }; }
+  yes("the best whole-percent answer to the target is 6% condors alone", top.w.join() === "6,0,0,0,0"); says(P, "It ends at {}, and its deepest fall is {}%", [top.v, top.dd]);
+  const cc = (a, b) => { const n = 59, S = v => v.reduce((s, x) => s + x, 0), ab = S(a.map((x, i) => x * b[i])); return (n * ab - S(a) * S(b)) / Math.sqrt((n * S(a.map(x => x * x)) - S(a) ** 2) * (n * S(b.map(x => x * x)) - S(b) ** 2)); };
+  ["Condor", "Put spread sold", "Call spread bought", "Put spread bought", "Straddle"].forEach((t, i) => { const r = T.filter(q => q[0] === t).find(q => q.length === 6); KS.forEach((k, j) => eq(t + " with " + k, num(r[j + 1]), cc(mine[KS[i]], mine[k]), 0.0065)); }); eq("the page's own correlation", X.corr(X.R.condor, X.R.putsale), cc(X.R.condor, X.R.putsale), 1e-9);
+  const bad = k => mine[k].map((x, i) => x < 0 ? i : -1).filter(i => i >= 0), b1 = bad("condor"), b2 = bad("putsale"); yes("each lost in 13 months, 10 of them the same", b1.length === 13 && b2.length === 13 && b1.filter(i => b2.includes(i)).length === 10 && /Each of them lost in 13 months, and 10 of those/.test(P));
+  says(P, "the condor loses {}% of what you risked and the call spread loses {}%", [-X.CR.condor, -X.CR.callbuy]);
+  const h = acc([10, 0, 0, 1, 0], 0), s5 = acc([5, 0, 0, 0, 0], 0); says(P, "The crash month then costs {}% and not {}%. Or you can cut the condors to 5%, and it costs {}%", [-acc([10, 0, 0, 1, 0], 31).crash, -hit.crash, -acc([5, 0, 0, 0, 0], 31).crash]); says(P, "the hedged book earned {}% a month and the smaller book {}%", [h.avg, s5.avg]);
+  const sum = k => X.R[k].reduce((s, x) => s + x, 0); says(P, "It lost {}% of its risk in an average month here and made {}% in the crash", [-sum("putbuy") / 59, X.CR.putbuy]); eq("the hedge breaks even at about 5 crashes", -sum("putbuy") / X.CR.putbuy, 5.3, 0.05); eq("the condor at about 3", -sum("condor") / X.CR.condor, 3.0, 0.05);
+  eq("the average with five crashes, hedge alone", X.withN({ putbuy: 10 }, 5.31), 0, 0.02); eq("  condor alone at three", X.withN({ condor: 10 }, 3.02), 0, 0.01);
+  /* the shuffled records: the chance of ending below 100, from a normal sum with a separate count of crashes */
+  const m = sum("condor") / 59, below = p => { let t = 0, f = 1; const L = X.R.condor.map(x => Math.log(1 + x / 2000)), ml = L.reduce((s, x) => s + x, 0) / 59, vl = L.reduce((s, x) => s + (x - ml) ** 2, 0) / 59, cl = Math.log(1 + X.CR.condor / 2000); for (let k = 0; k <= 12; k++) { const pk = f * p ** k * (1 - p) ** (59 - k); f = f * (59 - k) / (k + 1); t += pk * PN(-((59 - k) * ml + k * cl) / Math.sqrt((59 - k) * vl)); } return 100 * t; };
+  [[0, 2], [0.01, 7], [0.02, 16]].forEach(([p, w]) => { const e = X.draws(5, p, 77, 12000); eq("below 100 at " + 100 * p + "% a month, about " + w + "%", 100 * e.filter(v => v < 100).length / 12000, w, 0.9); eq("  by the sum of cases", below(p), w, 1.3); });
+  eq("0.99 to the power of 59", Math.pow(0.99, 59), 0.553, 0.0005); yes("better than even", 0.99 ** 59 > 0.5 && m > 0);
+};
+
 /* ═══ real-months.html ═══ the replay is priced here with WK's pricers and an account of cash and stock */
 PAGES["real-months"] = () => {
   const M = load("real-months.html", ["W", "MV", "FAR", "NEAR", "RV", "VX", "CHG", "sellPts", "replay", "account", "after", "bell", "tally"]), P = proseOf("real-months.html");

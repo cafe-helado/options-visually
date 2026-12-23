@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EDF0EC">
+<title>The book lab: hold several options trades at once</title>
+<meta name="description" content="Mix five options trades over 59 real months, add one real crash, and find out what makes a book safer: more trades, a hedge, or less size.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The book lab: hold several options trades at once">
+<meta property="og:description" content="Mix five options trades over 59 real months, add one real crash, and find out what makes a book safer: more trades, a hedge, or less size.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23EDF0EC'/><circle cx='16' cy='16' r='7' fill='none' stroke='%231F4CE8' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Options">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<style>
+  .bk{font-family:var(--mono);font-size:12.5px;border-collapse:collapse;width:100%} .bk th,.bk td{padding:7px 8px;border-bottom:1px solid var(--hair);text-align:right} .bk th:first-child,.bk td:first-child{text-align:left} .bk th{font-weight:400;color:var(--ink2)}
+  #pairs .act[aria-pressed="true"]{border-color:var(--blue);box-shadow:inset 3px 0 0 var(--blue)}
+  .wide1{max-width:980px;margin:0 auto 26px;padding:0 16px}
+</style>
+<header class="serieshead">
+  <div class="in">
+    <a class="home" href="index.html">&larr; Options, visually</a>
+    <span class="num">Companion &middot; The book lab</span>
+  </div>
+</header>
+<div class="progress" id="prog"></div>
+<nav class="chapnav" id="chapnav" aria-label="Chapters">
+  <a href="#c1"><span>Mix a book</span><i></i></a>
+  <a href="#c2"><span>Do they move together?</span><i></i></a>
+  <a href="#c3"><span>Hedge or shrink</span><i></i></a>
+  <a href="#c4"><span>Is five years enough?</span><i></i></a>
+  <a href="#c5"><span>Your own book</span><i></i></a>
+</nav>
+<main>
+<div class="orient">
+  <h2>The book lab</h2>
+  <p class="lede">Hold several trades at once, through 59 real months, and see what they do to each other.</p>
+  <p>The five trades are those of <a href="practice.html">Paper months</a>, put on every month from 2014 to 2018 and held to the end. You decide how much of the account each may lose in a month. Then you can drop one real crash into the record, because those years did not have one.</p>
+</div>
+
+<section class="chapter" id="c1">
+  <div class="chead"><div class="cnum">01</div><h2>Mix a book</h2><p class="dek">Set how much each trade may lose in a month. The record does the rest.</p></div>
+  <figure class="bleed"><div class="split wide">
+    <div><div class="figtop"><h3>The account, starting from 100</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>Your book</span><span><i class="swl" style="background:var(--grey)"></i>The same book without the crash</span></span></div>
+      <canvas id="cv1"></canvas><p class="simmsg" id="msg1" role="status"></p></div>
+    <div class="rail panel"><h4>May lose in a month, % of the account</h4><div id="ctl1"></div><div class="kv" id="kv1"></div></div>
+  </div></figure>
+  <div class="prose">
+    <p>The first book risks 10% of the account on iron condors every month. Left to the real record it grows from 100 to 124.6 and loses in 13 months of 59. Now look at the crash. It is the 21 trading days after September 16, 2008, when the index fell 25.2%. It takes 7.4% of the account in one month, and the book ends at 115.3.</p>
+    <p><b>Your target:</b> keep the crash in, never fall more than 5% from a high, and finish as far above 100 as you can. Try it before you read on.</p>
+  </div>
+  <div class="try"><span class="lab">Try this</span><p>Move half of the condor risk into put spreads you sell. That is two trades and not one. Predict whether the crash costs less.</p><div class="btnrow"><button class="act" data-preset="c1" data-patch='{"condor":10,"putsale":0,"callbuy":0,"putbuy":0,"straddle":0}' data-focus="cv1">All condors</button><button class="act" data-preset="c1" data-patch='{"condor":5,"putsale":5,"callbuy":0,"putbuy":0,"straddle":0}' data-focus="cv1">Half and half</button><button class="act" data-preset="c1" data-patch='{"condor":5,"putsale":0,"callbuy":0,"putbuy":0,"straddle":0}' data-focus="cv1">Half the condors, nothing else</button></div></div>
+  <div class="wide1"><div class="tblwrap"><table class="bk"><tr><th>Book, with the crash in month 31</th><th>Average month</th><th>Crash month</th><th>Deepest fall</th><th>Ends at</th></tr>
+    <tr><td>10% condors</td><td>+0.25%</td><td>−7.4%</td><td>7.4%</td><td>115.3</td></tr>
+    <tr><td>5% condors, 5% put spreads sold</td><td>+0.11%</td><td>−7.5%</td><td>7.6%</td><td>106.1</td></tr>
+    <tr><td>5% condors</td><td>+0.13%</td><td>−3.7%</td><td>3.7%</td><td>107.6</td></tr>
+    <tr><td>10% condors, 1% put spreads bought</td><td>+0.06%</td><td>−4.8%</td><td>8.5%</td><td>103.5</td></tr></table></div></div>
+  <div class="prose"><p>Half and half costs the same in the crash as all condors, and earns less. The next chapter shows why. In whole percents, the best answer to the target is the plainest one: 6% condors and nothing else. It ends at 109.1, and its deepest fall is 4.5%.</p></div>
+  <details class="drop"><summary>How the months are priced, and what is left out</summary><p>Each trade is one of the five on the Paper months page: 45 days to run, strikes one expected move apart, held for 21 trading days, two cents a share on every leg both ways. The results are divided by the most the trade could lose. The index and the VIX are real for 2014 to 2018. For 2008 the index is real and the VIX comes from the rule explained in <a href="live.html#c5">Live through it</a>.</p><p>The account is sized again each month, so 10% is 10% of what is left. Cash earns nothing here. Taxes, moves inside the day and wider markets in a crash are left out. They all make it worse.</p></details>
+</section>
+
+<section class="chapter" id="c2">
+  <div class="chead"><div class="cnum">02</div><h2>Do they move together?</h2><p class="dek">Two trades that lose in the same months are one trade with two names.</p></div>
+  <figure class="bleed"><div class="split wide">
+    <div><div class="figtop"><h3 id="ttl2">Each dot is a month</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>A real month</span><span><i class="swl" style="background:var(--verm)"></i>The crash</span></span></div><canvas id="cv2"></canvas></div>
+    <div class="rail panel"><h4>The pair</h4><div class="btnrow" id="pairs" style="flex-direction:column;align-items:stretch"><button class="act ghost" data-pair="condor,putsale">Condor and put spread sold</button><button class="act ghost" data-pair="condor,straddle">Condor and straddle bought</button><button class="act ghost" data-pair="putsale,callbuy">Put spread sold and call spread bought</button><button class="act ghost" data-pair="callbuy,putbuy">Call spread and put spread bought</button></div><div class="kv" id="kv2" style="margin-top:14px"></div></div>
+  </div></figure>
+  <div class="prose">
+    <p>A correlation of 1 means that two trades always win and lose together. The condor and the put spread you sell have 0.91. Each of them lost in 13 months, and 10 of those were the same months. It makes sense: the condor contains that put spread.</p>
+    <p>The straddle is the condor turned around, at −0.94. Holding both pays two sets of costs and leaves very little.</p>
+  </div>
+  <div class="wide1"><div class="tblwrap"><table class="bk"><tr><th>Correlation, 59 months</th><th>Condor</th><th>Put spread sold</th><th>Call spread bought</th><th>Put spread bought</th><th>Straddle</th></tr>
+    <tr><td>Condor</td><td>1</td><td>0.91</td><td>0.24</td><td>−0.67</td><td>−0.94</td></tr>
+    <tr><td>Put spread sold</td><td>0.91</td><td>1</td><td>0.55</td><td>−0.87</td><td>−0.77</td></tr>
+    <tr><td>Call spread bought</td><td>0.24</td><td>0.55</td><td>1</td><td>−0.84</td><td>0.07</td></tr>
+    <tr><td>Put spread bought</td><td>−0.67</td><td>−0.87</td><td>−0.84</td><td>1</td><td>0.45</td></tr>
+    <tr><td>Straddle</td><td>−0.94</td><td>−0.77</td><td>0.07</td><td>0.45</td><td>1</td></tr></table></div></div>
+  <div class="prose"><p>Look at the condor and the call spread. In ordinary months they have little to do with each other: 0.24. In the crash the condor loses 74% of what you risked and the call spread loses 98%. An average over calm months cannot tell you what happens on the day that matters, so ask that separately.</p></div>
+  <div class="check"><span class="lab">Check yourself</span><p class="q">You sell put spreads on five different stock indexes. How many trades do you have on a bad day?</p>
+    <div class="opts"><button>Five, since the names are different</button><button data-ok="1">Close to one</button><button>It depends on the strikes</button></div>
+    <div class="ans"><b>Close to one.</b> All five lose when stocks fall. Set one limit for all of them together.</div></div>
+</section>
+
+<section class="chapter" id="c3">
+  <div class="chead"><div class="cnum">03</div><h2>Hedge or shrink?</h2><p class="dek">A smaller trade is the cheapest hedge there is. A bought one has to earn its place.</p></div>
+  <figure class="bleed"><div class="split wide">
+    <div><div class="figtop"><h3>Average month, by how many crashes there were</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--blue)"></i>10% condors and the hedge</span><span><i class="swl" style="background:var(--moss)"></i>Fewer condors, no hedge</span></span></div><canvas id="cv3"></canvas></div>
+    <div class="rail panel"><h4>Two ways to be safer</h4><div id="ctl3"></div><div class="kv" id="kv3"></div></div>
+  </div></figure>
+  <div class="prose">
+    <p>You hold 10% condors and the crash frightens you. You can buy a put spread with 1% of the account each month. The crash month then costs 4.8% and not 7.4%. Or you can cut the condors to 5%, and it costs 3.7%.</p>
+    <p>In 59 calm months the hedged book earned 0.15% a month and the smaller book 0.19%. The smaller book was safer and earned more. The hedge has a price, and size does not.</p>
+    <p>A bought put spread is not useless. It lost 23.4% of its risk in an average month here and made 260% in the crash. So it breaks even if a crash like that comes about 5 times in 59 months. The condor breaks even at about 3. Whether either is a good trade depends on a number that nobody can read off five calm years.</p>
+  </div>
+  <div class="mline">break-even crashes = months × average loss ÷ gain in one crash</div>
+  <p class="mread">Reads as: <b>add up what the hedge costs in calm months, and divide by what one crash pays.</b></p>
+  <details class="drop how"><summary>Work it through: the 5 and the 3</summary><ol>
+    <li>The put spread you buy loses 23.4% of its risk in an average month. Over 59 months that is 59 × 23.4 = <b data-e="59*23.4">1,381</b>%.</li>
+    <li>One crash pays 260.3%. So it needs 1,381 ÷ 260.3 = <b data-e="59*23.4/260.3">5.3</b> crashes.</li>
+    <li>The condor earns 3.8% in an average month: 59 × 3.8 = <b data-e="59*3.8">224</b>%.</li>
+    <li>One crash takes 74.2%. It can take 224 ÷ 74.2 = <b data-e="59*3.8/74.2">3.0</b> of them before the whole gain is gone.</li></ol></details>
+  <aside class="lens"><span class="lab">Trader&rsquo;s lens</span><p>Desks ask of a hedge what they ask of any trade: what it costs in a normal month and what it pays on the day it is for. If the answer is worse than selling some of the position, they sell some of the position.</p><ul><li>Cut size first. Then see whether you still want the hedge.</li><li>A hedge earns its place when you cannot sell the position, or when it lets you keep something that pays much better.</li><li>If you buy one, count it as part of the trade and not as bad luck each month.</li></ul><p class="rule"><b>Rule of thumb:</b> if you would not hold the trade without the hedge, hold less of the trade.</p></aside>
+</section>
+
+<section class="chapter" id="c4">
+  <div class="chead"><div class="cnum">04</div><h2>Is five years enough?</h2><p class="dek">Shuffle the same months into new records, and add a crash now and then.</p></div>
+  <figure class="bleed"><div class="split wide">
+    <div><div class="figtop"><h3>Where 2,000 records of 59 months end</h3><span class="legend" style="margin:0"><span><i class="swl" style="background:var(--moss)"></i>Above 100</span><span><i class="swl" style="background:var(--verm)"></i>Below 100</span></span></div><canvas id="cv4"></canvas></div>
+    <div class="rail panel"><h4>Condors only</h4><div id="ctl4"></div><div class="btnrow"><button class="act ghost" id="again4">Another 2,000</button></div><div class="kv" id="kv4" style="margin-top:14px"></div></div>
+  </div></figure>
+  <div class="prose">
+    <p>Draw 59 months at random from the real ones, with repeats, and you have a record that could just as well have happened. With no crash at all, a book of 5% condors ends below 100 in about 2% of them. That looks like proof.</p>
+    <p>Give every month one chance in a hundred of being the crash. Then it is about 7%. At two in a hundred it is about 16%. Nobody can tell you which of those numbers is right, and the real record looks the same under all three: a five-year record has better than even odds of holding no crash when the chance is 1% a month.</p>
+  </div>
+  <div class="check"><span class="lab">Check yourself</span><p class="q">The chance of a crash is 1% a month. How likely are 59 months without one?</p>
+    <div class="opts"><button>About 1%</button><button>About 41%</button><button data-ok="1">About 55%</button></div>
+    <div class="ans"><b>About 55%.</b> 0.99 to the power of 59 is 0.553. A calm record is what you should expect to see, whether or not the danger is there.</div></div>
+</section>
+
+<section class="chapter" id="c5">
+  <div class="chead"><div class="cnum">05</div><h2>Your own book, on paper</h2><p class="dek">Four decisions, in this order.</p></div>
+  <div class="prose"><ol>
+    <li><b>The worst month you accept.</b> Write it as a share of the account, before you choose any trade.</li>
+    <li><b>Themes that lose on different days.</b> Ask of each pair what the crash month does to both, not only how they moved together in calm ones.</li>
+    <li><b>Size.</b> Add up what every open trade loses on that one bad day. Cut until the sum is inside the number you wrote.</li>
+    <li><b>Then a hedge, if it is still worth paying for.</b></li></ol>
+    <p>The <a href="paper.html#c4">paper book</a> adds up that bad day for you after each mark, across every theme. Its limit is 8% of the account.</p>
+    <p>Do not carry the exact percentages of this page over. They come from one index in one stretch of years, after our own guess at the skew. What carries over is the order of the questions.</p></div>
+</section>
+</main>
+<footer><p class="n">Index moves and the VIX are from the records described on the <a href="real-months.html#c6">Real months</a> page. Option prices are ours, from a model. Nothing here is advice.</p></footer>
+
+<script src="assets/lab.js"></script>
+<script src="assets/pwa.js" defer></script>
+<script>
+"use strict";
+const $=i=>document.getElementById(i);
+/* one number a month for each trade, held to the end, after costs: percent of the most it could lose.
+   Made by ruleAll(k,0,0) on practice.html; verify.js prices all of them again */
+const R={condor:[-10.3,-4.7,9.5,10.7,1.9,8.7,-10.4,8.4,5.9,7.8,9.7,-5.5,12.7,15.8,14.2,11,13.7,9.2,10.7,-46.8,14.9,0.9,-0.5,11.9,-2.8,10.5,10.8,6.9,8.9,7.5,8.6,12.5,7.3,-3.5,9.4,6.4,11.2,-2.1,6.5,7.9,7.3,3.3,7.4,3.3,2.3,4.1,-4,3.2,-47.7,16.7,-4.1,12,5.8,7.6,5.4,3.7,9.1,-26.7,10.5],
+putsale:[-14.7,6.7,3.3,5,5.9,5.8,-14.8,6.7,-2.6,6.4,6.8,-12.3,6.5,7.7,6,4.6,6.2,3.2,5.7,-50.1,7.8,7,-6.6,3.6,-8,7,7.1,1.6,5.8,2.8,7.1,5.5,-0.1,-7.4,6.8,6.3,5.6,5,0.9,4.9,4.3,-0.1,7.1,0.5,6.7,5.4,6.2,6,-34.1,8.6,-10.6,6.7,6.9,1.7,5.4,4,4.4,-30.8,4.5],
+callbuy:[-90.5,134.3,-54.2,-40.8,87.7,27.3,-76.6,74.2,-64.3,35.3,45.3,-73.2,-20.8,-9.6,-37.8,-31,-24.3,-51.5,-27.3,-90.8,-19.7,115.1,-77.7,-68.8,-90.6,57.4,46.3,-49.7,37.3,-47.5,54.3,-15.8,-70.6,-66.6,73,77.1,-1.5,76.2,-50.9,20.3,1,-57.3,60.1,-61.9,80.2,29.1,49.6,83.3,-36.6,-24.2,-86.9,4.1,78.8,-45.8,70.3,10.5,-25.5,-96.3,-54.9],
+putbuy:[156.1,-101.8,-0.4,-33.9,-99.6,-84.9,123.2,-98.7,48.8,-81.6,-91.2,102.6,-51,-66.6,-34.8,-25.9,-45.6,1.2,-62.5,212.7,-72.5,-100.9,92.2,25.6,129.4,-95.8,-91.8,12,-91.8,-2.3,-92.7,-48.6,45.2,83.9,-98.4,-100.1,-68.2,-97.2,12.8,-88.1,-74.3,26.2,-96.4,25.5,-100.2,-78.5,-86.8,-101.7,119.1,-90,123.5,-88.7,-99.1,3.1,-98.4,-54.2,-35.4,207.6,-1.6],
+straddle:[12.9,31.6,-42.7,-48.2,4.7,-27.2,8.8,-10.3,-28.1,-22.1,-22.2,-3,-45,-46.5,-48.8,-40.1,-45.1,-40.6,-51,104.8,-53.6,15.8,-13.3,-41.9,-1.9,-21.1,-23.9,-33.9,-26.7,-38.6,-17.4,-40.7,-35.2,-6.2,-12.6,-6,-38.8,6.2,-34.8,-32.3,-36.5,-31.9,-13.6,-35.3,0,-19.1,-4.5,1.2,121.5,-62.9,-1.5,-45.9,-4.8,-36.1,-7.2,-21.1,-39.4,52.3,-43.4]};
+/* the same trades over the 21 trading days after September 16, 2008 */
+const CR={condor:-74.2,putsale:-75.2,callbuy:-98.4,putbuy:260.3,straddle:226.4};
+const KS=Object.keys(R),NAME={condor:"Condor",putsale:"Put spread sold",callbuy:"Call spread bought",putbuy:"Put spread bought",straddle:"Straddle bought"};
+const sg=(v,d)=>(+Math.abs(v).toFixed(d)===0?"":v<0?"−":"+")+Math.abs(v).toFixed(d);
+const mixOf=(w,X)=>KS.reduce((s,k)=>s+(w[k]||0)*X(k)/100,0);
+/* the account month by month; the crash is month at, or never when at is 0 */
+const ride=(w,at)=>{const m=[];for(let i=0;i<59;i++)m.push(mixOf(w,k=>R[k][i]));if(at)m.splice(at-1,0,mixOf(w,k=>CR[k]));let v=100,top=100,dd=0;const path=[100];m.forEach(x=>{v*=Math.max(0,1+x/100);path.push(v);top=Math.max(top,v);dd=Math.max(dd,100*(1-v/top));});
+  return{path,m,dd,end:v,avg:m.reduce((s,x)=>s+x,0)/m.length,worst:Math.min(...m),lost:m.filter(x=>x<-1e-9).length};};
+const s1={condor:10,putsale:0,callbuy:0,putbuy:0,straddle:0,at:31};
+const pct0=v=>v.toFixed(0)+"%";
+sliders($("ctl1"),[
+  {id:"w1",k:"condor",lbl:"1",name:"Sell iron condors",min:0,max:15,step:1,fmt:pct0},
+  {id:"w2",k:"putsale",lbl:"2",name:"Sell put spreads",min:0,max:15,step:1,fmt:pct0},
+  {id:"w3",k:"callbuy",lbl:"3",name:"Buy call spreads",min:0,max:10,step:1,fmt:pct0},
+  {id:"w4",k:"putbuy",lbl:"4",name:"Buy put spreads",min:0,max:5,step:1,fmt:pct0},
+  {id:"w5",k:"straddle",lbl:"5",name:"Buy straddles",min:0,max:5,step:1,fmt:pct0},
+  {id:"w6",k:"at",lbl:"!",name:"The crash comes in month",min:0,max:60,step:1,fmt:v=>v?v.toFixed(0):"never"}
+],s1,()=>draw1(),"c1");
+function draw1(){const a=ride(s1,s1.at),b=ride(s1,0),all=a.path.concat(b.path),lo=Math.min(...all),hi=Math.max(...all),p=Math.max(2,(hi-lo)*0.1),X=a.path.map((_,i)=>i),o=Fig($("cv1"),{h:300,x0:0,x1:60,y0:lo-p,y1:hi+p});
+  axes(o,v=>v?"month "+v.toFixed(0):"0",v=>v.toFixed(0),6,5);line(o,[0,60],[100,100],C("--hair"),1);if(s1.at)line(o,b.path.map((_,i)=>i),b.path,C("--grey"),1.5,[4,4]);line(o,X,a.path,C("--blue"),2.5);if(s1.at)vline(o,s1.at,C("--verm"),"crash",[2,4]);
+  const sum=KS.reduce((s,k)=>s+s1[k],0),ok=s1.at&&a.dd<=5;$("msg1").textContent=!sum?"Nothing is on. Put some risk on a trade.":!s1.at?"No crash in this record. Put one in before you believe it.":ok?"Inside the target: the deepest fall is "+a.dd.toFixed(1)+"%. The book ends at "+a.end.toFixed(1)+".":"Outside the target: the deepest fall is "+a.dd.toFixed(1)+"%, more than 5%.";
+  $("kv1").innerHTML=kvHTML([["At risk each month",sum+"%"],["Average month",sg(a.avg,2)+"%"],["Worst month",sg(a.worst,1)+"%"],["Crash month",s1.at?sg(mixOf(s1,k=>CR[k]),1)+"%":"—"],["Deepest fall",a.dd.toFixed(1)+"%"],["Months that lost",a.lost+" of "+a.m.length],["Ends at",a.end.toFixed(1)]]);}
+const corr=(a,b)=>{const m=v=>v.reduce((s,x)=>s+x,0)/v.length,A=m(a),B=m(b);let p=0,q=0,r=0;a.forEach((x,i)=>{p+=(x-A)*(b[i]-B);q+=(x-A)**2;r+=(b[i]-B)**2;});return p/Math.sqrt(q*r);};
+let pair=["condor","putsale"];
+function draw2(){const[a,b]=pair,A=R[a],B=R[b],xs=A.concat(CR[a]),ys=B.concat(CR[b]),f=v=>{const l=Math.min(...v),h=Math.max(...v),p=(h-l)*0.08;return[l-p,h+p];},[x0,x1]=f(xs),[y0,y1]=f(ys),o=Fig($("cv2"),{h:320,x0,x1,y0,y1});
+  axes(o,v=>v.toFixed(0)+"%",v=>v.toFixed(0)+"%",5,5);line(o,[x0,x1],[0,0],C("--hair"),1);line(o,[0,0],[y0,y1],C("--hair"),1);const c=o.g,dot=(x,y,col,r)=>{c.fillStyle=col;c.beginPath();c.arc(o.X(x),o.Y(y),r,0,7);c.fill();};
+  c.globalAlpha=0.65;A.forEach((x,i)=>dot(x,B[i],C("--blue"),4));c.globalAlpha=1;dot(CR[a],CR[b],C("--verm"),6);
+  $("ttl2").textContent="Across: "+NAME[a].toLowerCase()+". Up: "+NAME[b].toLowerCase();document.querySelectorAll("#pairs button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.pair===pair.join()));
+  $("kv2").innerHTML=kvHTML([["Correlation",corr(A,B).toFixed(2).replace("-","−")],["First one lost",A.filter(x=>x<0).length+" months"],["Second one lost",B.filter(x=>x<0).length+" months"],["Both lost",A.filter((x,i)=>x<0&&B[i]<0).length+" months"],["In the crash",sg(CR[a],0)+"% and "+sg(CR[b],0)+"%"]]);}
+$("pairs").addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pair]");if(b){pair=b.dataset.pair.split(",");draw2();}});
+/* the average month when the record holds n crashes besides its 59 months */
+const withN=(w,n)=>{const calm=KS.reduce((s,k)=>s+(w[k]||0)/100*R[k].reduce((a,x)=>a+x,0),0);return(calm+n*mixOf(w,k=>CR[k]))/(59+n);};
+const s3={h:1,c:5};
+sliders($("ctl3"),[{id:"h3",k:"h",lbl:"h",name:"Put spreads bought, % a month",min:0,max:3,step:0.5,fmt:v=>v.toFixed(1)+"%"},{id:"c3s",k:"c",lbl:"c",name:"Condors in the smaller book",min:1,max:10,step:1,fmt:pct0}],s3,()=>draw3(),"c3");
+function draw3(){const A={condor:10,putbuy:s3.h},B={condor:s3.c},X=[...Array(33).keys()].map(i=>i/4),a=X.map(n=>withN(A,n)),b=X.map(n=>withN(B,n)),all=a.concat(b,[0]),lo=Math.min(...all),hi=Math.max(...all),p=(hi-lo)*0.1,o=Fig($("cv3"),{h:290,x0:0,x1:8,y0:lo-p,y1:hi+p,pad:{l:58}});
+  axes(o,v=>v.toFixed(0),v=>sg(v,1)+"%",8,5);line(o,[0,8],[0,0],C("--grey"),1,[3,3]);line(o,X,a,C("--blue"),2.4);line(o,X,b,C("--moss"),2.4);
+  $("kv3").innerHTML=kvHTML([["Calm month, with the hedge",sg(withN(A,0),2)+"%"],["Calm month, smaller",sg(withN(B,0),2)+"%"],["Crash month, with the hedge",sg(mixOf(A,k=>CR[k]),1)+"%"],["Crash month, smaller",sg(mixOf(B,k=>CR[k]),1)+"%"]]);}
+/* records drawn from the 59 months with repeats; every month may be the crash instead */
+const s4={w:5,p:1};let sd4=5;
+const draws=(w,p,seed,N)=>withSeed(seed,()=>{const e=[];for(let t=0;t<N;t++){let v=100;for(let i=0;i<59;i++){const u=Math.random(),x=u<p?CR.condor:R.condor[Math.floor(Math.random()*59)];v*=1+w*x/1e4;}e.push(v);}return e.sort((a,b)=>a-b);});
+sliders($("ctl4"),[{id:"w4s",k:"w",lbl:"w",name:"Condors, % a month",min:1,max:15,step:1,fmt:pct0},{id:"p4",k:"p",lbl:"p",name:"Chance of a crash, each month",min:0,max:4,step:0.5,fmt:v=>v.toFixed(1)+"%"}],s4,()=>draw4(),"c4");
+$("again4").addEventListener("click",()=>{sd4++;draw4();});
+function draw4(){const e=draws(s4.w,s4.p/100,sd4,2000),lo=Math.min(96,e[4]),hi=Math.max(104,e[1995]),n=44,h=(hi-lo)/n,k0=Math.round((100-lo)/h),b0=100-k0*h,cnt=new Array(n+1).fill(0);e.forEach(v=>{const j=Math.floor((v-b0)/h);if(j>=0&&j<=n)cnt[j]++;});
+  const o=Fig($("cv4"),{h:280,x0:b0,x1:b0+h*(n+1),y0:0,y1:Math.max(...cnt)*1.08}),c=o.g;axes(o,v=>v.toFixed(0),v=>v.toFixed(0),6,4);cnt.forEach((q,j)=>{const x=b0+j*h;c.fillStyle=C(j>=k0?"--moss":"--verm");c.globalAlpha=0.8;c.fillRect(o.X(x)+0.5,o.Y(q),o.X(x+h)-o.X(x)-1,o.Y(0)-o.Y(q));});c.globalAlpha=1;vline(o,100,C("--ink"),"start",[2,4]);
+  $("kv4").innerHTML=kvHTML([["End below 100",(e.filter(v=>v<100).length/20).toFixed(1)+"%"],["Middle record",e[1000].toFixed(1)],["One in twenty is below",e[100].toFixed(1)],["Records with no crash",(100*Math.pow(1-s4.p/100,59)).toFixed(0)+"%"]]);}
+function drawAll(){draw1();draw2();draw3();draw4();}
+LAB.boot(drawAll);
+
+</script>
+</body>
+</html>
