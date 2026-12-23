@@ -54,7 +54,7 @@ Branch: `claude/pensive-einstein-39425k`, cut from `handbook-task7-field-manual`
 
     The order from here puts trading your own account first: 20, 23, 18 with 24, 19, 25, 26, 17 again, 27.
 
-23. Fast practice for the paper book: put on one of the six themed trades, run it through a real month from `real-months.html`, decide day by day (hold, hedge, close), and read the review at once. Twelve weeks of feedback in an evening.
+23. **Done** (`practice.html`). Fast practice for the paper book: put on one of the six themed trades, run it through a real month from `real-months.html`, decide day by day (hold, hedge, close), and read the review at once. Twelve weeks of feedback in an evening.
 24. A “today” page: the course day, what is due for review, open paper trades that need a mark, and the weak spots from item 18. One page to open each morning.
 25. Live through it: a small book taken day by day through the real index moves of September to November 2008 and of August 2015, with the next day hidden.
 26. A weekly routine for the paper book on one printed page: before the week, at each close, on Friday.

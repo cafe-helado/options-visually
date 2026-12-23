@@ -21,6 +21,11 @@ while i + 21 < len(sp):
     chg = ",".join(str(round(1e4 * (C[j] / C[j - 1] - 1))) for j in range(i + 1, i + 22))
     W.append('["%s",%.2f,[%s]]' % (sp[i][0], vix[sp[i][0]], chg))
     i += 21
+print("// the M table of practice.html adds the calendar day of each close and the VIX at all 22")
+for r, row in enumerate(W):
+    j = next(k for k, (d, _) in enumerate(sp) if d == min(vix)) + 21 * r
+    off = ",".join(str((sp[k][0] - sp[j][0]).days) for k in range(j + 1, j + 22))
+    print('["%s",[%s],[%s],%s,' % (sp[j][0], off, ",".join(str(round(100 * vix[sp[k][0]])) for k in range(j, j + 22)), row[row.index(",[") + 1:]))
 print("const W=[\n" + ",\n".join(W) + "\n];")
 
 by = {}

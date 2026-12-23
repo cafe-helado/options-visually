@@ -3790,6 +3790,30 @@ PAGES["sheets"] = () => {
   yes("four links, four files", (H.match(/href="sheets\/[^"]+\.xlsx" download/g) || []).length === 4);
 };
 
+/* ═══ practice.html ═══ every rule replayed with WK's pricers and plain cash */
+PAGES["practice"] = () => {
+  const X = load("practice.html", ["M", "TR", "market", "setUp", "runRule", "netAt", "causes", "ruleAll", "orderOf"]), P = proseOf("practice.html"), W = load("real-months.html", ["W"]).W;
+  yes("the same months as Real months", X.M.length === 59 && X.M.every((m, i) => m[0] === W[i][0] && m[2][0] === Math.round(100 * W[i][1]) && m[3].join() === W[i][2].join() && m[2].length === 22 && m[1].length === 21));
+  yes("closes go forward and end within five weeks", X.M.every(m => m[1].every((d, k) => d > (k ? m[1][k - 1] : 0)) && m[1][20] >= 29 && m[1][20] <= 35));
+  const legsOf = (k, v) => { const s = Math.max(2, Math.round(v * Math.sqrt(45 / 365))), a = 100 - s, b = 100 + s; return { condor: [[-1, 0, a], [1, 0, a - s], [-1, 1, b], [1, 1, b + s]], putsale: [[-1, 0, a], [1, 0, a - s]], callbuy: [[1, 1, 100], [-1, 1, b]], putbuy: [[1, 0, 100], [-1, 0, a]], straddle: [[1, 0, 100], [1, 1, 100]] }[k]; };
+  const path = i => { const m = X.M[i]; let S = 100; return m[2].map((v, d) => { if (d) S *= 1 + m[3][d - 1] / 1e4; return [S, d ? m[1][d - 1] : 0, v / 100]; }); };
+  const ivol = (K, v0, v) => Math.max(5, v0 + (K < 100 ? 0.6 : 0.4) * (100 - K)) + v - v0, mid = (L, v0, p) => L.reduce((s, l) => s + 100 * l[0] * (l[1] ? WK.call : WK.put)(p[0], l[2], 45 - p[1], Math.max(1, ivol(l[2], v0, p[2]))), 0);
+  const play = (i, k, goal, stop) => { const p = path(i), v0 = p[0][2], L = legsOf(k, v0), in0 = mid(L, v0, p[0]) + 2 * L.length, end = S => 100 * L.reduce((s, l) => s + l[0] * Math.max(0, l[1] ? S - l[2] : l[2] - S), 0) - in0, E = [0, ...L.map(l => l[2]), 300].map(end), lose = -Math.min(...E), best = k === "straddle" ? lose : Math.max(...E);
+    for (let d = 1; d < 22; d++) { const x = mid(L, v0, p[d]) - 2 * L.length - in0; if ((goal && x >= best / 2) || (stop && x <= -lose / 2) || d === 21) return { x: x / lose, d }; } };
+  const T = tablesOf("practice.html").flat(), n = s => +s.replace("−", "-").replace(/[%+]/g, ""), avg = a => a.reduce((s, x) => s + x, 0) / a.length;
+  Object.keys(X.TR).forEach(k => [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([g, s]) => { const a = W.map((_, i) => play(i, k, g, s)), b = X.ruleAll(k, g, s); yes(X.TR[k].t + ", goal " + g + ", stop " + s + ": 59 months by hand", a.every((r, i) => Math.abs(r.x - b[i].x) < 0.002 && r.d === b[i].d));
+    if (!g && !s) { const r = T.find(q => q[0] === X.TR[k].t), x = a.map(q => 100 * q.x); [x.filter(v => v > 0).length, avg(x), Math.max(...x), Math.min(...x)].forEach((v, j) => eq("  column " + (j + 2), n(r[j + 1]), v, j === 1 ? 0.051 : 0.51)); } }));
+  const h = W.map((_, i) => play(i, "condor", 0, 0)), q = W.map((_, i) => play(i, "condor", 0, 1)), used = q.map((r, i) => [r, i]).filter(z => z[0].d < 21);
+  says(P, "it still wins {} times. The average falls from {}% to {}%, and the worst month gets worse, from −{}% to −{}%", [q.filter(r => r.x > 0).length, 100 * avg(h.map(r => r.x)), 100 * avg(q.map(r => r.x)), -100 * Math.min(...h.map(r => r.x)), -100 * Math.min(...q.map(r => r.x))]);
+  yes("the stop was used twice, and both times holding lost less", used.length === 2 && used.every(([r, i]) => h[i].x > r.x) && W[used[0][1]][0] === "2015-08-05" && W[used[1][1]][0] === "2018-01-04");
+  yes("taking profits helps the straddle's average", avg(W.map((_, i) => play(i, "straddle", 1, 0).x)) > avg(W.map((_, i) => play(i, "straddle", 0, 0).x)) + 0.03);
+  says(P, "The index rose in {} of these 59 months", [W.filter(w => w[2].reduce((s, x) => s + Math.log1p(x / 1e4), 0) > 0).length]); says(P, "lost {}% of the risk on average", [-100 * avg(W.map((_, i) => play(i, "putbuy", 0, 0).x))]);
+  /* a hedged round: the causes and the costs add up to the net result */
+  const g = { i: 48, k: "straddle", risk: 2000, goal: 0, stop: 0, n: 3, d: 21, h: [[3, -40, 0], [15, -60, 0]] }, u = X.setUp(48, "straddle", 2000), p = path(48), L = legsOf("straddle", 9.22); g.h.forEach(z => { z[2] = u.c[z[0]].S; });
+  const net = 3 * (mid(L, 9.22, p[21]) - mid(L, 9.22, p[0]) - 8) - 40 * (p[21][0] - p[3][0]) - 60 * (p[21][0] - p[15][0]) - 1; eq("three straddles and two hedges, by hand", X.netAt(u.legs, 3, u.c[21], g.h), net, 0.5); eq("  the causes less the costs", Object.values(X.causes(g)).reduce((s, x) => s + x, 0) - 3 * 8 - 1, net, 0.5);
+  yes("the order holds 58 months, once each", new Set(X.orderOf(11)).size === 58 && !X.orderOf(11).includes(0));
+};
+
 /* ═══ real-months.html ═══ the replay is priced here with WK's pricers and an account of cash and stock */
 PAGES["real-months"] = () => {
   const M = load("real-months.html", ["W", "MV", "FAR", "NEAR", "RV", "VX", "CHG", "sellPts", "replay", "account", "after", "bell", "tally"]), P = proseOf("real-months.html");
