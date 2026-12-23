@@ -41,7 +41,8 @@
   <a href="#c2"><span>Do they move together?</span><i></i></a>
   <a href="#c3"><span>Hedge or shrink</span><i></i></a>
   <a href="#c4"><span>Is five years enough?</span><i></i></a>
-  <a href="#c5"><span>Your own book</span><i></i></a>
+  <a href="#c5"><span>Paid less than the VIX</span><i></i></a>
+  <a href="#c6"><span>Your own book</span><i></i></a>
 </nav>
 <main>
 <div class="orient">
@@ -68,7 +69,7 @@
     <tr><td>5% condors</td><td>+0.13%</td><td>−3.7%</td><td>3.7%</td><td>107.6</td></tr>
     <tr><td>10% condors, 1% put spreads bought</td><td>+0.06%</td><td>−4.8%</td><td>8.5%</td><td>103.5</td></tr></table></div></div>
   <div class="prose"><p>Half and half costs the same in the crash as all condors, and earns less. The next chapter shows why. In whole percents, the best answer to the target is the plainest one: 6% condors and nothing else. It ends at 109.1, and its deepest fall is 4.5%.</p></div>
-  <details class="drop"><summary>How the months are priced, and what is left out</summary><p>Each trade is one of the five on the Paper months page: 45 days to run, strikes one expected move apart, held for 21 trading days, two cents a share on every leg both ways. The results are divided by the most the trade could lose. The index and the VIX are real for 2014 to 2018. For 2008 the index is real and the VIX comes from the rule explained in <a href="live.html#c5">Live through it</a>.</p><p>The account is sized again each month, so 10% is 10% of what is left. Cash earns nothing here. Taxes, moves inside the day and wider markets in a crash are left out. They all make it worse.</p></details>
+  <details class="drop"><summary>How the months are priced, and what is left out</summary><p>Each trade is one of the five on the Paper months page: 45 days to run, strikes one expected move apart, held for 21 trading days, two cents a share on every leg both ways. The results are divided by the most the trade could lose. The index and the VIX are real for 2014 to 2018. For 2008 the index is real and the VIX comes from the rule explained in <a href="live.html#c5">Live through it</a>. All options are priced from the VIX itself, which is kind to whoever sells. Chapter 05 shows how kind.</p><p>The account is sized again each month, so 10% is 10% of what is left. Cash earns nothing here. Taxes, moves inside the day and wider markets in a crash are left out. They all make it worse.</p></details>
 </section>
 
 <section class="chapter" id="c2">
@@ -140,14 +141,39 @@
 </section>
 
 <section class="chapter" id="c5">
-  <div class="chead"><div class="cnum">05</div><h2>Your own book, on paper</h2><p class="dek">Four decisions, in this order.</p></div>
+  <div class="chead"><div class="cnum">05</div><h2>What if you are paid less than the VIX?</h2><p class="dek">Everything above rests on one assumption. Move it by two points and the best trade of the record is gone.</p></div>
+  <figure class="bleed"><div class="split wide"><div>
+    <div class="figtop"><h3>Average month of each trade, percent of its risk</h3></div>
+    <canvas id="cv5"></canvas>
+    <div class="legend"><span><i class="swl" style="background:var(--blue)"></i>Condor</span><span><i class="swl" style="background:var(--moss)"></i>Put spread sold</span><span><i class="swl" style="background:var(--ochre)"></i>Call spread bought</span><span><i class="swl" style="background:var(--verm)"></i>Put spread bought</span><span><i class="swl" style="background:var(--grey)"></i>Straddle bought</span></div>
+  </div><div class="rail panel"><h4>What the option at 100 gets</h4><div id="ctl5"></div><div class="kv" id="kv5"></div></div></div>
+  <figcaption>Across: how many points below the VIX the option at the money is priced. The other strikes keep their distance from it. The same 59 real months, no crash.</figcaption></figure>
+  <div class="prose"><p>So far the option at the money cost the VIX. Real ones usually cost less. The VIX adds up all strikes, and the low puts, which cost more because everyone wants protection, pull it up. When we set prices so that selling a put every month comes out near the real record of Cboe’s PutWrite index, the option at the money is about 3 points below the VIX. The sum is on <a href="wheel.html#c2">The wheel</a>.</p></div>
+  <div class="wide1"><table class="wtab num" id="tgap"><thead><tr><th>Average month, % of the risk</th><th>At the VIX</th><th>1 less</th><th>2 less</th><th>3 less</th></tr></thead><tbody>
+    <tr><td>Condor</td><td>+3.8</td><td>+1.9</td><td>+0.1</td><td>−1.4</td></tr>
+    <tr><td>Put spread sold</td><td>+1.0</td><td>+0.3</td><td>−0.4</td><td>−1.1</td></tr>
+    <tr><td>Call spread bought</td><td>−5.3</td><td>−3.7</td><td>−1.6</td><td>+1.2</td></tr>
+    <tr><td>Put spread bought</td><td>−23.4</td><td>−22.1</td><td>−20.1</td><td>−17.1</td></tr>
+    <tr><td>Straddle bought</td><td>−17.7</td><td>−14.2</td><td>−10.0</td><td>−4.7</td></tr>
+  </tbody></table></div>
+  <div class="prose"><p>At 3 points less the condor lost money in five mostly calm years. It still won in 36 of the 59 months, so it would have felt like a good trade for a long time.</p>
+  <p>This does not say that premium never pays. It says that our record cannot tell you, because the answer lies inside the error of one assumption. Your own screen can. Read the VIX and the vol of the option at the money in the same minute, for a month. The <a href="where-to-look.html#c2">log</a> has a box for both. Then find your column in the table.</p></div>
+  <div class="check" data-ck><p class="q"><span class="lab">Check yourself</span>A website shows that a condor on the S&amp;P 500 made money every year since 2012, priced “with the VIX”. What is the first thing to ask?</p>
+    <button class="opt" data-ok="0">Whether the strikes were the best ones</button>
+    <button class="opt" data-ok="1">Whether anybody could have sold the options at those prices</button>
+    <button class="opt" data-ok="0">Whether the test began before 2008</button>
+    <p class="why">The prices come first. Two points of vol were the whole profit here. A crash in the record is the second question, and a good one.</p></div>
+</section>
+
+<section class="chapter" id="c6">
+  <div class="chead"><div class="cnum">06</div><h2>Your own book, on paper</h2><p class="dek">Four decisions, in this order.</p></div>
   <div class="prose"><ol>
     <li><b>The worst month you accept.</b> Write it as a share of the account, before you choose any trade.</li>
     <li><b>Themes that lose on different days.</b> Ask of each pair what the crash month does to both, not only how they moved together in calm ones.</li>
     <li><b>Size.</b> Add up what every open trade loses on that one bad day. Cut until the sum is inside the number you wrote.</li>
     <li><b>Then a hedge, if it is still worth paying for.</b></li></ol>
     <p>The <a href="paper.html#c4">paper book</a> adds up that bad day for you after each mark, across every theme. Its limit is 8% of the account.</p>
-    <p>Do not carry the exact percentages of this page over. They come from one index in one stretch of years, after our own guess at the skew. What carries over is the order of the questions.</p></div>
+    <p>Do not carry the exact percentages of this page over. They come from one index in one stretch of years, after our own guess at the skew, and at prices that are probably kind to the seller. What carries over is the order of the questions.</p></div>
 </section>
 </main>
 <footer><p class="n">Index moves and the VIX are from the records described on the <a href="real-months.html#c6">Real months</a> page. Option prices are ours, from a model. Nothing here is advice.</p></footer>
@@ -188,6 +214,10 @@ function draw1(){const a=ride(s1,s1.at),b=ride(s1,0),all=a.path.concat(b.path),l
   axes(o,v=>v?"month "+v.toFixed(0):"0",v=>v.toFixed(0),6,5);line(o,[0,60],[100,100],C("--hair"),1);if(s1.at)line(o,b.path.map((_,i)=>i),b.path,C("--grey"),1.5,[4,4]);line(o,X,a.path,C("--blue"),2.5);if(s1.at)vline(o,s1.at,C("--verm"),"crash",[2,4]);
   const sum=KS.reduce((s,k)=>s+s1[k],0),ok=s1.at&&a.dd<=5;$("msg1").textContent=!sum?"Nothing is on. Put some risk on a trade.":!s1.at?"No crash in this record. Put one in before you believe it.":ok?"Inside the target: the deepest fall is "+a.dd.toFixed(1)+"%. The book ends at "+a.end.toFixed(1)+".":"Outside the target: the deepest fall is "+a.dd.toFixed(1)+"%, more than 5%.";
   $("kv1").innerHTML=kvHTML([["At risk each month",sum+"%"],["Average month",sg(a.avg,2)+"%"],["Worst month",sg(a.worst,1)+"%"],["Crash month",s1.at?sg(mixOf(s1,k=>CR[k]),1)+"%":"—"],["Deepest fall",a.dd.toFixed(1)+"%"],["Months that lost",a.lost+" of "+a.m.length],["Ends at",a.end.toFixed(1)]]);}
+/* the average month when the option at the money is priced 0 to 4 points below the VIX: the same months, priced again */
+const GAP={condor:[3.80,1.89,.13,-1.41,-2.70],putsale:[.97,.27,-.44,-1.13,-1.78],callbuy:[-5.32,-3.72,-1.61,1.20,5.02],putbuy:[-23.42,-22.11,-20.12,-17.12,-12.64],straddle:[-17.68,-14.20,-9.95,-4.70,1.92]},GC={condor:"--blue",putsale:"--moss",callbuy:"--ochre",putbuy:"--verm",straddle:"--grey"},s5={g:0};
+sliders($("ctl5"),[{id:"g5",k:"g",lbl:"",name:"Points below the VIX",min:0,max:4,step:1,fmt:v=>v.toFixed(0)}],s5,()=>draw5(),"c5");
+function draw5(){const o=Fig($("cv5"),{h:320,x0:0,x1:4,y0:-25,y1:8});axes(o,v=>Number.isInteger(v)?v.toFixed(0):"",v=>sg(v,0)+"%",4,6);line(o,[0,4],[0,0],C("--ink2"),1);KS.forEach(k=>line(o,[0,1,2,3,4],GAP[k],C(GC[k]),k==="condor"?3:2));vline(o,s5.g,C("--verm"),"",[2,4]);$("kv5").innerHTML=kvHTML(KS.map(k=>[NAME[k],sg(GAP[k][s5.g],1)+"%"]));}
 const corr=(a,b)=>{const m=v=>v.reduce((s,x)=>s+x,0)/v.length,A=m(a),B=m(b);let p=0,q=0,r=0;a.forEach((x,i)=>{p+=(x-A)*(b[i]-B);q+=(x-A)**2;r+=(b[i]-B)**2;});return p/Math.sqrt(q*r);};
 let pair=["condor","putsale"];
 function draw2(){const[a,b]=pair,A=R[a],B=R[b],xs=A.concat(CR[a]),ys=B.concat(CR[b]),f=v=>{const l=Math.min(...v),h=Math.max(...v),p=(h-l)*0.08;return[l-p,h+p];},[x0,x1]=f(xs),[y0,y1]=f(ys),o=Fig($("cv2"),{h:320,x0,x1,y0,y1});
@@ -211,7 +241,7 @@ $("again4").addEventListener("click",()=>{sd4++;draw4();});
 function draw4(){const e=draws(s4.w,s4.p/100,sd4,2000),lo=Math.min(96,e[4]),hi=Math.max(104,e[1995]),n=44,h=(hi-lo)/n,k0=Math.round((100-lo)/h),b0=100-k0*h,cnt=new Array(n+1).fill(0);e.forEach(v=>{const j=Math.floor((v-b0)/h);if(j>=0&&j<=n)cnt[j]++;});
   const o=Fig($("cv4"),{h:280,x0:b0,x1:b0+h*(n+1),y0:0,y1:Math.max(...cnt)*1.08}),c=o.g;axes(o,v=>v.toFixed(0),v=>v.toFixed(0),6,4);cnt.forEach((q,j)=>{const x=b0+j*h;c.fillStyle=C(j>=k0?"--moss":"--verm");c.globalAlpha=0.8;c.fillRect(o.X(x)+0.5,o.Y(q),o.X(x+h)-o.X(x)-1,o.Y(0)-o.Y(q));});c.globalAlpha=1;vline(o,100,C("--ink"),"start",[2,4]);
   $("kv4").innerHTML=kvHTML([["End below 100",(e.filter(v=>v<100).length/20).toFixed(1)+"%"],["Middle record",e[1000].toFixed(1)],["One in twenty is below",e[100].toFixed(1)],["Records with no crash",(100*Math.pow(1-s4.p/100,59)).toFixed(0)+"%"]]);}
-function drawAll(){draw1();draw2();draw3();draw4();}
+function drawAll(){draw1();draw2();draw3();draw4();draw5();}
 PROB.embed();
 LAB.boot(drawAll);
 

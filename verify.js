@@ -3735,7 +3735,7 @@ PAGES["themes"] = () => {
   /* the box about A and B */
   const add = a => a.reduce((s, x) => s + x, 0), up = a => a.filter(x => x > 0).length; let r = 0, long = 0; M.RB.forEach(x => { r = x < 0 ? r + 1 : 0; long = Math.max(long, r); });
   says(P, "It gained in {} of the 59 months, and in its worst month it lost {}. The 59 months add up to +{}", [up(M.RA), -Math.min(...M.RA), add(M.RA)]);
-  says(P, "It gained in {} months, once lost for {} months in a row, and made {} in its best one. The 59 months add up to {}", [up(M.RB), long, Math.max(...M.RB), add(M.RB)]);
+  eq("two points less, about nothing", 59 * load("book-lab.html", ["GAP"]).GAP.condor[2], 0, 10); says(P, "It gained in {} months, once lost for {} months in a row, and made {} in its best one. The 59 months add up to {}", [up(M.RB), long, Math.max(...M.RB), add(M.RB)]);
   says(P, "the condor lost {} and the straddle made {}", [-B.CR.condor, B.CR.straddle]); eq("months in the record", M.RA.length, 59, 0); eq("the running total", M.run(M.RA, 20)[20], add(M.RA.slice(0, 20)), 1e-9);
   /* the four days, by the second pricer, worst loss found at the strikes and far away */
   const day = [[100, 5, 0], [103, 5, -1], [90, 1, 10], [108, 1, -2]], pv = (k, S, d, dv) => 100 * legs[k].reduce((s, l) => s + l[0] * (l[3] - d <= 0 ? Math.max(0, l[1] === "call" ? S - l[2] : l[2] - S) : WK[l[1]](S, l[2], l[3] - d, l[4] + dv)), 0), v0 = k => pv(k, 100, 0, 0);
@@ -4275,6 +4275,11 @@ PAGES["book-lab"] = () => {
   /* result at the last close, as a percent of the most the trade can lose */
   const held = (k, S1, day, v0, v1) => { const L = legsOf(k, v0), vol = (K, v) => Math.max(1, Math.max(5, v0 + (K < 100 ? 0.6 : 0.4) * (100 - K)) + v - v0), mid = (S, d, v) => L.reduce((s, l) => s + 100 * l[0] * (l[1] ? WK.call : WK.put)(S, l[2], 45 - d, vol(l[2], v)), 0), c = mid(100, 0, v0) + 2 * L.length,
     lose = -Math.min(...[0, ...L.map(l => l[2]), 300].map(S => 100 * L.reduce((s, l) => s + l[0] * Math.max(0, l[1] ? S - l[2] : l[2] - S), 0) - c)); return 100 * (mid(S1, day, v1) - 2 * L.length - c) / lose; };
+  { const G = load("book-lab.html", ["GAP"]).GAP, tg = tableAt(tablesOf("book-lab.html").filter(t => t.length > 1), ["Average month, % of the risk"]), wins = {};
+    /* the size of the strikes still comes from the VIX. Only the price paid moves */
+    const less = (k, m, g) => { const v0 = m[2][0] / 100, dv = (m[2][21] - m[2][0]) / 100, S1 = m[3].reduce((s, x) => s * (1 + x / 1e4), 100), L = legsOf(k, v0), on = K => Math.max(5, v0 - g + (K < 100 ? 0.6 : 0.4) * (100 - K)), at = (S, d, z) => L.reduce((s, l) => s + 100 * l[0] * (l[1] ? WK.call : WK.put)(S, l[2], d, Math.max(1, on(l[2]) + z)), 0), c = at(100, 45, 0) + 2 * L.length, pay = S => 100 * L.reduce((s, l) => s + l[0] * Math.max(0, l[1] ? S - l[2] : l[2] - S), 0) - c; return 100 * (at(S1, 45 - m[1][20], dv) - 2 * L.length - c) / -Math.min(...[0, 300].concat(L.map(l => l[2])).map(pay)); };
+    KS.forEach((k, i) => [0, 1, 2, 3, 4].forEach(g => { const r = MM.map(m => less(k, m, g)), a = r.reduce((s, x) => s + x, 0) / 59; wins[k + g] = r.filter(x => x > 0).length; eq(k + ", " + g + " points below the VIX", G[k][g], a, 0.03); if (g < 4) eq("  in the table", +tg[i + 1][g + 1].replace("−", "-"), a, 0.07); }));
+    says(P, "It still won in {} of the 59 months", [wins.condor3]); yes("two points were the whole profit", Math.abs(G.condor[2]) < 0.2); }
   const mine = {}; KS.forEach(k => { mine[k] = MM.map(m => held(k, m[3].reduce((s, x) => s * (1 + x / 1e4), 100), m[1][20], m[2][0] / 100, m[2][21] / 100)); yes(k + ": 59 months priced again", mine[k].length === 59 && mine[k].every((x, i) => Math.abs(x - X.R[k][i]) < 0.12)); });
   /* the 10th close after September 2 is September 16, and 21 trading days later is October 15, 29 days on */
   yes("the crash runs from September 16 to October 15, 2008", D.from === "2008-09-02" && Math.abs(D.c[10] - 1213.6) < 0.1 && Math.abs(D.c[31] - 907.84) < 0.1); says(P, "after September 16, 2008, when the index fell {}%", [100 * (1 - D.c[31] / D.c[10])]);
